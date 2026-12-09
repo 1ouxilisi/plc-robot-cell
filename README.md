@@ -1,6 +1,6 @@
 # PLC × SCARA 柔性分拣单元（仿真案例）
 
-一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收**。核心逻辑只用 Python 标准库，10 ms 扫描周期，41 项自动化测试，5 个验收场景，附 36 秒演示视频与魔搭 AI 运维层。
+一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收**。核心逻辑只用 Python 标准库，10 ms 扫描周期，46 项自动化测试，5 个验收场景，附 36 秒演示视频与魔搭 AI 运维层。
 
 > 定位：个人自研的仿真案例，用于展示 PLC 程序设计与机器人集成能力。不是企业交付项目，不声称任何雇主或产线经历；所有指标由本仓库代码在普通笔记本上复现。
 
@@ -8,7 +8,7 @@
 
 ```bash
 cd plc-robot-cell
-python -m pytest tests -q                 # 41 项测试
+python -m pytest tests -q                 # 46 项测试
 python analysis/run_scenarios.py          # 跑 5 个验收场景，约 15 s
 python viz/diagrams.py                    # 生成架构图/梯形图/时序图/曲线
 python viz/animate.py                     # 渲染 36 s 演示视频（约 1 min）
@@ -61,6 +61,18 @@ python -m ai.launch --scenario baseline --no-llm           # 强制规则模式
 - **AOI**：24 张零样本准确率 70.8%、NG 召回 100%、精确率 63.2%，仅作复核辅助，不纳入验收。
 - **产物**：`out/ai/index.html` 自包含运维看板、`out/ai/diagnosis_*.json` 诊断记录、`out/ai/aoi_eval.json` 视觉评估。
 
+## 可选：CoppeliaSim 3D 回放
+
+把已经跑完的 `timeline.csv` 回放到 CoppeliaSim 里看 3D 动作，**不替换**现有 PLC/运动学/OEE 仿真，也不改变验收指标。
+
+```bash
+pip install coppeliasim-zmqremoteapi-client   # 仅 3D 回放需要
+python -m coppeliasim.build_scene             # 在空的 CoppeliaSim 场景里建对象
+python -m sim.coppeliasim --scenario baseline --speed 10
+```
+
+对象只有输送线、A/B 料箱、SCARA 两段连杆、末端工具和三色灯；碰撞/动力学不反作用于控制逻辑。详细步骤与边界见 `docs/CoppeliaSim.md`。
+
 ## 目录
 
 ```
@@ -70,10 +82,12 @@ cell/      输送线/挡停/料箱模型、机器人控制器、10 ms 仿真主�
 safety/    ISO 13849-1 简化安全评估（PL、响应时间、安全距离）
 hmi/       只读 HMI：Modbus 轮询、终端状态行、实时演示服务
 ai/        魔搭客户端、遥测/规则诊断、AOI 评估、HTML 看板、一键启动
+sim/       CoppeliaSim 可选回放：时间线解析、姿态矩阵、场景构建
+coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
-tests/     41 项单元/集成测试
-docs/      I/O 清单、案例说明（7 页 PDF）、英文一页案例卡、安全评估、验收报告
+tests/     46 项单元/集成测试
+docs/      I/O 清单、案例说明（7 页 PDF）、英文一页卡、安全评估、CoppeliaSim 说明、验收报告
 out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png
 ```
 
