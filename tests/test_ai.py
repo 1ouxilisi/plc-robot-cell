@@ -7,7 +7,11 @@ import pytest
 
 import ai.diagnose as diag_mod
 from ai.aoi import _metrics, balanced_sample
-from ai.client import InvalidJSON, MissingAPIKey, ModelScopeClient, ModelScopeError, extract_json
+import http.client
+import urllib.request
+
+from ai.client import (InvalidJSON, MissingAPIKey, ModelScopeClient, ModelScopeError,
+                       _default_transport, extract_json)
 from ai.diagnose import diagnose, validate
 from ai.report import render
 from ai.rules import rule_diagnosis
@@ -34,6 +38,15 @@ def test_chat_json_sends_bearer_and_model():
     assert seen["headers"]["Authorization"] == "Bearer ms-test"
     assert seen["payload"]["model"] == "Qwen/test"
     assert chat.usage["total_tokens"] == 12
+
+
+def test_transport_wraps_remote_disconnect(monkeypatch):
+    def broken(*args, **kwargs):
+        raise http.client.RemoteDisconnected("remote closed")
+
+    monkeypatch.setattr(urllib.request, "urlopen", broken)
+    with pytest.raises(ModelScopeError):
+        _default_transport("https://example.invalid", {}, {})
 
 
 def test_missing_key_is_explicit():

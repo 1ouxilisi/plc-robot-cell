@@ -22,7 +22,8 @@
 | 许可 | Apache-2.0 |
 | 本地规模 | 1,324 张炉前元件图：OK 662 / NG 662 |
 | 文本模型 | `Qwen/Qwen3.5-27B` |
-| 视觉模型 | `OpenGVLab/InternVL3_5-241B-A28B` |
+| 视觉主模型 | `OpenGVLab/InternVL3_5-241B-A28B`（实测 401） |
+| 视觉回退 | `Qwen/Qwen3.5-122B-A10B` |
 | 端点 | `https://api-inference.modelscope.cn/v1/chat/completions` |
 
 数据缓存在 `data/modelscope/aoi/`，不提交仓库；重新下载：
@@ -43,10 +44,10 @@ python -m ai.aoi --download --limit 0
 
 ```bash
 export MODELSCOPE_API_KEY=ms-xxxxxxxx
-python -m ai.launch --scenario fault_storm --aoi 12 --serve
+python -m ai.launch --scenario fault_storm --aoi 24 --serve
 ```
 
-没有 Key 时同样能启动，只是模式为 `RULE FALLBACK`：
+没有 Key 时同样能启动，只是模式为 `RULE MODE`：
 
 ```bash
 python -m ai.launch --scenario starved --no-llm --serve
@@ -66,13 +67,16 @@ python -m ai.launch --scenario starved --no-llm --serve
 
 ## 5. AOI 视觉复核
 
-`ai/aoi.py` 从 OK/NG 各分层抽样，将图像转 base64 调 InternVL，输出 `label/confidence/defect/reason`，计算准确率、NG 精确率/召回率、混淆矩阵。
+`ai/aoi.py` 从 OK/NG 各分层抽样，把 105×59 元件图放大到 420×236 并轻提对比度，再转 base64 调视觉模型，输出 `label/confidence/defect/reason`，计算准确率、NG 精确率/召回率、混淆矩阵。
 
-注意：
+实测（2026-12-09，24 张，OK/NG 各 12）：
 
-- 图像是 105×59 左右的元件裁切图，不是整板图。
-- 零样本、小样本，只验证“数据 → 模型 → 指标”链路，不代表工业精度。
-- 评估结果写 `out/ai/aoi_eval.json`，不覆盖任何生产结论。
+- `InternVL3_5-241B-A28B` 返回 `HTTP 401 user token expired`，自动回退 `Qwen/Qwen3.5-122B-A10B`。
+- 准确率 70.8%，NG 召回 100%，NG 精确率 63.2%；混淆矩阵 TP 12 / TN 5 / FP 7 / FN 0。
+- 结论：高召回、低精确，适合做“先筛后人工复判”的辅助，不能替代 AOI 设备或作为验收指标。
+- 图像小、缺陷细微，零样本结果波动大；要上产线需更高分辨率图和监督微调/缺陷标注。
+
+评估结果写 `out/ai/aoi_eval.json`，不覆盖任何生产结论。
 
 ## 6. 启动与验证
 
@@ -82,7 +86,7 @@ python -m ai.launch --scenario baseline --refresh
 
 # 真实模型 + AOI + 看板
 export MODELSCOPE_API_KEY=ms-xxxxxxxx
-python -m ai.launch --scenario fault_storm --aoi 12 --serve --port 8765
+python -m ai.launch --scenario fault_storm --aoi 24 --serve --port 8765
 
 # 健康检查
 curl -s http://127.0.0.1:8765/healthz
@@ -91,10 +95,16 @@ curl -s http://127.0.0.1:8765/healthz
 测试：
 
 ```bash
-python -m pytest tests -q       # 38 passed
+python -m pytest tests -q       # 39 passed
 ```
 
-AI 层 8 项测试不触网：用假 transport 验证 Bearer 头、JSON 提取、401 回退、动作归一化、AOI 指标与报告渲染。
+AI 层 9 项测试不触网：用假 transport 验证 Bearer 头、JSON 提取、401 回退、网络中断包装、动作归一化、AOI 指标与报告渲染。
+
+## 6.1 实测记录
+
+- 文本诊断：baseline / starved / chatter / fault_storm 四个场景由 `Qwen/Qwen3.5-27B` 成功返回，延迟 44–54 s；estop 场景遇到 `RemoteDisconnected`，自动回退规则引擎，报告标注 `MODEL FALLBACK`。
+- 视觉：主模型 401 后回退 `Qwen/Qwen3.5-122B-A10B`，24 张零样本 70.8% 准确率、100% NG 召回。
+- Key 存放在 `~/.modelscope/api_key`（权限 600），不进入仓库、日志或报告。
 
 ## 7. 边界
 

@@ -10,6 +10,7 @@ DATA = ROOT / "data" / "modelscope"
 
 TEXT_MODEL = os.environ.get("MODELSCOPE_TEXT_MODEL", "Qwen/Qwen3.5-27B")
 VLM_MODEL = os.environ.get("MODELSCOPE_VLM_MODEL", "OpenGVLab/InternVL3_5-241B-A28B")
+VLM_FALLBACK_MODEL = os.environ.get("MODELSCOPE_VLM_FALLBACK", "Qwen/Qwen3.5-122B-A10B")
 BASE_URL = os.environ.get("MODELSCOPE_BASE_URL", "https://api-inference.modelscope.cn/v1")
 
 AOI_REPO = "mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset"

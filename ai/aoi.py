@@ -4,11 +4,13 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import os
 import random
+import tempfile
 from pathlib import Path
 
 from .client import ModelScopeClient, ModelScopeError
-from .config import AOI_DIR, AOI_REPO, OUT, VLM_MODEL, api_key
+from .config import AOI_DIR, AOI_REPO, OUT, VLM_FALLBACK_MODEL, VLM_MODEL, api_key
 
 PROMPT = """这是 SMT 产线炉前 AOI 的元件局部图。请判断贴装状态。
 只输出 JSON：{"label":"OK" 或 "NG","confidence":0到1,"defect":"无/偏移/立碑/缺件/异物/连锡/其他","reason":"一句话"}
@@ -42,6 +44,20 @@ def balanced_sample(items: list[dict], limit: int = 12, seed: int = 7) -> list[d
     return out
 
 
+def prepare_image(path: str | Path, size: tuple[int, int] = (420, 236)) -> Path:
+    """把 105×59 的元件裁切图放大并轻提对比度，提升小图零样本识别。"""
+    try:
+        from PIL import Image, ImageEnhance
+    except ImportError:
+        return Path(path)
+    im = Image.open(path).convert("RGB").resize(size, Image.LANCZOS)
+    im = ImageEnhance.Contrast(im).enhance(1.15)
+    fd, name = tempfile.mkstemp(prefix="aoi_", suffix=".jpg")
+    os.close(fd)
+    im.save(name, quality=95)
+    return Path(name)
+
+
 def _metrics(rows: list[dict]) -> dict:
     tp = sum(r["pred"] == "NG" and r["label"] == "NG" for r in rows)
     tn = sum(r["pred"] == "OK" and r["label"] == "OK" for r in rows)
@@ -57,15 +73,36 @@ def _metrics(rows: list[dict]) -> dict:
 
 
 def evaluate(limit: int = 12, client: ModelScopeClient | None = None,
-             model: str = VLM_MODEL, dest: Path = AOI_DIR) -> dict:
+             model: str = VLM_MODEL, fallback_model: str | None = VLM_FALLBACK_MODEL,
+             dest: Path = AOI_DIR) -> dict:
     if not api_key():
         raise RuntimeError("缺少 MODELSCOPE_API_KEY，无法做视觉评估")
     client = client or ModelScopeClient()
     samples = balanced_sample(collect(dest), limit=limit)
     rows, errors = [], []
+    active_model = model
+    fallback_reason = None
     for i, s in enumerate(samples, 1):
+        pred = chat = None
+        prepared = prepare_image(s["path"])
         try:
-            pred, chat = client.vision_json(s["path"], PROMPT, model=model)
+            pred, chat = client.vision_json(prepared, PROMPT, model=active_model)
+        except (ModelScopeError, ValueError, TypeError) as exc:
+            if fallback_model and active_model != fallback_model:
+                fallback_reason = str(exc)[:200]
+                active_model = fallback_model
+                print(f"  primary model failed, fallback -> {active_model}: {fallback_reason[:80]}")
+                try:
+                    pred, chat = client.vision_json(prepared, PROMPT, model=active_model)
+                except (ModelScopeError, ValueError, TypeError) as exc2:
+                    errors.append({"file": s["path"].name, "error": str(exc2)[:160]})
+                    print(f"  [{i}/{len(samples)}] {s['label']} -> ERR")
+                    continue
+            else:
+                errors.append({"file": s["path"].name, "error": str(exc)[:160]})
+                print(f"  [{i}/{len(samples)}] {s['label']} -> ERR")
+                continue
+        try:
             label = str(pred.get("label", "")).upper()
             if label not in ("OK", "NG"):
                 raise ValueError(f"非法 label: {label}")
@@ -75,12 +112,17 @@ def evaluate(limit: int = 12, client: ModelScopeClient | None = None,
                          "reason": str(pred.get("reason", ""))[:120],
                          "latency_s": round(chat.latency_s, 2),
                          "path": str(s["path"])})
-        except (ModelScopeError, ValueError, TypeError) as exc:
+            print(f"  [{i}/{len(samples)}] {s['label']} -> {label}")
+        except (ValueError, TypeError) as exc:
             errors.append({"file": s["path"].name, "error": str(exc)[:160]})
-        print(f"  [{i}/{len(samples)}] {s['label']} -> {rows[-1]['pred'] if rows and rows[-1]['file']==s['path'].name else 'ERR'}")
-    result = {"repo": AOI_REPO, "model": model, "prompt": PROMPT,
+            print(f"  [{i}/{len(samples)}] {s['label']} -> ERR")
+        finally:
+            if prepared != Path(s["path"]):
+                prepared.unlink(missing_ok=True)
+    result = {"repo": AOI_REPO, "model": active_model, "model_primary": model,
+              "fallback_reason": fallback_reason, "prompt": PROMPT,
               "metrics": _metrics(rows), "rows": rows, "errors": errors,
-              "note": "零样本冒烟评估，仅验证数据/模型链路，不代表工业精度。"}
+              "note": "零样本冒烟评估：105×59 原图放大到 420×236；仅验证数据/模型链路，不代表工业精度。"}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "aoi_eval.json").write_text(json.dumps(result, ensure_ascii=False, indent=2),
                                       encoding="utf-8")
@@ -97,10 +139,11 @@ def main() -> None:
     ap.add_argument("--download", action="store_true")
     ap.add_argument("--limit", type=int, default=12)
     ap.add_argument("--model", default=VLM_MODEL)
+    ap.add_argument("--fallback-model", default=VLM_FALLBACK_MODEL)
     args = ap.parse_args()
     if args.download:
         print("downloaded ->", download())
-    res = evaluate(args.limit, model=args.model)
+    res = evaluate(args.limit, model=args.model, fallback_model=args.fallback_model)
     print(json.dumps(res["metrics"], ensure_ascii=False))
     print("->", OUT / "aoi_eval.json")
 

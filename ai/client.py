@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import base64
+import http.client
 import json
 import mimetypes
 import re
@@ -55,6 +56,8 @@ def _default_transport(url: str, headers: dict, payload: dict, timeout: float = 
         raise ModelScopeError(f"HTTP {exc.code}: {body[:300]}") from None
     except urllib.error.URLError as exc:
         raise ModelScopeError(f"网络错误: {exc.reason}") from None
+    except (http.client.HTTPException, TimeoutError, ConnectionError) as exc:
+        raise ModelScopeError(f"网络中断: {type(exc).__name__}") from None
 
 
 def extract_json(text: str) -> dict:
@@ -72,7 +75,7 @@ def extract_json(text: str) -> dict:
 class ModelScopeClient:
     def __init__(self, key: str | None = None, transport: Transport | None = None,
                  base_url: str = BASE_URL):
-        self.key = key or api_key()
+        self.key = api_key() if key is None else key
         self.transport = transport or _default_transport
         self.base_url = base_url.rstrip("/")
 
@@ -82,7 +85,7 @@ class ModelScopeClient:
         headers = {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"}
         return self.transport(f"{self.base_url}/chat/completions", headers, payload)
 
-    def chat(self, messages: list[dict], model: str = TEXT_MODEL, temperature: float = 0.1,
+    def chat(self, messages: list[dict], model: str = TEXT_MODEL, temperature: float = 0.0,
              max_tokens: int = 900) -> ChatResult:
         payload = {"model": model, "messages": messages, "temperature": temperature,
                    "max_tokens": max_tokens}

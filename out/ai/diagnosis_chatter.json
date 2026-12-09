@@ -58,30 +58,51 @@
     ]
   },
   "diagnosis": {
-    "summary": "注入的光电抖动没有造成误启动，去抖逻辑有效。",
-    "root_cause": "TON 120 ms 去抖把 30 ms 假信号滤除，启动条件未被误触发。",
+    "summary": "产线运行稳定，OEE 95.2%，无计划外停机。主要产能约束为机器人节拍，光电抖动未触发故障。",
+    "root_cause": "机器人节拍为当前系统主约束，光电抖动事件被去抖逻辑过滤，未影响可用率与质量。",
     "evidence": [
-      "注入 126 次抖动，故障 0 次",
-      "产出 145 件，OEE 95.2%（与基线 143 件基本一致）",
-      "质量 97.2%"
+      "kpi.oee_pct: 95.2",
+      "kpi.availability_pct: 100.0",
+      "kpi.quality_pct: 97.2",
+      "bottleneck_label: 机器人节拍",
+      "kpi.unplanned_stop_s: 0",
+      "kpi.chatter_events: 126"
     ],
     "actions": [
       {
         "priority": 1,
-        "action": "保持 120 ms 去抖参数，并在换型/换传感器后复测",
-        "owner": "控制"
+        "action": "持续监控 chatter_events 计数，确保不触发 PLC 超时保护",
+        "owner": "值班工程师"
       },
       {
         "priority": 2,
-        "action": "增加 PE1 断线检测，区分“无件”和“传感器故障”",
-        "owner": "维修"
+        "action": "检查 PE1 光电传感器表面清洁度及安装角度（需现场数据）",
+        "owner": "维护人员"
+      },
+      {
+        "priority": 3,
+        "action": "维持当前机器人关节速度设定（max_joint_speed 271 < 限值 360/540）",
+        "owner": "工艺工程师"
       }
     ],
     "severity": "low",
-    "confidence": 0.88,
-    "source": "rule",
-    "mode": "rule",
-    "model": null,
-    "latency_s": null
+    "confidence": 0.95,
+    "source": "modelscope",
+    "mode": "modelscope",
+    "model": "Qwen/Qwen3.5-27B",
+    "latency_s": 49.69,
+    "usage": {
+      "prompt_tokens": 989,
+      "completion_tokens": 3964,
+      "total_tokens": 4953,
+      "completion_tokens_details": {
+        "reasoning_tokens": 3617,
+        "text_tokens": 347
+      },
+      "prompt_tokens_details": {
+        "text_tokens": 989
+      }
+    },
+    "key_present": true
   }
 }

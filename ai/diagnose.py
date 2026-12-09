@@ -10,12 +10,17 @@ from .config import OUT, TEXT_MODEL, api_key
 from .rules import rule_diagnosis
 from .telemetry import load_result, snapshot, to_prompt_json
 
-SYSTEM = """你是工业自动化产线的值班工程师。只根据给定遥测数据判断根因，不虚构未提供的传感器或工单。
+SYSTEM = """你是工业自动化产线的值班工程师。只根据给定的一次运行遥测判断，不虚构历史、配置基准、报警日志或现场数据。
 输出严格 JSON，字段：
-summary(string), root_cause(string), evidence(string[] 每条引用一个指标),
+summary(string), root_cause(string), evidence(string[] 每条必须带字段名和值),
 actions(object[] 每项 {priority:int, action:string, owner:string}),
 severity("low"|"medium"|"high"), confidence(0-1)。
-要求：根因必须能解释 OEE 分解（可用率/性能/质量），行动按优先级排序。"""
+
+硬约束：
+1. 输入只有单场景快照，没有历史趋势、没有“配置基准”、没有原始报警。禁止说“高于/低于基准”“近期趋势”“工艺波动”等无依据判断。
+2. 先看 OEE 分解：可用率 = 故障/停机；性能 = 节拍/等料；质量 = 返修/报废。根因必须对应到其中一个可观测项。
+3. 若 OEE≥90%、可用率≥98%、质量≥97%，结论应为“运行稳定”，主约束是机器人节拍，不得归因于工艺波动。
+4. 行动必须能在本仿真中执行或明确标注“需现场数据”，不要泛泛而谈。"""
 
 CONTEXT = """单元背景：
 - 输送带 300 mm/s，挡停销定位，光电 PE1 去抖 120 ms；A/B 箱各 36 件，满箱计划停机 12 s。

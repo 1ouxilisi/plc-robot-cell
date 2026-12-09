@@ -75,8 +75,10 @@
     "severity": "medium",
     "confidence": 0.86,
     "source": "rule",
-    "mode": "rule",
-    "model": null,
-    "latency_s": null
+    "mode": "rule_fallback",
+    "model": "Qwen/Qwen3.5-27B",
+    "latency_s": null,
+    "fallback_reason": "网络中断: RemoteDisconnected",
+    "key_present": true
   }
 }

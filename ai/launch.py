@@ -67,6 +67,9 @@ def build(scenario: str, use_llm: bool = True, aoi_limit: int = 0,
         "endpoint": f"{BASE_URL}/chat/completions",
         "report": str(path),
         "aoi_evaluated": bool(aoi),
+        "aoi_model": aoi.get("model") if aoi else None,
+        "aoi_accuracy": aoi["metrics"]["accuracy"] if aoi else None,
+        "aoi_fallback_reason": aoi.get("fallback_reason") if aoi else None,
         "aoi_dataset": str(AOI_DIR),
         "aoi_images": len(list(AOI_DIR.rglob("*.jpg"))),
     }
@@ -111,9 +114,13 @@ def main() -> None:
     ap.add_argument("--aoi", type=int, default=0, metavar="N", help="AOI 抽样张数")
     ap.add_argument("--refresh", action="store_true", help="重跑仿真")
     ap.add_argument("--serve", action="store_true")
+    ap.add_argument("--serve-only", action="store_true", help="只启动看板，不重新诊断")
     ap.add_argument("--port", type=int, default=int(os.environ.get("AI_PORT", 8765)))
     ap.add_argument("--host", default="127.0.0.1")
     args = ap.parse_args()
+    if args.serve_only:
+        serve(args.port, args.host)
+        return
     build(args.scenario, use_llm=not args.no_llm, aoi_limit=args.aoi, refresh=args.refresh)
     if args.serve:
         serve(args.port, args.host)

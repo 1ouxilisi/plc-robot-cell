@@ -84,7 +84,7 @@ def _aoi_html(aoi: dict | None) -> str:
         return f"""<section><h2>AOI 视觉复核 · 数据集已就位，视觉评估未运行</h2>
 <div class="metrics"><div><b>{count}</b>张炉前元件图</div><div><b>OK/NG</b>双类</div><div><b>Apache-2.0</b>许可</div></div>
 <p class="ev">数据集：{html.escape(AOI_REPO)}。已下载到 <code>data/modelscope/aoi</code>；运行
-<code>python -m ai.launch --scenario baseline --aoi 12</code> 且配置 <code>MODELSCOPE_API_KEY</code> 后，调用 {html.escape(VLM_MODEL)} 做零样本复核。</p></section>"""
+<code>python -m ai.launch --scenario baseline --aoi 24</code> 且配置 <code>MODELSCOPE_API_KEY</code> 后，调用 {html.escape(VLM_MODEL)} 做零样本复核。</p></section>"""
 
     m = aoi["metrics"]
     cards = []
@@ -97,10 +97,20 @@ def _aoi_html(aoi: dict | None) -> str:
             src = ""
         cards.append(f'<div class="card"><img src="{src}" alt=""><div class="f">{html.escape(r["file"])}</div>'
                      f'<div class="p {color}">{r["pred"]} / 真值 {r["label"]}</div></div>')
+    fb = ""
+    if aoi.get("fallback_reason"):
+        reason = str(aoi["fallback_reason"])
+        if "HTTP 401" in reason:
+            reason = "HTTP 401 · user token expired"
+        elif len(reason) > 120:
+            reason = reason[:120] + "…"
+        fb = (f'<p class="ev">主模型 {html.escape(str(aoi.get("model_primary")))} 不可用：'
+              f'{html.escape(reason)}；已自动回退到当前模型。</p>')
     return f"""<section><h2>AOI 视觉复核 · {html.escape(aoi['model'])}</h2>
 <div class="metrics"><div><b>{m['accuracy']*100:.0f}%</b>准确率</div><div><b>{m['precision_ng']*100:.0f}%</b>NG 精确率</div>
 <div><b>{m['recall_ng']*100:.0f}%</b>NG 召回率</div><div><b>{m['n']}</b>张抽样</div></div>
 <div class="aoi">{''.join(cards)}</div>
+{fb}
 <p class="ev">{html.escape(aoi['note'])} 数据集 {count} 张，仓库 {html.escape(aoi['repo'])}。</p></section>"""
 
 

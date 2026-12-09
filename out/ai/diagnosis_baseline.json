@@ -53,31 +53,51 @@
     ]
   },
   "diagnosis": {
-    "summary": "单元运行稳定，节拍与质量均在验收范围内。",
-    "root_cause": "机器人单件节拍是主约束，来料与换箱未形成瓶颈。",
+    "summary": "产线运行稳定，OEE、可用率及质量指标均满足阈值要求。当前产能主约束为机器人节拍，无异常工艺波动或设备故障影响。",
+    "root_cause": "机器人节拍为系统瓶颈（bottleneck: robot_cycle），符合设计预期，非故障导致。",
     "evidence": [
-      "OEE 94.6%，UPH 858，P50 3.55 s",
-      "可用率 98.9%，故障 2 次",
-      "质量 97.9%，力矩占比 71.2%"
+      "oee_pct: 94.6",
+      "availability_pct: 98.9",
+      "quality_pct: 97.9",
+      "bottleneck: robot_cycle",
+      "cycle_p50_s: 3.55",
+      "takt_s: 3.81"
     ],
     "actions": [
       {
         "priority": 1,
-        "action": "保持当前参数，继续用场景回归防止改版退化",
-        "owner": "控制"
+        "action": "持续监控机器人周期时间稳定性（对比 P50 与 P95）",
+        "owner": "值班工程师"
       },
       {
         "priority": 2,
-        "action": "下一步优化取放重叠动作，压缩 3.55 s 单件节拍",
-        "owner": "工艺"
+        "action": "确认关节力矩余量（当前 71.2%）在安全范围内",
+        "owner": "维护组"
+      },
+      {
+        "priority": 3,
+        "action": "记录计划换箱耗时对整体吞吐的影响",
+        "owner": "操作员"
       }
     ],
     "severity": "low",
-    "confidence": 0.8,
-    "source": "rule",
-    "mode": "rule",
-    "model": null,
-    "latency_s": null,
-    "key_present": false
+    "confidence": 0.95,
+    "source": "modelscope",
+    "mode": "modelscope",
+    "model": "Qwen/Qwen3.5-27B",
+    "latency_s": 45.22,
+    "usage": {
+      "prompt_tokens": 949,
+      "completion_tokens": 3252,
+      "total_tokens": 4201,
+      "completion_tokens_details": {
+        "reasoning_tokens": 2906,
+        "text_tokens": 346
+      },
+      "prompt_tokens_details": {
+        "text_tokens": 949
+      }
+    },
+    "key_present": true
   }
 }

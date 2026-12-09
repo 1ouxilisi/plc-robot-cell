@@ -50,7 +50,7 @@ def img(name: str, width_mm: float) -> Image:
     return Image(str(path), width=width, height=width * h / w)
 
 
-def kpi_table(baseline: dict, tests: int = 38) -> Table:
+def kpi_table(baseline: dict, tests: int = 39) -> Table:
     oee, cyc, cnt = baseline["oee"], baseline["cycle"], baseline["counts"]
     cells = [
         [Paragraph(f"<font size=19 color='#0b6bcb'>{oee['oee']*100:.1f}%</font>", body),
@@ -109,7 +109,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 38
+    tests = 39
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -255,7 +255,7 @@ def build() -> Path:
         "在控制与安全之外，增加一层不侵入 PLC 的 AI 运维：读取仿真遥测，调用魔搭 API-Inference 做故障诊断；"
         "用公开 SMT 炉前 AOI 数据集验证视觉复核链路；Key 缺失、401 或超时时自动回退到规则引擎，报告显式标注来源。", body))
     story.append(Spacer(1, 1.5 * mm))
-    story.append(img("ai_arch.png", 172))
+    story.append(img("ai_arch.png", 166))
     story.append(Paragraph("图 9  AI 运维层数据流：遥测 → 模型诊断 → 报告；AOI 图像走视觉模型，数据集本地缓存。", small))
 
     aoi_root = ROOT / "data/modelscope/aoi"
@@ -269,8 +269,16 @@ def build() -> Path:
         f"• AOI 数据：mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset，Apache-2.0，"
         f"本地 {ok_n + ng_n:,} 张炉前元件图（OK {ok_n:,} / NG {ng_n:,}），用于零样本链路验证，不代表工业精度。", bullet))
     story.append(Paragraph(
-        "• 模型路由：文本诊断 Qwen/Qwen3.5-27B；视觉复核 OpenGVLab/InternVL3_5-241B-A28B；"
-        "端点 https://api-inference.modelscope.cn/v1/chat/completions。", bullet))
+        "• 模型路由：文本诊断 Qwen/Qwen3.5-27B；视觉主模型 OpenGVLab/InternVL3_5-241B-A28B（实测 401）"
+        "自动回退 Qwen/Qwen3.5-122B-A10B；端点 api-inference.modelscope.cn/v1。", bullet))
+    aoi_eval_path = ROOT / "out/ai/aoi_eval.json"
+    if aoi_eval_path.exists():
+        ae = json.loads(aoi_eval_path.read_text(encoding="utf-8"))
+        am = ae["metrics"]
+        story.append(Paragraph(
+            f"• AOI 实测：{am['n']} 张零样本，准确率 {am['accuracy']*100:.1f}%、"
+            f"NG 召回 {am['recall_ng']*100:.0f}%、精确率 {am['precision_ng']*100:.0f}%；"
+            "仅作复核辅助，不纳入验收。", bullet))
     story.append(Paragraph(
         "• 鉴权：只接受 ms- 开头的 API-Inference Key（环境变量或 ~/.modelscope/api_key）；"
         "SDK 的 git_token/session 不能替代，避免把登录态误当推理凭证。", bullet))
@@ -292,18 +300,30 @@ def build() -> Path:
     story.append(t)
     story.append(Spacer(1, 1 * mm))
     if live:
+        modes, lats = [], []
+        for name in ("baseline", "starved", "chatter", "fault_storm", "estop"):
+            fp = ROOT / f"out/ai/diagnosis_{name}.json"
+            if fp.exists():
+                dg = json.loads(fp.read_text(encoding="utf-8"))["diagnosis"]
+                modes.append(dg.get("mode"))
+                if dg.get("latency_s"):
+                    lats.append(dg["latency_s"])
+        n_live = sum(m == "modelscope" for m in modes)
+        n_fb = sum(m == "rule_fallback" for m in modes)
+        lat_txt = f"{min(lats):.0f}–{max(lats):.0f} s" if lats else "—"
         story.append(Paragraph(
-            f"本次构建已实际调用魔搭：模型 {status.get('model')}，"
-            f"诊断延迟见 out/ai/diagnosis_*.json；调用失败时保留 HTTP 状态码并回退。", small))
+            f"本次构建已实际调用魔搭：{n_live}/5 场景由 {status.get('model')} 诊断成功，"
+            f"{n_fb} 次网络中断自动回退；文本延迟 {lat_txt}。"
+            "视觉主模型 401 后回退 Qwen3.5-122B-A10B，调用记录见 out/ai/diagnosis_*.json。", small))
     else:
         story.append(Paragraph(
             "本次构建未检测到 ms- API-Inference Key：端到端以规则模式启动，页面与 JSON 均标注 RULE FALLBACK。"
-            "配置 Key 后执行 python -m ai.launch --scenario fault_storm --aoi 12 即切换为真实模型输出，无需改代码。", small))
+            "配置 Key 后执行 python -m ai.launch --scenario fault_storm --aoi 24 即切换为真实模型输出，无需改代码。", small))
 
     story.append(Paragraph("工程边界", h3))
-    story.append(Paragraph("• 诊断只依据仿真遥测，不接入真实设备；规则回退保证无网络/无 Key 时仍可用，但不等同于模型效果。", bullet))
-    story.append(Paragraph("• AOI 为公开数据集的零样本冒烟评估，样本量小、图像为元件裁切图；不能外推为产线检测准确率。", bullet))
-    story.append(Paragraph("• 密钥不写入仓库：.modelscope_key 已加入 .gitignore；日志与报告只记录模式、模型与延迟，不记录 Key。", bullet))
+    story.append(Paragraph(
+        "• 诊断只依据仿真遥测，不接入真实设备；规则回退保证无网络/无 Key 时仍可用。"
+        "密钥不写入仓库（.modelscope_key 已 gitignore），日志只记录模式、模型与延迟。", bullet))
 
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
@@ -319,7 +339,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 8）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 9）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 安全评估：python safety/assessment.py，输出 out/safety/assessment.json 与 docs/安全评估.md。", bullet))
     story.append(Paragraph("• 代码：plc/program.il（17 个网络）、plc/runtime.py、robot/scara.py + trajectory.py + dynamics.py、cell/simulate.py、ai/。", bullet))
@@ -388,19 +408,19 @@ def report_md() -> Path:
         "",
         f"- 运行模式：{status.get('mode', '未运行')}；API Key：{'已配置' if status.get('api_key_present') else '未配置'}。",
         "- 数据集：mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset（Apache-2.0），本地 1,324 张炉前元件图。",
-        "- 模型：Qwen/Qwen3.5-27B（文本诊断）、OpenGVLab/InternVL3_5-241B-A28B（视觉复核）。",
+        "- 模型：Qwen/Qwen3.5-27B（文本诊断）；OpenGVLab/InternVL3_5-241B-A28B（主，401）→ Qwen/Qwen3.5-122B-A10B（视觉回退）。",
     ]
     if aoi_path.exists():
         aoi = json.loads(aoi_path.read_text(encoding="utf-8"))
         m = aoi["metrics"]
-        lines.append(f"- AOI 零样本抽样 {m['n']} 张：准确率 {m['accuracy']*100:.0f}%，NG 精确率 {m['precision_ng']*100:.0f}%，召回率 {m['recall_ng']*100:.0f}%。")
+        lines.append(f"- AOI 零样本抽样 {m['n']} 张：准确率 {m['accuracy']*100:.1f}%，NG 精确率 {m['precision_ng']*100:.1f}%，召回率 {m['recall_ng']*100:.0f}%。仅作复核辅助。")
     else:
         lines.append("- AOI：数据集已就位，视觉评估未运行（需 ms- API-Inference Key）。")
     lines += [
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：38 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 8）。",
+        "`python -m pytest tests -q`：39 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 9）。",
         "",
         "## 口径说明",
         "",
