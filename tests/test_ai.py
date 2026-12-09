@@ -1,0 +1,91 @@
+"""AI 层测试：不触网，用假 transport 验证协议、回退与报告。"""
+from __future__ import annotations
+
+import json
+
+import pytest
+
+import ai.diagnose as diag_mod
+from ai.aoi import _metrics, balanced_sample
+from ai.client import InvalidJSON, MissingAPIKey, ModelScopeClient, ModelScopeError, extract_json
+from ai.diagnose import diagnose, validate
+from ai.report import render
+from ai.rules import rule_diagnosis
+from ai.telemetry import load_result, snapshot
+
+
+def test_extract_json_accepts_fence_and_prose():
+    assert extract_json('说明\n```json\n{"label":"NG","confidence":0.8}\n```')["label"] == "NG"
+    with pytest.raises(InvalidJSON):
+        extract_json("没有 JSON")
+
+
+def test_chat_json_sends_bearer_and_model():
+    seen = {}
+
+    def transport(url, headers, payload):
+        seen.update(url=url, headers=headers, payload=payload)
+        return {"choices": [{"message": {"content": '{"ok":true}'}}],
+                "usage": {"total_tokens": 12}}
+
+    client = ModelScopeClient(key="ms-test", transport=transport)
+    data, chat = client.chat_json([{"role": "user", "content": "hi"}], model="Qwen/test")
+    assert data == {"ok": True}
+    assert seen["headers"]["Authorization"] == "Bearer ms-test"
+    assert seen["payload"]["model"] == "Qwen/test"
+    assert chat.usage["total_tokens"] == 12
+
+
+def test_missing_key_is_explicit():
+    client = ModelScopeClient(key="")
+    with pytest.raises(MissingAPIKey):
+        client.chat_json([{"role": "user", "content": "hi"}])
+
+
+def test_diagnose_falls_back_when_model_fails(monkeypatch):
+    monkeypatch.setattr(diag_mod, "api_key", lambda: "ms-test")
+
+    class Broken(ModelScopeClient):
+        def chat_json(self, *a, **k):
+            raise ModelScopeError("HTTP 401: unauthorized")
+
+    snap = snapshot(load_result("baseline"), "baseline")
+    out = diagnose(snap, client=Broken(key="ms-test"))
+    assert out["mode"] == "rule_fallback"
+    assert out["source"] == "rule"
+    assert "401" in out["fallback_reason"]
+
+
+def test_validate_normalizes_actions():
+    d = validate({"summary": "s", "root_cause": "r", "evidence": ["e"],
+                  "actions": ["先检查光电"], "severity": "low", "confidence": 1.7})
+    assert d["actions"][0]["priority"] == 1
+    assert d["confidence"] == 1.0
+
+
+def test_rule_diagnosis_starved_and_baseline():
+    starved = snapshot(load_result("starved"), "starved")
+    out = rule_diagnosis(starved)
+    assert "上游" in out["root_cause"] or "来料" in out["root_cause"]
+    assert out["severity"] == "medium"
+    base = rule_diagnosis(snapshot(load_result("baseline"), "baseline"))
+    assert base["severity"] == "low"
+
+
+def test_balanced_sample_and_metrics():
+    items = [{"label": "OK", "path": f"ok{i}.jpg"} for i in range(5)]
+    items += [{"label": "NG", "path": f"ng{i}.jpg"} for i in range(5)]
+    s = balanced_sample(items, 4, seed=1)
+    assert [x["label"] for x in s].count("OK") == 2
+    m = _metrics([{"label": "OK", "pred": "OK"}, {"label": "NG", "pred": "OK"},
+                  {"label": "NG", "pred": "NG"}, {"label": "OK", "pred": "NG"}])
+    assert m["accuracy"] == 0.5 and m["confusion"] == {"tp": 1, "tn": 1, "fp": 1, "fn": 1}
+
+
+def test_report_has_diagnosis_and_aoi_gate():
+    snap = snapshot(load_result("baseline"), "baseline")
+    out = rule_diagnosis(snap)
+    out.update({"source": "rule", "mode": "rule", "model": None, "latency_s": None})
+    html = render("baseline", snap, out, None)
+    assert "AI 运维简报" in html and "RULE MODE" in html
+    assert "数据集已就位" in html and "视觉评估未运行" in html

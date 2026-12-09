@@ -238,6 +238,8 @@ class Simulation:
             "config": {
                 "duration_s": total, "seed": cfg.seed, "fault_rate": cfg.fault_rate,
                 "defect_rate": cfg.defect_rate, "chatter_per_s": cfg.chatter_per_s,
+                "supply_interval": list(cfg.supply_interval),
+                "estop_at": cfg.estop_at, "estop_hold": cfg.estop_hold,
             },
             "counts": {
                 "spawned": self.cell.total_spawned,

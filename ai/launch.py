@@ -1,0 +1,123 @@
+"""一键启动：场景 → 遥测 → 魔搭诊断 → AOI 复核 → HTML 看板。"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import time
+from datetime import datetime
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from analysis.run_scenarios import SCENARIOS
+from cell.simulate import SimConfig, Simulation
+
+from .aoi import evaluate
+from .config import AOI_DIR, BASE_URL, OUT, ROOT, TEXT_MODEL, VLM_MODEL, has_key
+from .diagnose import diagnose
+from .report import write
+from .telemetry import load_result, snapshot
+
+
+def ensure_result(scenario: str, refresh: bool = False) -> dict:
+    path = ROOT / "out" / "scenarios" / scenario / "result.json"
+    if refresh or not path.exists():
+        if scenario not in SCENARIOS:
+            raise SystemExit(f"未知场景 {scenario}，可选：{', '.join(SCENARIOS)}")
+        print(f"[1/4] 运行场景 {scenario} ...")
+        sim = Simulation(SimConfig(record_timeline=(scenario == "baseline"),
+                                   **SCENARIOS[scenario]))
+        result = sim.run()
+        sim.export(ROOT / "out" / "scenarios" / scenario, result)
+        return result
+    print(f"[1/4] 复用 {path}")
+    return load_result(scenario)
+
+
+def build(scenario: str, use_llm: bool = True, aoi_limit: int = 0,
+          refresh: bool = False) -> dict:
+    result = ensure_result(scenario, refresh)
+    snap = snapshot(result, scenario)
+    print(f"[2/4] AI 诊断（{'模型' if use_llm and has_key() else '规则'}）...")
+    diag = diagnose(snap, force_rules=not use_llm)
+    print(f"      mode={diag['mode']} model={diag.get('model')} latency={diag.get('latency_s')}")
+
+    aoi = None
+    if aoi_limit > 0:
+        if not has_key():
+            print("[3/4] 跳过 AOI：缺少 MODELSCOPE_API_KEY")
+        else:
+            print(f"[3/4] AOI 视觉复核 {aoi_limit} 张（{VLM_MODEL}）...")
+            try:
+                aoi = evaluate(aoi_limit)
+                print(f"      {json.dumps(aoi['metrics'], ensure_ascii=False)}")
+            except Exception as exc:
+                print(f"      AOI 失败：{exc}")
+    else:
+        print("[3/4] 跳过 AOI（--aoi 开启）")
+
+    path = write(scenario, snap, diag, aoi)
+    status = {
+        "started_at": datetime.now().isoformat(timespec="seconds"),
+        "scenario": scenario,
+        "mode": diag["mode"],
+        "model": diag.get("model"),
+        "api_key_present": has_key(),
+        "endpoint": f"{BASE_URL}/chat/completions",
+        "report": str(path),
+        "aoi_evaluated": bool(aoi),
+        "aoi_dataset": str(AOI_DIR),
+        "aoi_images": len(list(AOI_DIR.rglob("*.jpg"))),
+    }
+    (OUT / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2),
+                                     encoding="utf-8")
+    print(f"[4/4] 看板 -> {path}")
+    return status
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.split("?")[0] == "/healthz":
+            body = (OUT / "status.json").read_bytes() if (OUT / "status.json").exists() else b"{}"
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
+
+    def log_message(self, fmt, *args):
+        print(f"      http {self.address_string()} {fmt % args}")
+
+
+def serve(port: int, host: str = "127.0.0.1") -> None:
+    handler = partial(Handler, directory=str(OUT))
+    httpd = ThreadingHTTPServer((host, port), handler)
+    print(f"[serve] http://{host}:{port}/  (Ctrl+C 停止)")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="PLC × SCARA AI 运维层启动器")
+    ap.add_argument("--scenario", default="baseline", choices=list(SCENARIOS))
+    ap.add_argument("--no-llm", action="store_true", help="强制规则模式")
+    ap.add_argument("--aoi", type=int, default=0, metavar="N", help="AOI 抽样张数")
+    ap.add_argument("--refresh", action="store_true", help="重跑仿真")
+    ap.add_argument("--serve", action="store_true")
+    ap.add_argument("--port", type=int, default=int(os.environ.get("AI_PORT", 8765)))
+    ap.add_argument("--host", default="127.0.0.1")
+    args = ap.parse_args()
+    build(args.scenario, use_llm=not args.no_llm, aoi_limit=args.aoi, refresh=args.refresh)
+    if args.serve:
+        serve(args.port, args.host)
+
+
+if __name__ == "__main__":
+    main()

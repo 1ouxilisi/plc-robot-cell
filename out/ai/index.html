@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 运维简报 · baseline</title><style>
+:root{--bg:#0a1018;--panel:#111b26;--line:#223243;--txt:#dbe7f3;--dim:#8399ad;
+--ok:#3ddc97;--warn:#ffb020;--bad:#ff5d5d;--accent:#37b6ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#081018,#0d1824 60%,#101a24);
+color:var(--txt);font-family:"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:34px 30px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:20px;gap:20px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:.5px}.sub{color:var(--dim);font-size:13px}
+.badge{display:inline-block;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.4px}
+.live{background:rgba(61,220,151,.12);color:var(--ok);border:1px solid rgba(61,220,151,.35)}
+.rule{background:rgba(255,176,32,.12);color:var(--warn);border:1px solid rgba(255,176,32,.35)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:24px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 15px}
+.kpi .v{font-size:24px;font-weight:800;letter-spacing:.5px}.kpi .k{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
+.kpi .n{font-size:11px;color:var(--dim);margin-top:2px}
+.good{color:var(--ok)}.warnc{color:var(--warn)}.badc{color:var(--bad)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0}
+h2{font-size:15px;margin:0 0 14px;color:#a9c7e2;letter-spacing:1.2px;text-transform:uppercase}
+.two{display:grid;grid-template-columns:1.35fr .8fr;gap:16px}
+.summary{font-size:19px;font-weight:700;margin-bottom:10px}.root{color:#cfe2f3;margin-bottom:14px}
+.ev{color:var(--dim);font-size:13px;margin:4px 0 0 0}.ev li{margin:4px 0}
+.act{margin:8px 0;padding:8px 10px;background:#0e1924;border-radius:7px;font-size:13px}.act b{color:var(--accent);margin-right:6px}
+.tag{font-size:11px;background:#1c2e40;color:#9fc3e2;padding:2px 7px;border-radius:5px;margin-left:8px}
+.alarm{padding:8px 10px;border-left:3px solid var(--warn);background:#17222e;margin:6px 0;font-size:13px;border-radius:0 6px 6px 0}
+.alarm.high{border-color:var(--bad)}.alarm.info{border-color:var(--accent)}
+.meta{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--dim);background:#0c141d;border:1px dashed var(--line);padding:12px;border-radius:8px;word-break:break-all;white-space:pre-wrap}
+.bar{height:7px;background:#1b2a39;border-radius:10px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2d8cf0,#3ddc97)}
+.aoi{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+.card{background:#0d1721;border:1px solid var(--line);border-radius:9px;padding:7px;text-align:center}
+.card img{width:100%;height:62px;object-fit:contain;background:#050a0f;border-radius:5px;image-rendering:auto}
+.card .f{font-size:9px;color:var(--dim);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .p{font-size:11px;font-weight:700;margin-top:2px}
+.metrics{display:flex;gap:22px;flex-wrap:wrap;margin:4px 0 10px}.metrics div{font-size:13px;color:var(--dim)}
+.metrics b{font-size:20px;color:var(--txt);margin-right:5px}
+footer{color:#5f7488;font-size:11px;margin-top:26px;line-height:1.8}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.aoi{grid-template-columns:repeat(4,1fr)}}
+</style></head><body><div class="wrap">
+<header><div><h1>PLC × SCARA · AI 运维简报</h1>
+<div class="sub">场景 <b>baseline</b> · 600 s 仿真班次 · 生成于 2026-12-09 18:53:49</div></div>
+<div style="text-align:right"><span class="badge rule">RULE MODE · 未配置 API Key</span><div class="sub" style="margin-top:8px">数据：仿真遥测 + 魔搭公开 AOI 数据集</div></div></header>
+
+<div class="grid">
+<div class="kpi"><div class="k">OEE</div><div class="v good">94.6%</div><div class="n">可用×性能×质量</div></div>
+<div class="kpi"><div class="k">UPH</div><div class="v ">858</div><div class="n">件/小时</div></div>
+<div class="kpi"><div class="k">可用率</div><div class="v good">98.9%</div><div class="n">故障 2 次</div></div>
+<div class="kpi"><div class="k">性能</div><div class="v good">97.6%</div><div class="n">节拍 3.55 s</div></div>
+<div class="kpi"><div class="k">质量</div><div class="v good">97.9%</div><div class="n">报废 2 件</div></div>
+<div class="kpi"><div class="k">力矩占比</div><div class="v warnc">71.2%</div><div class="n">限值 31.2 N·m</div></div>
+</div>
+
+<div class="two">
+<section><h2>诊断与行动</h2><div class="summary">单元运行稳定，节拍与质量均在验收范围内。</div>
+<div class="root"><b>根因判断：</b>机器人单件节拍是主约束，来料与换箱未形成瓶颈。</div>
+<ul class="ev"><li>OEE 94.6%，UPH 858，P50 3.55 s</li><li>可用率 98.9%，故障 2 次</li><li>质量 97.9%，力矩占比 71.2%</li></ul>
+<div><div class="act"><b>P1</b>保持当前参数，继续用场景回归防止改版退化<span class="tag">控制</span></div><div class="act"><b>P2</b>下一步优化取放重叠动作，压缩 3.55 s 单件节拍<span class="tag">工艺</span></div></div>
+<div class="meta">source=rule · confidence=0.8
+endpoint=https://api-inference.modelscope.cn/v1/chat/completions
+model=-
+mode=rule
+latency=- s
+usage={}</div></section>
+<section><h2>告警与瓶颈</h2><div class="alarm info"><b>BIN_CHANGE</b> · 3 次计划换箱</div>
+<div style="margin-top:18px"><div class="sub">可用率 98.9%</div><div class="bar"><i style="width:98.9%"></i></div>
+<div class="sub" style="margin-top:8px">性能 97.6%</div><div class="bar"><i style="width:97.6%"></i></div>
+<div class="sub" style="margin-top:8px">质量 97.9%</div><div class="bar"><i style="width:97.9%"></i></div>
+<div class="sub" style="margin-top:14px">瓶颈：<b style="color:#dbe7f3">机器人节拍</b> · 上游来料 2.9–4.1 s · 机器人节拍 3.81 s</div></div>
+</section></div>
+<section><h2>AOI 视觉复核 · 数据集已就位，视觉评估未运行</h2>
+<div class="metrics"><div><b>1324</b>张炉前元件图</div><div><b>OK/NG</b>双类</div><div><b>Apache-2.0</b>许可</div></div>
+<p class="ev">数据集：mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset。已下载到 <code>data/modelscope/aoi</code>；运行
+<code>python -m ai.launch --scenario baseline --aoi 12</code> 且配置 <code>MODELSCOPE_API_KEY</code> 后，调用 OpenGVLab/InternVL3_5-241B-A28B 做零样本复核。</p></section>
+
+<footer>口径：个人自研纯软件仿真案例，非真实产线、非雇主项目。AI 诊断基于本仿真导出的遥测；AOI 为公开数据集零样本冒烟评估，不构成工业检测精度承诺。<br>
+复现：<code>python -m ai.launch --scenario baseline --aoi</code> · 报告生成器 ai/report.py</footer>
+</div></body></html>

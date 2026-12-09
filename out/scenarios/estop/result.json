@@ -4,7 +4,13 @@
     "seed": 7,
     "fault_rate": 0.004,
     "defect_rate": 0.018,
-    "chatter_per_s": 0.0
+    "chatter_per_s": 0.0,
+    "supply_interval": [
+      2.9,
+      4.1
+    ],
+    "estop_at": 180.0,
+    "estop_hold": 5.0
   },
   "counts": {
     "spawned": 87,

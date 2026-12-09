@@ -1,0 +1,83 @@
+{
+  "snapshot": {
+    "scenario": "baseline",
+    "config": {
+      "duration_s": 600,
+      "seed": 7,
+      "fault_rate": 0.004,
+      "defect_rate": 0.018,
+      "chatter_per_s": 0.0,
+      "supply_interval": [
+        2.9,
+        4.1
+      ],
+      "estop_at": null,
+      "estop_hold": 3.0
+    },
+    "kpi": {
+      "placed": 143,
+      "good": 140,
+      "rework": 3,
+      "scrap": 2,
+      "uph": 858,
+      "quality_uph": 840,
+      "oee_pct": 94.6,
+      "availability_pct": 98.9,
+      "performance_pct": 97.6,
+      "quality_pct": 97.9,
+      "cycle_p50_s": 3.55,
+      "cycle_p95_s": 3.55,
+      "takt_s": 3.81,
+      "planned_stop_s": 36.0,
+      "unplanned_stop_s": 6.0,
+      "faults": 2,
+      "mttr_s": 3.02,
+      "bin_changes": 3,
+      "chatter_events": 0,
+      "max_joint_speed": 271,
+      "torque_ratio_pct": 71.2,
+      "torque_nm": 22.2
+    },
+    "supply_interval_s": [
+      2.9,
+      4.1
+    ],
+    "bottleneck": "robot_cycle",
+    "bottleneck_label": "机器人节拍",
+    "alarms": [
+      {
+        "level": "info",
+        "code": "BIN_CHANGE",
+        "text": "3 次计划换箱"
+      }
+    ]
+  },
+  "diagnosis": {
+    "summary": "单元运行稳定，节拍与质量均在验收范围内。",
+    "root_cause": "机器人单件节拍是主约束，来料与换箱未形成瓶颈。",
+    "evidence": [
+      "OEE 94.6%，UPH 858，P50 3.55 s",
+      "可用率 98.9%，故障 2 次",
+      "质量 97.9%，力矩占比 71.2%"
+    ],
+    "actions": [
+      {
+        "priority": 1,
+        "action": "保持当前参数，继续用场景回归防止改版退化",
+        "owner": "控制"
+      },
+      {
+        "priority": 2,
+        "action": "下一步优化取放重叠动作，压缩 3.55 s 单件节拍",
+        "owner": "工艺"
+      }
+    ],
+    "severity": "low",
+    "confidence": 0.8,
+    "source": "rule",
+    "mode": "rule",
+    "model": null,
+    "latency_s": null,
+    "key_present": false
+  }
+}

@@ -5,3 +5,5 @@ pytest>=7
 # 文档与视频
 reportlab>=4.0
 PyMuPDF>=1.23
+
+modelscope>=1.20

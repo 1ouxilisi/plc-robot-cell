@@ -488,6 +488,28 @@ def safety_arch():
     plt.close(fig)
 
 
+def ai_arch():
+    fig, ax = plt.subplots(figsize=(12.4, 6.0), dpi=150)
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    ax.set_title("AI 运维层：仿真遥测 + 魔搭模型 + 公开 AOI 数据集", fontsize=15, color=INK, pad=14)
+    _box(ax, 0.02, 0.30, 0.22, 0.44, "仿真与软 PLC", "5 个场景 result.json\nOEE / 故障 / 力矩 / 安全", color=ACCENT)
+    _box(ax, 0.32, 0.50, 0.22, 0.30, "遥测与规则引擎", "阈值告警 · OEE 分解\n无 Key 时兜底", color=GREEN, fc="#f1faf4")
+    _box(ax, 0.32, 0.12, 0.22, 0.28, "报告生成器", "诊断 + AOI 结果\n自包含 HTML / PDF", color=AMBER, fc="#fff8ec")
+    _box(ax, 0.62, 0.62, 0.34, 0.26, "ModelScope API-Inference", "POST /v1/chat/completions\nQwen3.5-27B · 文本诊断", color="#7b61ff", fc="#f6f3ff")
+    _box(ax, 0.62, 0.33, 0.34, 0.22, "InternVL3.5-241B", "炉前 AOI 图像零样本复核\nOK / NG + 置信度", color="#7b61ff", fc="#f6f3ff")
+    _box(ax, 0.62, 0.04, 0.34, 0.22, "SMT AOI 公开数据集", "mobiwirefan / 1,388 张元件图\nApache-2.0 · 本地缓存", color=MUTED, fc="#f7f8fa")
+    _arrow(ax, (0.24, 0.52), (0.32, 0.62), "result.json")
+    _arrow(ax, (0.43, 0.50), (0.43, 0.40), "诊断 JSON")
+    _arrow(ax, (0.54, 0.66), (0.62, 0.73), "Bearer ms-...", color="#7b61ff")
+    _arrow(ax, (0.79, 0.04), (0.79, 0.33), "base64 图像", color=MUTED)
+    _arrow(ax, (0.62, 0.42), (0.54, 0.30), "AOI 结果", color="#7b61ff", style="-|>", rad=0.15)
+    ax.text(0.43, 0.05, "Key 缺失 / 401 / 超时 → 自动规则回退，报告标注来源", ha="center",
+            fontsize=8.6, color=RED)
+    fig.tight_layout()
+    fig.savefig(OUT / "ai_arch.png", bbox_inches="tight", facecolor=BG)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     architecture()
     ladder()
@@ -499,4 +521,5 @@ if __name__ == "__main__":
     safety()
     hmi_shot()
     safety_arch()
+    ai_arch()
     print("figures ->", OUT)

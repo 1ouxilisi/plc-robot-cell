@@ -4,3 +4,10 @@ __pycache__/
 out/frame*.png
 out/pdf_p*.png
 out/onepager*.png
+
+data/
+.modelscope_key
+.env
+out/ai/*.png
+out/ai/page*.png
+out/ai/status.json

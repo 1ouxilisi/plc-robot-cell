@@ -1,0 +1,165 @@
+"""生成自包含的 AI 运维简报 HTML（图片内嵌 base64，可离线打开）。"""
+from __future__ import annotations
+
+import html
+import json
+from datetime import datetime
+from pathlib import Path
+
+from .aoi import collect, thumb
+from .config import AOI_DIR, AOI_REPO, BASE_URL, OUT, TEXT_MODEL, VLM_MODEL
+
+CSS = """
+:root{--bg:#0a1018;--panel:#111b26;--line:#223243;--txt:#dbe7f3;--dim:#8399ad;
+--ok:#3ddc97;--warn:#ffb020;--bad:#ff5d5d;--accent:#37b6ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#081018,#0d1824 60%,#101a24);
+color:var(--txt);font-family:"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:34px 30px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:20px;gap:20px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:.5px}.sub{color:var(--dim);font-size:13px}
+.badge{display:inline-block;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.4px}
+.live{background:rgba(61,220,151,.12);color:var(--ok);border:1px solid rgba(61,220,151,.35)}
+.rule{background:rgba(255,176,32,.12);color:var(--warn);border:1px solid rgba(255,176,32,.35)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:24px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 15px}
+.kpi .v{font-size:24px;font-weight:800;letter-spacing:.5px}.kpi .k{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
+.kpi .n{font-size:11px;color:var(--dim);margin-top:2px}
+.good{color:var(--ok)}.warnc{color:var(--warn)}.badc{color:var(--bad)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0}
+h2{font-size:15px;margin:0 0 14px;color:#a9c7e2;letter-spacing:1.2px;text-transform:uppercase}
+.two{display:grid;grid-template-columns:1.35fr .8fr;gap:16px}
+.summary{font-size:19px;font-weight:700;margin-bottom:10px}.root{color:#cfe2f3;margin-bottom:14px}
+.ev{color:var(--dim);font-size:13px;margin:4px 0 0 0}.ev li{margin:4px 0}
+.act{margin:8px 0;padding:8px 10px;background:#0e1924;border-radius:7px;font-size:13px}.act b{color:var(--accent);margin-right:6px}
+.tag{font-size:11px;background:#1c2e40;color:#9fc3e2;padding:2px 7px;border-radius:5px;margin-left:8px}
+.alarm{padding:8px 10px;border-left:3px solid var(--warn);background:#17222e;margin:6px 0;font-size:13px;border-radius:0 6px 6px 0}
+.alarm.high{border-color:var(--bad)}.alarm.info{border-color:var(--accent)}
+.meta{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--dim);background:#0c141d;border:1px dashed var(--line);padding:12px;border-radius:8px;word-break:break-all;white-space:pre-wrap}
+.bar{height:7px;background:#1b2a39;border-radius:10px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2d8cf0,#3ddc97)}
+.aoi{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+.card{background:#0d1721;border:1px solid var(--line);border-radius:9px;padding:7px;text-align:center}
+.card img{width:100%;height:62px;object-fit:contain;background:#050a0f;border-radius:5px;image-rendering:auto}
+.card .f{font-size:9px;color:var(--dim);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .p{font-size:11px;font-weight:700;margin-top:2px}
+.metrics{display:flex;gap:22px;flex-wrap:wrap;margin:4px 0 10px}.metrics div{font-size:13px;color:var(--dim)}
+.metrics b{font-size:20px;color:var(--txt);margin-right:5px}
+footer{color:#5f7488;font-size:11px;margin-top:26px;line-height:1.8}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.aoi{grid-template-columns:repeat(4,1fr)}}
+"""
+
+
+def _cls(v: float, good: float, warn: float, reverse: bool = False) -> str:
+    if reverse:
+        return "good" if v <= good else ("warnc" if v <= warn else "badc")
+    return "good" if v >= good else ("warnc" if v >= warn else "badc")
+
+
+def _kpi(label: str, value: str, note: str, cls: str = "") -> str:
+    return f'<div class="kpi"><div class="k">{label}</div><div class="v {cls}">{value}</div><div class="n">{note}</div></div>'
+
+
+def _diagnosis_html(diag: dict) -> str:
+    actions = "".join(
+        f'<div class="act"><b>P{a["priority"]}</b>{html.escape(a["action"])}<span class="tag">{html.escape(a["owner"])}</span></div>'
+        for a in diag["actions"])
+    evidence = "".join(f"<li>{html.escape(e)}</li>" for e in diag["evidence"])
+    return f"""<div class="summary">{html.escape(diag['summary'])}</div>
+<div class="root"><b>根因判断：</b>{html.escape(diag['root_cause'])}</div>
+<ul class="ev">{evidence}</ul>
+<div>{actions}</div>"""
+
+
+def _alarms_html(snap: dict) -> str:
+    if not snap["alarms"]:
+        return '<div class="alarm info">无告警，全部指标在阈值内。</div>'
+    return "".join(
+        f'<div class="alarm {a["level"]}"><b>{a["code"]}</b> · {html.escape(a["text"])}</div>'
+        for a in snap["alarms"])
+
+
+def _aoi_html(aoi: dict | None) -> str:
+    count = len(collect(AOI_DIR)) if (AOI_DIR / "炉前AOI_OK").exists() else 0
+    if not aoi:
+        return f"""<section><h2>AOI 视觉复核 · 数据集已就位，视觉评估未运行</h2>
+<div class="metrics"><div><b>{count}</b>张炉前元件图</div><div><b>OK/NG</b>双类</div><div><b>Apache-2.0</b>许可</div></div>
+<p class="ev">数据集：{html.escape(AOI_REPO)}。已下载到 <code>data/modelscope/aoi</code>；运行
+<code>python -m ai.launch --scenario baseline --aoi 12</code> 且配置 <code>MODELSCOPE_API_KEY</code> 后，调用 {html.escape(VLM_MODEL)} 做零样本复核。</p></section>"""
+
+    m = aoi["metrics"]
+    cards = []
+    for r in aoi["rows"]:
+        ok = r["pred"] == r["label"]
+        color = "good" if ok else "badc"
+        try:
+            src = thumb(r["path"])
+        except OSError:
+            src = ""
+        cards.append(f'<div class="card"><img src="{src}" alt=""><div class="f">{html.escape(r["file"])}</div>'
+                     f'<div class="p {color}">{r["pred"]} / 真值 {r["label"]}</div></div>')
+    return f"""<section><h2>AOI 视觉复核 · {html.escape(aoi['model'])}</h2>
+<div class="metrics"><div><b>{m['accuracy']*100:.0f}%</b>准确率</div><div><b>{m['precision_ng']*100:.0f}%</b>NG 精确率</div>
+<div><b>{m['recall_ng']*100:.0f}%</b>NG 召回率</div><div><b>{m['n']}</b>张抽样</div></div>
+<div class="aoi">{''.join(cards)}</div>
+<p class="ev">{html.escape(aoi['note'])} 数据集 {count} 张，仓库 {html.escape(aoi['repo'])}。</p></section>"""
+
+
+def render(scenario: str, snap: dict, diag: dict, aoi: dict | None = None) -> str:
+    k = snap["kpi"]
+    live = diag["mode"] == "modelscope"
+    if live:
+        badge = f'<span class="badge live">MODELSCOPE LIVE · {html.escape(str(diag.get("model")))}</span>'
+    elif diag["mode"] == "rule_fallback":
+        badge = '<span class="badge rule">MODEL FALLBACK · 调用失败，已回退规则</span>'
+    elif diag.get("key_present"):
+        badge = '<span class="badge rule">RULE MODE · 强制规则</span>'
+    else:
+        badge = '<span class="badge rule">RULE MODE · 未配置 API Key</span>' 
+    meta = (f'endpoint={BASE_URL}/chat/completions\nmodel={diag.get("model") or "-"}\n'
+            f'mode={diag.get("mode")}\nlatency={diag.get("latency_s") or "-"} s\n'
+            f'usage={json.dumps(diag.get("usage", {}), ensure_ascii=False)}')
+    if diag.get("fallback_reason"):
+        meta += f'\nfallback_reason={diag["fallback_reason"][:180]}'
+    supply = snap.get("supply_interval_s") or [0, 0]
+    a, p, q = k["availability_pct"], k["performance_pct"], k["quality_pct"]
+    return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 运维简报 · {html.escape(scenario)}</title><style>{CSS}</style></head><body><div class="wrap">
+<header><div><h1>PLC × SCARA · AI 运维简报</h1>
+<div class="sub">场景 <b>{html.escape(scenario)}</b> · 600 s 仿真班次 · 生成于 {datetime.now():%Y-%m-%d %H:%M:%S}</div></div>
+<div style="text-align:right">{badge}<div class="sub" style="margin-top:8px">数据：仿真遥测 + 魔搭公开 AOI 数据集</div></div></header>
+
+<div class="grid">
+{_kpi("OEE", f"{k['oee_pct']}%", "可用×性能×质量", _cls(k['oee_pct'], 90, 80))}
+{_kpi("UPH", f"{k['uph']}", "件/小时", "")}
+{_kpi("可用率", f"{a}%", f"故障 {k['faults']} 次", _cls(a, 98, 95))}
+{_kpi("性能", f"{p}%", f"节拍 {k['cycle_p50_s']} s", _cls(p, 95, 85))}
+{_kpi("质量", f"{q}%", f"报废 {k['scrap']} 件", _cls(q, 97.5, 96))}
+{_kpi("力矩占比", f"{k['torque_ratio_pct']}%", "限值 31.2 N·m", _cls(k['torque_ratio_pct'], 70, 85, reverse=True))}
+</div>
+
+<div class="two">
+<section><h2>诊断与行动</h2>{_diagnosis_html(diag)}
+<div class="meta">source={html.escape(str(diag.get("source")))} · confidence={diag.get("confidence")}
+{html.escape(meta)}</div></section>
+<section><h2>告警与瓶颈</h2>{_alarms_html(snap)}
+<div style="margin-top:18px"><div class="sub">可用率 {a}%</div><div class="bar"><i style="width:{a}%"></i></div>
+<div class="sub" style="margin-top:8px">性能 {p}%</div><div class="bar"><i style="width:{p}%"></i></div>
+<div class="sub" style="margin-top:8px">质量 {q}%</div><div class="bar"><i style="width:{q}%"></i></div>
+<div class="sub" style="margin-top:14px">瓶颈：<b style="color:#dbe7f3">{html.escape(snap.get("bottleneck_label", "-"))}</b> · 上游来料 {supply[0]:.1f}–{supply[1]:.1f} s · 机器人节拍 {k['takt_s']} s</div></div>
+</section></div>
+{_aoi_html(aoi)}
+
+<footer>口径：个人自研纯软件仿真案例，非真实产线、非雇主项目。AI 诊断基于本仿真导出的遥测；AOI 为公开数据集零样本冒烟评估，不构成工业检测精度承诺。<br>
+复现：<code>python -m ai.launch --scenario {html.escape(scenario)} --aoi</code> · 报告生成器 ai/report.py</footer>
+</div></body></html>"""
+
+
+def write(scenario: str, snap: dict, diag: dict, aoi: dict | None = None) -> Path:
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / "index.html"
+    path.write_text(render(scenario, snap, diag, aoi), encoding="utf-8")
+    (OUT / f"diagnosis_{scenario}.json").write_text(
+        json.dumps({"snapshot": snap, "diagnosis": diag}, ensure_ascii=False, indent=2),
+        encoding="utf-8")
+    return path

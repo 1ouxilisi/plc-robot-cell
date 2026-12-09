@@ -1,0 +1,93 @@
+{
+  "snapshot": {
+    "scenario": "fault_storm",
+    "config": {
+      "duration_s": 600,
+      "seed": 17,
+      "fault_rate": 0.03,
+      "defect_rate": 0.018,
+      "chatter_per_s": 0.0,
+      "supply_interval": [
+        2.9,
+        4.1
+      ],
+      "estop_at": null,
+      "estop_hold": 3.0
+    },
+    "kpi": {
+      "placed": 140,
+      "good": 138,
+      "rework": 2,
+      "scrap": 5,
+      "uph": 840,
+      "quality_uph": 828,
+      "oee_pct": 93.2,
+      "availability_pct": 97.3,
+      "performance_pct": 97.2,
+      "quality_pct": 98.6,
+      "cycle_p50_s": 3.55,
+      "cycle_p95_s": 3.55,
+      "takt_s": 3.81,
+      "planned_stop_s": 36.0,
+      "unplanned_stop_s": 15.1,
+      "faults": 5,
+      "mttr_s": 3.02,
+      "bin_changes": 3,
+      "chatter_events": 0,
+      "max_joint_speed": 271,
+      "torque_ratio_pct": 71.2,
+      "torque_nm": 22.2
+    },
+    "supply_interval_s": [
+      2.9,
+      4.1
+    ],
+    "bottleneck": "robot_reliability",
+    "bottleneck_label": "机器人可靠性",
+    "alarms": [
+      {
+        "level": "high",
+        "code": "FAULT_FREQ",
+        "text": "5 次非计划停机，MTTR 3.0 s"
+      },
+      {
+        "level": "info",
+        "code": "BIN_CHANGE",
+        "text": "3 次计划换箱"
+      }
+    ]
+  },
+  "diagnosis": {
+    "summary": "单元在 3% 故障率下仍维持 93% 左右 OEE，但可用率被非计划停机拖累。",
+    "root_cause": "机器人故障频率升高，单次 MTTR 约 3 s，且每次故障丢弃手中工件。",
+    "evidence": [
+      "5 次故障，非计划停机 15.1 s，MTTR 3.02 s",
+      "可用率 97.3%，质量 98.6%",
+      "报废 5 件，产出 140 件"
+    ],
+    "actions": [
+      {
+        "priority": 1,
+        "action": "按故障码统计 Top 原因，先处理重复率最高的伺服/真空故障",
+        "owner": "维修"
+      },
+      {
+        "priority": 2,
+        "action": "评估故障后自动重试与工件回收，减少每次故障的报废",
+        "owner": "控制"
+      },
+      {
+        "priority": 3,
+        "action": "把 MTTR 纳入班组指标，备件与复位流程标准化",
+        "owner": "生产"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.9,
+    "source": "rule",
+    "mode": "rule",
+    "model": null,
+    "latency_s": null,
+    "key_present": false
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "snapshot": {
+    "scenario": "chatter",
+    "config": {
+      "duration_s": 600,
+      "seed": 7,
+      "fault_rate": 0.004,
+      "defect_rate": 0.018,
+      "chatter_per_s": 0.2,
+      "supply_interval": [
+        2.9,
+        4.1
+      ],
+      "estop_at": null,
+      "estop_hold": 3.0
+    },
+    "kpi": {
+      "placed": 145,
+      "good": 141,
+      "rework": 4,
+      "scrap": 0,
+      "uph": 870,
+      "quality_uph": 846,
+      "oee_pct": 95.2,
+      "availability_pct": 100.0,
+      "performance_pct": 98.0,
+      "quality_pct": 97.2,
+      "cycle_p50_s": 3.55,
+      "cycle_p95_s": 3.55,
+      "takt_s": 3.81,
+      "planned_stop_s": 36.0,
+      "unplanned_stop_s": 0,
+      "faults": 0,
+      "mttr_s": 0.0,
+      "bin_changes": 3,
+      "chatter_events": 126,
+      "max_joint_speed": 271,
+      "torque_ratio_pct": 71.2,
+      "torque_nm": 22.2
+    },
+    "supply_interval_s": [
+      2.9,
+      4.1
+    ],
+    "bottleneck": "robot_cycle",
+    "bottleneck_label": "机器人节拍",
+    "alarms": [
+      {
+        "level": "info",
+        "code": "CHATTER",
+        "text": "注入 126 次光电抖动"
+      },
+      {
+        "level": "info",
+        "code": "BIN_CHANGE",
+        "text": "3 次计划换箱"
+      }
+    ]
+  },
+  "diagnosis": {
+    "summary": "注入的光电抖动没有造成误启动，去抖逻辑有效。",
+    "root_cause": "TON 120 ms 去抖把 30 ms 假信号滤除，启动条件未被误触发。",
+    "evidence": [
+      "注入 126 次抖动，故障 0 次",
+      "产出 145 件，OEE 95.2%（与基线 143 件基本一致）",
+      "质量 97.2%"
+    ],
+    "actions": [
+      {
+        "priority": 1,
+        "action": "保持 120 ms 去抖参数，并在换型/换传感器后复测",
+        "owner": "控制"
+      },
+      {
+        "priority": 2,
+        "action": "增加 PE1 断线检测，区分“无件”和“传感器故障”",
+        "owner": "维修"
+      }
+    ],
+    "severity": "low",
+    "confidence": 0.88,
+    "source": "rule",
+    "mode": "rule",
+    "model": null,
+    "latency_s": null
+  }
+}

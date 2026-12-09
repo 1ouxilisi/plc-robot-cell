@@ -1,0 +1,98 @@
+{
+  "snapshot": {
+    "scenario": "starved",
+    "config": {
+      "duration_s": 600,
+      "seed": 7,
+      "fault_rate": 0.004,
+      "defect_rate": 0.018,
+      "chatter_per_s": 0.0,
+      "supply_interval": [
+        4.8,
+        5.8
+      ],
+      "estop_at": null,
+      "estop_hold": 3.0
+    },
+    "kpi": {
+      "placed": 111,
+      "good": 110,
+      "rework": 1,
+      "scrap": 0,
+      "uph": 666,
+      "quality_uph": 660,
+      "oee_pct": 74.3,
+      "availability_pct": 100.0,
+      "performance_pct": 75.0,
+      "quality_pct": 99.1,
+      "cycle_p50_s": 3.55,
+      "cycle_p95_s": 3.55,
+      "takt_s": 3.81,
+      "planned_stop_s": 36.0,
+      "unplanned_stop_s": 0,
+      "faults": 0,
+      "mttr_s": 0.0,
+      "bin_changes": 3,
+      "chatter_events": 0,
+      "max_joint_speed": 271,
+      "torque_ratio_pct": 71.2,
+      "torque_nm": 22.2
+    },
+    "supply_interval_s": [
+      4.8,
+      5.8
+    ],
+    "bottleneck": "upstream",
+    "bottleneck_label": "上游来料",
+    "alarms": [
+      {
+        "level": "high",
+        "code": "OEE_LOW",
+        "text": "OEE 74.3% 低于 85%"
+      },
+      {
+        "level": "medium",
+        "code": "PERF_LOW",
+        "text": "性能 75.0%，节拍利用率不足"
+      },
+      {
+        "level": "info",
+        "code": "BIN_CHANGE",
+        "text": "3 次计划换箱"
+      }
+    ]
+  },
+  "diagnosis": {
+    "summary": "机器人能力有富余，瓶颈在上游来料，不在 PLC 或机器人。",
+    "root_cause": "来料间隔约 4.8–5.8 s，大于单元 3.81 s 的上料节拍，机器人频繁等料。",
+    "evidence": [
+      "UPH 666，OEE 74.3%，性能仅 75.0%",
+      "可用率 100.0%，几乎无故障停机",
+      "产出 111 件，低于基线 143 件"
+    ],
+    "actions": [
+      {
+        "priority": 1,
+        "action": "核对上游缓存/供料节拍，把来料间隔压到 4.1 s 以内",
+        "owner": "工艺"
+      },
+      {
+        "priority": 2,
+        "action": "若上游短期无法提速，增加缓存工位或双 lane 供料",
+        "owner": "产线"
+      },
+      {
+        "priority": 3,
+        "action": "不要下调机器人速度，当前不是机器人瓶颈",
+        "owner": "控制"
+      }
+    ],
+    "severity": "medium",
+    "confidence": 0.92,
+    "source": "rule",
+    "mode": "rule",
+    "model": null,
+    "latency_s": null,
+    "key_present": false
+  }
+}

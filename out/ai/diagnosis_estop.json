@@ -1,0 +1,82 @@
+{
+  "snapshot": {
+    "scenario": "estop",
+    "config": {
+      "duration_s": 300,
+      "seed": 7,
+      "fault_rate": 0.004,
+      "defect_rate": 0.018,
+      "chatter_per_s": 0.0,
+      "supply_interval": [
+        2.9,
+        4.1
+      ],
+      "estop_at": 180.0,
+      "estop_hold": 5.0
+    },
+    "kpi": {
+      "placed": 71,
+      "good": 71,
+      "rework": 0,
+      "scrap": 1,
+      "uph": 852,
+      "quality_uph": 852,
+      "oee_pct": 93.9,
+      "availability_pct": 98.3,
+      "performance_pct": 95.6,
+      "quality_pct": 100.0,
+      "cycle_p50_s": 3.55,
+      "cycle_p95_s": 3.55,
+      "takt_s": 3.81,
+      "planned_stop_s": 12.0,
+      "unplanned_stop_s": 5.0,
+      "faults": 1,
+      "mttr_s": 5.01,
+      "bin_changes": 1,
+      "chatter_events": 0,
+      "max_joint_speed": 241,
+      "torque_ratio_pct": 28.6,
+      "torque_nm": 8.9
+    },
+    "supply_interval_s": [
+      2.9,
+      4.1
+    ],
+    "bottleneck": "safety_stop",
+    "bottleneck_label": "安全停机",
+    "alarms": [
+      {
+        "level": "info",
+        "code": "BIN_CHANGE",
+        "text": "1 次计划换箱"
+      }
+    ]
+  },
+  "diagnosis": {
+    "summary": "急停注入后安全回路切断、故障锁存，复位后恢复生产。",
+    "root_cause": "安全功能正常动作，产量损失来自 5 s 急停及其后的复位与重启。",
+    "evidence": [
+      "非计划停机 5.0 s，MTTR 5.01 s",
+      "可用率 98.3%，性能 95.6%",
+      "产出 71 件，OEE 93.9%"
+    ],
+    "actions": [
+      {
+        "priority": 1,
+        "action": "复核急停响应链与复位条件，确认无旁路；按计划做安全功能测试",
+        "owner": "EHS"
+      },
+      {
+        "priority": 2,
+        "action": "统计急停造成的重启损失，评估是否需要分段复位",
+        "owner": "控制"
+      }
+    ],
+    "severity": "medium",
+    "confidence": 0.86,
+    "source": "rule",
+    "mode": "rule",
+    "model": null,
+    "latency_s": null
+  }
+}
