@@ -1,7 +1,7 @@
-"""最小 ModelScope API-Inference 客户端（OpenAI 兼容），只用标准库。
+"""最小 OpenAI 兼容客户端（标准库），支持魔搭 ModelScope 与硅基流动。
 
 默认端点：https://api-inference.modelscope.cn/v1
-需要 ms- 开头的 API-Inference Key；SDK 的 git_token 不能用于该端点。
+切换硅基流动：provider="siliconflow"，端点 https://api.siliconflow.cn/v1
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from .config import BASE_URL, TEXT_MODEL, VLM_MODEL, api_key
+from .config import api_key, provider_name, provider_spec
 
 
 class MissingAPIKey(RuntimeError):
@@ -73,20 +73,34 @@ def extract_json(text: str) -> dict:
 
 
 class ModelScopeClient:
+    """兼容旧名字；实际是 OpenAI 兼容客户端，provider 决定端点与默认模型。"""
+
     def __init__(self, key: str | None = None, transport: Transport | None = None,
-                 base_url: str = BASE_URL):
-        self.key = api_key() if key is None else key
+                 base_url: str | None = None, provider: str | None = None):
+        self.provider = provider_name(provider)
+        self.spec = provider_spec(self.provider)
+        self.label = self.spec["label"]
+        self.key = api_key(self.provider) if key is None else key
         self.transport = transport or _default_transport
-        self.base_url = base_url.rstrip("/")
+        self.base_url = (base_url or self.spec["base_url"]).rstrip("/")
+        self.text_model = self.spec["text_model"]
+        self.vlm_model = self.spec["vlm_model"]
+        self.vlm_fallback = self.spec["vlm_fallback"]
+
+    @property
+    def endpoint(self) -> str:
+        return f"{self.base_url}/chat/completions"
 
     def _post(self, payload: dict) -> dict:
         if not self.key:
-            raise MissingAPIKey("未配置 MODELSCOPE_API_KEY（ms- 开头）")
+            raise MissingAPIKey(
+                f"未配置 {self.label} API Key（{self.spec['key_env']} 或 {self.spec['key_paths'][0]}）")
         headers = {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"}
-        return self.transport(f"{self.base_url}/chat/completions", headers, payload)
+        return self.transport(self.endpoint, headers, payload)
 
-    def chat(self, messages: list[dict], model: str = TEXT_MODEL, temperature: float = 0.0,
+    def chat(self, messages: list[dict], model: str | None = None, temperature: float = 0.0,
              max_tokens: int = 900) -> ChatResult:
+        model = model or self.text_model
         payload = {"model": model, "messages": messages, "temperature": temperature,
                    "max_tokens": max_tokens}
         t0 = time.perf_counter()
@@ -100,7 +114,7 @@ class ModelScopeClient:
                           usage=data.get("usage", {}), reasoning=msg.get("reasoning_content") or "",
                           raw=data)
 
-    def chat_json(self, messages: list[dict], model: str = TEXT_MODEL,
+    def chat_json(self, messages: list[dict], model: str | None = None,
                   max_tokens: int = 800) -> tuple[dict, ChatResult]:
         result = self.chat(messages, model=model, max_tokens=max_tokens)
         try:
@@ -114,7 +128,7 @@ class ModelScopeClient:
             return extract_json(result.content), result
 
     def vision_json(self, image_path: str | Path, prompt: str,
-                    model: str = VLM_MODEL, max_tokens: int = 500) -> tuple[dict, ChatResult]:
+                    model: str | None = None, max_tokens: int = 500) -> tuple[dict, ChatResult]:
         path = Path(image_path)
         mime = mimetypes.guess_type(path.name)[0] or "image/jpeg"
         b64 = base64.b64encode(path.read_bytes()).decode("ascii")
@@ -122,5 +136,5 @@ class ModelScopeClient:
             {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
             {"type": "text", "text": prompt},
         ]
-        return self.chat_json([{"role": "user", "content": content}], model=model,
+        return self.chat_json([{"role": "user", "content": content}], model=model or self.vlm_model,
                               max_tokens=max_tokens)

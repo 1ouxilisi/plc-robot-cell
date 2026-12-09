@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 from .client import ModelScopeClient, ModelScopeError
-from .config import AOI_DIR, AOI_REPO, OUT, VLM_FALLBACK_MODEL, VLM_MODEL, api_key
+from .config import AOI_DIR, AOI_REPO, OUT, has_key, provider_name
 
 PROMPT = """这是 SMT 产线炉前 AOI 的元件局部图。请判断贴装状态。
 只输出 JSON：{"label":"OK" 或 "NG","confidence":0到1,"defect":"无/偏移/立碑/缺件/异物/连锡/其他","reason":"一句话"}
@@ -73,11 +73,16 @@ def _metrics(rows: list[dict]) -> dict:
 
 
 def evaluate(limit: int = 12, client: ModelScopeClient | None = None,
-             model: str = VLM_MODEL, fallback_model: str | None = VLM_FALLBACK_MODEL,
-             dest: Path = AOI_DIR) -> dict:
-    if not api_key():
-        raise RuntimeError("缺少 MODELSCOPE_API_KEY，无法做视觉评估")
-    client = client or ModelScopeClient()
+             model: str | None = None, fallback_model: str | None = None,
+             dest: Path = AOI_DIR, provider: str | None = None) -> dict:
+    provider = client.provider if client is not None else provider_name(provider)
+    key_present = bool(client.key) if client is not None else has_key(provider)
+    if not key_present:
+        raise RuntimeError(f"缺少 {provider.upper()} API Key，无法做视觉评估")
+    client = client or ModelScopeClient(provider=provider)
+    model = model or client.vlm_model
+    if fallback_model is None:
+        fallback_model = client.vlm_fallback
     samples = balanced_sample(collect(dest), limit=limit)
     rows, errors = [], []
     active_model = model
@@ -119,8 +124,8 @@ def evaluate(limit: int = 12, client: ModelScopeClient | None = None,
         finally:
             if prepared != Path(s["path"]):
                 prepared.unlink(missing_ok=True)
-    result = {"repo": AOI_REPO, "model": active_model, "model_primary": model,
-              "fallback_reason": fallback_reason, "prompt": PROMPT,
+    result = {"repo": AOI_REPO, "provider": provider, "model": active_model,
+              "model_primary": model, "fallback_reason": fallback_reason, "prompt": PROMPT,
               "metrics": _metrics(rows), "rows": rows, "errors": errors,
               "note": "零样本冒烟评估：105×59 原图放大到 420×236；仅验证数据/模型链路，不代表工业精度。"}
     OUT.mkdir(parents=True, exist_ok=True)
@@ -138,12 +143,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--download", action="store_true")
     ap.add_argument("--limit", type=int, default=12)
-    ap.add_argument("--model", default=VLM_MODEL)
-    ap.add_argument("--fallback-model", default=VLM_FALLBACK_MODEL)
+    ap.add_argument("--model", default=None)
+    ap.add_argument("--fallback-model", default=None)
+    ap.add_argument("--provider", choices=("modelscope", "siliconflow"), default=None)
     args = ap.parse_args()
     if args.download:
         print("downloaded ->", download())
-    res = evaluate(args.limit, model=args.model, fallback_model=args.fallback_model)
+    res = evaluate(args.limit, model=args.model, fallback_model=args.fallback_model,
+                   provider=args.provider)
     print(json.dumps(res["metrics"], ensure_ascii=False))
     print("->", OUT / "aoi_eval.json")
 

@@ -14,3 +14,4 @@ out/ai/status.json
 out/hil_test/
 out/pdf_case_p*.png
 out/pdf_one_p*.png
+.siliconflow_key

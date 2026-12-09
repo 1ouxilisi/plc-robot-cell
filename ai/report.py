@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .aoi import collect, thumb
-from .config import AOI_DIR, AOI_REPO, BASE_URL, OUT, TEXT_MODEL, VLM_MODEL
+from .config import AOI_DIR, AOI_REPO, LIVE_MODES, OUT, base_url, provider_spec
 
 CSS = """
 :root{--bg:#0a1018;--panel:#111b26;--line:#223243;--txt:#dbe7f3;--dim:#8399ad;
@@ -75,7 +75,7 @@ def _guardrail_html(diag: dict, snap: dict) -> str:
     truth = snap.get("bottleneck")
     model_b = diag.get("bottleneck")
     truth_label = BOTTLENECK_LABELS.get(truth, truth or "-")
-    if diag.get("mode") != "modelscope":
+    if diag.get("mode") not in LIVE_MODES:
         return (f'<div class="guard rule">规则模式 · 瓶颈：{html.escape(str(truth_label))}'
                 f'（模型未给出可校验分类）</div>')
     model_label = BOTTLENECK_LABELS.get(model_b, model_b or "-")
@@ -106,13 +106,14 @@ def _alarms_html(snap: dict) -> str:
         for a in snap["alarms"])
 
 
-def _aoi_html(aoi: dict | None) -> str:
+def _aoi_html(aoi: dict | None, provider: str = "modelscope") -> str:
     count = len(collect(AOI_DIR)) if (AOI_DIR / "炉前AOI_OK").exists() else 0
+    spec = provider_spec(provider)
     if not aoi:
         return f"""<section><h2>AOI 视觉复核 · 数据集已就位，视觉评估未运行</h2>
 <div class="metrics"><div><b>{count}</b>张炉前元件图</div><div><b>OK/NG</b>双类</div><div><b>Apache-2.0</b>许可</div></div>
 <p class="ev">数据集：{html.escape(AOI_REPO)}。已下载到 <code>data/modelscope/aoi</code>；运行
-<code>python -m ai.launch --scenario baseline --aoi 24</code> 且配置 <code>MODELSCOPE_API_KEY</code> 后，调用 {html.escape(VLM_MODEL)} 做零样本复核。</p></section>"""
+<code>python -m ai.launch --scenario baseline --aoi 24</code> 且配置 <code>{html.escape(spec['key_env'])}</code> 后，调用 {html.escape(spec['vlm_model'])} 做零样本复核。</p></section>"""
 
     m = aoi["metrics"]
     cards = []
@@ -154,16 +155,19 @@ def _eval_strip() -> str:
 
 def render(scenario: str, snap: dict, diag: dict, aoi: dict | None = None) -> str:
     k = snap["kpi"]
-    live = diag["mode"] == "modelscope"
+    live = diag["mode"] in LIVE_MODES
+    provider = diag.get("provider") or (diag["mode"] if live else "modelscope")
     if live:
-        badge = f'<span class="badge live">MODELSCOPE LIVE · {html.escape(str(diag.get("model")))}</span>'
+        label = "SILICONFLOW" if provider == "siliconflow" else "MODELSCOPE"
+        badge = f'<span class="badge live">{label} LIVE · {html.escape(str(diag.get("model")))}</span>'
     elif diag["mode"] == "rule_fallback":
         badge = '<span class="badge rule">MODEL FALLBACK · 调用失败，已回退规则</span>'
     elif diag.get("key_present"):
         badge = '<span class="badge rule">RULE MODE · 强制规则</span>'
     else:
         badge = '<span class="badge rule">RULE MODE · 未配置 API Key</span>' 
-    meta = (f'endpoint={BASE_URL}/chat/completions\nmodel={diag.get("model") or "-"}\n'
+    endpoint = diag.get("endpoint") or f"{base_url(provider)}/chat/completions"
+    meta = (f'endpoint={endpoint}\nprovider={provider}\nmodel={diag.get("model") or "-"}\n'
             f'mode={diag.get("mode")}\nbottleneck={diag.get("bottleneck") or "-"}\nlatency={diag.get("latency_s") or "-"} s\n'
             f'usage={json.dumps(diag.get("usage", {}), ensure_ascii=False)}')
     if diag.get("fallback_reason"):
@@ -197,7 +201,7 @@ def render(scenario: str, snap: dict, diag: dict, aoi: dict | None = None) -> st
 <div class="sub" style="margin-top:8px">质量 {q}%</div><div class="bar"><i style="width:{q}%"></i></div>
 <div class="sub" style="margin-top:14px">瓶颈：<b style="color:#dbe7f3">{html.escape(snap.get("bottleneck_label", "-"))}</b> · 上游来料 {supply[0]:.1f}–{supply[1]:.1f} s · 机器人节拍 {k['takt_s']} s</div></div>
 </section></div>
-{_aoi_html(aoi)}
+{_aoi_html(aoi, provider)}
 
 <footer>口径：个人自研纯软件仿真案例，非真实产线、非雇主项目。AI 诊断基于本仿真导出的遥测；AOI 为公开数据集零样本冒烟评估，不构成工业检测精度承诺。<br>
 复现：<code>python -m ai.launch --scenario {html.escape(scenario)} --aoi</code> · 报告生成器 ai/report.py</footer>

@@ -5,7 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .config import OUT
+from .config import LIVE_MODES, OUT
 
 SCENARIOS = ["baseline", "starved", "chatter", "fault_storm", "estop"]
 
@@ -30,12 +30,12 @@ def evaluate() -> dict:
             "model_bottleneck": model_b,
             "rule_bottleneck": truth_b,
             "label": snap.get("bottleneck_label"),
-            "match": (model_b == truth_b) if diag.get("mode") == "modelscope" else None,
+            "match": (model_b == truth_b) if diag.get("mode") in LIVE_MODES else None,
             "latency_s": diag.get("latency_s"),
             "total_tokens": usage.get("total_tokens"),
             "fallback_reason": diag.get("fallback_reason"),
         })
-    live = [r for r in rows if r["mode"] == "modelscope"]
+    live = [r for r in rows if r["mode"] in LIVE_MODES]
     matched = [r for r in live if r["match"]]
     return {
         "rows": rows,
@@ -64,7 +64,7 @@ def to_markdown(ev: dict) -> str:
     for r in ev["rows"]:
         lines.append(
             f"| {r['scenario']} | {r['mode']} | {r['model_bottleneck'] or '-'} | "
-            f"{r['rule_bottleneck']} | {'回退' if r['mode'] != 'modelscope' else ('是' if r['match'] else '否')} | "
+            f"{r['rule_bottleneck']} | {'回退' if r['mode'] not in LIVE_MODES else ('是' if r['match'] else '否')} | "
             f"{r['latency_s'] if r['latency_s'] is not None else '-'} | {r['total_tokens'] or '-'} |"
         )
     lines += [

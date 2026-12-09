@@ -1,6 +1,6 @@
 # PLC × SCARA 柔性分拣单元（仿真案例）
 
-一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收**。核心逻辑只用 Python 标准库，10 ms 扫描周期，50 项自动化测试，5 个验收场景，附 36 秒演示视频与魔搭 AI 运维层。
+一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收**。核心逻辑只用 Python 标准库，10 ms 扫描周期，53 项自动化测试，5 个验收场景，附 36 秒演示视频与 AI 运维层（魔搭 / 硅基流动）。
 
 > 定位：个人自研的仿真案例，用于展示 PLC 程序设计与机器人集成能力。不是企业交付项目，不声称任何雇主或产线经历；所有指标由本仓库代码在普通笔记本上复现。
 
@@ -8,7 +8,7 @@
 
 ```bash
 cd plc-robot-cell
-python -m pytest tests -q                 # 50 项测试
+python -m pytest tests -q                 # 53 项测试
 python analysis/run_scenarios.py          # 跑 5 个验收场景，约 15 s
 python viz/diagrams.py                    # 生成架构图/梯形图/时序图/曲线
 python viz/animate.py                     # 渲染 36 s 演示视频（约 1 min）
@@ -16,7 +16,7 @@ python docs/build_pdf.py                  # 生成 7 页案例说明 PDF
 python docs/build_one_pager.py            # 生成英文一页案例卡
 python safety/assessment.py               # 安全功能评估（PL/响应时间）
 
-# AI 运维层（可选）：有 ms- Key 时调用 Qwen/InternVL，无 Key 自动规则回退
+# AI 运维层（可选）：魔搭 ms- Key 或硅基流动 Key，无 Key 自动规则回退
 export MODELSCOPE_API_KEY=ms-xxxxxxxx
 python -m ai.launch --scenario baseline --aoi 24 --serve   # http://127.0.0.1:8765/
 python -m ai.launch --scenario baseline --no-llm           # 强制规则模式
@@ -50,7 +50,7 @@ python -m ai.launch --scenario baseline --no-llm           # 强制规则模式
 - 故障率提高到 3%，5 次故障全部自动恢复，可用率仍有 97.3%。
 - 180 s 急停 5 s：安全回路切断、故障锁存、复位后重新启动，恢复生产。
 
-## AI 运维层（魔搭）
+## AI 运维层（魔搭 / 硅基流动）
 
 - **数据**：`mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset`（Apache-2.0），本地 1,324 张炉前元件图（OK 662 / NG 662），只做零样本链路验证，不代表工业精度。
 - **模型**：文本诊断 `Qwen/Qwen3.5-27B`；视觉主模型 `OpenGVLab/InternVL3_5-241B-A28B`（实测 401），自动回退 `Qwen/Qwen3.5-122B-A10B`。
@@ -60,6 +60,20 @@ python -m ai.launch --scenario baseline --no-llm           # 强制规则模式
 - **评测**：`python -m ai.eval_diagnosis` 生成 `out/ai/diagnosis_eval.*`，统计真实调用数、回退数、瓶颈一致率、延迟与 token。
 - **AOI**：24 张零样本准确率 70.8%、NG 召回 100%、精确率 63.2%，仅作复核辅助，不纳入验收。
 - **产物**：`out/ai/index.html` 自包含运维看板、`out/ai/diagnosis_*.json` 诊断记录、`out/ai/aoi_eval.json` 视觉评估。
+
+## 可选：切换硅基流动
+
+默认走魔搭 ModelScope；也可以把 AI 层切到硅基流动的 OpenAI 兼容端点。模型用 `Qwen/Qwen3.5-27B`，它原生多模态，文本诊断和 AOI 复核共用同一模型。
+
+```bash
+mkdir -p ~/.siliconflow && chmod 700 ~/.siliconflow
+printf '%s' '你的 SiliconFlow Key' > ~/.siliconflow/api_key
+chmod 600 ~/.siliconflow/api_key
+
+python -m ai.launch --provider siliconflow --scenario baseline --aoi 24 --serve
+```
+
+也可以不用文件，改用环境变量 `SILICONFLOW_API_KEY`。Key 不写入仓库、日志或报告；没有 Key 时启动器仍能跑，但会明确显示 `RULE MODE`，不会伪装成模型调用。端点默认 `https://api.siliconflow.cn/v1`，可用 `SILICONFLOW_BASE_URL` / `SILICONFLOW_TEXT_MODEL` / `SILICONFLOW_VLM_MODEL` 覆盖。
 
 ## 可选：CoppeliaSim 3D 回放
 
@@ -97,7 +111,7 @@ sim/       CoppeliaSim 可选回放：时间线解析、姿态矩阵、场景构
 coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
-tests/     50 项单元/集成测试
+tests/     53 项单元/集成测试
 docs/      I/O 清单、案例说明（7 页 PDF）、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告
 out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png
 ```

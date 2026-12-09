@@ -5,7 +5,7 @@ import argparse
 import json
 
 from .client import MissingAPIKey, ModelScopeClient, ModelScopeError
-from .config import OUT, TEXT_MODEL, api_key
+from .config import OUT, api_key, provider_name, provider_spec
 from .rules import rule_diagnosis
 from .telemetry import load_result, snapshot, to_prompt_json
 
@@ -87,20 +87,22 @@ def build_messages(snap: dict) -> list[dict]:
 
 
 def diagnose(snap: dict, client: ModelScopeClient | None = None,
-             force_rules: bool = False) -> dict:
-    has_key = bool(client.key) if client is not None else bool(api_key())
+             force_rules: bool = False, provider: str | None = None) -> dict:
+    provider = client.provider if client is not None else provider_name(provider)
+    has_key = bool(client.key) if client is not None else bool(api_key(provider))
     if force_rules or not has_key:
         result = rule_diagnosis(snap)
-        result.update({"source": "rule", "mode": "rule", "model": None, "latency_s": None,
-                       "bottleneck": snap.get("bottleneck"), "guardrail": "rule",
-                       "key_present": has_key})
+        result.update({"source": "rule", "mode": "rule", "provider": provider, "model": None,
+                       "latency_s": None, "bottleneck": snap.get("bottleneck"),
+                       "guardrail": "rule", "key_present": has_key})
         return result
 
-    client = client or ModelScopeClient()
+    client = client or ModelScopeClient(provider=provider)
     try:
         parsed, chat = client.chat_json(build_messages(snap))
         result = validate(parsed)
-        result.update({"source": "modelscope", "mode": "modelscope", "model": chat.model,
+        result.update({"source": provider, "mode": provider, "provider": provider,
+                       "model": chat.model, "endpoint": client.endpoint,
                        "latency_s": round(chat.latency_s, 2), "usage": chat.usage,
                        "key_present": True})
         result["guardrail"] = "match" if result["bottleneck"] == snap.get("bottleneck") else "review"
@@ -110,8 +112,9 @@ def diagnose(snap: dict, client: ModelScopeClient | None = None,
         return result
     except (ModelScopeError, MissingAPIKey, ValueError) as exc:
         result = rule_diagnosis(snap)
-        result.update({"source": "rule", "mode": "rule_fallback", "model": TEXT_MODEL,
-                       "latency_s": None, "fallback_reason": str(exc)[:300],
+        result.update({"source": "rule", "mode": "rule_fallback", "provider": provider,
+                       "model": provider_spec(provider)["text_model"], "latency_s": None,
+                       "fallback_reason": str(exc)[:300],
                        "bottleneck": snap.get("bottleneck"), "guardrail": "rule_fallback",
                        "key_present": True})
         return result
@@ -121,9 +124,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--scenario", default="baseline")
     ap.add_argument("--force-rules", action="store_true")
+    ap.add_argument("--provider", choices=("modelscope", "siliconflow"), default=None)
     args = ap.parse_args()
     snap = snapshot(load_result(args.scenario), args.scenario)
-    diag = diagnose(snap, force_rules=args.force_rules)
+    diag = diagnose(snap, force_rules=args.force_rules, provider=args.provider)
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"diagnosis_{args.scenario}.json"
     path.write_text(json.dumps({"snapshot": snap, "diagnosis": diag}, ensure_ascii=False, indent=2),

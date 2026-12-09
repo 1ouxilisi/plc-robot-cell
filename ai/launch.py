@@ -14,7 +14,7 @@ from analysis.run_scenarios import SCENARIOS
 from cell.simulate import SimConfig, Simulation
 
 from .aoi import evaluate
-from .config import AOI_DIR, BASE_URL, OUT, ROOT, TEXT_MODEL, VLM_MODEL, has_key
+from .config import AOI_DIR, OUT, ROOT, base_url, has_key, provider_name, provider_spec
 from .diagnose import diagnose
 from .report import write
 from .telemetry import load_result, snapshot
@@ -46,26 +46,32 @@ def load_saved(scenario: str) -> tuple[dict, dict | None]:
 
 
 def build(scenario: str, use_llm: bool = True, aoi_limit: int = 0,
-          refresh: bool = False, reuse: bool = False) -> dict:
+          refresh: bool = False, reuse: bool = False, provider: str | None = None) -> dict:
+    provider = provider_name(provider)
+    spec = provider_spec(provider)
     result = ensure_result(scenario, refresh)
     snap = snapshot(result, scenario)
     if reuse:
         diag, aoi = load_saved(scenario)
+        if diag.get("mode") in ("modelscope", "siliconflow") and diag["mode"] != provider:
+            raise SystemExit(
+                f"已保存诊断来自 {diag['mode']}，与当前 provider={provider} 不一致；"
+                "去掉 --reuse 重新调用模型")
         print(f"[2/4] 复用已有诊断：mode={diag['mode']} bottleneck={diag.get('bottleneck')}")
         print(f"[3/4] 复用 AOI：{aoi['metrics'] if aoi else '无'}")
     else:
-        print(f"[2/4] AI 诊断（{'模型' if use_llm and has_key() else '规则'}）...")
-        diag = diagnose(snap, force_rules=not use_llm)
+        print(f"[2/4] AI 诊断（{'模型' if use_llm and has_key(provider) else '规则'}；{spec['label']}）...")
+        diag = diagnose(snap, force_rules=not use_llm, provider=provider)
         print(f"      mode={diag['mode']} model={diag.get('model')} latency={diag.get('latency_s')}")
         aoi = None
 
     if not reuse and aoi_limit > 0:
-        if not has_key():
-            print("[3/4] 跳过 AOI：缺少 MODELSCOPE_API_KEY")
+        if not has_key(provider):
+            print(f"[3/4] 跳过 AOI：缺少 {spec['key_env']}")
         else:
-            print(f"[3/4] AOI 视觉复核 {aoi_limit} 张（{VLM_MODEL}）...")
+            print(f"[3/4] AOI 视觉复核 {aoi_limit} 张（{spec['vlm_model']}）...")
             try:
-                aoi = evaluate(aoi_limit)
+                aoi = evaluate(aoi_limit, provider=provider)
                 print(f"      {json.dumps(aoi['metrics'], ensure_ascii=False)}")
             except Exception as exc:
                 print(f"      AOI 失败：{exc}")
@@ -77,9 +83,10 @@ def build(scenario: str, use_llm: bool = True, aoi_limit: int = 0,
         "started_at": datetime.now().isoformat(timespec="seconds"),
         "scenario": scenario,
         "mode": diag["mode"],
+        "provider": provider,
         "model": diag.get("model"),
-        "api_key_present": has_key(),
-        "endpoint": f"{BASE_URL}/chat/completions",
+        "api_key_present": has_key(provider),
+        "endpoint": f"{base_url(provider)}/chat/completions",
         "report": str(path),
         "aoi_evaluated": bool(aoi),
         "aoi_model": aoi.get("model") if aoi else None,
@@ -133,12 +140,13 @@ def main() -> None:
     ap.add_argument("--reuse", action="store_true", help="复用已有诊断与 AOI，不调用模型")
     ap.add_argument("--port", type=int, default=int(os.environ.get("AI_PORT", 8765)))
     ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--provider", choices=("modelscope", "siliconflow"), default=None)
     args = ap.parse_args()
     if args.serve_only:
         serve(args.port, args.host)
         return
     build(args.scenario, use_llm=not args.no_llm, aoi_limit=args.aoi,
-          refresh=args.refresh, reuse=args.reuse)
+          refresh=args.refresh, reuse=args.reuse, provider=args.provider)
     if args.serve:
         serve(args.port, args.host)
 

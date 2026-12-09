@@ -56,7 +56,7 @@ def test_missing_key_is_explicit():
 
 
 def test_diagnose_falls_back_when_model_fails(monkeypatch):
-    monkeypatch.setattr(diag_mod, "api_key", lambda: "ms-test")
+    monkeypatch.setattr(diag_mod, "api_key", lambda *a, **k: "ms-test")
 
     class Broken(ModelScopeClient):
         def chat_json(self, *a, **k):
@@ -67,6 +67,28 @@ def test_diagnose_falls_back_when_model_fails(monkeypatch):
     assert out["mode"] == "rule_fallback"
     assert out["source"] == "rule"
     assert "401" in out["fallback_reason"]
+
+
+def test_siliconflow_client_uses_its_endpoint_and_default_model():
+    seen = {}
+
+    def transport(url, headers, payload):
+        seen.update(url=url, headers=headers, payload=payload)
+        return {"choices": [{"message": {"content": '{"ok":true}'}}],
+                "usage": {"total_tokens": 3}}
+
+    client = ModelScopeClient(key="sk-test", provider="siliconflow", transport=transport)
+    client.chat_json([{"role": "user", "content": "hi"}])
+    assert seen["url"] == "https://api.siliconflow.cn/v1/chat/completions"
+    assert seen["headers"]["Authorization"] == "Bearer sk-test"
+    assert seen["payload"]["model"] == "Qwen/Qwen3.5-27B"
+
+
+def test_siliconflow_key_resolution_from_env(monkeypatch):
+    from ai.config import api_key
+
+    monkeypatch.setenv("SILICONFLOW_API_KEY", "sk-env-test")
+    assert api_key("siliconflow") == "sk-env-test"
 
 
 def test_validate_normalizes_actions():
@@ -114,6 +136,15 @@ def test_balanced_sample_and_metrics():
     m = _metrics([{"label": "OK", "pred": "OK"}, {"label": "NG", "pred": "OK"},
                   {"label": "NG", "pred": "NG"}, {"label": "OK", "pred": "NG"}])
     assert m["accuracy"] == 0.5 and m["confusion"] == {"tp": 1, "tn": 1, "fp": 1, "fn": 1}
+
+
+def test_report_siliconflow_badge():
+    snap = snapshot(load_result("baseline"), "baseline")
+    out = rule_diagnosis(snap)
+    out.update({"source": "siliconflow", "mode": "siliconflow", "provider": "siliconflow",
+                "model": "Qwen/Qwen3.5-27B", "latency_s": 1.2, "guardrail": "match"})
+    html = render("baseline", snap, out, None)
+    assert "SILICONFLOW LIVE" in html
 
 
 def test_report_has_diagnosis_and_aoi_gate():

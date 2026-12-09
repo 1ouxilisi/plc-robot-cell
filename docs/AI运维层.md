@@ -1,6 +1,6 @@
-# AI 运维层：魔搭数据集 × 模型 × API
+# AI 运维层：ModelScope / SiliconFlow × 模型 × API
 
-> 口径：个人自研仿真案例的附加层，不接入真实产线，不声称雇主项目。数据与模型均来自魔搭社区公开资源。
+> 口径：个人自研仿真案例的附加层，不接入真实产线，不声称雇主项目。AOI 数据集来自魔搭社区公开资源；推理端点可在 ModelScope 与 SiliconFlow 之间切换。
 
 ## 1. 解决什么问题
 
@@ -52,6 +52,30 @@ python -m ai.launch --scenario fault_storm --aoi 24 --serve
 ```bash
 python -m ai.launch --scenario starved --no-llm --serve
 ```
+
+## 3.1 硅基流动（可选）
+
+硅基流动提供 OpenAI 兼容端点，默认 `https://api.siliconflow.cn/v1`。本项目用 `Qwen/Qwen3.5-27B` 同时做文本诊断与 AOI 视觉复核；该模型原生支持图像输入。
+
+Key 解析顺序：
+
+1. 环境变量 `SILICONFLOW_API_KEY`
+2. `~/.siliconflow/api_key`
+3. 项目根 `.siliconflow_key`（已 gitignore）
+
+不要把 Key 贴在聊天、命令行参数或报告里。推荐：
+
+```bash
+mkdir -p ~/.siliconflow && chmod 700 ~/.siliconflow
+printf '%s' '你的 SiliconFlow Key' > ~/.siliconflow/api_key
+chmod 600 ~/.siliconflow/api_key
+
+python -m ai.launch --provider siliconflow --scenario baseline --aoi 24 --serve
+```
+
+也可以设置 `AI_PROVIDER=siliconflow` 作为默认；`--provider modelscope` 可随时切回魔搭。看板在真实返回时显示 `SILICONFLOW LIVE`，调用失败则显示 `MODEL FALLBACK` 并记录原因。没有 Key 时是 `RULE MODE`，不会把规则输出标成模型输出。
+
+当前状态：协议、Key 解析、诊断、AOI、看板和评测代码已接入，用假 transport 覆盖端点与模型字段；**尚未用真实 SiliconFlow Key 跑过一次完整 5 场景**，所以不把 SiliconFlow 的延迟/token/准确率写进案例指标。
 
 ## 4. 诊断输出与规则
 
@@ -105,10 +129,10 @@ curl -s http://127.0.0.1:8765/healthz
 测试：
 
 ```bash
-python -m pytest tests -q       # 50 passed
+python -m pytest tests -q       # 53 passed
 ```
 
-AI 层 11 项测试不触网：用假 transport 验证 Bearer 头、JSON 提取、401 回退、网络中断包装、动作归一化、瓶颈校验与一致性守卫、AOI 指标与报告渲染。
+AI 层 14 项测试不触网：用假 transport 验证 Bearer 头、ModelScope/SiliconFlow 端点与模型字段、JSON 提取、401 回退、网络中断包装、动作归一化、瓶颈校验与一致性守卫、AOI 指标与报告渲染。
 
 ## 6.1 实测记录
 
