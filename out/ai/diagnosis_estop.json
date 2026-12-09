@@ -79,6 +79,8 @@
     "model": "Qwen/Qwen3.5-27B",
     "latency_s": null,
     "fallback_reason": "网络中断: RemoteDisconnected",
+    "bottleneck": "safety_stop",
+    "guardrail": "rule_fallback",
     "key_present": true
   }
 }

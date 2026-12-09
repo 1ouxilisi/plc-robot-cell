@@ -55,7 +55,7 @@ python -m ai.launch --scenario starved --no-llm --serve
 
 ## 4. 诊断输出与规则
 
-模型输出严格 JSON：`summary`、`root_cause`、`evidence[]`、`actions[{priority,action,owner}]`、`severity`、`confidence`。`ai/diagnose.py::validate` 会校验字段、归一化动作、限制置信度到 0–1。
+模型输出严格 JSON：`summary`、`root_cause`、`evidence[]`、`bottleneck`、`actions[{priority,action,owner}]`、`severity`、`confidence`。`bottleneck` 取 `upstream / robot_cycle / robot_reliability / quality / safety_stop / balanced`，由 `ai/diagnose.py::validate` 校验；中文别名会归一化，非法值触发规则回退。
 
 规则回退覆盖五类场景：
 
@@ -78,6 +78,16 @@ python -m ai.launch --scenario starved --no-llm --serve
 
 评估结果写 `out/ai/aoi_eval.json`，不覆盖任何生产结论。
 
+## 5.1 诊断评测与一致性守卫
+
+只看模型“说得像不像”不够，还要能验证方向对不对。`ai/diagnose.py` 让模型显式输出 `bottleneck`，再与遥测快照里的规则瓶颈比较：
+
+- **一致**：看板显示绿色“模型瓶颈 · 与规则引擎一致”。
+- **不一致**：显示红色“模型/规则不一致，建议人工复核”，并在 JSON 写入 `guardrail=review` 与 `guardrail_note`；不直接采信模型结论。
+- **规则回退**：显示灰色“规则模式”，不把回退包装成模型判断。
+
+`python -m ai.eval_diagnosis --write` 统计 5 个场景的真实调用、回退、瓶颈一致率、延迟与 token，输出 `out/ai/diagnosis_eval.json` 和 `.md`。当前结果：4/5 真实调用，4/4 瓶颈一致，1 次网络中断回退，平均 48.7 s、21,443 tokens。
+
 ## 6. 启动与验证
 
 ```bash
@@ -95,14 +105,14 @@ curl -s http://127.0.0.1:8765/healthz
 测试：
 
 ```bash
-python -m pytest tests -q       # 39 passed
+python -m pytest tests -q       # 41 passed
 ```
 
-AI 层 9 项测试不触网：用假 transport 验证 Bearer 头、JSON 提取、401 回退、网络中断包装、动作归一化、AOI 指标与报告渲染。
+AI 层 11 项测试不触网：用假 transport 验证 Bearer 头、JSON 提取、401 回退、网络中断包装、动作归一化、瓶颈校验与一致性守卫、AOI 指标与报告渲染。
 
 ## 6.1 实测记录
 
-- 文本诊断：baseline / starved / chatter / fault_storm 四个场景由 `Qwen/Qwen3.5-27B` 成功返回，延迟 44–54 s；estop 场景遇到 `RemoteDisconnected`，自动回退规则引擎，报告标注 `MODEL FALLBACK`。
+- 文本诊断：baseline / starved / chatter / fault_storm 四个场景由 `Qwen/Qwen3.5-27B` 成功返回，延迟 42–55 s；estop 场景遇到 `RemoteDisconnected`，自动回退规则引擎，报告标注 `MODEL FALLBACK`。
 - 视觉：主模型 401 后回退 `Qwen/Qwen3.5-122B-A10B`，24 张零样本 70.8% 准确率、100% NG 召回。
 - Key 存放在 `~/.modelscope/api_key`（权限 600），不进入仓库、日志或报告。
 

@@ -35,16 +35,31 @@ def ensure_result(scenario: str, refresh: bool = False) -> dict:
     return load_result(scenario)
 
 
+def load_saved(scenario: str) -> tuple[dict, dict | None]:
+    dpath = OUT / f"diagnosis_{scenario}.json"
+    if not dpath.exists():
+        raise SystemExit(f"没有已保存的诊断：{dpath}，先跑一次不带 --reuse 的启动")
+    diag = json.loads(dpath.read_text(encoding="utf-8"))["diagnosis"]
+    apath = OUT / "aoi_eval.json"
+    aoi = json.loads(apath.read_text(encoding="utf-8")) if apath.exists() else None
+    return diag, aoi
+
+
 def build(scenario: str, use_llm: bool = True, aoi_limit: int = 0,
-          refresh: bool = False) -> dict:
+          refresh: bool = False, reuse: bool = False) -> dict:
     result = ensure_result(scenario, refresh)
     snap = snapshot(result, scenario)
-    print(f"[2/4] AI 诊断（{'模型' if use_llm and has_key() else '规则'}）...")
-    diag = diagnose(snap, force_rules=not use_llm)
-    print(f"      mode={diag['mode']} model={diag.get('model')} latency={diag.get('latency_s')}")
+    if reuse:
+        diag, aoi = load_saved(scenario)
+        print(f"[2/4] 复用已有诊断：mode={diag['mode']} bottleneck={diag.get('bottleneck')}")
+        print(f"[3/4] 复用 AOI：{aoi['metrics'] if aoi else '无'}")
+    else:
+        print(f"[2/4] AI 诊断（{'模型' if use_llm and has_key() else '规则'}）...")
+        diag = diagnose(snap, force_rules=not use_llm)
+        print(f"      mode={diag['mode']} model={diag.get('model')} latency={diag.get('latency_s')}")
+        aoi = None
 
-    aoi = None
-    if aoi_limit > 0:
+    if not reuse and aoi_limit > 0:
         if not has_key():
             print("[3/4] 跳过 AOI：缺少 MODELSCOPE_API_KEY")
         else:
@@ -54,7 +69,7 @@ def build(scenario: str, use_llm: bool = True, aoi_limit: int = 0,
                 print(f"      {json.dumps(aoi['metrics'], ensure_ascii=False)}")
             except Exception as exc:
                 print(f"      AOI 失败：{exc}")
-    else:
+    elif not reuse:
         print("[3/4] 跳过 AOI（--aoi 开启）")
 
     path = write(scenario, snap, diag, aoi)
@@ -115,13 +130,15 @@ def main() -> None:
     ap.add_argument("--refresh", action="store_true", help="重跑仿真")
     ap.add_argument("--serve", action="store_true")
     ap.add_argument("--serve-only", action="store_true", help="只启动看板，不重新诊断")
+    ap.add_argument("--reuse", action="store_true", help="复用已有诊断与 AOI，不调用模型")
     ap.add_argument("--port", type=int, default=int(os.environ.get("AI_PORT", 8765)))
     ap.add_argument("--host", default="127.0.0.1")
     args = ap.parse_args()
     if args.serve_only:
         serve(args.port, args.host)
         return
-    build(args.scenario, use_llm=not args.no_llm, aoi_limit=args.aoi, refresh=args.refresh)
+    build(args.scenario, use_llm=not args.no_llm, aoi_limit=args.aoi,
+          refresh=args.refresh, reuse=args.reuse)
     if args.serve:
         serve(args.port, args.host)
 

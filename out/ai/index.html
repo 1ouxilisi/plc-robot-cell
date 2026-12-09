@@ -23,6 +23,12 @@ h2{font-size:15px;margin:0 0 14px;color:#a9c7e2;letter-spacing:1.2px;text-transf
 .ev{color:var(--dim);font-size:13px;margin:4px 0 0 0}.ev li{margin:4px 0}
 .act{margin:8px 0;padding:8px 10px;background:#0e1924;border-radius:7px;font-size:13px}.act b{color:var(--accent);margin-right:6px}
 .tag{font-size:11px;background:#1c2e40;color:#9fc3e2;padding:2px 7px;border-radius:5px;margin-left:8px}
+.guard{display:inline-block;margin:2px 0 12px;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:700}
+.guard.ok{background:rgba(61,220,151,.1);color:var(--ok);border:1px solid rgba(61,220,151,.3)}
+.guard.review{background:rgba(255,93,93,.1);color:var(--bad);border:1px solid rgba(255,93,93,.35)}
+.guard.rule{background:rgba(131,153,173,.1);color:var(--dim);border:1px solid rgba(131,153,173,.25)}
+.eval{font-size:12px;color:var(--dim);border-top:1px dashed var(--line);margin-top:12px;padding-top:9px}
+.eval b{color:var(--txt)}
 .alarm{padding:8px 10px;border-left:3px solid var(--warn);background:#17222e;margin:6px 0;font-size:13px;border-radius:0 6px 6px 0}
 .alarm.high{border-color:var(--bad)}.alarm.info{border-color:var(--accent)}
 .meta{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--dim);background:#0c141d;border:1px dashed var(--line);padding:12px;border-radius:8px;word-break:break-all;white-space:pre-wrap}
@@ -39,7 +45,7 @@ footer{color:#5f7488;font-size:11px;margin-top:26px;line-height:1.8}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.aoi{grid-template-columns:repeat(4,1fr)}}
 </style></head><body><div class="wrap">
 <header><div><h1>PLC × SCARA · AI 运维简报</h1>
-<div class="sub">场景 <b>baseline</b> · 600 s 仿真班次 · 生成于 2026-12-09 19:46:06</div></div>
+<div class="sub">场景 <b>baseline</b> · 600 s 仿真班次 · 生成于 2026-12-09 20:16:26</div></div>
 <div style="text-align:right"><span class="badge live">MODELSCOPE LIVE · Qwen/Qwen3.5-27B</span><div class="sub" style="margin-top:8px">数据：仿真遥测 + 魔搭公开 AOI 数据集</div></div></header>
 
 <div class="grid">
@@ -52,16 +58,19 @@ footer{color:#5f7488;font-size:11px;margin-top:26px;line-height:1.8}
 </div>
 
 <div class="two">
-<section><h2>诊断与行动</h2><div class="summary">产线运行稳定，OEE、可用率及质量指标均满足阈值要求。当前产能主约束为机器人节拍，无异常工艺波动或设备故障影响。</div>
-<div class="root"><b>根因判断：</b>机器人节拍为系统瓶颈（bottleneck: robot_cycle），符合设计预期，非故障导致。</div>
-<ul class="ev"><li>oee_pct: 94.6</li><li>availability_pct: 98.9</li><li>quality_pct: 97.9</li><li>bottleneck: robot_cycle</li><li>cycle_p50_s: 3.55</li><li>takt_s: 3.81</li></ul>
-<div><div class="act"><b>P1</b>持续监控机器人周期时间稳定性（对比 P50 与 P95）<span class="tag">值班工程师</span></div><div class="act"><b>P2</b>确认关节力矩余量（当前 71.2%）在安全范围内<span class="tag">维护组</span></div><div class="act"><b>P3</b>记录计划换箱耗时对整体吞吐的影响<span class="tag">操作员</span></div></div>
+<section><h2>诊断与行动</h2><div class="summary">产线运行稳定，OEE 为 94.6%，可用率 98.9%，质量 97.9%，均满足高绩效阈值。无安全急停事件，少量故障已快速恢复。</div>
+<div class="guard ok">模型瓶颈：机器人节拍 · 与规则引擎一致</div>
+<div class="root"><b>根因判断：</b>系统处于稳定运行状态，产能提升受限于机器人当前物理节拍能力与生产节拍的匹配关系，非异常故障导致。</div>
+<ul class="ev"><li>kpi.oee_pct: 94.6</li><li>kpi.availability_pct: 98.9</li><li>kpi.quality_pct: 97.9</li><li>kpi.cycle_p50_s: 3.55</li><li>kpi.faults: 2</li><li>kpi.unplanned_stop_s: 6.0</li></ul>
+<div><div class="act"><b>P1</b>收集 3 件返修与 2 件报废的具体缺陷代码并分析根因 (需现场数据)<span class="tag">工艺工程师</span></div><div class="act"><b>P2</b>持续监控关节力矩比 (当前 71.2%)，确保未接近 31.2 N·m 限值<span class="tag">自动化工程师</span></div><div class="act"><b>P3</b>评估 3 次换箱累计 36s 的计划停机时间，优化换箱流程<span class="tag">生产主管</span></div></div>
+<div class="eval">模型评测：<b>4/5</b> 真实调用 · <b>4/4</b> 瓶颈一致 · 1 次回退 · 平均 48.7 s · 21,443 tokens</div>
 <div class="meta">source=modelscope · confidence=0.95
 endpoint=https://api-inference.modelscope.cn/v1/chat/completions
 model=Qwen/Qwen3.5-27B
 mode=modelscope
-latency=45.22 s
-usage={&quot;prompt_tokens&quot;: 949, &quot;completion_tokens&quot;: 3252, &quot;total_tokens&quot;: 4201, &quot;completion_tokens_details&quot;: {&quot;reasoning_tokens&quot;: 2906, &quot;text_tokens&quot;: 346}, &quot;prompt_tokens_details&quot;: {&quot;text_tokens&quot;: 949}}</div></section>
+bottleneck=robot_cycle
+latency=55.09 s
+usage={&quot;prompt_tokens&quot;: 1066, &quot;completion_tokens&quot;: 4656, &quot;total_tokens&quot;: 5722, &quot;completion_tokens_details&quot;: {&quot;reasoning_tokens&quot;: 4258, &quot;text_tokens&quot;: 398}, &quot;prompt_tokens_details&quot;: {&quot;text_tokens&quot;: 1066}}</div></section>
 <section><h2>告警与瓶颈</h2><div class="alarm info"><b>BIN_CHANGE</b> · 3 次计划换箱</div>
 <div style="margin-top:18px"><div class="sub">可用率 98.9%</div><div class="bar"><i style="width:98.9%"></i></div>
 <div class="sub" style="margin-top:8px">性能 97.6%</div><div class="bar"><i style="width:97.6%"></i></div>

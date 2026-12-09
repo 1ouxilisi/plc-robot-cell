@@ -58,30 +58,30 @@
     ]
   },
   "diagnosis": {
-    "summary": "产线 OEE 为 93.2%，质量与性能指标稳定，可用率 97.3% 受 5 次非计划停机影响。",
-    "root_cause": "机器人系统发生多次故障导致短暂停机，直接拉低可用率。",
+    "summary": "产线 OEE 为 93.2%，整体表现良好，但可用率 97.3% 低于 98% 稳定阈值，主要受 5 次非计划停机影响。",
+    "root_cause": "机器人间歇性故障导致非计划停机，拉低可用率。",
     "evidence": [
       "kpi.faults: 5",
       "kpi.unplanned_stop_s: 15.1",
       "kpi.availability_pct: 97.3",
-      "alarms[0].code: FAULT_FREQ",
-      "bottleneck_label: 机器人可靠性"
+      "alarms[0].code: FAULT_FREQ"
     ],
+    "bottleneck": "robot_reliability",
     "actions": [
       {
         "priority": 1,
-        "action": "调取机器人控制器详细错误日志以定位具体故障代码（需现场数据）",
-        "owner": "维护工程师"
+        "action": "调取 5 次故障的详细报警代码与复位日志（需现场数据）",
+        "owner": "Automation_Engineer"
       },
       {
         "priority": 2,
-        "action": "检查 SCARA 机器人关节连接及末端执行器紧固状态",
-        "owner": "维护工程师"
+        "action": "复核软 PLC 8s 超时保护参数与机器人实际恢复时间匹配性",
+        "owner": "Control_Engineer"
       },
       {
         "priority": 3,
-        "action": "持续监控后续 2 小时 OEE 及故障计数变化",
-        "owner": "值班工程师"
+        "action": "持续监控关节力矩比，当前 71.2% 处于安全范围",
+        "owner": "Maintenance_Team"
       }
     ],
     "severity": "medium",
@@ -89,19 +89,20 @@
     "source": "modelscope",
     "mode": "modelscope",
     "model": "Qwen/Qwen3.5-27B",
-    "latency_s": 44.21,
+    "latency_s": 53.37,
     "usage": {
-      "prompt_tokens": 998,
-      "completion_tokens": 3821,
-      "total_tokens": 4819,
+      "prompt_tokens": 1115,
+      "completion_tokens": 4492,
+      "total_tokens": 5607,
       "completion_tokens_details": {
-        "reasoning_tokens": 3506,
-        "text_tokens": 315
+        "reasoning_tokens": 4154,
+        "text_tokens": 338
       },
       "prompt_tokens_details": {
-        "text_tokens": 998
+        "text_tokens": 1115
       }
     },
-    "key_present": true
+    "key_present": true,
+    "guardrail": "match"
   }
 }

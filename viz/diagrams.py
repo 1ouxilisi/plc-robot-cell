@@ -493,7 +493,7 @@ def ai_arch():
     ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
     ax.set_title("AI 运维层：仿真遥测 + 魔搭模型 + 公开 AOI 数据集", fontsize=15, color=INK, pad=14)
     _box(ax, 0.02, 0.30, 0.22, 0.44, "仿真与软 PLC", "5 个场景 result.json\nOEE / 故障 / 力矩 / 安全", color=ACCENT)
-    _box(ax, 0.32, 0.50, 0.22, 0.30, "遥测与规则引擎", "阈值告警 · OEE 分解\n无 Key 时兜底", color=GREEN, fc="#f1faf4")
+    _box(ax, 0.32, 0.50, 0.22, 0.30, "遥测与规则引擎", "阈值告警 · OEE 分解\n无 Key 时兜底 · 瓶颈一致性校验", color=GREEN, fc="#f1faf4")
     _box(ax, 0.32, 0.12, 0.22, 0.28, "报告生成器", "诊断 + AOI 结果\n自包含 HTML / PDF", color=AMBER, fc="#fff8ec")
     _box(ax, 0.62, 0.62, 0.34, 0.26, "ModelScope API-Inference", "POST /v1/chat/completions\nQwen3.5-27B · 文本诊断", color="#7b61ff", fc="#f6f3ff")
     _box(ax, 0.62, 0.31, 0.34, 0.25, "InternVL3.5 → Qwen3.5-122B", "主模型 401 → 自动回退\n炉前 AOI 零样本：OK / NG + 置信度", color="#7b61ff", fc="#f6f3ff")

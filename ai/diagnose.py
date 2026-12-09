@@ -3,18 +3,36 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 
 from .client import MissingAPIKey, ModelScopeClient, ModelScopeError
 from .config import OUT, TEXT_MODEL, api_key
 from .rules import rule_diagnosis
 from .telemetry import load_result, snapshot, to_prompt_json
 
+BOTTLENECKS = {"upstream", "robot_cycle", "robot_reliability", "quality", "safety_stop", "balanced"}
+BOTTLENECK_ALIASES = {
+    "上游": "upstream", "来料": "upstream", "供料": "upstream",
+    "机器人节拍": "robot_cycle", "节拍": "robot_cycle", "机器人": "robot_cycle",
+    "机器人可靠性": "robot_reliability", "可靠性": "robot_reliability", "故障": "robot_reliability",
+    "质量": "quality", "工艺": "quality", "不良": "quality",
+    "安全停机": "safety_stop", "急停": "safety_stop", "安全": "safety_stop",
+    "均衡": "balanced", "无": "balanced",
+}
+
 SYSTEM = """你是工业自动化产线的值班工程师。只根据给定的一次运行遥测判断，不虚构历史、配置基准、报警日志或现场数据。
 输出严格 JSON，字段：
 summary(string), root_cause(string), evidence(string[] 每条必须带字段名和值),
+bottleneck("upstream"|"robot_cycle"|"robot_reliability"|"quality"|"safety_stop"|"balanced"),
 actions(object[] 每项 {priority:int, action:string, owner:string}),
 severity("low"|"medium"|"high"), confidence(0-1)。
+
+bottleneck 定义：
+- upstream：上游来料/供料不足，性能低但可用率高；
+- robot_cycle：机器人在稳定运行下的节拍约束；
+- robot_reliability：故障/停机拉低可用率；
+- quality：返修/报废拉低质量；
+- safety_stop：急停/安全回路动作导致的停机；
+- balanced：没有单一主约束。
 
 硬约束：
 1. 输入只有单场景快照，没有历史趋势、没有“配置基准”、没有原始报警。禁止说“高于/低于基准”“近期趋势”“工艺波动”等无依据判断。
@@ -33,9 +51,13 @@ CONTEXT = """单元背景：
 def validate(d: dict) -> dict:
     if not isinstance(d, dict):
         raise ValueError("诊断结果不是对象")
-    for key in ("summary", "root_cause", "evidence", "actions", "severity", "confidence"):
+    for key in ("summary", "root_cause", "evidence", "bottleneck", "actions", "severity", "confidence"):
         if key not in d:
             raise ValueError(f"缺少字段 {key}")
+    raw_b = str(d["bottleneck"]).strip().lower()
+    d["bottleneck"] = BOTTLENECK_ALIASES.get(raw_b, raw_b)
+    if d["bottleneck"] not in BOTTLENECKS:
+        raise ValueError(f"bottleneck 非法: {raw_b}")
     if d["severity"] not in ("low", "medium", "high"):
         raise ValueError("severity 非法")
     if not isinstance(d["evidence"], list) or not d["evidence"]:
@@ -70,6 +92,7 @@ def diagnose(snap: dict, client: ModelScopeClient | None = None,
     if force_rules or not has_key:
         result = rule_diagnosis(snap)
         result.update({"source": "rule", "mode": "rule", "model": None, "latency_s": None,
+                       "bottleneck": snap.get("bottleneck"), "guardrail": "rule",
                        "key_present": has_key})
         return result
 
@@ -80,11 +103,16 @@ def diagnose(snap: dict, client: ModelScopeClient | None = None,
         result.update({"source": "modelscope", "mode": "modelscope", "model": chat.model,
                        "latency_s": round(chat.latency_s, 2), "usage": chat.usage,
                        "key_present": True})
+        result["guardrail"] = "match" if result["bottleneck"] == snap.get("bottleneck") else "review"
+        if result["guardrail"] == "review":
+            result["guardrail_note"] = (f"模型判断 {result['bottleneck']}，"
+                                        f"规则判断 {snap.get('bottleneck')}，建议人工复核")
         return result
     except (ModelScopeError, MissingAPIKey, ValueError) as exc:
         result = rule_diagnosis(snap)
         result.update({"source": "rule", "mode": "rule_fallback", "model": TEXT_MODEL,
                        "latency_s": None, "fallback_reason": str(exc)[:300],
+                       "bottleneck": snap.get("bottleneck"), "guardrail": "rule_fallback",
                        "key_present": True})
         return result
 

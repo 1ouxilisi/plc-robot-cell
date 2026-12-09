@@ -109,7 +109,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 39
+    tests = 41
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -315,6 +315,13 @@ def build() -> Path:
             f"本次构建已实际调用魔搭：{n_live}/5 场景由 {status.get('model')} 诊断成功，"
             f"{n_fb} 次网络中断自动回退；文本延迟 {lat_txt}。"
             "视觉主模型 401 后回退 Qwen3.5-122B-A10B，调用记录见 out/ai/diagnosis_*.json。", small))
+        eval_path = ROOT / "out/ai/diagnosis_eval.json"
+        if eval_path.exists():
+            ev = json.loads(eval_path.read_text(encoding="utf-8"))
+            story.append(Paragraph(
+                f"瓶颈一致性：{ev['agreement']}/{ev['live_calls']} 个真实模型调用与规则引擎判断一致，"
+                f"平均延迟 {ev['avg_latency_s']} s、累计 {ev['total_tokens']:,} tokens；"
+                "不一致会在看板标红并要求人工复核。", small))
     else:
         story.append(Paragraph(
             "本次构建未检测到 ms- API-Inference Key：端到端以规则模式启动，页面与 JSON 均标注 RULE FALLBACK。"
@@ -339,7 +346,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 9）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 11）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 安全评估：python safety/assessment.py，输出 out/safety/assessment.json 与 docs/安全评估.md。", bullet))
     story.append(Paragraph("• 代码：plc/program.il（17 个网络）、plc/runtime.py、robot/scara.py + trajectory.py + dynamics.py、cell/simulate.py、ai/。", bullet))
@@ -410,6 +417,11 @@ def report_md() -> Path:
         "- 数据集：mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset（Apache-2.0），本地 1,324 张炉前元件图。",
         "- 模型：Qwen/Qwen3.5-27B（文本诊断）；OpenGVLab/InternVL3_5-241B-A28B（主，401）→ Qwen/Qwen3.5-122B-A10B（视觉回退）。",
     ]
+    eval_path = ROOT / "out/ai/diagnosis_eval.json"
+    if eval_path.exists():
+        ev = json.loads(eval_path.read_text(encoding="utf-8"))
+        lines.append(f"- 诊断评测：{ev['agreement']}/{ev['live_calls']} 个真实模型调用的瓶颈判断与规则一致；"
+                     f"{ev['fallbacks']} 个场景回退；平均 {ev['avg_latency_s']} s。")
     if aoi_path.exists():
         aoi = json.loads(aoi_path.read_text(encoding="utf-8"))
         m = aoi["metrics"]
@@ -420,7 +432,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：39 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 9）。",
+        "`python -m pytest tests -q`：41 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 11）。",
         "",
         "## 口径说明",
         "",

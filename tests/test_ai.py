@@ -70,10 +70,31 @@ def test_diagnose_falls_back_when_model_fails(monkeypatch):
 
 
 def test_validate_normalizes_actions():
-    d = validate({"summary": "s", "root_cause": "r", "evidence": ["e"],
+    d = validate({"summary": "s", "root_cause": "r", "evidence": ["e"], "bottleneck": "robot_cycle",
                   "actions": ["先检查光电"], "severity": "low", "confidence": 1.7})
     assert d["actions"][0]["priority"] == 1
     assert d["confidence"] == 1.0
+
+
+def test_validate_rejects_unknown_bottleneck():
+    with pytest.raises(ValueError):
+        validate({"summary": "s", "root_cause": "r", "evidence": ["e"], "bottleneck": "vibes",
+                  "actions": ["a"], "severity": "low", "confidence": 0.5})
+
+
+def test_guardrail_flags_model_rule_mismatch():
+    payload = {"summary": "s", "root_cause": "r", "evidence": ["e"], "bottleneck": "upstream",
+               "actions": ["a"], "severity": "low", "confidence": 0.9}
+
+    def transport(url, headers, body):
+        return {"choices": [{"message": {"content": json.dumps(payload)}}],
+                "usage": {"total_tokens": 1}}
+
+    snap = snapshot(load_result("baseline"), "baseline")
+    out = diagnose(snap, client=ModelScopeClient(key="ms-test", transport=transport))
+    assert out["mode"] == "modelscope"
+    assert out["guardrail"] == "review"
+    assert "建议人工复核" in out["guardrail_note"]
 
 
 def test_rule_diagnosis_starved_and_baseline():

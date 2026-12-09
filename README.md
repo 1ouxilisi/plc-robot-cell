@@ -1,6 +1,6 @@
 # PLC × SCARA 柔性分拣单元（仿真案例）
 
-一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收**。核心逻辑只用 Python 标准库，10 ms 扫描周期，39 项自动化测试，5 个验收场景，附 36 秒演示视频与魔搭 AI 运维层。
+一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收**。核心逻辑只用 Python 标准库，10 ms 扫描周期，41 项自动化测试，5 个验收场景，附 36 秒演示视频与魔搭 AI 运维层。
 
 > 定位：个人自研的仿真案例，用于展示 PLC 程序设计与机器人集成能力。不是企业交付项目，不声称任何雇主或产线经历；所有指标由本仓库代码在普通笔记本上复现。
 
@@ -8,7 +8,7 @@
 
 ```bash
 cd plc-robot-cell
-python -m pytest tests -q                 # 39 项测试
+python -m pytest tests -q                 # 41 项测试
 python analysis/run_scenarios.py          # 跑 5 个验收场景，约 15 s
 python viz/diagrams.py                    # 生成架构图/梯形图/时序图/曲线
 python viz/animate.py                     # 渲染 36 s 演示视频（约 1 min）
@@ -56,7 +56,9 @@ python -m ai.launch --scenario baseline --no-llm           # 强制规则模式
 - **模型**：文本诊断 `Qwen/Qwen3.5-27B`；视觉主模型 `OpenGVLab/InternVL3_5-241B-A28B`（实测 401），自动回退 `Qwen/Qwen3.5-122B-A10B`。
 - **鉴权**：只接受 `ms-` 开头的 API-Inference Key；`~/.modelscope/credentials` 里的 git_token/session 是 SDK 登录态，不能当推理 Key。
 - **回退**：无 Key、401、超时或 JSON 不合法时，自动切规则引擎，报告标注 `RULE FALLBACK`，不伪造模型输出。
-- **实测**：4/5 场景由 Qwen 真实诊断，急停场景网络中断自动回退；AOI 24 张零样本准确率 70.8%、NG 召回 100%、精确率 63.2%，仅作复核辅助，不纳入验收。
+- **实测**：4/5 场景由 Qwen 真实诊断，急停场景网络中断自动回退；模型瓶颈判断与规则引擎 4/4 一致，不一致会在看板标红要求复核。
+- **评测**：`python -m ai.eval_diagnosis` 生成 `out/ai/diagnosis_eval.*`，统计真实调用数、回退数、瓶颈一致率、延迟与 token。
+- **AOI**：24 张零样本准确率 70.8%、NG 召回 100%、精确率 63.2%，仅作复核辅助，不纳入验收。
 - **产物**：`out/ai/index.html` 自包含运维看板、`out/ai/diagnosis_*.json` 诊断记录、`out/ai/aoi_eval.json` 视觉评估。
 
 ## 目录
@@ -70,7 +72,7 @@ hmi/       只读 HMI：Modbus 轮询、终端状态行、实时演示服务
 ai/        魔搭客户端、遥测/规则诊断、AOI 评估、HTML 看板、一键启动
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
-tests/     39 项单元/集成测试
+tests/     41 项单元/集成测试
 docs/      I/O 清单、案例说明（7 页 PDF）、英文一页案例卡、安全评估、验收报告
 out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png
 ```

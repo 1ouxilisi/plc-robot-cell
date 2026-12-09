@@ -63,31 +63,32 @@
     ]
   },
   "diagnosis": {
-    "summary": "产线处于无故障连续运行状态，但 OEE 为 74.3% 未达目标，主要瓶颈在于上游供料速率低于本单元处理节拍，导致性能指标显著下降。",
-    "root_cause": "上游来料间隔（4.8-5.8s）大于机器人作业节拍（3.55s），造成周期性等待空闲，直接拉低性能利用率至 75.0%。",
+    "summary": "产线 OEE 为 74.3%，主要受性能损失影响。可用率 100% 且无故障，机器人节拍快于上游供料间隔，导致等待时间增加。",
+    "root_cause": "上游供料间隔（4.8-5.8s）大于机器人平均节拍（3.55s），造成产线饥饿（Starved），限制整体产出。",
     "evidence": [
-      "kpi.performance_pct: 75.0",
+      "kpi.performance_pct: 75.0%",
+      "kpi.availability_pct: 100.0%",
       "config.supply_interval: [4.8, 5.8]",
       "kpi.cycle_p50_s: 3.55",
-      "bottleneck_label: 上游来料",
-      "kpi.availability_pct: 100.0",
-      "alarms[0].text: OEE 74.3% 低于 85%"
+      "kpi.unplanned_stop_s: 0",
+      "kpi.faults: 0"
     ],
+    "bottleneck": "upstream",
     "actions": [
       {
         "priority": 1,
-        "action": "协调上游单元调整输送速度，将供料间隔缩短至 3.5s 以内 (需现场数据)",
-        "owner": "生产主管"
+        "action": "在仿真配置中缩短 supply_interval 至 3.5s 以下以匹配机器人节拍",
+        "owner": "工艺工程师"
       },
       {
         "priority": 2,
-        "action": "检查两单元间缓冲库存水位，评估解耦能力以减少等待 (需现场数据)",
-        "owner": "值班工程师"
+        "action": "验证光电 PE1 去抖参数与当前供料频率的兼容性，防止漏检",
+        "owner": "自动化工程师"
       },
       {
         "priority": 3,
-        "action": "记录 3 次换箱实际操作耗时，优化计划停机流程 (需现场数据)",
-        "owner": "维护团队"
+        "action": "监控换箱期间质量数据，确保计划停机不影响良率",
+        "owner": "质量工程师"
       }
     ],
     "severity": "medium",
@@ -95,19 +96,20 @@
     "source": "modelscope",
     "mode": "modelscope",
     "model": "Qwen/Qwen3.5-27B",
-    "latency_s": 53.96,
+    "latency_s": 44.16,
     "usage": {
-      "prompt_tokens": 1034,
-      "completion_tokens": 4992,
-      "total_tokens": 6026,
+      "prompt_tokens": 1151,
+      "completion_tokens": 4133,
+      "total_tokens": 5284,
       "completion_tokens_details": {
-        "reasoning_tokens": 4593,
-        "text_tokens": 399
+        "reasoning_tokens": 3748,
+        "text_tokens": 385
       },
       "prompt_tokens_details": {
-        "text_tokens": 1034
+        "text_tokens": 1151
       }
     },
-    "key_present": true
+    "key_present": true,
+    "guardrail": "match"
   }
 }

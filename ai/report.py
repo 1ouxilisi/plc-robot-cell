@@ -32,6 +32,12 @@ h2{font-size:15px;margin:0 0 14px;color:#a9c7e2;letter-spacing:1.2px;text-transf
 .ev{color:var(--dim);font-size:13px;margin:4px 0 0 0}.ev li{margin:4px 0}
 .act{margin:8px 0;padding:8px 10px;background:#0e1924;border-radius:7px;font-size:13px}.act b{color:var(--accent);margin-right:6px}
 .tag{font-size:11px;background:#1c2e40;color:#9fc3e2;padding:2px 7px;border-radius:5px;margin-left:8px}
+.guard{display:inline-block;margin:2px 0 12px;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:700}
+.guard.ok{background:rgba(61,220,151,.1);color:var(--ok);border:1px solid rgba(61,220,151,.3)}
+.guard.review{background:rgba(255,93,93,.1);color:var(--bad);border:1px solid rgba(255,93,93,.35)}
+.guard.rule{background:rgba(131,153,173,.1);color:var(--dim);border:1px solid rgba(131,153,173,.25)}
+.eval{font-size:12px;color:var(--dim);border-top:1px dashed var(--line);margin-top:12px;padding-top:9px}
+.eval b{color:var(--txt)}
 .alarm{padding:8px 10px;border-left:3px solid var(--warn);background:#17222e;margin:6px 0;font-size:13px;border-radius:0 6px 6px 0}
 .alarm.high{border-color:var(--bad)}.alarm.info{border-color:var(--accent)}
 .meta{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--dim);background:#0c141d;border:1px dashed var(--line);padding:12px;border-radius:8px;word-break:break-all;white-space:pre-wrap}
@@ -59,12 +65,34 @@ def _kpi(label: str, value: str, note: str, cls: str = "") -> str:
     return f'<div class="kpi"><div class="k">{label}</div><div class="v {cls}">{value}</div><div class="n">{note}</div></div>'
 
 
-def _diagnosis_html(diag: dict) -> str:
+BOTTLENECK_LABELS = {
+    "upstream": "上游来料", "robot_cycle": "机器人节拍", "robot_reliability": "机器人可靠性",
+    "quality": "质量", "safety_stop": "安全停机", "balanced": "无单一瓶颈",
+}
+
+
+def _guardrail_html(diag: dict, snap: dict) -> str:
+    truth = snap.get("bottleneck")
+    model_b = diag.get("bottleneck")
+    truth_label = BOTTLENECK_LABELS.get(truth, truth or "-")
+    if diag.get("mode") != "modelscope":
+        return (f'<div class="guard rule">规则模式 · 瓶颈：{html.escape(str(truth_label))}'
+                f'（模型未给出可校验分类）</div>')
+    model_label = BOTTLENECK_LABELS.get(model_b, model_b or "-")
+    if model_b == truth:
+        return (f'<div class="guard ok">模型瓶颈：{html.escape(str(model_label))} · '
+                f'与规则引擎一致</div>')
+    return (f'<div class="guard review">模型瓶颈：{html.escape(str(model_label))} / '
+            f'规则：{html.escape(str(truth_label))} · 不一致，建议人工复核</div>')
+
+
+def _diagnosis_html(diag: dict, snap: dict) -> str:
     actions = "".join(
         f'<div class="act"><b>P{a["priority"]}</b>{html.escape(a["action"])}<span class="tag">{html.escape(a["owner"])}</span></div>'
         for a in diag["actions"])
     evidence = "".join(f"<li>{html.escape(e)}</li>" for e in diag["evidence"])
     return f"""<div class="summary">{html.escape(diag['summary'])}</div>
+{_guardrail_html(diag, snap)}
 <div class="root"><b>根因判断：</b>{html.escape(diag['root_cause'])}</div>
 <ul class="ev">{evidence}</ul>
 <div>{actions}</div>"""
@@ -114,6 +142,16 @@ def _aoi_html(aoi: dict | None) -> str:
 <p class="ev">{html.escape(aoi['note'])} 数据集 {count} 张，仓库 {html.escape(aoi['repo'])}。</p></section>"""
 
 
+def _eval_strip() -> str:
+    path = OUT / "diagnosis_eval.json"
+    if not path.exists():
+        return ""
+    ev = json.loads(path.read_text(encoding="utf-8"))
+    return (f'<div class="eval">模型评测：<b>{ev["live_calls"]}/{len(ev["rows"])}</b> 真实调用 · '
+            f'<b>{ev["agreement"]}/{ev["live_calls"]}</b> 瓶颈一致 · {ev["fallbacks"]} 次回退 · '
+            f'平均 {ev["avg_latency_s"]} s · {ev["total_tokens"]:,} tokens</div>')
+
+
 def render(scenario: str, snap: dict, diag: dict, aoi: dict | None = None) -> str:
     k = snap["kpi"]
     live = diag["mode"] == "modelscope"
@@ -126,7 +164,7 @@ def render(scenario: str, snap: dict, diag: dict, aoi: dict | None = None) -> st
     else:
         badge = '<span class="badge rule">RULE MODE · 未配置 API Key</span>' 
     meta = (f'endpoint={BASE_URL}/chat/completions\nmodel={diag.get("model") or "-"}\n'
-            f'mode={diag.get("mode")}\nlatency={diag.get("latency_s") or "-"} s\n'
+            f'mode={diag.get("mode")}\nbottleneck={diag.get("bottleneck") or "-"}\nlatency={diag.get("latency_s") or "-"} s\n'
             f'usage={json.dumps(diag.get("usage", {}), ensure_ascii=False)}')
     if diag.get("fallback_reason"):
         meta += f'\nfallback_reason={diag["fallback_reason"][:180]}'
@@ -149,7 +187,8 @@ def render(scenario: str, snap: dict, diag: dict, aoi: dict | None = None) -> st
 </div>
 
 <div class="two">
-<section><h2>诊断与行动</h2>{_diagnosis_html(diag)}
+<section><h2>诊断与行动</h2>{_diagnosis_html(diag, snap)}
+{_eval_strip()}
 <div class="meta">source={html.escape(str(diag.get("source")))} · confidence={diag.get("confidence")}
 {html.escape(meta)}</div></section>
 <section><h2>告警与瓶颈</h2>{_alarms_html(snap)}
