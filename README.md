@@ -1,6 +1,6 @@
 # PLC × SCARA 柔性分拣单元（仿真案例）
 
-一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收**。核心逻辑只用 Python 标准库，10 ms 扫描周期，46 项自动化测试，5 个验收场景，附 36 秒演示视频与魔搭 AI 运维层。
+一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收**。核心逻辑只用 Python 标准库，10 ms 扫描周期，50 项自动化测试，5 个验收场景，附 36 秒演示视频与魔搭 AI 运维层。
 
 > 定位：个人自研的仿真案例，用于展示 PLC 程序设计与机器人集成能力。不是企业交付项目，不声称任何雇主或产线经历；所有指标由本仓库代码在普通笔记本上复现。
 
@@ -8,7 +8,7 @@
 
 ```bash
 cd plc-robot-cell
-python -m pytest tests -q                 # 46 项测试
+python -m pytest tests -q                 # 50 项测试
 python analysis/run_scenarios.py          # 跑 5 个验收场景，约 15 s
 python viz/diagrams.py                    # 生成架构图/梯形图/时序图/曲线
 python viz/animate.py                     # 渲染 36 s 演示视频（约 1 min）
@@ -73,6 +73,17 @@ python -m sim.coppeliasim --scenario baseline --speed 10
 
 对象只有输送线、A/B 料箱、SCARA 两段连杆、末端工具和三色灯；碰撞/动力学不反作用于控制逻辑。详细步骤与边界见 `docs/CoppeliaSim.md`。
 
+## 可选：Modbus TCP HIL-lite
+
+把 PLC 逻辑从单元仿真进程里拆出去：PLC 线程作为 Modbus 主站，单元通过 11 个离散输入、13 个线圈和 6 个保持寄存器与它交换 I/O。它不替代实机 HIL，但能验证“PLC 程序 ↔ 网络 I/O ↔ 单元模型”的接口分层，后续可把 `LocalPLCDriver` 换成 OpenPLC。
+
+```bash
+python -m plc.hil --scenario baseline --port 15021 --out out/hil
+python -m pytest tests/test_hil.py -q   # 4 项 HIL 测试
+```
+
+600 s HIL 与本地基线逐项一致：143 件、858 UPH、OEE 94.6%、2 次故障；PLC 扫描 59,999 次对应单元 60,000 步（末步截断）。协议映射、启动顺序与边界见 `docs/HIL.md`。
+
 ## 目录
 
 ```
@@ -86,8 +97,8 @@ sim/       CoppeliaSim 可选回放：时间线解析、姿态矩阵、场景构
 coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
-tests/     46 项单元/集成测试
-docs/      I/O 清单、案例说明（7 页 PDF）、英文一页卡、安全评估、CoppeliaSim 说明、验收报告
+tests/     50 项单元/集成测试
+docs/      I/O 清单、案例说明（7 页 PDF）、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告
 out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png
 ```
 
@@ -97,5 +108,6 @@ out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png
 - 机器人动力学为二连杆刚体模型，未含关节柔性、减速器背隙与摩擦辨识；故障为概率注入，不代表具体品牌机器人。
 - 安全评估为 ISO 13849-1 简化计算（MTTFd 取典型值、PFHd 估算），不替代第三方认证；未做 EN ISO 10218 机器人专用要求与 SIL 评估。
 - 抓取假设工件位置固定；实机需要视觉纠偏与真空压力反馈，程序已预留重试分支。
+- HIL-lite 是软件层回环：Modbus TCP 走本机回环，不含真实 PLC、电气回路与硬实时；当前 PLC 侧是 `LocalPLCDriver` 包装的软 PLC，不是 OpenPLC runtime。它验证接口分层与结果一致性，不替代实机 FAT/SAT。
 - AI 诊断只读仿真遥测，不接入真实设备；AOI 为零样本冒烟评估，不能外推为产线检测准确率。
 - 实机落地时：PLC 程序可移植到符合 IEC 61131-3 的平台，机器人接口替换为硬接线或 Modbus TCP，HMI 可直接读取 `plc/modbus_server.py` 的寄存器表。

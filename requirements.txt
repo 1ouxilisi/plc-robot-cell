@@ -7,5 +7,5 @@ reportlab>=4.0
 PyMuPDF>=1.23
 
 modelscope>=1.20
-# 可选 3D 回放（不装不影响 46 项离线测试）
+# 可选 3D 回放（不装不影响 50 项离线测试）
 # coppeliasim-zmqremoteapi-client>=0.4

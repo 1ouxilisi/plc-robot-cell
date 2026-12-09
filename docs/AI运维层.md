@@ -105,7 +105,7 @@ curl -s http://127.0.0.1:8765/healthz
 测试：
 
 ```bash
-python -m pytest tests -q       # 46 passed
+python -m pytest tests -q       # 50 passed
 ```
 
 AI 层 11 项测试不触网：用假 transport 验证 Bearer 头、JSON 提取、401 回退、网络中断包装、动作归一化、瓶颈校验与一致性守卫、AOI 指标与报告渲染。

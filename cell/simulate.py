@@ -42,11 +42,13 @@ class Interval:
 
 
 class Simulation:
-    def __init__(self, config: SimConfig | None = None, program_path: str | Path | None = None):
+    def __init__(self, config: SimConfig | None = None, program_path: str | Path | None = None,
+                 plc=None):
         self.cfg = config or SimConfig()
         self.rng = random.Random(self.cfg.seed)
         program = program_path or Path(__file__).resolve().parents[1] / "plc" / "program.il"
-        self.plc = SoftPLC(program, scan_ms=int(self.cfg.dt * 1000))
+        # plc 可注入 RemotePLC 等兼容对象；默认仍是本地 SoftPLC。
+        self.plc = plc if plc is not None else SoftPLC(program, scan_ms=int(self.cfg.dt * 1000))
         self.scara = Scara(base=L.ROBOT_BASE)
         self.cell = Cell(self.rng, supply_interval=self.cfg.supply_interval,
                          defect_rate=self.cfg.defect_rate)

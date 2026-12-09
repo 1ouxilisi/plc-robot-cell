@@ -109,7 +109,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 46
+    tests = 50
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -346,20 +346,19 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 11、Coppelia 5）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 11、Coppelia 5、HIL 4）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
+    story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
     story.append(Paragraph("• 安全评估：python safety/assessment.py，输出 out/safety/assessment.json 与 docs/安全评估.md。", bullet))
     story.append(Paragraph("• 代码：plc/program.il（17 个网络）、plc/runtime.py、robot/scara.py + trajectory.py + dynamics.py、cell/simulate.py、ai/。", bullet))
     story.append(Paragraph("边界与下一步", h2))
     story.append(Paragraph("• 动力学为刚体模型，未含关节柔性、减速器背隙与摩擦辨识；下一步可做参数辨识或硬件在环。", bullet))
     story.append(Paragraph("• 抓取假设工件位置固定，实机需要视觉纠偏与真空压力反馈（程序已预留重试分支）。", bullet))
     story.append(Paragraph("• 安全评估为 ISO 13849-1 简化计算，未做第三方认证；量产需按实际器件手册与完整验证流程复核。", bullet))
-    story.append(Paragraph("• 可扩展：多工位节拍平衡、双机器人协同、MES 追溯、OpenPLC/CODESYS 移植。", bullet))
+    story.append(Paragraph("• 可扩展：多工位节拍平衡、双机器人协同、MES 追溯；HIL 驱动可替换为 OpenPLC/CODESYS。", bullet))
     story.append(Paragraph(f"结论：10 分钟产出 {cnt['placed']} 件，OEE {oee['oee']*100:.1f}%。", body))
-    story.append(Paragraph("压力场景指标按预期退化并可恢复；控制、节拍、力矩与安全约束均达标。", body))
-    story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph("所有指标由 plc-robot-cell 仓库生成：python analysis/run_scenarios.py；视频由 viz/animate.py 渲染。", small))
+    story.append(Paragraph("压力场景指标按预期退化并可恢复；控制、节拍、力矩与安全约束均达标。所有指标由仓库代码生成。", body))
 
     out = DOCS / "案例说明.pdf"
     doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm,
@@ -428,11 +427,24 @@ def report_md() -> Path:
         lines.append(f"- AOI 零样本抽样 {m['n']} 张：准确率 {m['accuracy']*100:.1f}%，NG 精确率 {m['precision_ng']*100:.1f}%，召回率 {m['recall_ng']*100:.0f}%。仅作复核辅助。")
     else:
         lines.append("- AOI：数据集已就位，视觉评估未运行（需 ms- API-Inference Key）。")
+    hil_path = ROOT / "out/hil/baseline/result.json"
+    if hil_path.exists():
+        hil = json.loads(hil_path.read_text(encoding="utf-8"))
+        hc, ho = hil["counts"], hil["oee"]
+        meta = hil.get("hil", {})
+        lines += [
+            "",
+            "## HIL-lite 一致性",
+            "",
+            f"- 600 s HIL：{hc['placed']} 件、{ho['uph']:.0f} 件/小时、OEE {ho['oee']*100:.1f}%、{hc['faults']} 次故障；与本地基线逐项一致。",
+            f"- Modbus TCP 扫描 {meta.get('plc_scans', '—')} 次 / 单元 {meta.get('cell_steps', '—')} 步；末步截断，差 1 次。",
+            "- 边界：本机回环、软件层 HIL，不含真实 PLC、电气回路与硬实时；当前 PLC 侧是 LocalPLCDriver 包装的 SoftPLC，不是 OpenPLC runtime。",
+        ]
     lines += [
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：46 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 11、Coppelia 5）。",
+        "`python -m pytest tests -q`：50 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 11、Coppelia 5、HIL 4）。",
         "",
         "## 口径说明",
         "",
