@@ -1,6 +1,6 @@
 # PLC × SCARA 柔性分拣单元（仿真案例）
 
-一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收**。核心逻辑只用 Python 标准库，10 ms 扫描周期，20 项自动化测试，5 个验收场景，附 36 秒演示视频。
+一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收**。核心逻辑只用 Python 标准库，10 ms 扫描周期，30 项自动化测试，5 个验收场景，附 36 秒演示视频。
 
 > 定位：个人自研的仿真案例，用于展示 PLC 程序设计与机器人集成能力。不是企业交付项目，不声称任何雇主或产线经历；所有指标由本仓库代码在普通笔记本上复现。
 
@@ -8,14 +8,16 @@
 
 ```bash
 cd plc-robot-cell
-python -m pytest tests -q                 # 20 项测试
+python -m pytest tests -q                 # 30 项测试
 python analysis/run_scenarios.py          # 跑 5 个验收场景，约 15 s
 python viz/diagrams.py                    # 生成架构图/梯形图/时序图/曲线
 python viz/animate.py                     # 渲染 36 s 演示视频（约 1 min）
-python docs/build_pdf.py                  # 生成案例说明 PDF
+python docs/build_pdf.py                  # 生成 6 页案例说明 PDF
+python docs/build_one_pager.py            # 生成英文一页案例卡
+python safety/assessment.py               # 安全功能评估（PL/响应时间）
 ```
 
-只依赖 Python 3.12；核心仿真无需第三方库，绘图需要 `matplotlib`，PDF 需要 `reportlab`。
+只依赖 Python 3.12；核心仿真与 Modbus/HMI 只用标准库，绘图需要 `matplotlib`，PDF 需要 `reportlab`。
 
 ## 单元与工艺
 
@@ -34,30 +36,34 @@ python docs/build_pdf.py                  # 生成案例说明 PDF
 | OEE | **94.6%** |
 | 非计划停机 | 2 次，MTTR 3.02 s |
 | 计划换箱 | 3 次 × 12 s |
+| 最大关节速度 / 力矩 | 271 °/s / 22.2 N·m（71% 限值，J1） |
 
 场景对比（详见 `out/scenarios/summary.md`）：
 
 - 来料不足（4.8–5.8 s/件）时降至 666 件/小时、OEE 74.3%，说明瓶颈从机器人切换到上游供料。
-- 注入 127 次传感器抖动，产出不受影响（144 件），验证 120 ms 去抖有效。
+- 注入 127 次传感器抖动，产出 145 件、OEE 95.2%，与基线基本一致，验证 120 ms 去抖有效。
 - 故障率提高到 3%，5 次故障全部自动恢复，可用率仍有 97.3%。
 - 180 s 急停 5 s：安全回路切断、故障锁存、复位后重新启动，恢复生产。
 
 ## 目录
 
 ```
-plc/       软 PLC 运行时（指令表解释器）· program.il 控制程序 · Modbus TCP 只读从站
-robot/     SCARA 正逆解、关节限位、梯形速度规划与笛卡尔直线插补
-cell/      输送线/挡停/料箱物理模型、机器人控制器、10 ms 仿真主循环
+plc/       软 PLC 运行时（指令表解释器）· program.il · Modbus TCP 只读从站
+robot/     SCARA 正逆解、关节限位、梯形速度规划、刚体动力学与力矩校核
+cell/      输送线/挡停/料箱模型、机器人控制器、10 ms 仿真主循环
+safety/    ISO 13849-1 简化安全评估（PL、响应时间、安全距离）
+hmi/       只读 HMI：Modbus 轮询、终端状态行、实时演示服务
 analysis/  场景批量运行与指标汇总
-viz/       架构图、梯形图、时序图、节拍分布、演示视频
-tests/     20 项单元/集成测试
-docs/      I/O 清单、案例说明、验收报告、PDF
-out/       结果 JSON/CSV、图表、demo.mp4、poster.png
+viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
+tests/     30 项单元/集成测试
+docs/      I/O 清单、案例说明（6 页 PDF）、英文一页案例卡、安全评估、验收报告
+out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png
 ```
 
 ## 工程边界
 
 - 输送线为简化运动学模型：工件按皮带速度前进，挡停处视为刚性阻挡，不建模打滑与工件惯量。
-- 机器人动力学未建模，仅做运动学与关节速度约束；故障为概率注入，不代表具体品牌机器人。
-- 急停只切断 PLC 输出并锁存故障，机器人按安全停止处理，不含机械制动距离。
+- 机器人动力学为二连杆刚体模型，未含关节柔性、减速器背隙与摩擦辨识；故障为概率注入，不代表具体品牌机器人。
+- 安全评估为 ISO 13849-1 简化计算（MTTFd 取典型值、PFHd 估算），不替代第三方认证；未做 EN ISO 10218 机器人专用要求与 SIL 评估。
+- 抓取假设工件位置固定；实机需要视觉纠偏与真空压力反馈，程序已预留重试分支。
 - 实机落地时：PLC 程序可移植到符合 IEC 61131-3 的平台，机器人接口替换为硬接线或 Modbus TCP，HMI 可直接读取 `plc/modbus_server.py` 的寄存器表。

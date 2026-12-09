@@ -57,6 +57,14 @@
       ]
     ]
   },
+  "robot": {
+    "max_joint_speed_deg_s": 240.6244156904234,
+    "max_torque_ratio": 0.28645394659052226,
+    "max_torque_nm": 8.937363133624293,
+    "torque_joint": 1,
+    "planned_segments": 657,
+    "torque_limit_nm": 31.2
+  },
   "final_counters": {
     "C1": 71,
     "C2": 35,

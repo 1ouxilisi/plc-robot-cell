@@ -8,6 +8,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
+from robot.dynamics import Dynamics
 from robot.scara import Scara
 from robot.trajectory import MotionPlan, plan_linear
 
@@ -39,6 +40,8 @@ class RobotController:
                  retry_rate: float = L.GRIP_RETRY_RATE):
         self.cell = cell
         self.scara = scara
+        if getattr(scara, "dynamics", None) is None:
+            scara.dynamics = Dynamics()
         self.rng = rng
         self.fault_rate = fault_rate
         self.retry_rate = retry_rate
@@ -70,6 +73,12 @@ class RobotController:
         self.cycles: list[CycleRecord] = []
         self.cycle_count = 0
         self.pending_record: CycleRecord | None = None
+
+        self.max_torque_ratio = 0.0
+        self.max_torque_nm = 0.0
+        self.torque_joint = 1
+        self.max_joint_speed = 0.0
+        self.planned_segments = 0
 
     # ---------- 对外接口 ----------
     def status_bits(self) -> dict[str, bool]:
@@ -166,28 +175,15 @@ class RobotController:
 
     # ---------- 内部 ----------
     def _build_segments(self, bin_xy: tuple[float, float]) -> list[Segment]:
-        home = L.HOME
-        above_pick = (L.PICK_X, L.PICK_Y, L.SAFE_Z)
-        pick = (L.PICK_X, L.PICK_Y, L.PICK_Z)
-        above_bin = (bin_xy[0], bin_xy[1], L.SAFE_Z)
-        place = (bin_xy[0], bin_xy[1], L.BIN_Z)
-        points = [
-            (home, above_pick, "move"),
-            (above_pick, pick, "move"),
-            (pick, pick, "grip"),
-            (pick, above_pick, "move"),
-            (above_pick, above_bin, "move"),
-            (above_bin, place, "move"),
-            (place, place, "release"),
-            (place, above_bin, "move"),
-            (above_bin, home, "move"),
-        ]
-        segs: list[Segment] = []
-        for a, b, kind in points:
-            if kind in ("grip", "release"):
-                segs.append(Segment(plan=plan_linear(self.scara, a, b), kind=kind, dwell=0.20))
-            else:
-                segs.append(Segment(plan=plan_linear(self.scara, a, b, vmax=900, amax=3500), kind="move"))
+        segs = build_cycle_segments(self.scara, bin_xy)
+        for seg in segs:
+            plan = seg.plan
+            self.planned_segments += 1
+            if plan.max_torque_ratio > self.max_torque_ratio:
+                self.max_torque_ratio = plan.max_torque_ratio
+                self.max_torque_nm = plan.max_torque_nm
+                self.torque_joint = plan.torque_joint
+            self.max_joint_speed = max(self.max_joint_speed, plan.max_joint_speed)
         return segs
 
     def _finish(self, now: float) -> None:
@@ -242,3 +238,30 @@ class RobotController:
         self.x, self.y, self.z = L.HOME
         self.q1, self.q2 = self.scara.inverse(L.HOME[0], L.HOME[1])
         self.current = None
+
+
+def build_cycle_segments(scara: Scara, bin_xy: tuple[float, float]) -> list[Segment]:
+    """构造一个完整取放循环的 9 段动作（供控制器与图表复用）。"""
+    home = L.HOME
+    above_pick = (L.PICK_X, L.PICK_Y, L.SAFE_Z)
+    pick = (L.PICK_X, L.PICK_Y, L.PICK_Z)
+    above_bin = (bin_xy[0], bin_xy[1], L.SAFE_Z)
+    place = (bin_xy[0], bin_xy[1], L.BIN_Z)
+    points = [
+        (home, above_pick, "move"),
+        (above_pick, pick, "move"),
+        (pick, pick, "grip"),
+        (pick, above_pick, "move"),
+        (above_pick, above_bin, "move"),
+        (above_bin, place, "move"),
+        (place, place, "release"),
+        (place, above_bin, "move"),
+        (above_bin, home, "move"),
+    ]
+    segs: list[Segment] = []
+    for a, b, kind in points:
+        if kind in ("grip", "release"):
+            segs.append(Segment(plan=plan_linear(scara, a, b), kind=kind, dwell=0.20))
+        else:
+            segs.append(Segment(plan=plan_linear(scara, a, b, vmax=900, amax=3500), kind="move"))
+    return segs

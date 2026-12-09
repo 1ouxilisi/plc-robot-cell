@@ -317,6 +317,177 @@ def scenarios():
     plt.close(fig)
 
 
+def torque():
+    """B 箱循环的关节力矩曲线（动力学评估）。"""
+    from cell import layout as L
+    from cell.robot_controller import build_cycle_segments
+    from robot.dynamics import Dynamics
+    from robot.scara import Scara
+
+    scara = Scara(base=L.ROBOT_BASE)
+    dyn = Dynamics()
+    scara.dynamics = dyn
+    segs = build_cycle_segments(scara, L.BIN_B)
+    names = ["回原位→取料", "下降", "抓取", "提升", "搬运", "下降", "放料", "提升", "回原位"]
+
+    t = 0.0
+    rows: list[tuple[float, float, float]] = []
+    spans = []
+    for name, seg in zip(names, segs):
+        if seg.kind in ("grip", "release"):
+            spans.append((name, t, t + seg.dwell, seg.kind))
+            t += seg.dwell
+            continue
+        n = max(2, int(seg.plan.duration / 0.01) + 1)
+        samples = [seg.plan.sample_at(i * 0.01) for i in range(n)]
+        for tt, t1, t2 in dyn.series(samples):
+            rows.append((t + tt, t1, t2))
+        spans.append((name, t, t + seg.plan.duration, seg.kind))
+        t += seg.plan.duration
+
+    fig, ax = plt.subplots(figsize=(7.8, 3.35), dpi=200)
+    for i, (name, a, b, kind) in enumerate(spans):
+        if kind in ("grip", "release"):
+            ax.axvspan(a, b, color="#f2c94c", alpha=0.25, lw=0)
+        elif i % 2 == 0:
+            ax.axvspan(a, b, color="#eef3f9", alpha=0.9, lw=0)
+    ax.plot([r[0] for r in rows], [r[1] for r in rows], color=ACCENT, lw=1.9, label="J1 力矩")
+    ax.plot([r[0] for r in rows], [r[2] for r in rows], color=AMBER, lw=1.6, label="J2 力矩")
+    limit = dyn.drive.joint_limit_nm
+    ax.axhline(limit, color=RED, ls="--", lw=1.0, label=f"关节限值 ±{limit:.0f} N·m")
+    ax.axhline(-limit, color=RED, ls="--", lw=1.0)
+    peak = max(max(abs(r[1]), abs(r[2])) for r in rows)
+    ax.annotate(f"峰值 {peak:.1f} N·m（{peak/limit*100:.0f}% 限值）",
+                xy=(max(rows, key=lambda r: abs(r[1]))[0], peak),
+                xytext=(0.42, 0.90), textcoords="axes fraction",
+                fontsize=8.2, color=RED,
+                arrowprops=dict(arrowstyle="->", color=RED, lw=1.0))
+    ax.set_xlabel("循环时间 / s", fontsize=8.2, color=MUTED)
+    ax.set_ylabel("关节力矩 / N·m", fontsize=8.2, color=MUTED)
+    ax.set_title("B 箱取放循环：刚体动力学力矩校核（10 ms 采样）", fontsize=10.5, color=INK)
+    ax.grid(alpha=0.2)
+    ax.legend(fontsize=7.6, loc="upper right", bbox_to_anchor=(1.0, 0.70), frameon=False)
+    ax.tick_params(labelsize=7.6, colors=MUTED)
+    fig.tight_layout()
+    fig.savefig(OUT / "torque.png", bbox_inches="tight", facecolor=BG)
+    plt.close(fig)
+
+
+def safety():
+    """安全响应链与安全距离。"""
+    from safety.assessment import CHAIN
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.4, 3.0), dpi=200,
+                                   gridspec_kw={"width_ratios": [1.75, 1]})
+    parts = [
+        ("检测与切断\n30 ms", 0, 30, "#6fa8dc"),
+        ("机器人减速\n90 ms", 30, 90, "#0b6bcb"),
+        ("余量\n130 ms", 120, 130, "#e8eef6"),
+    ]
+    for name, start, width, color in parts:
+        ax1.barh(0, width, left=start, height=0.42, color=color, edgecolor="white")
+        if start == 0:
+            ax1.text(2, 0.30, "检测与切断 30 ms", ha="left", va="bottom",
+                     fontsize=7.0, color="#3d85c6")
+        else:
+            ax1.text(start + width / 2, 0, name, ha="center", va="center", fontsize=7.8,
+                     color="white" if color != "#e8eef6" else MUTED)
+    ax1.axvline(CHAIN.requirement_ms, color=RED, ls="--", lw=1.2)
+    ax1.text(CHAIN.requirement_ms - 4, 0.34, f"要求 {CHAIN.requirement_ms:.0f} ms",
+             ha="right", fontsize=7.8, color=RED)
+    ax1.set_xlim(0, 255)
+    ax1.set_ylim(-0.5, 0.5)
+    ax1.set_yticks([])
+    ax1.set_xlabel("停止响应时间 / ms", fontsize=7.8, color=MUTED)
+    ax1.set_title(f"响应链：{CHAIN.total_ms:.0f} ms，余量 {CHAIN.margin_ms:.0f} ms",
+                  fontsize=9.6, color=INK)
+    ax1.tick_params(labelsize=7.4, colors=MUTED)
+    ax1.text(15, -0.36, "滤波 10 + 继电器 15 + STO 5", ha="center", va="center",
+             fontsize=6.8, color=MUTED)
+
+    values = [CHAIN.safety_distance_mm, CHAIN.fence_distance_mm]
+    labels = ["计算安全距离 S", "围栏安装距离"]
+    bars = ax2.barh(labels, values, color=["#f2c94c", "#9fc5e8"], height=0.45)
+    for b, v in zip(bars, values):
+        ax2.text(v + 8, b.get_y() + b.get_height() / 2, f"{v:.0f} mm", va="center",
+                 fontsize=8.2, color=INK)
+    ax2.set_xlim(0, 720)
+    ax2.set_xlabel("距离 / mm", fontsize=7.8, color=MUTED)
+    ax2.set_title(f"ISO 13855：余量 {CHAIN.distance_margin_mm:.0f} mm", fontsize=9.6, color=INK)
+    ax2.grid(axis="x", alpha=0.2)
+    ax2.tick_params(labelsize=7.4, colors=MUTED)
+    fig.tight_layout()
+    fig.savefig(OUT / "safety.png", bbox_inches="tight", facecolor=BG)
+    plt.close(fig)
+
+
+def hmi_shot():
+    """把实际抓取的 hmi.watch 终端输出渲染成图（PIL，保留等宽空格）。"""
+    from PIL import Image, ImageDraw, ImageFont
+
+    path = ROOT / "docs" / "hmi_sample.txt"
+    lines = [ln.rstrip() for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()][:10]
+    width, height = 1720, 540
+    img = Image.new("RGB", (width, height), "#0b1220")
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, width, 72], fill="#111c2e")
+    for i, c in enumerate(["#ff5f57", "#febc2e", "#28c840"]):
+        x = 28 + i * 30
+        d.ellipse([x, 30, x + 16, 46], fill=c)
+    font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+    title = ImageFont.truetype(font_path, 25)
+    mono = ImageFont.truetype(font_path, 21)
+    d.text((130, 22), "hmi.watch  ·  Modbus TCP 127.0.0.1:15029  ·  poll 0.8 s",
+           font=title, fill="#9fb3c8")
+    for i, line in enumerate(lines):
+        color = "#e6edf3" if i == 0 else "#9fe3b0"
+        d.text((24, 96 + i * 42), line, font=mono, fill=color)
+    img.save(OUT / "hmi.png")
+
+
+def safety_arch():
+    """急停/安全门双通道安全回路。"""
+    fig, ax = plt.subplots(figsize=(8.6, 3.25), dpi=200)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+
+    def box(x, y, w, h, title, sub="", color=ACCENT, fc="#f2f7fd"):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.012,rounding_size=0.02",
+                                    linewidth=1.3, edgecolor=color, facecolor=fc))
+        ax.text(x + w / 2, y + h - 0.055, title, ha="center", va="top", fontsize=9.4,
+                color=INK, fontweight="bold")
+        if sub:
+            ax.text(x + w / 2, y + h - 0.13, sub, ha="center", va="top", fontsize=7.6,
+                    color=MUTED, linespacing=1.5)
+
+    box(0.02, 0.58, 0.20, 0.28, "急停按钮", "2NC 双通道\n常闭触点", color=RED, fc="#fdf2f1")
+    box(0.02, 0.14, 0.20, 0.28, "安全门开关", "2NC 双通道\n门开即断开", color=RED, fc="#fdf2f1")
+    box(0.30, 0.33, 0.22, 0.38, "安全继电器", "Category 3\nDCavg 90% · EDM 反馈\nCCF 70 分", color=ACCENT)
+    box(0.60, 0.33, 0.18, 0.38, "接触器 K1/K2", "双通道串联\n反馈触点回读", color=AMBER, fc="#fff8ec")
+    box(0.84, 0.33, 0.14, 0.38, "驱动 STO", "切断转矩\n抱闸投入", color=GREEN, fc="#f1faf4")
+
+    def arrow(p1, p2, color=MUTED):
+        ax.add_patch(FancyArrowPatch(p1, p2, arrowstyle="-|>", mutation_scale=11,
+                                     linewidth=1.2, color=color,
+                                     connectionstyle="arc3,rad=0.0"))
+
+    arrow((0.22, 0.72), (0.30, 0.60), RED)
+    arrow((0.22, 0.28), (0.30, 0.44), RED)
+    arrow((0.52, 0.52), (0.60, 0.52), ACCENT)
+    arrow((0.78, 0.52), (0.84, 0.52), GREEN)
+    # EDM 反馈
+    ax.add_patch(FancyArrowPatch((0.69, 0.33), (0.41, 0.33), arrowstyle="-|>", mutation_scale=10,
+                                 linewidth=1.0, color="#7b61ff", linestyle="--",
+                                 connectionstyle="arc3,rad=0.35"))
+    ax.text(0.55, 0.17, "EDM 反馈：接触器未释放 → 禁止复位", ha="center", fontsize=7.4, color="#7b61ff")
+    ax.text(0.5, 0.04, "任一通道断开 → 继电器释放 → 接触器断开 → 驱动 STO，整链响应 ≤ 120 ms",
+            ha="center", fontsize=8.0, color=MUTED)
+    fig.tight_layout()
+    fig.savefig(OUT / "safety_arch.png", bbox_inches="tight", facecolor=BG)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     architecture()
     ladder()
@@ -324,4 +495,8 @@ if __name__ == "__main__":
     timeline()
     cycle_hist()
     scenarios()
+    torque()
+    safety()
+    hmi_shot()
+    safety_arch()
     print("figures ->", OUT)

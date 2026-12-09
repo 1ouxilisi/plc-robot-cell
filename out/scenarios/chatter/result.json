@@ -8,67 +8,70 @@
   },
   "counts": {
     "spawned": 162,
-    "placed": 144,
-    "good": 142,
-    "rework": 2,
-    "scrap": 1,
-    "retries": 1,
-    "faults": 1,
+    "placed": 145,
+    "good": 141,
+    "rework": 4,
+    "scrap": 0,
+    "retries": 2,
+    "faults": 0,
     "bin_changes": 3,
-    "chatter_events": 127
+    "chatter_events": 126
   },
   "time": {
     "total_s": 600,
     "planned_stop_s": 36.0,
-    "unplanned_stop_s": 3.0200000000000102,
-    "run_s": 560.98
+    "unplanned_stop_s": 0,
+    "run_s": 564.0
   },
   "cycle": {
-    "count": 144,
+    "count": 145,
     "min_s": 3.5499999999999545,
     "p50_s": 3.5500000000000114,
     "p95_s": 3.550000000000068,
-    "max_s": 3.8299999999999983,
-    "mean_s": 3.5556250000000023,
+    "max_s": 3.9300000000000637,
+    "mean_s": 3.563931034482761,
     "takt_s": 3.8099999999999454
   },
   "oee": {
-    "availability": 0.994645390070922,
-    "performance": 0.978002780847788,
-    "quality": 0.9861111111111112,
-    "oee": 0.9592553191489225,
-    "uph": 864.0,
-    "good_uph": 852.0
+    "availability": 1.0,
+    "performance": 0.9795212765957306,
+    "quality": 0.9724137931034482,
+    "oee": 0.9524999999999862,
+    "uph": 870.0,
+    "good_uph": 846.0
   },
   "faults": {
-    "mttr_s": 3.0200000000000102,
-    "intervals": [
-      [
-        137.37,
-        140.39
-      ]
-    ]
+    "mttr_s": 0.0,
+    "intervals": []
   },
   "bin_changes": {
     "intervals": [
       [
-        156.0,
-        168.0
+        151.32,
+        163.32
       ],
       [
-        309.01,
-        321.01
+        300.3,
+        312.3
       ],
       [
-        458.12,
-        470.12
+        453.42,
+        465.42
       ]
     ]
   },
+  "robot": {
+    "max_joint_speed_deg_s": 271.42689105743733,
+    "max_torque_ratio": 0.7121561626775234,
+    "max_torque_nm": 22.219272275538728,
+    "torque_joint": 1,
+    "planned_segments": 1314,
+    "torque_limit_nm": 31.2
+  },
   "final_counters": {
-    "C1": 144,
-    "C2": 34,
-    "C3": 0,
-    "C4": 2
+    "C1": 145,
+    "C2": 33,
+    "C3": 2,
+    "C4": 4
   }
 }

@@ -71,6 +71,9 @@ class MotionPlan:
     max_q1_speed: float = 0.0
     max_q2_speed: float = 0.0
     distance: float = 0.0
+    max_torque_ratio: float = 0.0
+    max_torque_nm: float = 0.0
+    torque_joint: int = 1
 
     def sample_at(self, t: float) -> PathSample:
         if not self.samples:
@@ -100,8 +103,11 @@ def plan_linear(
     vmax: float = 800.0,
     amax: float = 3000.0,
     dt: float = 0.01,
+    dynamics=None,
 ) -> MotionPlan:
-    """直线插补一段；若关节速度超限则按 0.85 逐次降速重规划。"""
+    """直线插补一段；关节速度或力矩超限则按 0.85 逐次降速重规划。"""
+    if dynamics is None:
+        dynamics = getattr(scara, "dynamics", None)
     dx, dy, dz = end[0] - start[0], end[1] - start[1], end[2] - start[2]
     distance = math.sqrt(dx * dx + dy * dy + dz * dz)
     if distance < 1e-9:
@@ -112,9 +118,10 @@ def plan_linear(
         )
 
     trial_v = vmax
+    trial_a = amax
     plan: MotionPlan | None = None
-    for _ in range(10):
-        profile = TrapezoidProfile(distance, trial_v, amax)
+    for _ in range(12):
+        profile = TrapezoidProfile(distance, trial_v, trial_a)
         n = max(2, math.ceil(profile.duration / dt) + 1)
         samples: list[PathSample] = []
         for i in range(n):
@@ -145,11 +152,20 @@ def plan_linear(
             max_q2_speed=max_q2,
             distance=distance,
         )
-        if max_q1 <= scara.g.q1_speed_limit and max_q2 <= scara.g.q2_speed_limit:
+        speed_ok = (max_q1 <= scara.g.q1_speed_limit and max_q2 <= scara.g.q2_speed_limit)
+        torque_ok = True
+        if dynamics is not None:
+            rep = dynamics.evaluate(samples)
+            plan.max_torque_ratio = rep.max_ratio
+            plan.max_torque_nm = rep.max_nm
+            plan.torque_joint = rep.joint
+            torque_ok = rep.max_ratio <= 0.85
+        if speed_ok and torque_ok:
             return plan
         trial_v *= 0.85
+        trial_a *= 0.85
     assert plan is not None
     raise ValueError(
-        f"无法满足关节速度限制：{plan.max_joint_speed:.0f} °/s"
-        f" > {scara.g.q1_speed_limit:.0f} °/s"
+        f"无法满足速度/力矩约束：速度 {plan.max_joint_speed:.0f} °/s，"
+        f"力矩占比 {plan.max_torque_ratio*100:.0f}%"
     )

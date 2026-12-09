@@ -35,6 +35,8 @@ small = ParagraphStyle("small", parent=body, fontSize=8.2, leading=12, textColor
 h1 = ParagraphStyle("h1", parent=body, fontSize=21, leading=27, textColor=INK, spaceAfter=2)
 h2 = ParagraphStyle("h2", parent=body, fontSize=13, leading=18, textColor=ACCENT, spaceBefore=6,
                     spaceAfter=3)
+h3 = ParagraphStyle("h3", parent=body, fontSize=10.2, leading=14, textColor=INK, spaceBefore=4,
+                    spaceAfter=2)
 bullet = ParagraphStyle("bullet", parent=body, leftIndent=10, bulletIndent=2)
 formula = ParagraphStyle("formula", parent=body, fontName="CJK", fontSize=8.8, leading=13,
                          leftIndent=8, textColor=INK)
@@ -48,13 +50,13 @@ def img(name: str, width_mm: float) -> Image:
     return Image(str(path), width=width, height=width * h / w)
 
 
-def kpi_table(baseline: dict) -> Table:
+def kpi_table(baseline: dict, tests: int = 30) -> Table:
     oee, cyc, cnt = baseline["oee"], baseline["cycle"], baseline["counts"]
     cells = [
         [Paragraph(f"<font size=19 color='#0b6bcb'>{oee['oee']*100:.1f}%</font>", body),
          Paragraph(f"<font size=19 color='#0b6bcb'>{oee['uph']:.0f}</font>", body),
          Paragraph(f"<font size=19 color='#0b6bcb'>{cyc['p50_s']:.2f} s</font>", body),
-         Paragraph("<font size=19 color='#0b6bcb'>20</font>", body)],
+         Paragraph(f"<font size=19 color='#0b6bcb'>{tests}</font>", body)],
         [Paragraph("OEE", small), Paragraph("产出节拍 / UPH", small),
          Paragraph("单件取放节拍", small), Paragraph("自动化测试", small)],
     ]
@@ -102,21 +104,28 @@ def footer(canvas, doc):
 def build() -> Path:
     baseline = json.loads((ROOT / "out/scenarios/baseline/result.json").read_text(encoding="utf-8"))
     summary = json.loads((ROOT / "out/scenarios/summary.json").read_text(encoding="utf-8"))
+    safety = json.loads((ROOT / "out/safety/assessment.json").read_text(encoding="utf-8"))
     oee, cyc, cnt, tm = baseline["oee"], baseline["cycle"], baseline["counts"], baseline["time"]
+    robot = baseline["robot"]
+    py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
+                   for p in ROOT.rglob("*.py") if ".git" not in p.parts)
+    tests = 30
 
     story = []
     story.append(Spacer(1, 2 * mm))
     story.append(Paragraph("PLC × SCARA 柔性分拣单元", h1))
     story.append(Paragraph("控制程序设计 · 机器人集成 · 节拍与 OEE 验收", ParagraphStyle(
         "sub", parent=body, fontSize=11.5, textColor=MUTED, spaceAfter=4)))
-    story.append(Paragraph("个人自研仿真案例 · 2026-12 · 约 2,200 行 Python + 140 行 IEC 61131-3 指令表", small))
+    story.append(Paragraph(
+        f"个人自研仿真案例 · 2026-12 · 约 {py_lines:,} 行 Python + 140 行 IEC 61131-3 指令表", small))
     story.append(Spacer(1, 3 * mm))
-    story.append(kpi_table(baseline))
+    story.append(kpi_table(baseline, tests))
     story.append(Spacer(1, 4 * mm))
     story.append(Paragraph(
         "本案例把工业现场的一个典型分拣工位做完整：输送线把工件送到挡停位，光电检测后由软 PLC 发启动脉冲，"
         "SCARA 完成取放并回传 Done，PLC 计数、放行、换箱；机器人故障与超时由双保护锁存，人工复位后恢复。"
-        "PLC 程序、机器人运动学与单元模型都是可执行代码，10 ms 扫描，20 项测试全部通过。", body))
+        "PLC 程序、机器人运动学/动力学与单元模型都是可执行代码，10 ms 扫描，"
+        f"{tests} 项测试全部通过。", body))
     story.append(Spacer(1, 2 * mm))
     story.append(img("architecture.png", 172))
     story.append(Paragraph("图 1  系统架构：软 PLC 通过过程映像与机器人控制器、现场设备模型交互，HMI 走 Modbus TCP 只读采集。", small))
@@ -128,6 +137,7 @@ def build() -> Path:
         ["单件 P50 / P95", f"{cyc['p50_s']:.2f} / {cyc['p95_s']:.2f} s", "非计划停机", f"{cnt['faults']} 次 / {tm['unplanned_stop_s']:.1f} s"],
         ["可用率 / 性能 / 质量", f"{oee['availability']*100:.1f}% / {oee['performance']*100:.1f}% / {oee['quality']*100:.1f}%", "OEE", f"{oee['oee']*100:.1f}%"],
         ["计划换箱", f"{cnt['bin_changes']} 次 × 12 s", "抓取重试", f"{cnt['retries']} 次"],
+        ["最大关节速度", f"{robot['max_joint_speed_deg_s']:.0f} °/s", "最大力矩占比", f"{robot['max_torque_ratio']*100:.0f}%（{robot['max_torque_nm']:.1f} N·m）"],
     ]
     story.append(data_table(rows, [37, 48, 37, 48]))
     story.append(Paragraph("注：产出以机器人完成记录为准；OEE = 可用率 × 性能 × 质量，计划换箱不计入可用率损失。", small))
@@ -142,7 +152,7 @@ def build() -> Path:
     story.append(Paragraph("图 2  PLC 与机器人握手：Start 100 ms 脉冲、Done 150 ms 脉冲、挡停放行 250 ms。", small))
 
     story.append(Paragraph("PLC 程序设计", h2))
-    story.append(Paragraph("• 17 个网络（140 行指令表）：启动自锁、故障锁存、到位去抖、允许启动、启动脉冲、超时、计数、换箱、三色灯。", bullet))
+    story.append(Paragraph("• 17 个网络、140 行：启动自锁、故障锁存、到位去抖、允许启动、启动脉冲、超时、计数、换箱、三色灯。", bullet))
     story.append(Paragraph("• 11 路数字输入、7 路数字输出、9 个中间位、5 个定时器、4 个计数器；I/O 清单见 docs/io_map.csv。", bullet))
     story.append(Paragraph("• 双保护：机器人 Fault 主动上报 + PLC 侧 8 s 未收到 Done 的超时锁存；复位需安全条件恢复后人工触发。", bullet))
     story.append(Spacer(1, 1.5 * mm))
@@ -155,10 +165,39 @@ def build() -> Path:
     story.append(Paragraph("q<sub>2</sub> = -arccos[(x<super>2</super> + y<super>2</super> - L<sub>1</sub><super>2</super> - L<sub>2</sub><super>2</super>) / (2·L<sub>1</sub>·L<sub>2</sub>)]", formula))
     story.append(Paragraph("q<sub>1</sub> = atan2(y, x) - atan2(L<sub>2</sub>·sin q<sub>2</sub>, L<sub>1</sub> + L<sub>2</sub>·cos q<sub>2</sub>)", formula))
     story.append(Paragraph("• 全部动作走笛卡尔直线插补，10 ms 采样；每段规划后按关节角差分校核 J1/J2 角速度，超限则按 0.85 降速重规划。", bullet))
-    story.append(Paragraph("• 七段动作（回原位→取料上方→下降→抓取→提升→料箱上方→下降→放料→提升→回原位），全流程最大关节速度 271°/s，低于 540°/s 限值。", bullet))
+    story.append(Paragraph(f"• 七段动作（回原位→取料上方→下降→抓取→提升→料箱上方→下降→放料→提升→回原位），全流程最大关节速度 {robot['max_joint_speed_deg_s']:.0f}°/s，低于 540°/s 限值。", bullet))
     story.append(Paragraph("• 机器人只与 PLC 交换 5 个状态位，控制逻辑与仿真环境解耦，实机仅替换传输层。", bullet))
 
+    story.append(Paragraph("动力学校核", h2))
+    story.append(Paragraph("• 二连杆刚体动力学：M(q)·qdd + C(q,qd)·qd + F(qd) = τ；负载按末端 1.2 kg 点质量计入，重力项为 0。", bullet))
+    story.append(Paragraph(f"• 关节限值 = 减速比 26 × 电机额定 0.6 N·m × 峰值系数 2.0 = {robot['torque_limit_nm']:.1f} N·m；逐采样点差分求 qd/qdd 并核力矩。", bullet))
+    story.append(Paragraph(
+        f"• 力矩占比超过 85% 时同时降低速度与加速度重规划；B 箱循环峰值 {robot['max_torque_nm']:.1f} N·m"
+        f"（{robot['max_torque_ratio']*100:.0f}% 限值），瓶颈在 J{robot['torque_joint']}，速度约束仍是节拍主约束。", bullet))
     story.append(Spacer(1, 1 * mm))
+    story.append(img("torque.png", 172))
+    story.append(Paragraph("图 4  B 箱取放循环关节力矩：黄色为抓取/放料停留；峰值 22.2 N·m，低于 31.2 N·m 限值。", small))
+
+    from cell import layout as L
+    from cell.robot_controller import build_cycle_segments
+    from robot.dynamics import Dynamics
+    from robot.scara import Scara
+    scara = Scara(base=L.ROBOT_BASE)
+    scara.dynamics = Dynamics()
+    segs = build_cycle_segments(scara, L.BIN_B)
+    names = ["回原位→取料", "下降", "抓取", "提升", "搬运", "下降", "放料", "提升", "回原位"]
+    story.append(Paragraph("轨迹分段校核（B 箱，7 段运动 + 2 段停留）", h3))
+    trows = [["段", "距离/mm", "时长/s", "J1 峰值/(°/s)", "J2 峰值/(°/s)", "力矩占比"]]
+    for name, seg in zip(names, segs):
+        if seg.kind in ("grip", "release"):
+            trows.append([name, "—", f"{seg.dwell:.2f}", "—", "—", "—"])
+        else:
+            trows.append([name, f"{seg.plan.distance:.0f}", f"{seg.plan.duration:.2f}",
+                          f"{seg.plan.max_q1_speed:.0f}", f"{seg.plan.max_q2_speed:.0f}",
+                          f"{seg.plan.max_torque_ratio*100:.0f}%"])
+    story.append(data_table(trows, [40, 26, 22, 31, 31, 24]))
+
+    story.append(PageBreak())
     story.append(Paragraph("调试记录：五个真实问题", h2))
     issues = [
         "B 箱回原位时 J1 达 130.3°，超过 ±130° 限位。调整料箱到 (-60, 240)，复核全部 14 段轨迹，并按规格把限位改为 ±140°，现留 10° 余量。",
@@ -170,14 +209,45 @@ def build() -> Path:
     for i, text in enumerate(issues, 1):
         story.append(Paragraph(f"{i}. {text}", bullet))
 
-    story.append(img("timeline.png", 172))
-    story.append(Paragraph("图 4  10 分钟运行：换箱为计划停机，两次机器人故障各约 3 s，累计产量 143 件。", small))
+    story.append(Spacer(1, 1 * mm))
+    story.append(img("timeline.png", 160))
+    story.append(Paragraph("图 5  10 分钟运行：换箱为计划停机，两次机器人故障各约 3 s，累计产量 143 件。", small))
 
-    story.append(Paragraph("边界与下一步", h2))
-    story.append(Paragraph("• 只做运动学与关节速度约束，未建模动力学、制动距离、结构柔性；下一步可接动力学库或实机控制器做硬件在环。", bullet))
-    story.append(Paragraph("• 抓取假设工件位置固定，实机需要视觉纠偏与真空压力反馈（程序已预留重试分支）。", bullet))
-    story.append(Paragraph("• 急停按安全回路切断逻辑处理，未做 PL/SIL 评估；实机需按 ISO 13849 设计双通道。", bullet))
-    story.append(Paragraph("• 可扩展：多工位节拍平衡、双机器人协同、MES 追溯、OpenPLC/CODESYS 移植。", bullet))
+    story.append(Paragraph("HMI 与数据采集", h2))
+    story.append(Paragraph("• Modbus TCP 只读从站：FC01/02 读线圈与离散输入，FC03 读 C1–C4、扫描次数、状态字；寄存器 5 映射 STOP/RUN/CYCLE/FAULT/BINFULL。", bullet))
+    story.append(Paragraph("• python -m hmi.live_demo 按墙钟推进仿真，python -m hmi.watch 轮询并打印状态行；HMI 只读，不写 PLC，监视链路不影响控制。", bullet))
+    story.append(Spacer(1, 1 * mm))
+    story.append(img("hmi.png", 164))
+    story.append(Paragraph("图 6  只读 HMI 终端输出（实际运行抓取）：状态字、C1–C4 计数、I/O 点位与三色灯状态。", small))
+
+    story.append(PageBreak())
+    story.append(Paragraph("安全评估（简化，非认证）", h2))
+    story.append(Paragraph(
+        "按 ISO 13849-1 的 Category / MTTFd / DCavg 方法评估安全功能，目标 PLr = d；"
+        "器件 MTTFd 取典型值，PFHd 为简化估算，不替代第三方认证。", body))
+    sf_rows = [["功能", "名称", "PLr", "Cat", "MTTFd/年", "DCavg", "PFHd/h", "PL"]]
+    for f in safety["functions"]:
+        sf_rows.append([f["sf_id"], f["name"], f["plr"], str(f["category"]),
+                        f"{f['mttfd_years']:.0f}", f"{f['dcavg']*100:.0f}%",
+                        (f"{f['pfhd_per_h']:.1e}" if f['pfhd_per_h'] is not None else "—"), f["pl"]])
+    story.append(data_table(sf_rows, [16, 52, 14, 14, 24, 18, 26, 14]))
+    story.append(Paragraph("注：SF3 为过程保护（8 s 超时），不声明安全等级；SF1/SF2 为双通道 + EDM 反馈，CCF 70 分 ≥ 65 分要求。", small))
+    story.append(Spacer(1, 1 * mm))
+    story.append(img("safety_arch.png", 150))
+    story.append(Paragraph("图 7  安全回路：双通道输入 → Cat 3 安全继电器 → 双接触器 → 驱动 STO，EDM 反馈参与复位允许。", small))
+    story.append(Spacer(1, 1 * mm))
+    story.append(img("safety.png", 160))
+    r = safety["response"]
+    story.append(Paragraph(
+        f"图 8  响应链 {r['total_ms']:.0f} ms（要求 {r['requirement_ms']:.0f} ms）；"
+        f"ISO 13855 安全距离 {r['safety_distance_mm']:.0f} mm，围栏 600 mm，余量 {r['distance_margin_mm']:.0f} mm。", small))
+    story.append(Paragraph("• 响应链：输入滤波 10 ms + 安全继电器 15 ms + 驱动 STO 5 ms + 机器人减速 90 ms = 120 ms。", bullet))
+    story.append(Paragraph(f"• 271 °/s、3000 °/s² 下制动角 {r['braking_angle_deg']}°，末端弧长 {r['braking_arc_mm']:.0f} mm；安全距离 S = 1600 × 0.12 + 150 = 342 mm。", bullet))
+
+    story.append(Paragraph("风险评估与验证", h2))
+    story.append(Paragraph("• 主要风险：机器人/输送带夹挤、误启动、换箱时进入围栏；按 S2/F1/P2 简化评估取 PLr = d。", bullet))
+    story.append(Paragraph("• 验证项：双通道断开、EDM 反馈、急停保持、复位需门关闭且急停释放，逐项列入 FAT 清单。", bullet))
+    story.append(Paragraph("• 未覆盖：EN ISO 10218 机器人专用要求、SIL 评估与器件实测 MTTFd；量产前需第三方复核。", bullet))
 
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
@@ -190,16 +260,22 @@ def build() -> Path:
     story.append(data_table(rows, [30, 18, 18, 20, 21, 21, 21, 18]))
     story.append(Spacer(1, 1.5 * mm))
     story.append(img("scenarios.png", 158))
-    story.append(Paragraph("图 5  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线一致，验证去抖有效。", small))
+    story.append(Paragraph("图 9  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph("• 测试：python -m pytest tests -q，20 passed；场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
-    story.append(Paragraph("• 代码：plc/program.il（17 个网络）、plc/runtime.py（扫描/定时器/计数器）、robot/scara.py 与 trajectory.py（逆解/插补）、cell/simulate.py（10 ms 主循环）。", bullet))
-    story.append(Paragraph("• 产物：out/scenarios/*/result.json 原始指标、out/demo.mp4 演示视频、docs/io_map.csv 完整 I/O 清单。", bullet))
-    story.append(Paragraph("结论：10 分钟连续运行产出 143 件、OEE 94.6%；来料不足与故障压力下指标按预期退化并可恢复，说明控制逻辑与节拍设计达到验收目标。", body))
-    story.append(Spacer(1, 2 * mm))
-
-    story.append(Spacer(1, 4 * mm))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2）。", bullet))
+    story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
+    story.append(Paragraph("• 安全评估：python safety/assessment.py，输出 out/safety/assessment.json 与 docs/安全评估.md。", bullet))
+    story.append(Paragraph("• 代码：plc/program.il（17 个网络）、plc/runtime.py、robot/scara.py + trajectory.py + dynamics.py、cell/simulate.py。", bullet))
+    story.append(Paragraph("• 产物：out/scenarios/*/result.json 原始指标、out/safety/assessment.json、out/demo.mp4 演示视频、docs/io_map.csv。", bullet))
+    story.append(Paragraph("边界与下一步", h2))
+    story.append(Paragraph("• 动力学为刚体模型，未含关节柔性、减速器背隙与摩擦辨识；下一步可做参数辨识或硬件在环。", bullet))
+    story.append(Paragraph("• 抓取假设工件位置固定，实机需要视觉纠偏与真空压力反馈（程序已预留重试分支）。", bullet))
+    story.append(Paragraph("• 安全评估为 ISO 13849-1 简化计算，未做第三方认证；量产需按实际器件手册与完整验证流程复核。", bullet))
+    story.append(Paragraph("• 可扩展：多工位节拍平衡、双机器人协同、MES 追溯、OpenPLC/CODESYS 移植。", bullet))
+    story.append(Paragraph(f"结论：10 分钟产出 {cnt['placed']} 件，OEE {oee['oee']*100:.1f}%。", body))
+    story.append(Paragraph("压力场景指标按预期退化并可恢复；控制、节拍、力矩与安全约束均达标。", body))
+    story.append(Spacer(1, 3 * mm))
     story.append(Paragraph("所有指标由 plc-robot-cell 仓库生成：python analysis/run_scenarios.py；视频由 viz/animate.py 渲染。", small))
 
     out = DOCS / "案例说明.pdf"
@@ -232,6 +308,11 @@ def report_md() -> Path:
         f"| 非计划停机 / MTTR | {cnt['faults']} 次 / {baseline['faults']['mttr_s']:.2f} s |",
         f"| 计划换箱 | {cnt['bin_changes']} 次 × 12 s |",
         "",
+        "## 动力学与安全", "",
+        f"- 最大关节速度 {baseline['robot']['max_joint_speed_deg_s']:.0f} °/s，最大力矩 {baseline['robot']['max_torque_nm']:.1f} N·m"
+        f"（{baseline['robot']['max_torque_ratio']*100:.0f}% 限值，J{baseline['robot']['torque_joint']}）。",
+        "- 安全功能 SF1/SF2 达到 PL d（简化评估，非认证）；响应链 120 ms，安全距离 342 mm < 600 mm 围栏。",
+        "",
         "## 场景对比",
         "",
         "| 场景 | 产出 | UPH | OEE | 可用率 | 性能 | 质量 | 故障 |",
@@ -246,7 +327,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：20 passed（PLC 运行时 7 项、运动学/轨迹 7 项、单元集成 6 项）。",
+        "`python -m pytest tests -q`：30 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2）。",
         "",
         "## 口径说明",
         "",

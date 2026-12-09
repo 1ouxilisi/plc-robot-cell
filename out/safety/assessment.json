@@ -1,0 +1,98 @@
+{
+  "standard": "ISO 13849-1（简化评估，非认证）",
+  "functions": [
+    {
+      "sf_id": "SF1",
+      "name": "急停（双通道）",
+      "plr": "d",
+      "category": 3,
+      "dcavg": 0.9,
+      "ccf_points": 70,
+      "note": "双通道 + 反馈回路（EDM），任一触点断开即切断驱动使能。",
+      "channel_parts": [
+        {
+          "name": "急停按钮 2NC",
+          "mttfd_years": 200.0
+        },
+        {
+          "name": "安全继电器",
+          "mttfd_years": 150.0
+        },
+        {
+          "name": "接触器 K1",
+          "mttfd_years": 150.0
+        },
+        {
+          "name": "接触器 K2",
+          "mttfd_years": 150.0
+        }
+      ],
+      "mttfd_years": 40.0,
+      "pfhd_per_h": 2.8538812785388123e-07,
+      "pl": "d",
+      "pl_ok": true
+    },
+    {
+      "sf_id": "SF2",
+      "name": "安全门（双通道）",
+      "plr": "d",
+      "category": 3,
+      "dcavg": 0.9,
+      "ccf_points": 70,
+      "note": "门打开时禁止启动；复位需门关闭且急停释放。",
+      "channel_parts": [
+        {
+          "name": "门开关 2NC",
+          "mttfd_years": 200.0
+        },
+        {
+          "name": "安全继电器",
+          "mttfd_years": 150.0
+        },
+        {
+          "name": "接触器 K1",
+          "mttfd_years": 150.0
+        },
+        {
+          "name": "接触器 K2",
+          "mttfd_years": 150.0
+        }
+      ],
+      "mttfd_years": 40.0,
+      "pfhd_per_h": 2.8538812785388123e-07,
+      "pl": "d",
+      "pl_ok": true
+    },
+    {
+      "sf_id": "SF3",
+      "name": "机器人故障超时（过程保护）",
+      "plr": "b",
+      "category": 1,
+      "dcavg": 0.0,
+      "ccf_points": 65,
+      "note": "8 s 未收到 Done 即锁存故障，属于过程保护，不计入安全功能。",
+      "channel_parts": [
+        {
+          "name": "PLC 软件监视",
+          "mttfd_years": 100.0
+        }
+      ],
+      "mttfd_years": 100.0,
+      "pfhd_per_h": null,
+      "pl": "—",
+      "pl_ok": null
+    }
+  ],
+  "response": {
+    "total_ms": 120.0,
+    "requirement_ms": 250.0,
+    "margin_ms": 130.0,
+    "braking_angle_deg": 12.2,
+    "braking_arc_mm": 128.2,
+    "safety_distance_mm": 342.0,
+    "fence_distance_mm": 600.0,
+    "distance_margin_mm": 258.0
+  },
+  "ccf_requirement_points": 65,
+  "disclaimer": "器件 MTTFd 为典型值，PFHd 为简化估算；量产前需按实际器件手册与第三方评估复核。"
+}

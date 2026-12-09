@@ -277,6 +277,14 @@ class Simulation:
             "bin_changes": {
                 "intervals": [[round(i.start, 2), round(i.end or 0, 2)] for i in self.binfull_intervals],
             },
+            "robot": {
+                "max_joint_speed_deg_s": self.robot.max_joint_speed,
+                "max_torque_ratio": self.robot.max_torque_ratio,
+                "max_torque_nm": self.robot.max_torque_nm,
+                "torque_joint": self.robot.torque_joint,
+                "planned_segments": self.robot.planned_segments,
+                "torque_limit_nm": self.robot.scara.dynamics.drive.joint_limit_nm,
+            },
             "final_counters": {
                 "C1": self.plc.counter_value("C1"),
                 "C2": self.plc.counter_value("C2"),

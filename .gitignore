@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 out/frame*.png
 out/pdf_p*.png
+out/onepager*.png

@@ -139,6 +139,28 @@ def _recv_exact(sock: socket.socket, n: int) -> bytes:
 
 
 # ---------- 极简客户端（测试/示例用） ----------
+def _read_bits(host: str, port: int, func: int, start: int, qty: int, unit: int = 1) -> list[bool]:
+    with socket.create_connection((host, port), timeout=2) as s:
+        pdu = struct.pack(">BHH", func, start, qty)
+        s.sendall(struct.pack(">HHHB", 1, 0, len(pdu) + 1, unit) + pdu)
+        head = _recv_exact(s, 7)
+        _tid, _pid, length, _uid = struct.unpack(">HHHB", head)
+        body = _recv_exact(s, length - 1)
+        if body[0] & 0x80:
+            raise OSError(f"Modbus 异常码 {body[1]}")
+        byte_count = body[1]
+        data = body[2:2 + byte_count]
+        return [bool(data[i // 8] & (1 << (i % 8))) for i in range(byte_count * 8)]
+
+
+def read_coils(host: str, port: int, start: int, qty: int, unit: int = 1) -> list[bool]:
+    return _read_bits(host, port, 0x01, start, qty, unit)
+
+
+def read_discrete_inputs(host: str, port: int, start: int, qty: int, unit: int = 1) -> list[bool]:
+    return _read_bits(host, port, 0x02, start, qty, unit)
+
+
 def read_registers(host: str, port: int, start: int, qty: int, unit: int = 1) -> list[int]:
     with socket.create_connection((host, port), timeout=2) as s:
         pdu = struct.pack(">BHH", 0x03, start, qty)
