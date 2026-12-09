@@ -1,0 +1,7 @@
+# 仿真与测试（运行时仅用 Python 标准库）
+numpy>=1.24
+matplotlib>=3.7
+pytest>=7
+# 文档与视频
+reportlab>=4.0
+PyMuPDF>=1.23

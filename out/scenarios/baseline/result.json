@@ -1,0 +1,78 @@
+{
+  "config": {
+    "duration_s": 600,
+    "seed": 7,
+    "fault_rate": 0.004,
+    "defect_rate": 0.018,
+    "chatter_per_s": 0.0
+  },
+  "counts": {
+    "spawned": 161,
+    "placed": 143,
+    "good": 140,
+    "rework": 3,
+    "scrap": 2,
+    "retries": 1,
+    "faults": 2,
+    "bin_changes": 3,
+    "chatter_events": 0
+  },
+  "time": {
+    "total_s": 600,
+    "planned_stop_s": 36.0,
+    "unplanned_stop_s": 6.039999999999964,
+    "run_s": 557.96
+  },
+  "cycle": {
+    "count": 142,
+    "min_s": 3.5499999999999545,
+    "p50_s": 3.5500000000000114,
+    "p95_s": 3.5500000000000655,
+    "max_s": 3.830000000000041,
+    "mean_s": 3.5576760563380248,
+    "takt_s": 3.8099999999999454
+  },
+  "oee": {
+    "availability": 0.989290780141844,
+    "performance": 0.9764678471574882,
+    "quality": 0.9790209790209791,
+    "oee": 0.9457446808510503,
+    "uph": 858.0,
+    "good_uph": 840.0
+  },
+  "faults": {
+    "mttr_s": 3.019999999999982,
+    "intervals": [
+      [
+        467.56,
+        470.58
+      ],
+      [
+        529.84,
+        532.86
+      ]
+    ]
+  },
+  "bin_changes": {
+    "intervals": [
+      [
+        146.71,
+        158.71
+      ],
+      [
+        299.72,
+        311.72
+      ],
+      [
+        452.98,
+        464.98
+      ]
+    ]
+  },
+  "final_counters": {
+    "C1": 142,
+    "C2": 31,
+    "C3": 1,
+    "C4": 3
+  }
+}
