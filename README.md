@@ -72,7 +72,7 @@ python -m ai.aoi_threshold                                          # 阈值/可
 - **库存与齐套**：PLATE-01 期初 52 + A 箱交付 108 = 已发 160，期末 0（低于安全库存 36，`REORDER`）；返修料可用 3、MC-004 申请 36、缺口 33（`SHORTAGE`）；`/api/v1/inventory`。
 - **APS-lite 排产**：下一班 4 单 / 5,100 件，EDD + 顺序相关换型，负荷 79.9%、0 延期；`/api/v1/schedule` 与看板甘特图。
 - **OEE 损失树**：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；`/api/v1/losses`，时间账闭合。
-- **Excel 导出**：`out/industry40/MES运营分析.xlsx`，10 个工作表（总览/工单/物料/库存齐套/质量/班次/APS/OEE损失/ISA95/校验），派生列用公式，可继续改源值复核。
+- **Excel 导出**：`out/industry40/MES运营分析.xlsx`，11 个工作表（总览/工单/物料/库存齐套/质量/班次/APS/OEE损失/ISA95/校验/AOI模型），派生列用公式，可继续改源值复核。
 
 ```bash
 python -m industry40.run --scenario baseline --serve --port 8770

@@ -389,12 +389,247 @@ def export_mes_workbook(twin: dict, out_path: str | Path) -> Path:
     ws.sheet_view.showGridLines = False
 
     # tab colors
-    for name, color in {"MES总览": "1F4E78", "工单": "2E75B6", "物料呼叫": "2E75B6",
+    out_path = Path(out_path)
+    _export_aoi_sheet(wb, out_path)
+    for name, color in {"MES总览": "1F4E78", "AOI模型": "00B0F0", "工单": "2E75B6", "物料呼叫": "2E75B6",
                         "库存齐套": "C55A11", "质量放行": "7030A0", "班次KPI": "548235", "APS排产": "BF8F00",
                         "OEE损失": "C00000", "ISA95": "7F7F7F", "口径与校验": "404040"}.items():
-        wb[name].sheet_properties.tabColor = color
+        if name in wb.sheetnames:
+            wb[name].sheet_properties.tabColor = color
 
-    out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(out_path)
     return out_path
+
+
+def _export_aoi_sheet(wb, out_path: Path) -> bool:
+    """把 AOI 5 折 CV 与阈值策略写成结果页；缺结果文件时静默跳过。"""
+    import json
+
+    base = Path(out_path).resolve().parents[1]
+    cv_path = base / "ai" / "aoi_cv" / "metrics.json"
+    thr_path = base / "ai" / "aoi_cv" / "threshold_policy.json"
+    if not cv_path.exists():
+        return False
+    cv = json.loads(cv_path.read_text(encoding="utf-8"))
+    thr = json.loads(thr_path.read_text(encoding="utf-8")) if thr_path.exists() else {}
+    ds = cv.get("dataset", {})
+    oof = cv.get("oof", {})
+    ci = cv.get("oof_bootstrap_95ci", {})
+    cfg = cv.get("config", {})
+    folds = cv.get("fold_results", [])
+    cf = thr.get("cross_fitted", {})
+    cal = thr.get("calibration_raw", {})
+    reliability = cal.get("reliability", [])
+    median = float(thr.get("median_threshold", 0))
+    per_fold_thr = thr.get("per_fold_thresholds", {})
+    thr_text = " / ".join(f"{float(per_fold_thr.get(str(i), 0)):.2f}" for i in range(5))
+    n = int(ds.get("total_unique", oof.get("n", 0)))
+    ng = int((ds.get("by_label") or {}).get("NG", 0))
+    ok = int((ds.get("by_label") or {}).get("OK", 0))
+
+    ws = wb.create_sheet("AOI模型")
+    _title(ws, "AOI 视觉检测模型 · CPU 5 折交叉验证", 10)
+    _sub(ws, f"ResNet18 · {n} 张唯一图（{ok} OK / {ng} NG）· OOF 每张只测一次 · "
+             f"CPU {float(cv.get('elapsed_s', 0)):.2f} s · 数据截至 2026-12-10", 2, 10)
+    ws.row_dimensions[2].height = 30
+
+    # 核心指标
+    r = _section(ws, 4, f"核心指标 · 5 折 OOF（{n} 张唯一图）", 10)
+    _header(ws, r, ["指标", "数值", "95% CI 下限", "95% CI 上限", "说明"])
+    for col in range(1, 11):
+        ws.cell(r, col).border = BORDER
+    ws.merge_cells(start_row=r, start_column=5, end_row=r, end_column=10)
+    r += 1
+    kpi_rows = [
+        ("OOF Accuracy", oof.get("accuracy"), ci.get("accuracy", [None, None])[0],
+         ci.get("accuracy", [None, None])[1], "准确率 = (TP+TN)/N；Bootstrap 95% CI"),
+        ("Precision(NG)", oof.get("precision_ng"), ci.get("precision_ng", [None, None])[0],
+         ci.get("precision_ng", [None, None])[1], "TP/(TP+FP)，误报代价"),
+        ("Recall(NG)", oof.get("recall_ng"), ci.get("recall_ng", [None, None])[0],
+         ci.get("recall_ng", [None, None])[1], "TP/(TP+FN)，漏检代价"),
+        ("F1(NG)", oof.get("f1_ng"), ci.get("f1_ng", [None, None])[0],
+         ci.get("f1_ng", [None, None])[1], "2PR/(P+R)"),
+        ("AUC", oof.get("roc_auc"), None, None, "阈值无关的排序能力"),
+        ("Balanced Acc", oof.get("balanced_accuracy"), None, None, "（Recall + Specificity）/2"),
+        ("Specificity(OK)", oof.get("specificity_ok"), None, None, "TN/(TN+FP)，OK 不误报"),
+    ]
+    for label, val, lo, hi, note in kpi_rows:
+        r = _body(ws, r, [label, val, lo, hi, "\u3000" + note], text_cols={5})
+        for col in (2, 3, 4):
+            cell = ws.cell(r - 1, col)
+            if isinstance(cell.value, (int, float)):
+                cell.number_format = "0.000" if label == "AUC" else "0.0%"
+        ws.cell(r - 1, 2).alignment = Alignment(horizontal="center", vertical="top")
+        row = r - 1
+        for col in range(1, 11):
+            ws.cell(row, col).border = BORDER
+        ws.merge_cells(start_row=row, start_column=5, end_row=row, end_column=10)
+        ws.row_dimensions[row].height = 24
+    c = oof.get("confusion", {})
+    r = _body(ws, r, ["混淆矩阵",
+                      f"TP {c.get('tp', 0)} / TN {c.get('tn', 0)} / FP {c.get('fp', 0)} / FN {c.get('fn', 0)}",
+                      "", "", "TP=NG→NG；FP=OK→NG；FN=NG→OK"], text_cols={5})
+    row = r - 1
+    for col in range(1, 11):
+        ws.cell(row, col).border = BORDER
+    ws.merge_cells(start_row=row, start_column=5, end_row=row, end_column=10)
+    ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=4)
+    ws.row_dimensions[row].height = 24
+
+    # 阈值策略
+    r = _section(ws, r + 1, "阈值策略 · 交叉拟合（不重新训练）", 10)
+    _header(ws, r, ["项目", "值", "说明"])
+    for col in range(1, 11):
+        ws.cell(r, col).border = BORDER
+    ws.merge_cells(start_row=r, start_column=3, end_row=r, end_column=10)
+    r += 1
+    thr_rows = [
+        ("固定阈值候选", median, f"逐折阈值 {thr_text} 的中位数；部署候选"),
+        ("交叉拟合 OOF Acc", cf.get("accuracy"), "每折只用其余折选阈值，避免测试折泄漏"),
+        ("交叉拟合 Precision(NG)", cf.get("precision_ng"), "TP/(TP+FP)"),
+        ("交叉拟合 Recall(NG)", cf.get("recall_ng"), "TP/(TP+FN)"),
+        ("交叉拟合 F1(NG)", cf.get("f1_ng"), "2PR/(P+R)"),
+        ("交叉拟合 Balanced Acc", cf.get("balanced_accuracy"), "（Recall + Specificity）/2"),
+        ("Brier", cal.get("brier"), "概率校准误差，越低越好；未做温度校准"),
+        ("ECE(10 分箱)", cal.get("ece_10bin"), "分箱可靠性误差，仅参考；57 张 NG 下波动大"),
+        ("逐折阈值", "见说明", f"{thr_text}；每折只用其余折选阈值"),
+    ]
+    for label, val, note in thr_rows:
+        r = _body(ws, r, [label, val, "\u3000" + note], text_cols={3})
+        cell = ws.cell(r - 1, 2)
+        if label == "固定阈值候选":
+            cell.number_format = "0.00"
+        elif label in {"Brier", "ECE(10 分箱)"}:
+            cell.number_format = "0.0000"
+        elif isinstance(cell.value, (int, float)):
+            cell.number_format = "0.0%"
+        cell.alignment = Alignment(horizontal="center", vertical="top")
+        row = r - 1
+        for col in range(1, 11):
+            ws.cell(row, col).border = BORDER
+        ws.merge_cells(start_row=row, start_column=3, end_row=row, end_column=10)
+        ws.row_dimensions[row].height = 26
+
+    # 逐折
+    r = _section(ws, r + 1, "逐折测试（测试折只评一次）", 10)
+    _header(ws, r, ["折", "测试数", "NG", "阈值", "Acc", "Precision(NG)",
+                    "Recall(NG)", "F1(NG)", "AUC", "最佳 epoch"])
+    r += 1
+    for f in folds:
+        cnt = f.get("counts", {}).get("test", {})
+        test_n = int(cnt.get("OK", 0)) + int(cnt.get("NG", 0))
+        t = f.get("test", {})
+        r = _body(ws, r, [
+            f.get("fold"), test_n, cnt.get("NG", 0), f.get("threshold"),
+            t.get("accuracy"), t.get("precision_ng"), t.get("recall_ng"),
+            t.get("f1_ng"), t.get("roc_auc"), f.get("best_epoch"),
+        ])
+        row = r - 1
+        ws.cell(row, 1).alignment = Alignment(horizontal="center", vertical="top")
+        ws.cell(row, 2).number_format = "#,##0"
+        ws.cell(row, 3).number_format = "#,##0"
+        ws.cell(row, 4).number_format = "0.00"
+        for col in (5, 6, 7, 8):
+            ws.cell(row, col).number_format = "0.0%"
+            ws.cell(row, col).alignment = Alignment(horizontal="center", vertical="top")
+        ws.cell(row, 9).number_format = "0.000"
+        ws.cell(row, 10).alignment = Alignment(horizontal="center", vertical="top")
+    r = _body(ws, r, ["OOF 汇总", n, ng, "—", oof.get("accuracy"), oof.get("precision_ng"),
+                      oof.get("recall_ng"), oof.get("f1_ng"), oof.get("roc_auc"), "—"])
+    row = r - 1
+    for col in range(1, 11):
+        ws.cell(row, col).fill = PatternFill("solid", fgColor=GREY)
+        ws.cell(row, col).font = Font(bold=True, color=NAVY)
+    ws.cell(row, 2).number_format = "#,##0"
+    ws.cell(row, 3).number_format = "#,##0"
+    for col in (5, 6, 7, 8):
+        ws.cell(row, col).number_format = "0.0%"
+        ws.cell(row, col).alignment = Alignment(horizontal="center", vertical="top")
+    ws.cell(row, 9).number_format = "0.000"
+
+    # 混淆矩阵 + 公式派生
+    r = _section(ws, r + 1, "OOF 混淆矩阵（实际 × 预测）", 10)
+    _header(ws, r, ["实际 \\ 预测", "预测 OK", "预测 NG", "派生指标", "公式值", "说明"])
+    for col in range(1, 11):
+        ws.cell(r, col).border = BORDER
+    ws.merge_cells(start_row=r, start_column=6, end_row=r, end_column=10)
+    r += 1
+    ok_row, ng_row = r, r + 1
+    _body(ws, ok_row, ["实际 OK", c.get("tn", 0), c.get("fp", 0),
+                       "Precision(NG)", f"=C{ng_row}/(C{ok_row}+C{ng_row})", "\u3000TP/(TP+FP)"])
+    _body(ws, ng_row, ["实际 NG", c.get("fn", 0), c.get("tp", 0),
+                       "Recall(NG)", f"=C{ng_row}/(B{ng_row}+C{ng_row})", "\u3000TP/(TP+FN)"])
+    _body(ws, ng_row + 1, ["", "", "", "Specificity(OK)",
+                           f"=B{ok_row}/(B{ok_row}+C{ok_row})", "\u3000TN/(TN+FP)"])
+    _body(ws, ng_row + 2, ["", "", "", "Accuracy",
+                           f"=(B{ok_row}+C{ng_row})/SUM(B{ok_row}:C{ng_row})", "\u3000(TP+TN)/N"])
+    _body(ws, ng_row + 3, ["", "", "", "F1(NG)",
+                           f"=2*C{ng_row}/(2*C{ng_row}+C{ok_row}+B{ng_row})", "\u30002TP/(2TP+FP+FN)"])
+    for row in (ok_row, ng_row):
+        ws.cell(row, 1).font = Font(bold=True)
+        for col in (2, 3):
+            ws.cell(row, col).number_format = "#,##0"
+            ws.cell(row, col).alignment = Alignment(horizontal="center", vertical="top")
+    for row in range(ok_row, ng_row + 4):
+        ws.cell(row, 5).number_format = "0.000" if row == ng_row + 3 else "0.0%"
+        ws.cell(row, 5).alignment = Alignment(horizontal="center", vertical="top")
+        for col in range(1, 11):
+            ws.cell(row, col).border = BORDER
+        ws.merge_cells(start_row=row, start_column=6, end_row=row, end_column=10)
+        ws.row_dimensions[row].height = 24
+
+    # 可靠性
+    r = _section(ws, ng_row + 5, "OOF 可靠性分箱（10 箱，仅参考）", 10)
+    _header(ws, r, ["概率箱", "样本数", "平均预测概率", "实际 NG 率", "偏差（实际-预测）"])
+    r += 1
+    for item in reliability:
+        b = float(item.get("bin", 0))
+        r = _body(ws, r, [f"{b:.1f}–{b + 0.1:.1f}", item.get("n"), item.get("mean_prob"),
+                          item.get("observed_ng_rate"), f"=D{r}-C{r}"])
+        row = r - 1
+        ws.cell(row, 2).number_format = "#,##0"
+        for col in (3, 4):
+            ws.cell(row, col).number_format = "0.0%"
+        ws.cell(row, 5).number_format = "+0.0%;-0.0%;0.0%"
+        ws.cell(row, 5).alignment = Alignment(horizontal="right", vertical="top")
+        ws.row_dimensions[row].height = 18
+    _body(ws, r, ["合计", sum(int(x.get("n", 0)) for x in reliability), "", "", ""])
+    ws.row_dimensions[r].height = 18
+
+    # 数据与边界
+    r = _section(ws, r + 2, "数据与边界（必须明说）", 10)
+    notes = [
+        "数据：炉前 AOI 混合集 1,324 文件；按真实 NG 哈希重建标签，SHA-256 去重后 626 张（569 OK / 57 NG），移除 36 张重复图。",
+        "真实 NG：data/modelscope/aoi_ng/炉前NG图片/炉前NG，64 个 jpg / 57 个唯一哈希；本地已全部使用，远程仓库未暴露更多已标注 NG。",
+        "主口径：5 折 OOF 每张只测一次；固定 0.29 是逐折阈值中位数、部署候选；交叉拟合 OOF 94.41% / F1 0.724，固定 0.29 的 94.89% 是描述性，不当作独立测试。",
+        "可靠性：Brier 0.0378 / ECE 0.0309，未做温度校准；57 张 NG 使 CI 较宽，不能宣称产线精度。",
+        "复现：python -m ai.aoi_cv --folds 5 --arch resnet18 --epochs 12 --patience 4 --bootstrap 1000；python -m ai.aoi_threshold。",
+        "产物：out/ai/aoi_cv/metrics.json、threshold_policy.json、threshold_report.png；看板 out/ai/index.html。",
+    ]
+    for note in notes:
+        ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=10)
+        cell = ws.cell(r, 1, "• " + note)
+        cell.alignment = Alignment(wrap_text=True, vertical="top")
+        cell.border = BORDER
+        ws.row_dimensions[r].height = 34
+        r += 1
+
+    ws.freeze_panes = "A6"
+    _widths(ws, [24, 14, 14, 14, 22, 14, 14, 14, 14, 14])
+    _print(ws, landscape=True)
+    ws.page_setup.fitToHeight = 2
+    ws.sheet_view.showGridLines = False
+    ws.sheet_properties.tabColor = "00B0F0"
+
+    # 总览追加一行
+    ov = wb["MES总览"]
+    row = ov.max_row + 1
+    _body(ov, row, [
+        "AOI 模型（5 折 OOF）",
+        "=TEXT('AOI模型'!B6,\"0.0%\")&\" / \"&TEXT('AOI模型'!B9,\"0.000\")",
+        "Acc / F1(NG)",
+        "ResNet18 CPU；626 张唯一图；0.29 阈值候选",
+    ], text_cols={4})
+    ov.print_area = f"A1:F{row}"
+    return True

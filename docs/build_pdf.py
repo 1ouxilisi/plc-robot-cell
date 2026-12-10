@@ -487,7 +487,7 @@ def build() -> Path:
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
     story.append(Paragraph("• 安全评估：python safety/assessment.py，输出 out/safety/assessment.json 与 docs/安全评估.md。", bullet))
-    story.append(Paragraph("• 代码与工作簿：plc/program.il、plc/runtime.py、robot/scara.py + trajectory.py + dynamics.py、cell/simulate.py、ai/；out/industry40/MES运营分析.xlsx（10 表，公式化，飞书在线版随本轮交付）。", bullet))
+    story.append(Paragraph("• 代码与工作簿：plc/program.il、plc/runtime.py、robot/scara.py + trajectory.py + dynamics.py、cell/simulate.py、ai/；out/industry40/MES运营分析.xlsx（11 表，公式化，飞书在线版随本轮交付）。", bullet))
     story.append(Paragraph("边界与下一步", h2))
     story.append(Paragraph("• 动力学为刚体模型，未含关节柔性、减速器背隙与摩擦辨识；下一步可做参数辨识或硬件在环。", bullet))
     story.append(Paragraph("• 抓取假设工件位置固定，实机需要视觉纠偏与真空压力反馈（程序已预留重试分支）。", bullet))
@@ -620,7 +620,7 @@ def report_md() -> Path:
         "- APS-lite：下一班 4 单 / 5,100 件，EDD + 顺序相关换型，负荷 79.9%、0 延期；新增 /api/v1/schedule 与看板甘特图。",
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
-        "- Excel 导出：MES运营分析.xlsx 共 10 个工作表，含库存齐套，派生列公式化，便于生产/质量/计划继续核对。",
+        "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
         "- 边界：MES-lite 是仿真语义层，不是 SAP/金蝶/用友；计划数 160 为演示批量，质量放行不替代客户验收/MSA。",
         "",
         "## 测试",
