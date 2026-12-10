@@ -1,0 +1,162 @@
+{
+  "schema": "plc-scara/aoi-field-eval/1.0",
+  "dataset_name": "SolDef_AI 671 component ROI (original model probe)",
+  "generated_at": "2026-12-10T23:53:30+0800",
+  "images_root": "/tmp/public_eval/soldef_crops/images",
+  "images": 671,
+  "labeled": 671,
+  "failed": 0,
+  "threshold": 0.18,
+  "review_low": null,
+  "model": "out/ai/aoi_train/model.onnx",
+  "model_version": "2e89b6239c060f7c",
+  "elapsed_s": 6.91,
+  "metrics": {
+    "n": 671,
+    "accuracy": 0.6975,
+    "precision_ng": 0.7224,
+    "recall_ng": 0.9443,
+    "specificity_ok": 0.0538,
+    "f1_ng": 0.8186,
+    "balanced_accuracy": 0.499,
+    "confusion": {
+      "tp": 458,
+      "tn": 10,
+      "fp": 176,
+      "fn": 27
+    },
+    "roc_auc": 0.6543
+  },
+  "decision_counts": {
+    "PASS": 37,
+    "REJECT": 634
+  },
+  "label_counts": {
+    "NG": 485,
+    "OK": 186
+  },
+  "score_summary": {
+    "n": 671,
+    "min": 0.0618,
+    "p50": 0.8405,
+    "p90": 0.9872,
+    "p95": 0.9914,
+    "max": 0.9986,
+    "mean": 0.7126
+  },
+  "score_summary_by_label": {
+    "OK": {
+      "n": 186,
+      "min": 0.0658,
+      "p50": 0.5927,
+      "p90": 0.9658,
+      "p95": 0.9844,
+      "max": 0.9933,
+      "mean": 0.6158
+    },
+    "NG": {
+      "n": 485,
+      "min": 0.0618,
+      "p50": 0.894,
+      "p90": 0.9888,
+      "p95": 0.993,
+      "max": 0.9986,
+      "mean": 0.7497
+    }
+  },
+  "best_f1": {
+    "threshold": 0.05,
+    "n": 671,
+    "accuracy": 0.7228,
+    "precision_ng": 0.7228,
+    "recall_ng": 1.0,
+    "specificity_ok": 0.0,
+    "f1_ng": 0.8391,
+    "balanced_accuracy": 0.5,
+    "confusion": {
+      "tp": 485,
+      "tn": 0,
+      "fp": 186,
+      "fn": 0
+    },
+    "roc_auc": 0.6543
+  },
+  "by_defect_type": {
+    "exc_solder": {
+      "n": 182,
+      "ok": 0,
+      "ng": 182,
+      "score_summary": {
+        "n": 182,
+        "min": 0.0851,
+        "p50": 0.8875,
+        "p90": 0.9883,
+        "p95": 0.993,
+        "max": 0.9986,
+        "mean": 0.8094
+      },
+      "recall_ng": 0.9945
+    },
+    "good": {
+      "n": 186,
+      "ok": 186,
+      "ng": 0,
+      "score_summary": {
+        "n": 186,
+        "min": 0.0658,
+        "p50": 0.5927,
+        "p90": 0.9658,
+        "p95": 0.9844,
+        "max": 0.9933,
+        "mean": 0.6158
+      },
+      "recall_ng": null
+    },
+    "no_good": {
+      "n": 116,
+      "ok": 0,
+      "ng": 116,
+      "score_summary": {
+        "n": 116,
+        "min": 0.0618,
+        "p50": 0.3688,
+        "p90": 0.6956,
+        "p95": 0.7723,
+        "max": 0.9482,
+        "mean": 0.3787
+      },
+      "recall_ng": 0.7759
+    },
+    "poor_solder": {
+      "n": 57,
+      "ok": 0,
+      "ng": 57,
+      "score_summary": {
+        "n": 57,
+        "min": 0.6087,
+        "p50": 0.9716,
+        "p90": 0.9895,
+        "p95": 0.9957,
+        "max": 0.998,
+        "mean": 0.947
+      },
+      "recall_ng": 1.0
+    },
+    "spike": {
+      "n": 130,
+      "ok": 0,
+      "ng": 130,
+      "score_summary": {
+        "n": 130,
+        "min": 0.1835,
+        "p50": 0.9648,
+        "p90": 0.9917,
+        "p95": 0.9953,
+        "max": 0.9981,
+        "mean": 0.9106
+      },
+      "recall_ng": 1.0
+    }
+  },
+  "errors": []
+}

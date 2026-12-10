@@ -1,0 +1,21 @@
+{
+  "dataset": "SolDef_AI",
+  "source": "https://www.kaggle.com/datasets/mauriziocalabrese/soldef-ai-pcb-dataset-for-defect-detection",
+  "paper": "https://doi.org/10.3390/jmmp8030117",
+  "license": "GPL-3.0",
+  "note": "仅用于公开数据研究复现；不是产线数据，不能当产线精度。",
+  "labeled_images": 428,
+  "roi_crops": 671,
+  "ok": 186,
+  "ng": 485,
+  "defect_counts": {
+    "no_good": 116,
+    "good": 186,
+    "exc_solder": 182,
+    "spike": 130,
+    "poor_solder": 57
+  },
+  "skipped_shapes": 0,
+  "margin": 0.18,
+  "crop_rule": "polygon 外接框 + 18% 边距，原图 2560×1440"
+}

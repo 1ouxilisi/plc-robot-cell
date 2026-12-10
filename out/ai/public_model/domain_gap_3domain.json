@@ -1,0 +1,131 @@
+{
+  "schema": "plc-scara/aoi-domain-gap/2.0",
+  "note": "行为模型、列为数据域；对角线/同数据集单元格是同域验证，其余为零样本跨域。AUC 可比较方向；F1 受类别比例和阈值影响，不应跨列排名。",
+  "datasets": {
+    "original_626": {
+      "name": "原炉前 626 张唯一图",
+      "n": 626,
+      "ok": 569,
+      "ng": 57,
+      "protocol": "5-fold OOF"
+    },
+    "solder_joint_3389": {
+      "name": "Solder Joint Dataset",
+      "n": 3389,
+      "ok": 2735,
+      "ng": 654,
+      "protocol": "grouped 5-fold OOF"
+    },
+    "soldef_roi_671": {
+      "name": "SolDef_AI 671 个标注 ROI",
+      "n": 671,
+      "ok": 186,
+      "ng": 485,
+      "protocol": "external zero-shot"
+    }
+  },
+  "original_model": {
+    "original_626": {
+      "n": 626,
+      "accuracy": 0.9457,
+      "precision_ng": 0.6885,
+      "recall_ng": 0.7368,
+      "specificity_ok": 0.9666,
+      "f1_ng": 0.7119,
+      "auc": 0.9663,
+      "confusion": {
+        "tp": 42,
+        "tn": 550,
+        "fp": 19,
+        "fn": 15
+      },
+      "protocol": "same-domain 5-fold OOF"
+    },
+    "solder_joint_3389": {
+      "n": 3389,
+      "accuracy": 0.1912,
+      "precision_ng": 0.1914,
+      "recall_ng": 0.9893,
+      "specificity_ok": 0.0004,
+      "f1_ng": 0.3207,
+      "auc": 0.6396,
+      "confusion": {
+        "tp": 647,
+        "tn": 1,
+        "fp": 2734,
+        "fn": 7
+      },
+      "protocol": "cross-domain zero-shot",
+      "threshold": 0.18
+    },
+    "soldef_roi_671": {
+      "n": 671,
+      "accuracy": 0.6975,
+      "precision_ng": 0.7224,
+      "recall_ng": 0.9443,
+      "specificity_ok": 0.0538,
+      "f1_ng": 0.8186,
+      "auc": 0.6543,
+      "confusion": {
+        "tp": 458,
+        "tn": 10,
+        "fp": 176,
+        "fn": 27
+      },
+      "protocol": "external zero-shot",
+      "threshold": 0.18
+    }
+  },
+  "public_model": {
+    "original_626": {
+      "n": 626,
+      "accuracy": 0.3834,
+      "precision_ng": 0.0978,
+      "recall_ng": 0.7018,
+      "specificity_ok": 0.3515,
+      "f1_ng": 0.1717,
+      "auc": 0.6042,
+      "confusion": {
+        "tp": 40,
+        "tn": 200,
+        "fp": 369,
+        "fn": 17
+      },
+      "protocol": "reverse cross-domain zero-shot",
+      "threshold": 0.89
+    },
+    "solder_joint_3389": {
+      "n": 3389,
+      "accuracy": 0.992,
+      "precision_ng": 0.9757,
+      "recall_ng": 0.9832,
+      "specificity_ok": 0.9941,
+      "f1_ng": 0.9794,
+      "auc": 0.9998,
+      "confusion": {
+        "tp": 643,
+        "tn": 2719,
+        "fp": 16,
+        "fn": 11
+      },
+      "protocol": "same-dataset grouped 5-fold OOF, cross-fitted threshold"
+    },
+    "soldef_roi_671": {
+      "n": 671,
+      "accuracy": 0.6677,
+      "precision_ng": 0.7134,
+      "recall_ng": 0.9031,
+      "specificity_ok": 0.0538,
+      "f1_ng": 0.7971,
+      "auc": 0.5263,
+      "confusion": {
+        "tp": 438,
+        "tn": 10,
+        "fp": 176,
+        "fn": 47
+      },
+      "protocol": "external zero-shot",
+      "threshold": 0.89
+    }
+  }
+}

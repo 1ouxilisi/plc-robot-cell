@@ -128,7 +128,7 @@ best-F1 阈值 0.90 时 F1 仍只有 0.4151；把 normal 筛到与缺陷相近�
 | AUC | 0.9998 | 0.9998 |
 | TP/TN/FP/FN | 643/2719/16/11 | 654/2690/45/0 |
 
-尺寸匹配的 999 张（345 OK / 654 NG）OOF：Acc 98.30%、F1(NG) 0.9870、AUC 0.9993，说明不是单纯靠“正常图更小”分开。反向跑原炉前 626 张唯一图（阈值 0.89）：F1 0.1717、AUC 0.6042，TP40/TN200/FP369/FN17，双向域差明显。产物：`out/ai/public_model/public_solder_joint.onnx`（version `318b4b534ecbbf0f`，阈值 0.89）、`public_policy.json`、`metrics.json`、`oof.csv`、`report.png`；脚本 `ai/aoi_public_model.py`。它仍是同数据集交叉验证，不是现场精度；完整口径、逐折表和边界见 `docs/公开焊点专用模型.md`。
+尺寸匹配的 999 张（345 OK / 654 NG）OOF：Acc 98.30%、F1(NG) 0.9870、AUC 0.9993，说明不是单纯靠“正常图更小”分开。反向跑原炉前 626 张唯一图（阈值 0.89）：F1 0.1717、AUC 0.6042，TP40/TN200/FP369/FN17，双向域差明显。补做 SolDef_AI 671 个元件 ROI 外部验证（阈值 0.89）：Acc 66.77%、Recall(NG) 90.31%、Specificity(OK) 5.38%、F1(NG) 0.7971、AUC 0.5263，接近随机；good 类 score 中位数 1.0，186 个 OK 里 176 个被判 REJECT。产物：`out/ai/public_model/public_solder_joint.onnx`（version `318b4b534ecbbf0f`，阈值 0.89）、`public_policy.json`、`metrics.json`、`oof.csv`、`report.png`；脚本 `ai/aoi_public_model.py`、`ai/aoi_soldef_roi.py`、`ai/aoi_domain_gap.py`。它只是 SJD 同数据集模型，不是通用公开焊点模型，也不是现场精度；完整口径、逐折表和边界见 `docs/公开焊点专用模型.md`。
 
 
 ## 3. 单次留出（链路示例，非主口径）
