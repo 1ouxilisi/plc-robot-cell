@@ -66,9 +66,10 @@ python -m ai.launch --scenario baseline --no-llm           # 强制规则模式
 - **数字孪生 + 看板 + 只读 API**：`index.html` 与 `/api/v1/*`，无 POST/PUT/DELETE。
 - **可启动协议层**：`industry40/opcua_server.py` 把资产壳暴露成只读 OPC UA 地址空间（需 `asyncua`）；`industry40/mqtt_publisher.py` 按 UNS 映射发布 94 条 MQTT 消息（需 `paho-mqtt`，不内置 broker）。
 - **MES-lite / ISA-95 L3**：工单 `WO-DEMO-001`（计划 160 / 产出 143 / WIP 17 / 完成 89.4%）、物料呼叫、质量放行 `LOT-DEMO-001`（FPY 97.9%）、班次 KPI；暴露 `/api/v1/mes`、`/orders`、`/materials`、`/quality`、`/shift`。
+- **库存与齐套**：PLATE-01 期初 52 + A 箱交付 108 = 已发 160，期末 0（低于安全库存 36，`REORDER`）；返修料可用 3、MC-004 申请 36、缺口 33（`SHORTAGE`）；`/api/v1/inventory`。
 - **APS-lite 排产**：下一班 4 单 / 5,100 件，EDD + 顺序相关换型，负荷 79.9%、0 延期；`/api/v1/schedule` 与看板甘特图。
 - **OEE 损失树**：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；`/api/v1/losses`，时间账闭合。
-- **Excel 导出**：`out/industry40/MES运营分析.xlsx`，9 个工作表（总览/工单/物料/质量/班次/APS/OEE损失/ISA95/校验），派生列用公式，可继续改源值复核。
+- **Excel 导出**：`out/industry40/MES运营分析.xlsx`，10 个工作表（总览/工单/物料/库存齐套/质量/班次/APS/OEE损失/ISA95/校验），派生列用公式，可继续改源值复核。
 
 ```bash
 python -m industry40.run --scenario baseline --serve --port 8770
@@ -77,7 +78,7 @@ python -m industry40.run --scenario baseline --serve --port 8770
 
 python -m industry40.opcua_server --scenario baseline --port 4840
 python -m industry40.mqtt_publisher --scenario baseline --dry-run
-python -m pytest tests/test_industry40.py tests/test_industry40_interop.py tests/test_industry40_mes.py -q   # 22 项
+python -m pytest tests/test_industry40.py tests/test_industry40_interop.py tests/test_industry40_mes.py -q   # 27 项
 ```
 
 详细架构、映射、API、指标与边界见 `docs/工业4.0升级说明.md`。所有数据来自纯软件仿真；AAS/OPC UA 是工程化子集，不声称 IDTA/OPC UA 认证，historian 不是生产级时序库，维护 RUL 未做寿命试验标定。
@@ -141,7 +142,7 @@ cell/      输送线/挡停/料箱模型、机器人控制器、10 ms 仿真主�
 safety/    ISO 13849-1 简化安全评估（PL、响应时间、安全距离）
 hmi/       只读 HMI：Modbus 轮询、终端状态行、实时演示服务
 ai/        魔搭客户端、遥测/规则诊断、AOI 评估、HTML 看板、一键启动
-industry40/ AAS 风格资产壳、UNS/OPC UA/MQTT 映射、可启动 OPC UA server/MQTT 发布器、SQLite historian、数字孪生、预测性维护、追溯、能源、MES-lite（工单/物料/质量/班次/APS 排产/OEE 损失）、Excel 导出、只读 API/看板
+industry40/ AAS 风格资产壳、UNS/OPC UA/MQTT 映射、可启动 OPC UA server/MQTT 发布器、SQLite historian、数字孪生、预测性维护、追溯、能源、MES-lite（工单/物料/库存齐套/质量/班次/APS 排产/OEE 损失）、Excel 导出、只读 API/看板
 sim/       CoppeliaSim 可选回放：时间线解析、姿态矩阵、场景构建
 coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总

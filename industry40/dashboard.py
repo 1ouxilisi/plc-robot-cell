@@ -114,6 +114,8 @@ def render(twin: dict, shells, integration, trace_summary: dict,
     quality = mes.get("quality") or {}
     shift = mes.get("shift") or {}
     calls = mes.get("material_calls") or []
+    inventory = mes.get("inventory") or {}
+    inv_items = inventory.get("items") or []
     schedule = mes.get("schedule") or {}
     sorders = schedule.get("orders") or []
     losses = mes.get("losses") or {}
@@ -184,6 +186,13 @@ def render(twin: dict, shells, integration, trace_summary: dict,
         f'<td class="num">{c.get("requested_qty", 0)}</td>'
         f'<td>{_pill(str(c.get("status", "")), "ok" if c.get("status") == "DELIVERED" else "warn")}</td></tr>'
         for c in calls[:4]) or '<tr><td colspan="4" class="note">无物料呼叫</td></tr>'
+    inv_rows = "".join(
+        f'<tr><td>{html.escape(str(x.get("material", "")))}</td>'
+        f'<td class="num">{x.get("opening_qty", 0)}</td><td class="num">{x.get("receipt_qty", 0)}</td>'
+        f'<td class="num">{x.get("issued_qty", 0)}</td><td class="num">{x.get("on_hand_qty", 0)}</td>'
+        f'<td class="num">{x.get("safety_stock_qty", 0)}</td><td class="num">{x.get("shortage_qty", 0)}</td>'
+        f'<td>{_pill(str(x.get("status", "")), {"SHORTAGE": "bad", "REORDER": "warn", "OK": "ok"}.get(str(x.get("status", "")), "info"))}</td></tr>'
+        for x in inv_items)
     mes_html = ""
     if order:
         mes_html = f"""<section><h2>MES-lite · ISA-95 L3 工单 / 物料 / 质量</h2>
@@ -203,7 +212,10 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table><tr><th>班次</th><th>OEE</th><th>UPH</th><th>良品</th><th>能耗/千良品</th><th>健康分</th><th>追溯覆盖</th></tr>
 <tr><td>{html.escape(str(shift.get("shift_id", "-")))}</td><td class="num">{shift.get("oee_pct", 0)}%</td><td class="num">{shift.get("uph", 0)}</td><td class="num">{shift.get("good_qty", 0)}</td>
 <td class="num">{shift.get("kwh_per_1000_good", 0)} kWh</td><td class="num">{shift.get("health_score", 0)}（{html.escape(str(shift.get("health_risk", "-")))}）</td><td class="num">{shift.get("trace_coverage_pct", 0)}%</td></tr></table>
-<p class="note">ISA-95 L3 语义层：工单/物料/质量/班次。数据由一次 600 s 仿真推导，不是真实 MES/ERP，不替代客户验收。</p>
+<h3>库存与齐套</h3>
+<table><tr><th>物料</th><th>期初</th><th>入库</th><th>已发</th><th>在库</th><th>安全</th><th>缺口</th><th>状态</th></tr>{inv_rows}</table>
+<p class="note">库存为演示物料账：PLATE-01 期初 52 按物料平衡反推，返修缺口 33 未自动补账；不是现场盘点或 ERP 过账。</p>
+<p class="note">ISA-95 L3 语义层：工单/物料/库存/质量/班次。数据由一次 600 s 仿真推导，不是真实 MES/ERP，不替代客户验收。</p>
 </section>"""
     horizon = float(schedule.get("horizon_min", 480) or 480)
     srows = []

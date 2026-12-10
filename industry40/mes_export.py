@@ -95,6 +95,7 @@ def export_mes_workbook(twin: dict, out_path: str | Path) -> Path:
     quality = mes.get("quality") or {}
     shift = mes.get("shift") or {}
     calls = mes.get("material_calls") or []
+    inventory = mes.get("inventory") or {}
     schedule = mes.get("schedule") or {}
     losses = mes.get("losses") or {}
     schedule_orders = schedule.get("orders") or []
@@ -123,6 +124,7 @@ def export_mes_workbook(twin: dict, out_path: str | Path) -> Path:
         ("APS 工单数 / 负荷", "=APS排产!B13&\" 单 / \"&TEXT(APS排产!B15,\"0.0%\")", "", "下一班演示排产"),
         ("OEE 损失合计", "=OEE损失!B13", "s", "计划停机 + 三项损失 + 有效"),
         ("质量放行", "=质量放行!H3", "", "条件放行"),
+        ("库存风险", "=库存齐套!B11&\" 项缺口 / \"&库存齐套!B12&\" 件\"", "", "演示物料账"),
     ]
     r = 5
     for label, value, unit, note in rows:
@@ -162,6 +164,50 @@ def export_mes_workbook(twin: dict, out_path: str | Path) -> Path:
         ], pct_cols={6})
     ws.freeze_panes = "A3"
     _widths(ws, [11, 7, 20, 10, 10, 10, 13, 20, 17])
+    _print(ws, landscape=True)
+    ws.sheet_view.showGridLines = False
+
+    # ---------- 库存齐套 ----------
+    ws = wb.create_sheet("库存齐套")
+    _title(ws, "库存与齐套 · 演示物料账", 10)
+    _sub(ws, "PLATE-01 期初按“已发料 = 已放料 + WIP”反推；安全库存为示例值，不是现场盘点或 ERP 主数据。", 2, 10)
+    _header(ws, 4, ["物料", "期初", "入库", "已发料", "在库", "安全库存",
+                     "未满足需求", "缺口", "状态", "口径"])
+    inv_items = inventory.get("items") or []
+    r = 5
+    for item in inv_items:
+        _body(ws, r, [
+            item.get("material", ""), item.get("opening_qty", 0), item.get("receipt_qty", 0),
+            item.get("issued_qty", 0), f"=B{r}+C{r}-D{r}", item.get("safety_stock_qty", 0),
+            item.get("open_demand_qty", 0), f"=MAX(0,G{r}-E{r})",
+            f'=IF(H{r}>0,"SHORTAGE",IF(E{r}<F{r},"REORDER","OK"))', item.get("note", ""),
+        ], num_cols={2, 3, 4, 5, 6, 7, 8}, text_cols={10})
+        for col in range(2, 9):
+            ws.cell(r, col).number_format = "#,##0"
+        ws.cell(r, 8).alignment = Alignment(horizontal="center", vertical="top")
+        ws.cell(r, 9).alignment = Alignment(horizontal="center", vertical="top")
+        r += 1
+    ws.cell(9, 1, "物料项数"); ws.cell(9, 2, "=COUNTA(A5:A6)")
+    ws.cell(10, 1, "补货项"); ws.cell(10, 2, '=COUNTIF(I5:I6,"REORDER")')
+    ws.cell(11, 1, "缺口项"); ws.cell(11, 2, '=COUNTIF(I5:I6,"SHORTAGE")')
+    ws.cell(12, 1, "缺口合计"); ws.cell(12, 2, "=SUM(H5:H6)")
+    ws.cell(13, 1, "当前工单"); ws.cell(13, 2, "=工单!A3")
+    for row in range(9, 14):
+        ws.cell(row, 1).font = Font(bold=True)
+        ws.cell(row, 1).fill = PatternFill("solid", fgColor=GREY)
+        ws.cell(row, 1).border = BORDER
+        ws.cell(row, 2).border = BORDER
+        ws.cell(row, 2).alignment = Alignment(horizontal="right", indent=1)
+    note_row = 15
+    for note in inventory.get("boundaries", []):
+        ws.merge_cells(start_row=note_row, start_column=1, end_row=note_row, end_column=10)
+        c = ws.cell(note_row, 1, "• " + note)
+        c.alignment = Alignment(wrap_text=True, vertical="top")
+        c.border = BORDER
+        ws.row_dimensions[note_row].height = 30
+        note_row += 1
+    ws.freeze_panes = "A5"
+    _widths(ws, [24, 10, 10, 10, 10, 10, 13, 10, 13, 50])
     _print(ws, landscape=True)
     ws.sheet_view.showGridLines = False
 
@@ -317,6 +363,8 @@ def export_mes_workbook(twin: dict, out_path: str | Path) -> Path:
         ("APS 负荷不超规划", "=IF(APS排产!B14<=APS排产!B3,\"PASS\",\"CHECK\")", "<=480 min", "排产落在班次内"),
         ("质量放行 = 良品", "=IF(质量放行!D3=工单!E3,\"PASS\",\"CHECK\")", "140", "放行数与工单一致"),
         ("物料呼叫数", "=IF(COUNTA(物料呼叫!A3:A6)=4,\"PASS\",\"CHECK\")", "4", "3 条交付 + 1 条待处理"),
+        ("库存账平衡", "=IF(ABS(库存齐套!B5+库存齐套!C5-库存齐套!D5-库存齐套!E5)<0.01,\"PASS\",\"CHECK\")", "0", "期初 + 入库 - 发料 = 在库"),
+        ("返修缺口", "=IF(库存齐套!H6=33,\"PASS\",\"CHECK\")", "33", "MC-004 申请 36 - 返修 3"),
     ]
     for name, result, expect, note in checks:
         r = _body(ws, r, [name, result, expect, note], text_cols={4})
@@ -342,7 +390,7 @@ def export_mes_workbook(twin: dict, out_path: str | Path) -> Path:
 
     # tab colors
     for name, color in {"MES总览": "1F4E78", "工单": "2E75B6", "物料呼叫": "2E75B6",
-                        "质量放行": "7030A0", "班次KPI": "548235", "APS排产": "BF8F00",
+                        "库存齐套": "C55A11", "质量放行": "7030A0", "班次KPI": "548235", "APS排产": "BF8F00",
                         "OEE损失": "C00000", "ISA95": "7F7F7F", "口径与校验": "404040"}.items():
         wb[name].sheet_properties.tabColor = color
 

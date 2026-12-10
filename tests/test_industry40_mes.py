@@ -42,6 +42,13 @@ def test_material_calls_reflect_bin_changes(mes):
     assert sum(c["status"] == "DELIVERED" for c in calls) == 3
     assert calls[-1]["bin_id"] == "B"
     assert calls[-1]["status"] == "OPEN"
+    inv = mes["inventory"]
+    raw, rework = inv["items"]
+    assert (raw["opening_qty"], raw["receipt_qty"], raw["issued_qty"], raw["on_hand_qty"]) == (52, 108, 160, 0)
+    assert raw["status"] == "REORDER"
+    assert (rework["receipt_qty"], rework["on_hand_qty"], rework["open_demand_qty"], rework["shortage_qty"]) == (3, 3, 36, 33)
+    assert rework["status"] == "SHORTAGE"
+    assert inv["totals"]["shortage_qty"] == 33
 
 
 def test_quality_release_is_conditional(mes):
@@ -67,11 +74,13 @@ def test_mes_workbook_export(artifacts):
     path = artifacts.out_dir / "MES运营分析.xlsx"
     assert path.exists()
     wb = load_workbook(path, data_only=False)
-    assert wb.sheetnames == ["MES总览", "工单", "物料呼叫", "质量放行", "班次KPI",
+    assert wb.sheetnames == ["MES总览", "工单", "物料呼叫", "库存齐套", "质量放行", "班次KPI",
                              "APS排产", "OEE损失", "ISA95", "口径与校验"]
     assert wb["工单"]["I3"].value == "=IF(C3=0,0,D3/C3)"
     assert wb["APS排产"]["B13"].value == "=COUNTA(B7:B10)"
     assert wb["OEE损失"]["B13"].value == "=SUM(B8:B12)"
+    assert wb["库存齐套"]["E5"].value == "=B5+C5-D5"
+    assert wb["库存齐套"]["H6"].value == "=MAX(0,G6-E6)"
     assert wb["口径与校验"]["B5"].value.startswith("=IF(ABS(")
     wb.close()
 
@@ -91,7 +100,7 @@ def test_mes_gateway_endpoints(artifacts):
     try:
         for path in ["/api/v1/mes", "/api/v1/orders", "/api/v1/materials",
                      "/api/v1/quality", "/api/v1/shift", "/api/v1/schedule",
-                     "/api/v1/losses"]:
+                     "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
                 assert resp.status == 200
                 data = json.loads(resp.read().decode("utf-8"))

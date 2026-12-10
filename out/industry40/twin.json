@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-10T09:50:08+00:00",
+  "generated_at": "2026-12-10T10:22:02+00:00",
   "scenario": "baseline",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-10T09:50:08+00:00",
+    "generated_at": "2026-12-10T10:22:02+00:00",
     "scenario": "baseline",
     "order": {
       "order_id": "WO-DEMO-001",
@@ -355,6 +355,91 @@
         "这是仿真时间账，不是现场电表/工时/MES 的实际损失。"
       ]
     },
+    "inventory": {
+      "schema": "plc-scara/mes-inventory/1.0",
+      "items": [
+        {
+          "material": "PLATE-01",
+          "uom": "件",
+          "opening_qty": 52,
+          "receipt_qty": 108,
+          "issued_qty": 160,
+          "on_hand_qty": 0,
+          "safety_stock_qty": 36,
+          "open_demand_qty": 0,
+          "shortage_qty": 0,
+          "status": "REORDER",
+          "note": "160 = 143 已放料 + 17 WIP；期初 52 为反推值"
+        },
+        {
+          "material": "PLATE-01-REWORK",
+          "uom": "件",
+          "opening_qty": 0,
+          "receipt_qty": 3,
+          "issued_qty": 0,
+          "on_hand_qty": 3,
+          "safety_stock_qty": 5,
+          "open_demand_qty": 36,
+          "shortage_qty": 33,
+          "status": "SHORTAGE",
+          "note": "质量返修 3，MC-004 申请 36，缺口 33"
+        }
+      ],
+      "transactions": [
+        {
+          "material": "PLATE-01",
+          "type": "OPENING",
+          "ref": "DEMO-OPENING",
+          "qty": 52,
+          "balance": 52,
+          "note": "演示期初，按物料平衡反推"
+        },
+        {
+          "material": "PLATE-01",
+          "type": "RECEIPT",
+          "ref": "MC-001..003",
+          "qty": 108,
+          "balance": 160,
+          "note": "3 次 A 箱交付"
+        },
+        {
+          "material": "PLATE-01",
+          "type": "ISSUE",
+          "ref": "WO-DEMO-001",
+          "qty": -160,
+          "balance": 0,
+          "note": "已放料 + WIP 领料"
+        },
+        {
+          "material": "PLATE-01-REWORK",
+          "type": "RECEIPT",
+          "ref": "LOT-DEMO-001",
+          "qty": 3,
+          "balance": 3,
+          "note": "质量返修入库"
+        }
+      ],
+      "kit": {
+        "order_id": "WO-DEMO-001",
+        "material": "PLATE-01",
+        "required_qty": 160,
+        "issued_qty": 160,
+        "wip_qty": 17,
+        "status": "MATERIAL_ISSUED",
+        "note": "160 = 143 已放料 + 17 WIP"
+      },
+      "totals": {
+        "items": 2,
+        "reorder_items": 1,
+        "shortage_items": 1,
+        "shortage_qty": 33
+      },
+      "boundaries": [
+        "演示物料账，不是 ERP 库存模块；没有采购在途、库位、批次成本和库存过账。",
+        "PLATE-01 期初数与安全库存 36 为演示值，不是现场盘点或主数据；期初由物料平衡反推。",
+        "返修料缺口 33 来自 MC-004 申请 36 与质量返修 3 的真实不平衡，不自动补账。"
+      ]
+    },
     "isa95": [
       {
         "level": "L0",
@@ -386,7 +471,8 @@
       "MES-lite 是仿真语义层，不是 SAP/金蝶/用友等真实 MES/ERP。",
       "工单数量、物料呼叫与质量放行由一次 600 s 仿真推导，不是现场工单。",
       "质量放行不替代客户验收、量具 MSA 或第三方认证。",
-      "APS-lite 排产是合成工单与交期，单机、无限产能，不回写 PLC。"
+      "APS-lite 排产是合成工单与交期，单机、无限产能，不回写 PLC。",
+      "物料台账是演示账，期初与安全库存为示例值，不是现场盘点或 ERP 过账。"
     ]
   },
   "alarms": [
