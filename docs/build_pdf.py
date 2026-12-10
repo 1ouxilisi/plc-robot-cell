@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 66
+    tests = 69
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -393,10 +393,13 @@ def build() -> Path:
         story.append(Spacer(1, 2 * mm))
         story.append(img("industry40_arch.png", 162))
         story.append(Paragraph("图 11  工业 4.0 五层架构：只读观察者、historian、数字孪生、AAS/UNS 与外部消费者。", small))
+        story.append(Paragraph(
+            "协议层：python -m industry40.opcua_server --scenario baseline --port 4840 可启动只读 OPC UA starter server；"
+            "python -m industry40.mqtt_publisher --scenario baseline --dry-run 生成 94 条 MQTT 消息。", small))
 
     story.append(Paragraph("工程边界（必须明说）", h3))
     story.append(Paragraph("• AAS 是启发式子集，不是 IDTA 认证包；OPC UA XML 是 starter 子集，导入真实服务器前需校验。", bullet))
-    story.append(Paragraph("• 没有启动真实 MQTT broker/OPC UA server；94 个映射点是互操作契约，不是已接通的生产链路。", bullet))
+    story.append(Paragraph("• 已提供可启动 OPC UA starter server；未内置 MQTT broker，MQTT 只提供发布器；两者都未做证书/加密/用户认证。", bullet))
     story.append(Paragraph("• SQLite 是演示 historian，不是生产时序库；维护 RUL 是规则/指标模型，未做寿命试验标定；能耗是估算，不是电表。", bullet))
     story.append(Paragraph("• 只读 REST 网关无 POST/PUT/DELETE；生产部署仍需认证、TLS、IEC 62443 分区与审计。", bullet))
 
@@ -414,7 +417,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 13）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 16）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -530,10 +533,11 @@ def report_md() -> Path:
         "- 预测性维护：baseline 87.5 低风险、RUL≈149 循环；fault_storm 65.5 高风险、RUL≈61；规则模型，未做寿命标定。",
         "- 能源估算：1.749 kWh/1000 良品、0.1423 kg CO2e、示例电费 0.16 元；不是电表计量。",
         "- 只读 REST `/api/v1/*` 与自包含看板 `out/industry40/index.html`；无 POST/PUT/DELETE。",
+        "- OPC UA starter server 可启动（需 asyncua）；MQTT 发布器生成 94 条消息（需 paho-mqtt，不内置 broker）。",
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：66 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 13）。",
+        "`python -m pytest tests -q`：69 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 16）。",
         "",
         "## 口径说明",
         "",

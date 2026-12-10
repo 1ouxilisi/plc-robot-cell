@@ -1,4 +1,4 @@
-# 仿真与测试（运行时仅用 Python 标准库）
+# 仿真与测试（核心运行时仅用 Python 标准库）
 numpy>=1.24
 matplotlib>=3.7
 pytest>=7
@@ -7,5 +7,8 @@ reportlab>=4.0
 PyMuPDF>=1.23
 
 modelscope>=1.20
-# 可选 3D 回放（不装不影响 53 项离线测试）
+# 可选工业 4.0 协议层（不装时协议测试自动跳过）
+# asyncua>=2.2
+# paho-mqtt>=2.2
+# 可选 3D 回放（不装不影响 69 项离线测试）
 # coppeliasim-zmqremoteapi-client>=0.4
