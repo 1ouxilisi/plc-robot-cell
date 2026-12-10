@@ -1,6 +1,7 @@
 """生成自包含的 AI 运维简报 HTML（图片内嵌 base64，可离线打开）。"""
 from __future__ import annotations
 
+import base64
 import html
 import json
 from datetime import datetime
@@ -155,7 +156,8 @@ def _local_aoi_html() -> str:
     image = ""
     report_png = OUT / "aoi_train" / "training_report.png"
     if report_png.exists():
-        image = ('<img src="aoi_train/training_report.png" alt="本地 AOI 训练报告">')
+        data = base64.b64encode(report_png.read_bytes()).decode("ascii")
+        image = f'<img src="data:image/png;base64,{data}" alt="本地 AOI 训练报告">'
     return f"""<section class="local-aoi"><h2>本地 AOI 二分类 · CPU 训练</h2>
 <div class="metrics"><div><b>{test['accuracy']*100:.1f}%</b>测试准确率</div>
 <div><b>{test['f1_ng']:.2f}</b>F1(NG)</div><div><b>{test['roc_auc']:.3f}</b>AUC</div>
