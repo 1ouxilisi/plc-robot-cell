@@ -146,7 +146,8 @@ def test_nodeset_xml_contains_assets_and_properties(artifacts):
 def test_dashboard_contains_industry40_sections(artifacts):
     html = (artifacts.out_dir / "index.html").read_text(encoding="utf-8")
     for token in ["工业 4.0", "AAS 风格", "UNS", "预测性维护", "工件数字线程",
-                  "MES-lite", "WO-DEMO-001", "ISA-95", "SIMULATION ONLY"]:
+                  "MES-lite", "WO-DEMO-001", "ISA-95", "APS-lite",
+                  "WO-DEMO-002", "SIMULATION ONLY"]:
         assert token in html
     assert '<td class="num">' in html
 

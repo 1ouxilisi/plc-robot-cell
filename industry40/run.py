@@ -103,6 +103,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     print(f"  MES={mes['order']['order_id']}  order={mes['order']['completion_pct']}%  "
           f"FPY={mes['quality']['first_pass_yield_pct']}%  "
           f"material_calls={len(mes['material_calls'])}")
+    sch = mes["schedule"]["totals"]
+    print(f"  APS={sch['orders']} orders  qty={sch['qty']}  load={sch['load_pct']}%  "
+          f"late={sch['late_orders']}")
 
     return GatewayArtifacts(
         out_dir=out, twin=twin, aas=shells, trace_summary=trace_summary,

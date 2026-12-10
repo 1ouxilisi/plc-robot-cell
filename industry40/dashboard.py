@@ -45,6 +45,18 @@ th{color:#8fa9c1;font-weight:600;font-size:10.5px;letter-spacing:.5px}td.num{tex
 .driver b{color:#dce9f6}.note{color:var(--dim);font-size:11px;margin-top:8px}
 footer{color:#5d7489;font-size:10.5px;margin-top:22px;line-height:1.8}
 code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:#0b1622;padding:1px 4px;border-radius:4px}
+.gantt{background:#09131e;border:1px solid var(--line);border-radius:10px;padding:12px 12px 8px;margin-top:10px}
+.gantt-axis{display:grid;grid-template-columns:repeat(5,1fr);margin-left:158px;margin-right:62px;color:var(--dim);font-size:10px}
+.gantt-row{display:grid;grid-template-columns:150px 1fr 54px;gap:8px;align-items:center;margin:7px 0}
+.gantt-label{font-size:10.5px;line-height:1.35}.gantt-label b{color:#dce9f6}.gantt-label span{color:var(--dim);font-size:9.5px}
+.gantt-track{position:relative;height:18px;background:#102233;border-radius:4px;overflow:visible}
+.gantt-track i{position:absolute;top:0;height:18px;border-radius:3px}
+.gantt-bar{background:linear-gradient(90deg,#2d8cf0,#36b7ff);z-index:2}
+.gantt-change{background:rgba(255,176,32,.72);z-index:1}
+.gantt-due{width:2px!important;height:24px!important;top:-3px!important;background:var(--bad);z-index:3}
+.gantt-meta{font-size:9.5px;color:var(--dim);text-align:right;line-height:1.3}
+.gantt-legend{display:flex;gap:14px;margin:8px 0 0 158px;color:var(--dim);font-size:10px}
+.gantt-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.three{grid-template-columns:1fr}.wrap{padding:20px 14px 40px}h1{font-size:23px}}
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 """
@@ -98,6 +110,8 @@ def render(twin: dict, shells, integration, trace_summary: dict,
     quality = mes.get("quality") or {}
     shift = mes.get("shift") or {}
     calls = mes.get("material_calls") or []
+    schedule = mes.get("schedule") or {}
+    sorders = schedule.get("orders") or []
     hs = _asset_health(shells)
 
     layers = "".join(
@@ -185,6 +199,40 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <td class="num">{shift.get("kwh_per_1000_good", 0)} kWh</td><td class="num">{shift.get("health_score", 0)}（{html.escape(str(shift.get("health_risk", "-")))}）</td><td class="num">{shift.get("trace_coverage_pct", 0)}%</td></tr></table>
 <p class="note">ISA-95 L3 语义层：工单/物料/质量/班次。数据由一次 600 s 仿真推导，不是真实 MES/ERP，不替代客户验收。</p>
 </section>"""
+    horizon = float(schedule.get("horizon_min", 480) or 480)
+    srows = []
+    for o in sorders:
+        change_left = o.get("changeover_start_min", 0) / horizon * 100
+        change_w = max(0.35, o.get("changeover_min", 0) / horizon * 100)
+        bar_left = o.get("start_min", 0) / horizon * 100
+        bar_w = max(0.45, o.get("run_min", 0) / horizon * 100)
+        due_left = o.get("due_min", 0) / horizon * 100
+        st = str(o.get("status", "PLANNED"))
+        st_kind = {"PLANNED": "info", "TIGHT": "warn", "LATE": "bad"}.get(st, "info")
+        srows.append(
+            f'<div class="gantt-row"><div class="gantt-label"><b>{html.escape(str(o.get("order_id", "")))}</b> {_pill(st, st_kind)}'
+            f'<br><span>{html.escape(str(o.get("product", "")))} · {o.get("qty", 0)} 件</span></div>'
+            f'<div class="gantt-track"><i class="gantt-change" style="left:{change_left:.2f}%;width:{change_w:.2f}%"></i>'
+            f'<i class="gantt-bar" style="left:{bar_left:.2f}%;width:{bar_w:.2f}%"></i>'
+            f'<i class="gantt-due" style="left:{due_left:.2f}%"></i></div>'
+            f'<div class="gantt-meta">{o.get("end_min", 0):.1f} min<br>余 {o.get("slack_min", 0):.1f}</div></div>'
+        )
+    stot = schedule.get("totals") or {}
+    schedule_html = ""
+    if sorders:
+        schedule_html = f"""<section><h2>APS-lite · 下一班排产与换型</h2>
+<div class="three">
+<div class="layer"><div class="n">ORDERS</div><div class="t">{stot.get("orders", len(sorders))} 单 · {stot.get("qty", 0):,} 件</div><div class="sub">EDD + 顺序相关换型</div></div>
+<div class="layer"><div class="n">LOAD</div><div class="t">{stot.get("load_pct", 0)}% · {stot.get("load_min", 0)} / {horizon:.0f} min</div><div class="sub">换型 {stot.get("changeover_min", 0)} min · 运行 {stot.get("run_min", 0)} min</div></div>
+<div class="layer"><div class="n">DELIVERY</div><div class="t">{stot.get("late_orders", 0)} 单延期 · 准交 {stot.get("on_time_pct", 0)}%</div><div class="sub">平均余量 {stot.get("avg_slack_min", 0)} min</div></div>
+</div>
+<div class="gantt">
+<div class="gantt-axis"><span>0</span><span>120</span><span>240</span><span>360</span><span>480 min</span></div>
+{"".join(srows)}
+<div class="gantt-legend"><span><i style="background:#36b7ff"></i>加工</span><span><i style="background:#ffb020"></i>换型</span><span><i style="background:#ff5d5d"></i>交期</span></div>
+</div>
+<p class="note">合成工单，单机、无限产能；不回写 PLC，也不自动下达工单。红色竖线是交期，黄色块是换型，蓝色条是加工。</p>
+</section>"""
     return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>工业 4.0 数字孪生 · PLC × SCARA</title><style>{CSS}</style></head><body><div class="wrap">
@@ -204,6 +252,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 
 <section><h2>五层架构 · 从控制单元到信息物理系统</h2><div class="three">{layers}</div></section>
 {mes_html}
+{schedule_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

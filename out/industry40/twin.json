@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-10T09:21:49+00:00",
+  "generated_at": "2026-12-10T09:34:54+00:00",
   "scenario": "baseline",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-10T09:21:49+00:00",
+    "generated_at": "2026-12-10T09:34:54+00:00",
     "scenario": "baseline",
     "order": {
       "order_id": "WO-DEMO-001",
@@ -214,6 +214,96 @@
       "trace_records": 161,
       "trace_coverage_pct": 100.0
     },
+    "schedule": {
+      "schema": "plc-scara/aps-lite/1.0",
+      "plan_id": "APS-DEMO-01",
+      "horizon_min": 480,
+      "rule": "EDD（最早交期优先）+ 顺序相关换型；单机、无限产能，不做优化求解",
+      "uph": 858.0,
+      "initial_product": "PLATE-01",
+      "orders": [
+        {
+          "sequence": 1,
+          "order_id": "WO-DEMO-002",
+          "product": "PLATE-02",
+          "qty": 1800,
+          "due_min": 180,
+          "priority": "HIGH",
+          "changeover_min": 8,
+          "run_min": 125.9,
+          "changeover_start_min": 0.0,
+          "start_min": 8.0,
+          "end_min": 133.9,
+          "slack_min": 46.1,
+          "status": "PLANNED",
+          "on_time": true
+        },
+        {
+          "sequence": 2,
+          "order_id": "WO-DEMO-003",
+          "product": "PLATE-01",
+          "qty": 1500,
+          "due_min": 300,
+          "priority": "NORMAL",
+          "changeover_min": 8,
+          "run_min": 104.9,
+          "changeover_start_min": 133.9,
+          "start_min": 141.9,
+          "end_min": 246.8,
+          "slack_min": 53.2,
+          "status": "PLANNED",
+          "on_time": true
+        },
+        {
+          "sequence": 3,
+          "order_id": "WO-DEMO-004",
+          "product": "PLATE-03",
+          "qty": 1200,
+          "due_min": 420,
+          "priority": "NORMAL",
+          "changeover_min": 6,
+          "run_min": 83.9,
+          "changeover_start_min": 246.8,
+          "start_min": 252.8,
+          "end_min": 336.7,
+          "slack_min": 83.3,
+          "status": "PLANNED",
+          "on_time": true
+        },
+        {
+          "sequence": 4,
+          "order_id": "WO-DEMO-005",
+          "product": "PLATE-02",
+          "qty": 600,
+          "due_min": 480,
+          "priority": "LOW",
+          "changeover_min": 5,
+          "run_min": 42.0,
+          "changeover_start_min": 336.7,
+          "start_min": 341.7,
+          "end_min": 383.6,
+          "slack_min": 96.4,
+          "status": "PLANNED",
+          "on_time": true
+        }
+      ],
+      "totals": {
+        "orders": 4,
+        "qty": 5100,
+        "run_min": 356.6,
+        "changeover_min": 27,
+        "load_min": 383.6,
+        "load_pct": 79.9,
+        "late_orders": 0,
+        "on_time_pct": 100.0,
+        "avg_slack_min": 69.8
+      },
+      "boundaries": [
+        "APS-lite 是演示排产，不是 APS/ERP；单机、无限产能、无物料约束。",
+        "工单与交期是合成数据，不来自真实客户订单；换型时间是示例值。",
+        "排产结果不回写 PLC，也不自动下达工单。"
+      ]
+    },
     "isa95": [
       {
         "level": "L0",
@@ -244,7 +334,8 @@
     "boundaries": [
       "MES-lite 是仿真语义层，不是 SAP/金蝶/用友等真实 MES/ERP。",
       "工单数量、物料呼叫与质量放行由一次 600 s 仿真推导，不是现场工单。",
-      "质量放行不替代客户验收、量具 MSA 或第三方认证。"
+      "质量放行不替代客户验收、量具 MSA 或第三方认证。",
+      "APS-lite 排产是合成工单与交期，单机、无限产能，不回写 PLC。"
     ]
   },
   "alarms": [

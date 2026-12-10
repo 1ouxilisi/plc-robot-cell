@@ -11,6 +11,7 @@ from typing import Any
 
 from .energy import EnergyEstimate
 from .maintenance import MaintenanceAssessment
+from .scheduler import build_schedule
 
 
 def _now() -> str:
@@ -78,6 +79,7 @@ class MesSnapshot:
     material_calls: list[MaterialCall] = field(default_factory=list)
     quality: QualityLot | None = None
     shift: dict = field(default_factory=dict)
+    schedule: dict = field(default_factory=dict)
     isa95: list[dict] = field(default_factory=list)
     boundaries: list[str] = field(default_factory=list)
 
@@ -90,6 +92,7 @@ class MesSnapshot:
             "material_calls": [m.to_dict() for m in self.material_calls],
             "quality": self.quality.to_dict() if self.quality else None,
             "shift": self.shift,
+            "schedule": self.schedule,
             "isa95": self.isa95,
             "boundaries": self.boundaries,
         }
@@ -180,6 +183,8 @@ def build_mes(result: dict, trace_summary: dict, energy: EnergyEstimate,
         ),
     }
 
+    schedule = build_schedule(oee, initial_product="PLATE-01")
+
     isa95 = [
         {"level": "L0", "name": "过程", "implementation": "输送/挡停/机器人物理仿真"},
         {"level": "L1", "name": "控制", "implementation": "SoftPLC 10 ms + Modbus/HIL-lite"},
@@ -196,11 +201,13 @@ def build_mes(result: dict, trace_summary: dict, energy: EnergyEstimate,
         material_calls=calls,
         quality=quality,
         shift=shift,
+        schedule=schedule,
         isa95=isa95,
         boundaries=[
             "MES-lite 是仿真语义层，不是 SAP/金蝶/用友等真实 MES/ERP。",
             "工单数量、物料呼叫与质量放行由一次 600 s 仿真推导，不是现场工单。",
             "质量放行不替代客户验收、量具 MSA 或第三方认证。",
+            "APS-lite 排产是合成工单与交期，单机、无限产能，不回写 PLC。",
         ],
     )
     return snap.to_dict()

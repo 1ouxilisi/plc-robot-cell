@@ -14,6 +14,7 @@
   GET /api/v1/materials
   GET /api/v1/quality
   GET /api/v1/shift
+  GET /api/v1/schedule
   GET /api/v1/traceability?limit=50
   GET /api/v1/integration
   GET /api/v1/uns
@@ -156,6 +157,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/v1/shift":
             self._json(a.twin.get("mes", {}).get("shift", {}))
+            return
+        if path == "/api/v1/schedule":
+            self._json(a.twin.get("mes", {}).get("schedule", {}))
             return
         if path == "/api/v1/traceability":
             limit = self._limit(query, 50)
