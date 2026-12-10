@@ -630,7 +630,7 @@ def _export_aoi_sheet(wb, out_path: Path) -> bool:
         "AOI 模型（5 折 OOF）",
         "=TEXT('AOI模型'!B6,\"0.0%\")&\" / \"&TEXT('AOI模型'!B9,\"0.000\")",
         "Acc / F1(NG)",
-        "ResNet18 CPU；626 张唯一图；0.29 阈值候选",
+        "ResNet18 CPU；626 图；逐折阈值 0.28–0.46",
     ], text_cols={4})
     ov.print_area = f"A1:F{row}"
     return True
