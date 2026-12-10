@@ -1,0 +1,38 @@
+{
+  "sample": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK/炉前/1630845_4_195.jpg",
+  "health": {
+    "status": "ok",
+    "schema": "plc-scara/aoi-edge/1.0",
+    "model_version": "2e89b6239c060f7c",
+    "threshold": 0.18,
+    "review_low": null,
+    "model": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/out/ai/aoi_train/model.onnx",
+    "metrics": {
+      "uptime_s": 0.0,
+      "total": 0,
+      "errors": 0,
+      "decisions": {},
+      "latency_ms": {
+        "p50": null,
+        "p95": null
+      }
+    }
+  },
+  "infer": {
+    "schema": "plc-scara/aoi-edge/1.0",
+    "image_id": "self-test",
+    "score_ng": 0.008963,
+    "decision": "PASS",
+    "binary": "OK",
+    "threshold": 0.18,
+    "review_low": null,
+    "model_version": "2e89b6239c060f7c",
+    "model": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/out/ai/aoi_train/model.onnx",
+    "image_width": 107,
+    "image_height": 57,
+    "latency_ms": 39.67,
+    "metadata": {},
+    "received_at": "2026-12-10T23:14:09+0800"
+  },
+  "invalid_image_status": 400
+}
