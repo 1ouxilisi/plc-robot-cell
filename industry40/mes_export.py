@@ -430,12 +430,12 @@ def _export_aoi_sheet(wb, out_path: Path) -> bool:
 
     ws = wb.create_sheet("AOI模型")
     _title(ws, "AOI 视觉检测模型 · CPU 5 折交叉验证", 10)
-    _sub(ws, f"ResNet18 · {n} 张唯一图（{ok} OK / {ng} NG）· OOF 每张只测一次 · "
-             f"CPU {float(cv.get('elapsed_s', 0)):.2f} s · 数据截至 2026-12-10", 2, 10)
+    _sub(ws, f"ResNet18 · {n} 张唯一图（{ok} OK / {ng} NG）· 主指标用逐折验证阈值（0.28–0.46）· "
+             f"阈值区为交叉拟合 · CPU {float(cv.get('elapsed_s', 0)):.2f} s", 2, 10)
     ws.row_dimensions[2].height = 30
 
     # 核心指标
-    r = _section(ws, 4, f"核心指标 · 5 折 OOF（{n} 张唯一图）", 10)
+    r = _section(ws, 4, f"核心指标 · 5 折 OOF（逐折验证阈值；{n} 张）", 10)
     _header(ws, r, ["指标", "数值", "95% CI 下限", "95% CI 上限", "说明"])
     for col in range(1, 11):
         ws.cell(r, col).border = BORDER
@@ -478,7 +478,7 @@ def _export_aoi_sheet(wb, out_path: Path) -> bool:
     ws.row_dimensions[row].height = 24
 
     # 阈值策略
-    r = _section(ws, r + 1, "阈值策略 · 交叉拟合（不重新训练）", 10)
+    r = _section(ws, r + 1, "阈值策略 · 交叉拟合（不重新训练；与上方逐折阈值口径不同）", 10)
     _header(ws, r, ["项目", "值", "说明"])
     for col in range(1, 11):
         ws.cell(r, col).border = BORDER
@@ -549,7 +549,7 @@ def _export_aoi_sheet(wb, out_path: Path) -> bool:
     ws.cell(row, 9).number_format = "0.000"
 
     # 混淆矩阵 + 公式派生
-    r = _section(ws, r + 1, "OOF 混淆矩阵（实际 × 预测）", 10)
+    r = _section(ws, r + 1, "OOF 混淆矩阵（逐折验证阈值）", 10)
     _header(ws, r, ["实际 \\ 预测", "预测 OK", "预测 NG", "派生指标", "公式值", "说明"])
     for col in range(1, 11):
         ws.cell(r, col).border = BORDER
@@ -606,6 +606,7 @@ def _export_aoi_sheet(wb, out_path: Path) -> bool:
         "可靠性：Brier 0.0378 / ECE 0.0309，未做温度校准；57 张 NG 使 CI 较宽，不能宣称产线精度。",
         "复现：python -m ai.aoi_cv --folds 5 --arch resnet18 --epochs 12 --patience 4 --bootstrap 1000；python -m ai.aoi_threshold。",
         "产物：out/ai/aoi_cv/metrics.json、threshold_policy.json、threshold_report.png；看板 out/ai/index.html。",
+        "口径：核心/矩阵为逐折验证阈值累计；交叉拟合 0.29 为 TP46/TN545/FP24/FN11；默认 0.5 为 TP35/TN555/FP14/FN22，三者不可混用。",
     ]
     for note in notes:
         ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=10)
