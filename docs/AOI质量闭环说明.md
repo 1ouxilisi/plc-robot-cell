@@ -97,8 +97,9 @@ curl -s http://127.0.0.1:8770/api/v1/quality | python -m json.tool
 python -m ai.aoi_quality_policy
 python -m ai.aoi_actions
 python -m industry40.run --scenario baseline --serve --port 8770
-# 演示视频（已录制，52 秒无配音）
-out/fig/AOI闭环演示-52s.mp4
+# 演示视频
+out/fig/AOI闭环演示-52s.mp4          # 52 秒无配音快剪
+out/fig/AOI质量闭环-3分钟演示.mp4    # 3:00 中文旁白版
 python -m pytest tests -q
 ```
 
