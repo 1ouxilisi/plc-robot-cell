@@ -54,9 +54,10 @@ def build(scenario: str, use_llm: bool = True, aoi_limit: int = 0,
     if reuse:
         diag, aoi = load_saved(scenario)
         if diag.get("mode") in ("modelscope", "siliconflow") and diag["mode"] != provider:
-            raise SystemExit(
-                f"已保存诊断来自 {diag['mode']}，与当前 provider={provider} 不一致；"
-                "去掉 --reuse 重新调用模型")
+            print(f"[2/4] 已保存诊断来自 {diag['mode']}，与当前 provider={provider} 不一致；"
+                  "按 --reuse 仍复用保存结果，不重新调用模型")
+            provider = diag["mode"]
+            spec = provider_spec(provider)
         print(f"[2/4] 复用已有诊断：mode={diag['mode']} bottleneck={diag.get('bottleneck')}")
         print(f"[3/4] 复用 AOI：{aoi['metrics'] if aoi else '无'}")
     else:

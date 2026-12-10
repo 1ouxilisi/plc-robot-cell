@@ -54,6 +54,9 @@ h2{font-size:15px;margin:0 0 14px;color:#a9c7e2;letter-spacing:1.2px;text-transf
 .local-aoi img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:12px}
 .local-aoi details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 .local-aoi summary{cursor:pointer;color:var(--dim);font-size:12px}
+.atable{width:100%;border-collapse:collapse;font-size:11px;margin-top:10px}
+.atable th,.atable td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.atable th{color:var(--dim);font-weight:600}.atable td.num{font-family:ui-monospace,Menlo,Consolas,monospace}
 footer{color:#5f7488;font-size:11px;margin-top:26px;line-height:1.8}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.aoi{grid-template-columns:repeat(4,1fr)}}
 """
@@ -159,6 +162,8 @@ def _local_aoi_html() -> str:
     thr = json.loads(thr_path.read_text(encoding="utf-8")) if thr_path.exists() else None
     qp_path = OUT / "aoi_cv" / "quality_policy.json"
     qp = json.loads(qp_path.read_text(encoding="utf-8")) if qp_path.exists() else None
+    qa_path = OUT / "aoi_cv" / "quality_actions.json"
+    qa = json.loads(qa_path.read_text(encoding="utf-8")) if qa_path.exists() else None
     dataset = cv["dataset"] if cv else lm["dataset"]
 
     def img_tag(png: Path, alt: str) -> str:
@@ -193,14 +198,49 @@ F1 {cf['f1_ng']:.3f}（TP {cf['confusion']['tp']} / FN {cf['confusion']['fn']}�
         if qp:
             qs = qp["selected"]
             qc = qs["confusion"]
+            cfq = qp.get("cross_fitted") or {}
+            in_sample_pct = abs(qp.get("savings_vs_fixed_0_29_pct", 0.0))
+            cross_card = ""
+            cross_text = ""
+            if cfq:
+                cross_card = (f'<div><b class="badc">{cfq["cost"]:.0f}</b>'
+                              f'交叉拟合成本（+{abs(cfq["savings_vs_fixed_0_29_pct"]):.1f}%）</div>')
+                cross_text = (f'逐折在其余折选阈值、留出折只评一次的交叉拟合成本 {cfq["cost"]:.0f}，'
+                              f'比固定 0.29 的 {qp["baseline_fixed_0_29"]["cost"]:.0f} 高 '
+                              f'{abs(cfq["savings_vs_fixed_0_29_pct"]):.1f}%'
+                              f'（TP {cfq["confusion"]["tp"]} / TN {cfq["confusion"]["tn"]} / '
+                              f'FP {cfq["confusion"]["fp"]} / FN {cfq["confusion"]["fn"]}），'
+                              '不支持“普适降本”的说法；0.18 是召回优先工作点，不是成本最优证明。')
             quality_html = f"""<div class="metrics"><div><b>{qs['threshold']:.2f}</b>质量门阈值</div>
 <div><b>{qs['recall_ng']*100:.1f}%</b>Recall(NG)</div>
 <div><b>{qc['fn']}</b>漏放 / {qc['tp']} 拦截</div>
-<div><b>{qp['savings_vs_fixed_0_29_pct']:.1f}%</b>相对成本下降</div></div>
+{cross_card}</div>
 <p class="ev">质量门回放（策略视图）：626 条 OOF → PASS {qc['tn']} / REVIEW {qc['fp']} /
-REJECT {qc['tp']} / ESCAPE {qc['fn']}；成本比 {qp['cost_ratio']:.0f}:1，相对固定 0.29 的
-成本 {qp['baseline_fixed_0_29']['cost']:.0f} 降到 {qs['cost']:.0f}。这是离线回放，
+REJECT {qc['tp']} / ESCAPE {qc['fn']}；成本比 {qp['cost_ratio']:.0f}:1。全局扫描阈值 0.18 的
+样本内成本 {qs['cost']:.0f} vs 固定 0.29 的 {qp['baseline_fixed_0_29']['cost']:.0f}（-{in_sample_pct:.1f}%），
+但阈值是在同一份 OOF 上选的，偏乐观；{cross_text} 这是离线回放，
 不与 600 s 原工单 143 件混算，也不代表已接入产线。</p>"""
+        actions_html = ""
+        if qa and qa.get("actions"):
+            acts = qa["actions"]
+            qs = qa["summary"]
+            picked = []
+            for decision in ("REVIEW", "REJECT", "ESCAPE"):
+                picked.extend([a for a in acts if a["decision"] == decision][:3])
+            rows = "".join(
+                f'<tr><td>{html.escape(a["action_id"])}</td><td>{html.escape(a["decision"])}</td>'
+                f'<td>{html.escape(a["image_id"])}</td><td class="num">{a["prob_ng"]:.3f}</td>'
+                f'<td>{a["fold"]}</td><td>{html.escape(a["status"])}</td>'
+                f'<td>{html.escape(a["mes_object"])}</td></tr>'
+                for a in picked)
+            actions_html = f"""<div class="metrics"><div><b>{qs['total']}</b>条 OPEN 动作</div>
+<div><b>{qs['by_decision'].get('REVIEW', 0)}</b>复检</div>
+<div><b>{qs['by_decision'].get('REJECT', 0)}</b>返修/报废待判</div>
+<div><b>{qs['by_decision'].get('ESCAPE', 0)}</b>漏放</div></div>
+<table class="atable"><thead><tr><th>动作</th><th>决策</th><th>图片</th><th>prob_ng</th><th>折</th><th>状态</th><th>MES 对象</th></tr></thead>
+<tbody>{rows}</tbody></table>
+<p class="ev">按决策各显示前 3 条；完整 {qs['total']} 条见 <code>out/ai/aoi_cv/quality_actions.csv</code> 与
+<code>/api/v1/aoi/actions</code>。动作是离线回放台账，不回写真实 MES。</p>"""
         single_html = ""
         if lm:
             st = lm["test"]
@@ -226,6 +266,7 @@ FP {conf['fp']} / FN {conf['fn']}。每折阈值只在验证折上选（0.28–0
 {cv_image}
 {threshold_html}
 {quality_html}
+{actions_html}
 {single_html}
 <p class="ev">产物：<code>out/ai/aoi_cv/metrics.json</code>、<code>folds.csv</code>、
 <code>oof_predictions.csv</code>、<code>cv_report.png</code>；单次训练与 ONNX 在

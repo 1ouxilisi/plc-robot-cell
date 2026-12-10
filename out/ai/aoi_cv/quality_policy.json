@@ -41,6 +41,93 @@
     "cost_per_1000": 194.89
   },
   "savings_vs_fixed_0_29_pct": 16.4,
+  "cross_fitted": {
+    "confusion": {
+      "tp": 50,
+      "tn": 497,
+      "fp": 72,
+      "fn": 7
+    },
+    "n": 626,
+    "accuracy": 0.8738,
+    "precision_ng": 0.4098,
+    "recall_ng": 0.8772,
+    "specificity_ok": 0.8735,
+    "f1_ng": 0.5587,
+    "balanced_accuracy": 0.8753,
+    "cost": 142.0,
+    "cost_per_1000": 226.84,
+    "folds": [
+      {
+        "fold": 0,
+        "threshold": 0.19,
+        "train_n": 500,
+        "test_n": 126,
+        "test_confusion": {
+          "tp": 8,
+          "tn": 105,
+          "fp": 9,
+          "fn": 4
+        }
+      },
+      {
+        "fold": 1,
+        "threshold": 0.18,
+        "train_n": 500,
+        "test_n": 126,
+        "test_confusion": {
+          "tp": 9,
+          "tn": 111,
+          "fp": 3,
+          "fn": 3
+        }
+      },
+      {
+        "fold": 2,
+        "threshold": 0.07,
+        "train_n": 501,
+        "test_n": 125,
+        "test_confusion": {
+          "tp": 11,
+          "tn": 90,
+          "fp": 24,
+          "fn": 0
+        }
+      },
+      {
+        "fold": 3,
+        "threshold": 0.18,
+        "train_n": 501,
+        "test_n": 125,
+        "test_confusion": {
+          "tp": 11,
+          "tn": 105,
+          "fp": 9,
+          "fn": 0
+        }
+      },
+      {
+        "fold": 4,
+        "threshold": 0.07,
+        "train_n": 502,
+        "test_n": 124,
+        "test_confusion": {
+          "tp": 11,
+          "tn": 86,
+          "fp": 27,
+          "fn": 0
+        }
+      }
+    ],
+    "thresholds": [
+      0.19,
+      0.18,
+      0.07,
+      0.18,
+      0.07
+    ],
+    "savings_vs_fixed_0_29_pct": -16.4
+  },
   "sensitivity": [
     {
       "cost_ratio": 2,
@@ -96,7 +183,8 @@
     }
   ],
   "notes": [
-    "策略视图：阈值在整份 OOF 概率上全局扫描，不是逐折验证阈值，也不替代 5 折 OOF 主指标。",
+    "selected 是策略视图：阈值在整份 OOF 概率上全局扫描，不是独立测试精度，也不替代 5 折 OOF 主指标。",
+    "cross_fitted 逐折在其余折选阈值、留出折只评一次，用于估计策略真实表现；它通常比 selected 差，对外引用应同时给出。",
     "成本比 10:1 是演示假设，不是客户质量成本；上产线需用真实返工/报废/漏检成本重算。",
     "626 条 OOF、57 张 NG；阈值和成本结论仍有较大不确定性。",
     "本文件不重新训练模型，不改变 metrics.json 与 threshold_policy.json。"

@@ -609,7 +609,7 @@ def _export_aoi_sheet(wb, out_path: Path) -> bool:
         "复现：python -m ai.aoi_cv --folds 5 --arch resnet18 --epochs 12 --patience 4 --bootstrap 1000；python -m ai.aoi_threshold。",
         "产物：out/ai/aoi_cv/metrics.json、threshold_policy.json、threshold_report.png；看板 out/ai/index.html。",
         "口径：核心/矩阵为逐折验证阈值累计；交叉拟合 0.29 为 TP46/TN545/FP24/FN11；默认 0.5 为 TP35/TN555/FP14/FN22，三者不可混用。",
-        "质量门回放（策略视图）：阈值 0.18，TP51/FP42/FN6/TN527，相对成本 102 vs 固定 0.29 的 122（-16.4%）；是离线 OOF 回放，不与原工单 143 件混算。",
+        "质量门回放（策略视图）：阈值 0.18，TP51/FP42/FN6/TN527；全局扫描成本 102 vs 固定 0.29 的 122（-16.4%），但这是样本内结果；交叉拟合成本 142（+16.4%），不声称普适降本；离线 OOF 回放，不与原工单 143 件混算。",
     ]
     for note in notes:
         ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=10)
@@ -618,6 +618,7 @@ def _export_aoi_sheet(wb, out_path: Path) -> bool:
         cell.border = BORDER
         ws.row_dimensions[r].height = 34
         r += 1
+    ws.row_dimensions[r - 1].height = 46
 
     ws.freeze_panes = "A6"
     _widths(ws, [24, 14, 14, 14, 22, 14, 14, 14, 14, 14])

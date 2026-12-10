@@ -203,10 +203,11 @@ python -m ai.aoi_cv --folds 5 --arch resnet18 --device cuda
 
 - 选中阈值 0.18：TP51 / FP42 / FN6 / TN527，Recall 89.47%、Precision 54.84%、F1 0.680；
 - 固定 0.29：TP47 / FP22 / FN10 / TN547，Recall 82.46%、Precision 68.12%、F1 0.746；
-- 相对成本 102 vs 122，下降 16.4%；
+- 全局扫描样本内成本 102 vs 122，表面下降 16.4%；
+- 逐折在其余折选阈值、留出折只评一次，阈值 0.07–0.19，成本 142 vs 122，反而高 16.4%（TP50/TN497/FP72/FN7）；
 - 成本比 2:1 / 5:1 / 10:1 / 20:1 的敏感性见 `quality_policy.json`。
 
-这是**策略视图**：阈值在整份 OOF 概率上全局扫描，不是逐折验证阈值，也不替代 `metrics.json` 的 5 折 OOF 主指标。它回答的是“如果漏检比误报贵 10 倍，工作点该放哪”，不是“模型精度提高了”。
+这是**策略视图**：`selected` 阈值在整份 OOF 概率上全局扫描，样本内数字偏乐观；`cross_fitted` 才是对“选阈值流程”的样本外估计。它不替代 `metrics.json` 的 5 折 OOF 主指标，也不支持“普适降本”的结论。0.18 只作为召回优先工作点；它回答的是“如果漏检比误报贵 10 倍，工作点该放哪”，不是“模型精度提高了”。
 
 质量门回放见 `docs/AOI质量闭环说明.md`：626 条 OOF → PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6；不并入原工单 143 件。
 
@@ -244,6 +245,6 @@ print("NG" if prob_ng >= 0.47 else "OK", round(prob_ng, 3))
 
 ## 8. 看板集成
 
-`ai/report.py` 优先读取 `out/ai/aoi_cv/metrics.json` 与 `out/ai/aoi_cv/threshold_policy.json`，在 `out/ai/index.html` 的远程 VLM 区之后追加“本地 AOI 二分类 · CPU 训练 · 5 折交叉验证”区块，展示 OOF Acc / F1 / AUC、TP/FN、CV 四联图、固定阈值 0.29 的召回/F1，并把阈值/可靠性图和单次留出四联图收进折叠区作为链路示例。`ai/launch.py --reuse` 可只重建看板、不重新调用远程模型。
+`ai/report.py` 优先读取 `out/ai/aoi_cv/metrics.json` 与 `out/ai/aoi_cv/threshold_policy.json`，在 `out/ai/index.html` 的远程 VLM 区之后追加“本地 AOI 二分类 · CPU 训练 · 5 折交叉验证”区块，展示 OOF Acc / F1 / AUC、TP/FN、CV 四联图、固定阈值 0.29 的召回/F1，并把阈值/可靠性图和单次留出四联图收进折叠区作为链路示例；质量门之后按 REVIEW / REJECT / ESCAPE 各列 3 条动作，完整 99 条见 `quality_actions.csv`。`ai/launch.py --reuse` 可只重建看板、不重新调用远程模型；保存诊断的 provider 与当前 provider 不一致时只提示并沿用保存结果。
 
 看板截图：`out/fig/ai_local_aoi.png`。

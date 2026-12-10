@@ -627,7 +627,7 @@ def report_md() -> Path:
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
         "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
-        "- AOI 质量门回放：626 条 OOF → PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6；策略阈值 0.18、成本比 10:1；离线回放，不并入 WO-DEMO-001 的 143 件。",
+        "- AOI 质量门回放：626 条 OOF → PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6；策略阈值 0.18、成本比 10:1；全局扫描样本内成本 102 vs 122，交叉拟合成本 142（+16.4%），不声称普适降本；离线回放，不并入 WO-DEMO-001 的 143 件。",
         "- AOI 处置清单：99 条 OPEN（REVIEW 42 / REJECT 51 / ESCAPE 6），quality_actions.csv 可下载；是回放台账，不是真实返修工单。",
         "- 边界：MES-lite 是仿真语义层，不是 SAP/金蝶/用友；计划数 160 为演示批量，质量放行不替代客户验收/MSA。",
         "",

@@ -47,14 +47,42 @@ def _metrics(c: dict) -> dict:
     }
 
 
-def _load(path: Path) -> tuple[list[int], list[float]]:
+def _load(path: Path) -> tuple[list[int], list[float], list[int]]:
     with path.open(newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     if not rows:
         raise SystemExit(f"空预测文件：{path}")
     y = [1 if row["label"].strip().upper() == "NG" else 0 for row in rows]
     probs = [float(row["prob_ng"]) for row in rows]
-    return y, probs
+    folds = [int(row["fold"]) for row in rows]
+    return y, probs, folds
+
+
+def _cross_fitted(y: list[int], probs: list[float], folds: list[int],
+                  cost_ratio: float, recall_floor: float) -> dict:
+    """逐折在其余折上选阈值，再应用到留出折；避免全局扫描的乐观偏差。"""
+    c = {"tp": 0, "tn": 0, "fp": 0, "fn": 0}
+    picks = []
+    for k in sorted(set(folds)):
+        train = [i for i, f in enumerate(folds) if f != k]
+        test = [i for i, f in enumerate(folds) if f == k]
+        if not train or not test:
+            raise SystemExit(f"折 {k} 训练/测试为空，无法交叉拟合")
+        pick = _pick([y[i] for i in train], [probs[i] for i in train],
+                     cost_ratio, recall_floor)
+        part = _confusion([y[i] for i in test], [probs[i] for i in test],
+                          pick["threshold"])
+        for key in c:
+            c[key] += part[key]
+        picks.append({"fold": k, "threshold": pick["threshold"],
+                      "train_n": len(train), "test_n": len(test),
+                      "test_confusion": part})
+    m = _metrics(c)
+    cost = c["fp"] + cost_ratio * c["fn"]
+    return {"confusion": c, **m, "cost": round(cost, 2),
+            "cost_per_1000": round(cost / max(1, len(y)) * 1000, 2),
+            "folds": picks,
+            "thresholds": [p["threshold"] for p in picks]}
 
 
 def _candidate(y: list[int], probs: list[float], threshold: float,
@@ -85,9 +113,12 @@ def build_policy(base: Path, cost_ratio: float = 10.0,
     pred_path = base / "oof_predictions.csv"
     if not pred_path.exists():
         raise SystemExit(f"缺 OOF 预测：{pred_path}")
-    y, probs = _load(pred_path)
+    y, probs, folds = _load(pred_path)
     selected = _pick(y, probs, cost_ratio, recall_floor)
     baseline = _candidate(y, probs, 0.29, cost_ratio)
+    cross = _cross_fitted(y, probs, folds, cost_ratio, recall_floor)
+    cross_savings = (1 - cross["cost"] / baseline["cost"]) * 100 if baseline["cost"] else 0.0
+    cross["savings_vs_fixed_0_29_pct"] = round(cross_savings, 1)
     sensitivity = []
     for ratio in (2, 5, 10, 20):
         item = _pick(y, probs, float(ratio), recall_floor)
@@ -109,9 +140,11 @@ def build_policy(base: Path, cost_ratio: float = 10.0,
         "selected": selected,
         "baseline_fixed_0_29": baseline,
         "savings_vs_fixed_0_29_pct": round(savings, 1),
+        "cross_fitted": cross,
         "sensitivity": sensitivity,
         "notes": [
-            "策略视图：阈值在整份 OOF 概率上全局扫描，不是逐折验证阈值，也不替代 5 折 OOF 主指标。",
+            "selected 是策略视图：阈值在整份 OOF 概率上全局扫描，不是独立测试精度，也不替代 5 折 OOF 主指标。",
+            "cross_fitted 逐折在其余折选阈值、留出折只评一次，用于估计策略真实表现；它通常比 selected 差，对外引用应同时给出。",
             "成本比 10:1 是演示假设，不是客户质量成本；上产线需用真实返工/报废/漏检成本重算。",
             "626 条 OOF、57 张 NG；阈值和成本结论仍有较大不确定性。",
             "本文件不重新训练模型，不改变 metrics.json 与 threshold_policy.json。",

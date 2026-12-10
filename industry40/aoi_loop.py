@@ -154,13 +154,25 @@ def build_aoi_gate(out_dir: str | Path) -> dict:
         "cost": {
             "relative": selected.get("cost"),
             "per_1000": selected.get("cost_per_1000"),
+            "basis": "in_sample_global_threshold_scan",
             "baseline_0_29": baseline.get("cost"),
             "savings_vs_fixed_0_29_pct": policy.get("savings_vs_fixed_0_29_pct"),
+            "cross_fitted": {
+                "cost": (policy.get("cross_fitted") or {}).get("cost"),
+                "per_1000": (policy.get("cross_fitted") or {}).get("cost_per_1000"),
+                "confusion": (policy.get("cross_fitted") or {}).get("confusion"),
+                "recall_ng": (policy.get("cross_fitted") or {}).get("recall_ng"),
+                "precision_ng": (policy.get("cross_fitted") or {}).get("precision_ng"),
+                "f1_ng": (policy.get("cross_fitted") or {}).get("f1_ng"),
+                "thresholds": (policy.get("cross_fitted") or {}).get("thresholds"),
+                "savings_vs_fixed_0_29_pct": (policy.get("cross_fitted") or {}).get("savings_vs_fixed_0_29_pct"),
+            },
         },
         "boundaries": [
             "离线回放：不与 600 s 仿真工单 WO-DEMO-001 的 143 件混算。",
             "TP 的返修/报废比例未标定，只表示“被质量门拦下”。",
             "成本比 10:1 是演示假设，不是客户质量成本；上产线需用真实成本重算。",
+            "selected 成本 102 是同一份 OOF 上全局选阈值的样本内结果，偏乐观；交叉拟合策略成本 142，比固定 0.29 高 16.4%，不支持普适降本声明。",
             "57 张 NG，阈值与成本结论不确定性较大。",
         ],
     }

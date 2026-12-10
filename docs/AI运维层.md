@@ -105,7 +105,7 @@ python -m ai.launch --provider siliconflow --scenario baseline --aoi 24 --serve
 
 评估结果写 `out/ai/aoi_eval.json`；旧口径存档为 `out/ai/aoi_eval_invalid_duplicated_labels.json`，不覆盖任何生产结论。
 
-本地 CPU 二分类（ResNet18，626 张唯一图）已接入看板：`out/ai/index.html` 在远程 VLM 区之后显示“本地 AOI 二分类 · CPU 训练 · 5 折交叉验证”，主指标为 5 折 OOF Acc 94.6%、F1(NG) 0.712、AUC 0.966（TP 42 / FN 15），并展示 CV 四联图；单次留出 94 张（8 NG）Acc 96.8%、F1(NG) 0.769 收在折叠区，仅作链路示例；交叉拟合固定阈值 0.29 时 OOF Recall(NG) 80.7%、F1 0.724、Precision 65.7%，适合先筛后人工复判。口径仍是链路验证，不是产线精度。截图见 `out/fig/ai_local_aoi.png`。
+本地 CPU 二分类（ResNet18，626 张唯一图）已接入看板：`out/ai/index.html` 在远程 VLM 区之后显示“本地 AOI 二分类 · CPU 训练 · 5 折交叉验证”，主指标为 5 折 OOF Acc 94.6%、F1(NG) 0.712、AUC 0.966（TP 42 / FN 15），并展示 CV 四联图；单次留出 94 张（8 NG）Acc 96.8%、F1(NG) 0.769 收在折叠区，仅作链路示例；交叉拟合固定阈值 0.29 时 OOF Recall(NG) 80.7%、F1 0.724、Precision 65.7%，适合先筛后人工复判；质量门下方按 REVIEW / REJECT / ESCAPE 各列 3 条动作，完整 99 条在 `quality_actions.csv` 与 `/api/v1/aoi/actions`。口径仍是链路验证，不是产线精度。截图见 `out/fig/ai_local_aoi.png`。
 
 ## 5.1 诊断评测与一致性守卫
 

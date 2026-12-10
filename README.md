@@ -97,9 +97,9 @@ python -m pytest tests/test_industry40.py tests/test_industry40_interop.py tests
 - **实测**：4/5 场景由 Qwen 真实诊断，急停场景网络中断自动回退；模型瓶颈判断与规则引擎 4/4 一致，不一致会在看板标红要求复核。
 - **评测**：`python -m ai.eval_diagnosis` 生成 `out/ai/diagnosis_eval.*`，统计真实调用数、回退数、瓶颈一致率、延迟与 token。
 - **本地 CPU 训练**：ResNet18 + ImageNet 预训练，128×224，平衡采样，5 折分层交叉验证。OOF 626 张唯一图：Acc 94.6%、F1(NG) 0.712、AUC 0.966、TP 42 / FN 15；单次留出 94 张仅作链路示例（Acc 96.8%、F1 0.769）。交叉拟合固定阈值 0.29 时 OOF Recall(NG) 80.7%、F1 0.724，代价是精确率 65.7%；不是产线精度，已接入 `out/ai/index.html` 的“本地 AOI 二分类 · 5 折交叉验证”区，详见 `docs/AOI-CPU训练.md`。
-- **AOI 质量门回放**：626 条 OOF 预测 → PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6；质量成本阈值 0.18（成本比 10:1，Recall 89.47%，相对固定 0.29 的成本 122 降到 102）；`/api/v1/aoi/gate`、`/api/v1/mes` 与工作簿 `MES总览!A18:D18` 可查。它是离线回放，不并入原工单 143 件，详见 `docs/AOI质量闭环说明.md`。
+- **AOI 质量门回放**：626 条 OOF 预测 → PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6；质量成本阈值 0.18（成本比 10:1，Recall 89.47%；全局扫描样本内成本 102 vs 122，但交叉拟合成本 142，不支持普适降本）；`/api/v1/aoi/gate`、`/api/v1/mes` 与工作簿 `MES总览!A18:D18` 可查。它是离线回放，不并入原工单 143 件，详见 `docs/AOI质量闭环说明.md`。
 - **AOI 处置清单**：99 条 OPEN 动作（REVIEW 42 / REJECT 51 / ESCAPE 6），`/api/v1/aoi/actions?decision=REVIEW` 可筛，`out/ai/aoi_cv/quality_actions.csv` 可下载；工作簿 `MES总览!A19:D19` 有摘要。它仍是离线回放台账，不是真实 MES 工单。
-- **AOI 闭环演示**：`out/fig/AOI闭环演示-52s.mp4`（1440×900 无配音快剪）与 `out/fig/AOI质量闭环-3分钟演示.mp4`（3:00，中文旁白，8 页幻灯片）。内容：工业 4.0 看板 → AOI 5 折 → 质量门 → 99 条处置动作 → 工作簿 A18/A19/A66 → 边界收口；口播脚本 `docs/演示脚本-AOI闭环.md`。
+- **AOI 闭环演示**：`out/fig/AOI闭环演示-52s.mp4`（1440×900 无配音快剪：标题 → 质量门 → 99 条动作 → 工作簿 → 收口）与 `out/fig/AOI质量闭环-3分钟演示.mp4`（3:00，中文旁白，8 页幻灯片：仿真 → MES → AOI 5 折 → 质量门 → 动作 → 工作簿 → 边界）；口播脚本 `docs/演示脚本-AOI闭环.md`。
 - **AOI 远程零样本**：修正标签后重跑 24 张，20 张成功（4 张限流 429）；准确率 60%、NG 召回 100%、精确率 55.6%，仅作复核辅助。旧的 70.8% / 66.7% 因标签目录重复已作废，不再引用。
 - **产物**：`out/ai/index.html` 自包含运维看板、`out/ai/diagnosis_*.json` 诊断记录、`out/ai/aoi_eval.json` 视觉评估、`out/ai/aoi_train/` 单次模型/ONNX/指标、`out/ai/aoi_cv/` 5 折结果、CV 报告图、阈值策略与可靠性图。
 

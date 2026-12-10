@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-10T14:00:45+00:00",
+  "generated_at": "2026-12-10T14:34:19+00:00",
   "scenario": "baseline",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-10T14:00:45+00:00",
+    "generated_at": "2026-12-10T14:34:19+00:00",
     "scenario": "baseline",
     "order": {
       "order_id": "WO-DEMO-001",
@@ -1856,13 +1856,36 @@
       "cost": {
         "relative": 102.0,
         "per_1000": 162.94,
+        "basis": "in_sample_global_threshold_scan",
         "baseline_0_29": 122.0,
-        "savings_vs_fixed_0_29_pct": 16.4
+        "savings_vs_fixed_0_29_pct": 16.4,
+        "cross_fitted": {
+          "cost": 142.0,
+          "per_1000": 226.84,
+          "confusion": {
+            "tp": 50,
+            "tn": 497,
+            "fp": 72,
+            "fn": 7
+          },
+          "recall_ng": 0.8772,
+          "precision_ng": 0.4098,
+          "f1_ng": 0.5587,
+          "thresholds": [
+            0.19,
+            0.18,
+            0.07,
+            0.18,
+            0.07
+          ],
+          "savings_vs_fixed_0_29_pct": -16.4
+        }
       },
       "boundaries": [
         "离线回放：不与 600 s 仿真工单 WO-DEMO-001 的 143 件混算。",
         "TP 的返修/报废比例未标定，只表示“被质量门拦下”。",
         "成本比 10:1 是演示假设，不是客户质量成本；上产线需用真实成本重算。",
+        "selected 成本 102 是同一份 OOF 上全局选阈值的样本内结果，偏乐观；交叉拟合策略成本 142，比固定 0.29 高 16.4%，不支持普适降本声明。",
         "57 张 NG，阈值与成本结论不确定性较大。"
       ]
     }
@@ -2024,7 +2047,7 @@
     }
   ],
   "historian": {
-    "telemetry": 220,
+    "telemetry": 6600,
     "events": 317,
     "traceability": 161,
     "kpi": 1
