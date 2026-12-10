@@ -15,7 +15,7 @@ python -m industry40.opcua_server --scenario baseline --port 4840   # 可启动 
 python -m industry40.mqtt_publisher --scenario baseline --dry-run    # 94 条 MQTT 消息
 python viz/diagrams.py                    # 生成架构图/梯形图/时序图/曲线
 python viz/animate.py                     # 渲染 36 s 演示视频（约 1 min）
-python docs/build_pdf.py                  # 生成 10 页案例说明 PDF
+python docs/build_pdf.py                  # 生成 11 页案例说明 PDF
 python docs/build_one_pager.py            # 生成英文一页案例卡
 python safety/assessment.py               # 安全功能评估（PL/响应时间）
 
@@ -152,7 +152,7 @@ coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
 tests/     82 项单元/集成测试（含工业 4.0 27 项）
-docs/      I/O 清单、案例说明（10 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告
+docs/      I/O 清单、案例说明（11 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告
 out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png、industry40/ 数字孪生看板、API 产物与 MES 运营工作簿
 ```
 

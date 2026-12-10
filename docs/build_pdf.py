@@ -467,6 +467,12 @@ def build() -> Path:
         story.append(Spacer(1, 3 * mm))
         story.append(img("industry40_mes.png", 92))
         story.append(Paragraph("MES-lite 看板局部：工单、物料呼叫、库存齐套、质量放行与班次报表同屏。", small))
+        story.append(Spacer(1, 2 * mm))
+        story.append(img("mes_aoi_sheet.png", 165))
+        story.append(Paragraph("MES 工作簿 AOI 模型页：5 折 OOF 指标、阈值策略、逐折结果与混淆矩阵；完整 11 表见 xlsx / 飞书在线版。", small))
+        story.append(Paragraph("• 核心：626 张唯一图，OOF Acc 94.6% / F1(NG) 0.712；固定 0.29 阈值候选的交叉拟合 Acc 94.4% / F1 0.724。", bullet))
+        story.append(Paragraph("• 矩阵：TP 42 / TN 550 / FP 19 / FN 15；Recall(NG) 73.7%、Precision(NG) 68.9%，适合先筛后人工复判。", bullet))
+        story.append(Paragraph("• 边界：57 张 NG，Bootstrap CI 较宽；未做温度校准，不把 OOF 指标当成产线精度承诺。", bullet))
 
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
