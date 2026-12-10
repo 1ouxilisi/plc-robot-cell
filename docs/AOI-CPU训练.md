@@ -147,3 +147,9 @@ print("NG" if prob_ng >= 0.37 else "OK", round(prob_ng, 3))
 - 本地只有 57 张唯一 NG，且验证/测试各不到 10 张 NG；单次指标方差很大。
 - 没有做 5 折交叉验证、阈值置信区间、温度校准或产线复测。
 - 下一步优先级：补更多真实 NG（或使用完整数据集）> 5 折交叉验证 > 缺陷多分类 > 与 `ai/aoi.py` 的远程 VLM 做一致性对比。
+
+## 9. 看板集成
+
+`ai/report.py` 会读取 `out/ai/aoi_train/metrics.json`，在 `out/ai/index.html` 的远程 VLM 区之后追加“本地 AOI 二分类 · CPU 训练”区块，展示 Acc、F1(NG)、AUC、测试样本数、训练报告四联图与口径说明。`ai/launch.py --reuse` 可只重建看板、不重新调用远程模型。
+
+截图：`out/fig/ai_local_aoi.png`。

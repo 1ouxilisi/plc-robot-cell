@@ -50,6 +50,7 @@ h2{font-size:15px;margin:0 0 14px;color:#a9c7e2;letter-spacing:1.2px;text-transf
 .card .p{font-size:11px;font-weight:700;margin-top:2px}
 .metrics{display:flex;gap:22px;flex-wrap:wrap;margin:4px 0 10px}.metrics div{font-size:13px;color:var(--dim)}
 .metrics b{font-size:20px;color:var(--txt);margin-right:5px}
+.local-aoi img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:12px}
 footer{color:#5f7488;font-size:11px;margin-top:26px;line-height:1.8}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.aoi{grid-template-columns:repeat(4,1fr)}}
 """
@@ -143,6 +144,31 @@ def _aoi_html(aoi: dict | None, provider: str = "modelscope") -> str:
 <p class="ev">{html.escape(aoi['note'])} 数据集 {count} 张，仓库 {html.escape(aoi['repo'])}。</p></section>"""
 
 
+def _local_aoi_html() -> str:
+    path = OUT / "aoi_train" / "metrics.json"
+    if not path.exists():
+        return ""
+    lm = json.loads(path.read_text(encoding="utf-8"))
+    test = lm["test"]
+    dataset = lm["dataset"]
+    ng_test = test["confusion"]["tp"] + test["confusion"]["fn"]
+    image = ""
+    report_png = OUT / "aoi_train" / "training_report.png"
+    if report_png.exists():
+        image = ('<img src="aoi_train/training_report.png" alt="本地 AOI 训练报告">')
+    return f"""<section class="local-aoi"><h2>本地 AOI 二分类 · CPU 训练</h2>
+<div class="metrics"><div><b>{test['accuracy']*100:.1f}%</b>测试准确率</div>
+<div><b>{test['f1_ng']:.2f}</b>F1(NG)</div><div><b>{test['roc_auc']:.3f}</b>AUC</div>
+<div><b>{test['n']}</b>张测试（{ng_test} NG）</div></div>
+<p class="ev">MobileNetV3-Small · 128×224 · 类别加权 · 20 轮早停。数据集去重后
+{dataset['total_unique']} 张（{dataset['by_label'].get('OK', 0)} OK /
+{dataset['by_label'].get('NG', 0)} NG），按真实 NG 哈希重建标签，测试集只在最后评估一次。
+结果只验证训练/ONNX 链路，不代表产线精度。</p>
+{image}
+<p class="ev">产物：<code>out/ai/aoi_train/model.onnx</code>、<code>metrics.json</code>、
+<code>training_report.png</code>；说明见 <code>docs/AOI-CPU训练.md</code>。</p></section>"""
+
+
 def _eval_strip() -> str:
     path = OUT / "diagnosis_eval.json"
     if not path.exists():
@@ -202,8 +228,9 @@ def render(scenario: str, snap: dict, diag: dict, aoi: dict | None = None) -> st
 <div class="sub" style="margin-top:14px">瓶颈：<b style="color:#dbe7f3">{html.escape(snap.get("bottleneck_label", "-"))}</b> · 上游来料 {supply[0]:.1f}–{supply[1]:.1f} s · 机器人节拍 {k['takt_s']} s</div></div>
 </section></div>
 {_aoi_html(aoi, provider)}
+{_local_aoi_html()}
 
-<footer>口径：个人自研纯软件仿真案例，非真实产线、非雇主项目。AI 诊断基于本仿真导出的遥测；AOI 为公开数据集零样本冒烟评估，不构成工业检测精度承诺。<br>
+<footer>口径：个人自研纯软件仿真案例，非真实产线、非雇主项目。AI 诊断基于本仿真导出的遥测；AOI 为公开数据集远程零样本 + 本地 CPU 二分类链路验证，均不构成工业检测精度承诺。<br>
 复现：<code>python -m ai.launch --scenario {html.escape(scenario)} --aoi</code> · 报告生成器 ai/report.py</footer>
 </div></body></html>"""
 

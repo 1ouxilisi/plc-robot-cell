@@ -13,7 +13,7 @@ from pathlib import Path
 from analysis.run_scenarios import SCENARIOS
 from cell.simulate import SimConfig, Simulation
 
-from .aoi import evaluate
+from .aoi import collect, evaluate
 from .config import AOI_DIR, OUT, ROOT, base_url, has_key, provider_name, provider_spec
 from .diagnose import diagnose
 from .report import write
@@ -93,8 +93,16 @@ def build(scenario: str, use_llm: bool = True, aoi_limit: int = 0,
         "aoi_accuracy": aoi["metrics"]["accuracy"] if aoi else None,
         "aoi_fallback_reason": aoi.get("fallback_reason") if aoi else None,
         "aoi_dataset": str(AOI_DIR),
-        "aoi_images": len(list(AOI_DIR.rglob("*.jpg"))),
+        "aoi_images": len(collect(AOI_DIR)),
     }
+    local_metrics = OUT / "aoi_train" / "metrics.json"
+    if local_metrics.exists():
+        lm = json.loads(local_metrics.read_text(encoding="utf-8"))
+        status["aoi_local_model"] = lm["train_config"]["arch"]
+        status["aoi_local_device"] = lm["train_config"]["device"]
+        status["aoi_local_test_accuracy"] = lm["test"]["accuracy"]
+        status["aoi_local_test_f1_ng"] = lm["test"]["f1_ng"]
+        status["aoi_local_test_auc"] = lm["test"]["roc_auc"]
     (OUT / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2),
                                      encoding="utf-8")
     print(f"[4/4] 看板 -> {path}")

@@ -105,6 +105,8 @@ python -m ai.launch --provider siliconflow --scenario baseline --aoi 24 --serve
 
 评估结果写 `out/ai/aoi_eval.json`；旧口径存档为 `out/ai/aoi_eval_invalid_duplicated_labels.json`，不覆盖任何生产结论。
 
+本地 CPU 二分类（MobileNetV3-Small，626 张唯一图，测试集 94 张 8 NG）已接入看板：`out/ai/index.html` 在远程 VLM 区之后显示“本地 AOI 二分类 · CPU 训练”，包含 Acc 95.7%、F1(NG) 0.75、AUC 0.939 与训练报告四联图；口径仍是链路验证，不是产线精度。截图见 `out/fig/ai_local_aoi.png`。
+
 ## 5.1 诊断评测与一致性守卫
 
 只看模型“说得像不像”不够，还要能验证方向对不对。`ai/diagnose.py` 让模型显式输出 `bottleneck`，再与遥测快照里的规则瓶颈比较：

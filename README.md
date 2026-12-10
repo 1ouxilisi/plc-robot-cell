@@ -92,7 +92,7 @@ python -m pytest tests/test_industry40.py tests/test_industry40_interop.py tests
 - **回退**：无 Key、401、超时或 JSON 不合法时，自动切规则引擎，报告标注 `RULE FALLBACK`，不伪造模型输出。
 - **实测**：4/5 场景由 Qwen 真实诊断，急停场景网络中断自动回退；模型瓶颈判断与规则引擎 4/4 一致，不一致会在看板标红要求复核。
 - **评测**：`python -m ai.eval_diagnosis` 生成 `out/ai/diagnosis_eval.*`，统计真实调用数、回退数、瓶颈一致率、延迟与 token。
-- **本地 CPU 训练**：MobileNetV3-Small + ImageNet 预训练，128×224，类别加权，20 轮早停；测试集 94 张（8 NG）Acc 95.7%、Precision/Recall/F1(NG) 均 0.75、AUC 0.939。只验证训练/ONNX 链路，不是产线精度；详见 `docs/AOI-CPU训练.md`。
+- **本地 CPU 训练**：MobileNetV3-Small + ImageNet 预训练，128×224，类别加权，20 轮早停；测试集 94 张（8 NG）Acc 95.7%、Precision/Recall/F1(NG) 均 0.75、AUC 0.939。只验证训练/ONNX 链路，不是产线精度；已接入 `out/ai/index.html` 的“本地 AOI 二分类”区，详见 `docs/AOI-CPU训练.md`。
 - **AOI 远程零样本**：修正标签后重跑 24 张，20 张成功（4 张限流 429）；准确率 60%、NG 召回 100%、精确率 55.6%，仅作复核辅助。旧的 70.8% / 66.7% 因标签目录重复已作废，不再引用。
 - **产物**：`out/ai/index.html` 自包含运维看板、`out/ai/diagnosis_*.json` 诊断记录、`out/ai/aoi_eval.json` 视觉评估、`out/ai/aoi_train/` 本地模型/ONNX/指标/训练报告图。
 
