@@ -1,0 +1,117 @@
+{
+  "schema": "plc-scara/aoi-field-eval/1.0",
+  "dataset_name": "DeepPCB 200-image probe",
+  "generated_at": "2026-12-10T23:22:34+0800",
+  "images_root": "/tmp/public_eval/deeppcb_probe",
+  "images": 200,
+  "labeled": 200,
+  "failed": 0,
+  "threshold": 0.18,
+  "review_low": null,
+  "model": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/out/ai/aoi_train/model.onnx",
+  "model_version": "2e89b6239c060f7c",
+  "elapsed_s": 1.66,
+  "metrics": {
+    "n": 200,
+    "accuracy": 0.495,
+    "precision_ng": 0.4974,
+    "recall_ng": 0.97,
+    "specificity_ok": 0.02,
+    "f1_ng": 0.6576,
+    "balanced_accuracy": 0.495,
+    "confusion": {
+      "tp": 97,
+      "tn": 2,
+      "fp": 98,
+      "fn": 3
+    },
+    "roc_auc": 0.4602
+  },
+  "decision_counts": {
+    "REJECT": 195,
+    "PASS": 5
+  },
+  "label_counts": {
+    "NG": 100,
+    "OK": 100
+  },
+  "score_summary": {
+    "n": 200,
+    "min": 0.0642,
+    "p50": 0.6288,
+    "p90": 0.8031,
+    "p95": 0.857,
+    "max": 0.9126,
+    "mean": 0.5976
+  },
+  "score_summary_by_label": {
+    "OK": {
+      "n": 100,
+      "min": 0.0794,
+      "p50": 0.6449,
+      "p90": 0.8037,
+      "p95": 0.8578,
+      "max": 0.9126,
+      "mean": 0.6107
+    },
+    "NG": {
+      "n": 100,
+      "min": 0.0642,
+      "p50": 0.5895,
+      "p90": 0.8023,
+      "p95": 0.8465,
+      "max": 0.9064,
+      "mean": 0.5846
+    }
+  },
+  "best_f1": {
+    "threshold": 0.05,
+    "n": 200,
+    "accuracy": 0.5,
+    "precision_ng": 0.5,
+    "recall_ng": 1.0,
+    "specificity_ok": 0.0,
+    "f1_ng": 0.6667,
+    "balanced_accuracy": 0.5,
+    "confusion": {
+      "tp": 100,
+      "tn": 0,
+      "fp": 100,
+      "fn": 0
+    },
+    "roc_auc": 0.4602
+  },
+  "by_defect_type": {
+    "defect": {
+      "n": 100,
+      "ok": 0,
+      "ng": 100,
+      "score_summary": {
+        "n": 100,
+        "min": 0.0642,
+        "p50": 0.5895,
+        "p90": 0.8023,
+        "p95": 0.8465,
+        "max": 0.9064,
+        "mean": 0.5846
+      },
+      "recall_ng": 0.97
+    },
+    "template": {
+      "n": 100,
+      "ok": 100,
+      "ng": 0,
+      "score_summary": {
+        "n": 100,
+        "min": 0.0794,
+        "p50": 0.6449,
+        "p90": 0.8037,
+        "p95": 0.8578,
+        "max": 0.9126,
+        "mean": 0.6107
+      },
+      "recall_ng": null
+    }
+  },
+  "errors": []
+}

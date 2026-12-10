@@ -1,0 +1,162 @@
+{
+  "schema": "plc-scara/aoi-field-eval/1.0",
+  "dataset_name": "Solder Joint Dataset (SMT solder joints, public)",
+  "generated_at": "2026-12-10T23:20:19+0800",
+  "images_root": "/tmp/solder-joint-dataset",
+  "images": 3389,
+  "labeled": 3389,
+  "failed": 0,
+  "threshold": 0.18,
+  "review_low": null,
+  "model": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/out/ai/aoi_train/model.onnx",
+  "model_version": "2e89b6239c060f7c",
+  "elapsed_s": 19.87,
+  "metrics": {
+    "n": 3389,
+    "accuracy": 0.1912,
+    "precision_ng": 0.1914,
+    "recall_ng": 0.9893,
+    "specificity_ok": 0.0004,
+    "f1_ng": 0.3207,
+    "balanced_accuracy": 0.4948,
+    "confusion": {
+      "tp": 647,
+      "tn": 1,
+      "fp": 2734,
+      "fn": 7
+    },
+    "roc_auc": 0.6396
+  },
+  "decision_counts": {
+    "REJECT": 3381,
+    "PASS": 8
+  },
+  "label_counts": {
+    "NG": 654,
+    "OK": 2735
+  },
+  "score_summary": {
+    "n": 3389,
+    "min": 0.011,
+    "p50": 0.8157,
+    "p90": 0.938,
+    "p95": 0.9601,
+    "max": 0.9975,
+    "mean": 0.8006
+  },
+  "score_summary_by_label": {
+    "OK": {
+      "n": 2735,
+      "min": 0.0727,
+      "p50": 0.8046,
+      "p90": 0.9189,
+      "p95": 0.9402,
+      "max": 0.9949,
+      "mean": 0.7975
+    },
+    "NG": {
+      "n": 654,
+      "min": 0.011,
+      "p50": 0.8739,
+      "p90": 0.9719,
+      "p95": 0.9847,
+      "max": 0.9975,
+      "mean": 0.8136
+    }
+  },
+  "best_f1": {
+    "threshold": 0.9,
+    "n": 3389,
+    "accuracy": 0.7663,
+    "precision_ng": 0.4014,
+    "recall_ng": 0.4297,
+    "specificity_ok": 0.8468,
+    "f1_ng": 0.4151,
+    "balanced_accuracy": 0.6382,
+    "confusion": {
+      "tp": 281,
+      "tn": 2316,
+      "fp": 419,
+      "fn": 373
+    },
+    "roc_auc": 0.6396
+  },
+  "by_defect_type": {
+    "excessive_solder": {
+      "n": 92,
+      "ok": 0,
+      "ng": 92,
+      "score_summary": {
+        "n": 92,
+        "min": 0.5273,
+        "p50": 0.8816,
+        "p90": 0.9539,
+        "p95": 0.9732,
+        "max": 0.9964,
+        "mean": 0.8681
+      },
+      "recall_ng": 1.0
+    },
+    "insufficient_solder": {
+      "n": 148,
+      "ok": 0,
+      "ng": 148,
+      "score_summary": {
+        "n": 148,
+        "min": 0.1695,
+        "p50": 0.8988,
+        "p90": 0.9719,
+        "p95": 0.9846,
+        "max": 0.9969,
+        "mean": 0.8639
+      },
+      "recall_ng": 0.9932
+    },
+    "normal": {
+      "n": 2735,
+      "ok": 2735,
+      "ng": 0,
+      "score_summary": {
+        "n": 2735,
+        "min": 0.0727,
+        "p50": 0.8046,
+        "p90": 0.9189,
+        "p95": 0.9402,
+        "max": 0.9949,
+        "mean": 0.7975
+      },
+      "recall_ng": null
+    },
+    "shifted_component": {
+      "n": 114,
+      "ok": 0,
+      "ng": 114,
+      "score_summary": {
+        "n": 114,
+        "min": 0.011,
+        "p50": 0.8534,
+        "p90": 0.9859,
+        "p95": 0.9889,
+        "max": 0.9975,
+        "mean": 0.7592
+      },
+      "recall_ng": 0.9649
+    },
+    "short": {
+      "n": 300,
+      "ok": 0,
+      "ng": 300,
+      "score_summary": {
+        "n": 300,
+        "min": 0.016,
+        "p50": 0.8676,
+        "p90": 0.9693,
+        "p95": 0.9779,
+        "max": 0.9968,
+        "mean": 0.7927
+      },
+      "recall_ng": 0.9933
+    }
+  },
+  "errors": []
+}

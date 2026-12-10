@@ -233,8 +233,15 @@ def _html_report(payload: dict[str, Any], rows: list[dict[str, Any]], png: Path 
         f"<td>{html.escape(r['path'])}</td><td>{html.escape(r['label'])}</td>"
         f"<td>{r['score_ng']:.4f}</td><td>{html.escape(r['decision'])}</td></tr>"
         for r in errors[:30])
+    type_html = "".join(
+        "<tr>"
+        f"<td>{html.escape(str(name))}</td><td>{v['n']}</td><td>{v['ok']}</td><td>{v['ng']}</td>"
+        f"<td>{v['score_summary']['mean']:.4f}</td>"
+        f"<td>{(f'{v["recall_ng"]*100:.2f}%' if v.get('recall_ng') is not None else '—')}</td>"
+        f"</tr>"
+        for name, v in (payload.get("by_defect_type") or {}).items())
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<title>AOI 现场图评估</title>
+<title>AOI 域外评估</title>
 <style>
 body{{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC",sans-serif;color:#1f2933;max-width:1180px;margin:28px auto;padding:0 18px}}
 h1{{font-size:24px;margin:0 0 4px}}h2{{font-size:16px;margin:24px 0 8px}}
@@ -245,16 +252,38 @@ table{{border-collapse:collapse;width:100%;font-size:12px}}th,td{{border-bottom:
 th{{color:#6b7785;font-weight:600}}code{{background:#f2f6fb;padding:1px 4px;border-radius:3px}}
 img{{max-width:100%;border:1px solid #d5dde7;border-radius:8px;margin-top:8px}}
 </style></head><body>
-<h1>AOI 现场图评估</h1>
-<p class="muted">schema {html.escape(payload['schema'])} · generated {html.escape(payload['generated_at'])} · threshold {payload['threshold']:.2f}</p>
+<h1>AOI 域外评估</h1>
+<p class="muted">dataset {html.escape(payload.get('dataset_name',''))} · schema {html.escape(payload['schema'])} · generated {html.escape(payload['generated_at'])} · threshold {payload['threshold']:.2f}</p>
 <div class="cards">{card_html}</div>
 {img_html}
 <h2>复核/剔除队列（前 60 条）</h2>
 <table><thead><tr><th>path</th><th>label</th><th>score_ng</th><th>decision</th><th>ms</th></tr></thead><tbody>{review_html or '<tr><td colspan="5" class="muted">无</td></tr>'}</tbody></table>
+<h2>按缺陷类型</h2>
+<table><thead><tr><th>defect_type</th><th>n</th><th>OK</th><th>NG</th><th>mean score</th><th>recall NG</th></tr></thead><tbody>{type_html or '<tr><td colspan="6" class="muted">无</td></tr>'}</tbody></table>
 <h2>错误样本（有标签时，按离阈值距离排序，前 30 条）</h2>
 <table><thead><tr><th>path</th><th>true</th><th>score_ng</th><th>decision</th></tr></thead><tbody>{error_html or '<tr><td colspan="4" class="muted">无</td></tr>'}</tbody></table>
-<p class="muted">这是域外评估，不是产线验收；样本少时不要据此承诺精度。</p>
+<p class="muted">这是域外评估（现场图或公开数据集），不是产线验收；样本少或跨域时不要据此承诺精度。</p>
 </body></html>"""
+
+
+def _by_defect_type(rows: list[dict[str, Any]], threshold: float) -> dict[str, Any]:
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for r in rows:
+        name = (r.get("defect_type") or "").strip() or "(未标注)"
+        groups.setdefault(name, []).append(r)
+    out: dict[str, Any] = {}
+    for name in sorted(groups):
+        group = groups[name]
+        ngs = [r for r in group if r["label"] == "NG"]
+        out[name] = {
+            "n": len(group),
+            "ok": sum(1 for r in group if r["label"] == "OK"),
+            "ng": len(ngs),
+            "score_summary": _score_summary([r["score_ng"] for r in group]),
+            "recall_ng": (round(sum(1 for r in ngs if r["pred_ng"] == 1) / len(ngs), 4)
+                          if ngs else None),
+        }
+    return out
 
 
 def run(args: argparse.Namespace) -> int:
@@ -306,6 +335,7 @@ def run(args: argparse.Namespace) -> int:
     metrics = _binary_metrics(y_true, y_pred, probs) if labeled_rows else None
     payload: dict[str, Any] = {
         "schema": SCHEMA,
+        "dataset_name": getattr(args, "dataset_name", None) or images.name,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "images_root": str(images.resolve()),
         "images": len(rows),
@@ -325,6 +355,7 @@ def run(args: argparse.Namespace) -> int:
             for label in ("OK", "NG")
         },
         "best_f1": _best_f1(rows),
+        "by_defect_type": _by_defect_type(labeled_rows, model.threshold),
         "errors": [r for r in rows if r.get("error")][:50],
     }
     out = Path(args.out)
@@ -360,6 +391,7 @@ def main() -> int:
     parser.add_argument("--images", required=True)
     parser.add_argument("--labels", default=None, help="CSV: path,label[,defect_type,lot,shift,product]")
     parser.add_argument("--out", default="out/ai/field_eval")
+    parser.add_argument("--dataset-name", default=None, help="报告里的数据集名称")
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     parser.add_argument("--policy", type=Path, default=DEFAULT_POLICY)
     parser.add_argument("--threshold", type=float, default=None)
