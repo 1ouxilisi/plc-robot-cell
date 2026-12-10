@@ -1,0 +1,11 @@
+{
+  "note": "对角线为同域/同数据集验证，非对角线为跨域；阈值和协议不同，只读方向，不比较绝对值。",
+  "original_model": {
+    "original_626_oof": {"f1_ng": 0.7119, "auc": 0.9663, "protocol": "5-fold OOF"},
+    "public_3389_zero_shot": {"f1_ng": 0.3207, "auc": 0.6396, "threshold": 0.18, "protocol": "cross-domain zero-shot"}
+  },
+  "public_model": {
+    "original_626_reverse": {"f1_ng": 0.1717, "auc": 0.6042, "threshold": 0.89, "tp": 40, "tn": 200, "fp": 369, "fn": 17, "protocol": "cross-domain zero-shot"},
+    "public_3389_grouped_oof": {"f1_ng": 0.9794, "auc": 0.9998, "protocol": "grouped 5-fold OOF, cross-fitted threshold"}
+  }
+}

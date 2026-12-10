@@ -1,0 +1,117 @@
+{
+  "schema": "plc-scara/aoi-field-eval/1.0",
+  "dataset_name": "Original SMT line 626 (reverse probe)",
+  "generated_at": "2026-12-10T23:44:53+0800",
+  "images_root": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK",
+  "images": 662,
+  "labeled": 626,
+  "failed": 0,
+  "threshold": 0.89,
+  "review_low": null,
+  "model": "out/ai/public_model/public_solder_joint.onnx",
+  "model_version": "318b4b534ecbbf0f",
+  "elapsed_s": 4.59,
+  "metrics": {
+    "n": 626,
+    "accuracy": 0.3834,
+    "precision_ng": 0.0978,
+    "recall_ng": 0.7018,
+    "specificity_ok": 0.3515,
+    "f1_ng": 0.1717,
+    "balanced_accuracy": 0.5266,
+    "confusion": {
+      "tp": 40,
+      "tn": 200,
+      "fp": 369,
+      "fn": 17
+    },
+    "roc_auc": 0.6042
+  },
+  "decision_counts": {
+    "REJECT": 428,
+    "PASS": 234
+  },
+  "label_counts": {
+    "NG": 57,
+    "OK": 569
+  },
+  "score_summary": {
+    "n": 662,
+    "min": 0.0,
+    "p50": 0.9942,
+    "p90": 1.0,
+    "p95": 1.0,
+    "max": 1.0,
+    "mean": 0.7148
+  },
+  "score_summary_by_label": {
+    "OK": {
+      "n": 569,
+      "min": 0.0,
+      "p50": 0.9925,
+      "p90": 1.0,
+      "p95": 1.0,
+      "max": 1.0,
+      "mean": 0.7212
+    },
+    "NG": {
+      "n": 57,
+      "min": 0.0,
+      "p50": 0.9999,
+      "p90": 1.0,
+      "p95": 1.0,
+      "max": 1.0,
+      "mean": 0.7352
+    }
+  },
+  "best_f1": {
+    "threshold": 0.95,
+    "n": 626,
+    "accuracy": 0.4201,
+    "precision_ng": 0.1036,
+    "recall_ng": 0.7018,
+    "specificity_ok": 0.3919,
+    "f1_ng": 0.1806,
+    "balanced_accuracy": 0.5468,
+    "confusion": {
+      "tp": 40,
+      "tn": 223,
+      "fp": 346,
+      "fn": 17
+    },
+    "roc_auc": 0.6042
+  },
+  "by_defect_type": {
+    "line_NG": {
+      "n": 57,
+      "ok": 0,
+      "ng": 57,
+      "score_summary": {
+        "n": 57,
+        "min": 0.0,
+        "p50": 0.9999,
+        "p90": 1.0,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.7352
+      },
+      "recall_ng": 0.7018
+    },
+    "line_OK": {
+      "n": 569,
+      "ok": 569,
+      "ng": 0,
+      "score_summary": {
+        "n": 569,
+        "min": 0.0,
+        "p50": 0.9925,
+        "p90": 1.0,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.7212
+      },
+      "recall_ng": null
+    }
+  },
+  "errors": []
+}
