@@ -25,6 +25,7 @@ python -m ai.launch --scenario baseline --aoi 24 --serve   # http://127.0.0.1:87
 python -m ai.launch --scenario baseline --no-llm           # 强制规则模式
 python -m ai.aoi_train --arch resnet18 --epochs 12 --patience 4  # 本地 AOI 二分类，CPU 约 3 min
 python -m ai.aoi_cv --folds 5 --arch resnet18 --epochs 12 --patience 4 --bootstrap 1000  # 5 折 CV，约 10 min
+python -m ai.aoi_threshold                                          # 阈值/可靠性诊断，秒级
 ```
 
 只依赖 Python 3.12；核心仿真与 Modbus/HMI 只用标准库，绘图需要 `matplotlib`，PDF 需要 `reportlab`；协议层可选 `asyncua`（OPC UA server）与 `paho-mqtt`（MQTT 发布器）。
@@ -93,9 +94,9 @@ python -m pytest tests/test_industry40.py tests/test_industry40_interop.py tests
 - **回退**：无 Key、401、超时或 JSON 不合法时，自动切规则引擎，报告标注 `RULE FALLBACK`，不伪造模型输出。
 - **实测**：4/5 场景由 Qwen 真实诊断，急停场景网络中断自动回退；模型瓶颈判断与规则引擎 4/4 一致，不一致会在看板标红要求复核。
 - **评测**：`python -m ai.eval_diagnosis` 生成 `out/ai/diagnosis_eval.*`，统计真实调用数、回退数、瓶颈一致率、延迟与 token。
-- **本地 CPU 训练**：ResNet18 + ImageNet 预训练，128×224，平衡采样，5 折分层交叉验证。OOF 626 张唯一图：Acc 94.6%、F1(NG) 0.712、AUC 0.966、TP 42 / FN 15；单次留出 94 张仅作链路示例（Acc 96.8%、F1 0.769）。不是产线精度；已接入 `out/ai/index.html` 的“本地 AOI 二分类 · 5 折交叉验证”区，详见 `docs/AOI-CPU训练.md`。
+- **本地 CPU 训练**：ResNet18 + ImageNet 预训练，128×224，平衡采样，5 折分层交叉验证。OOF 626 张唯一图：Acc 94.6%、F1(NG) 0.712、AUC 0.966、TP 42 / FN 15；单次留出 94 张仅作链路示例（Acc 96.8%、F1 0.769）。交叉拟合固定阈值 0.29 时 OOF Recall(NG) 80.7%、F1 0.724，代价是精确率 65.7%；不是产线精度，已接入 `out/ai/index.html` 的“本地 AOI 二分类 · 5 折交叉验证”区，详见 `docs/AOI-CPU训练.md`。
 - **AOI 远程零样本**：修正标签后重跑 24 张，20 张成功（4 张限流 429）；准确率 60%、NG 召回 100%、精确率 55.6%，仅作复核辅助。旧的 70.8% / 66.7% 因标签目录重复已作废，不再引用。
-- **产物**：`out/ai/index.html` 自包含运维看板、`out/ai/diagnosis_*.json` 诊断记录、`out/ai/aoi_eval.json` 视觉评估、`out/ai/aoi_train/` 单次模型/ONNX/指标、`out/ai/aoi_cv/` 5 折结果与 CV 报告图。
+- **产物**：`out/ai/index.html` 自包含运维看板、`out/ai/diagnosis_*.json` 诊断记录、`out/ai/aoi_eval.json` 视觉评估、`out/ai/aoi_train/` 单次模型/ONNX/指标、`out/ai/aoi_cv/` 5 折结果、CV 报告图、阈值策略与可靠性图。
 
 ## 可选：切换硅基流动
 

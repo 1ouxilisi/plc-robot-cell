@@ -77,7 +77,28 @@ Bootstrap 95% 置信区间（1000 次重采样）：
 | Recall(NG) | 0.6226 – 0.8571 |
 | F1(NG) | 0.6042 – 0.7965 |
 
-> 结论：5 折 OOF 的 94.6% / F1 0.712 比单次留出的 96.8% / F1 0.769 更可信，因为每张图都被测试过一次，且没有同一张图跨折泄漏。57 张 NG 仍然偏少，置信区间较宽。
+### 2.5 阈值策略与可靠性（不重新训练）
+
+逐折阈值在 0.28–0.46 之间波动，直接拿某一折的阈值上产线不够稳。为此增加一层**交叉拟合阈值**分析：对第 k 折，只用其余 4 折的 OOF 预测选 F1 最优阈值，再应用到第 k 折；测试折标签不参与选阈值。
+
+| 项 | 值 |
+| --- | ---: |
+| 逐折阈值 | 0.29 / 0.29 / 0.28 / 0.29 / 0.31 |
+| 中位数固定阈值 | **0.29** |
+| 交叉拟合 OOF Accuracy | **94.41%** |
+| 交叉拟合 OOF Precision(NG) | 65.71% |
+| 交叉拟合 OOF Recall(NG) | **80.70%** |
+| 交叉拟合 OOF F1(NG) | **0.7244** |
+| 交叉拟合 OOF Balanced Acc | 88.24% |
+| 混淆矩阵 | TP 46 / TN 545 / FP 24 / FN 11 |
+
+如果把 0.29 直接套到全部 OOF 上（描述性，不作为独立测试），Acc 94.89%、Recall 82.46%、F1 0.746、TP 47 / FN 10。这个数字偏乐观，因为它间接使用了全部折的阈值选择信息；对外仍以交叉拟合的 **94.41% / F1 0.724** 为准。
+
+概率可靠性：Brier 0.0378、10 分箱 ECE 0.0309。分布集中在低概率区（493/626 张落在 0–0.1 箱），高概率分箱样本很少，ECE 只作参考；**没有做温度校准**，不能声称概率已经校准。
+
+产物：`out/ai/aoi_cv/threshold_policy.json`、`out/ai/aoi_cv/threshold_report.png`；复现命令见第 4 节。
+
+> 结论：5 折 OOF 的 94.6% / F1 0.712 比单次留出的 96.8% / F1 0.769 更可信，因为每张图都被测试过一次，且没有同一张图跨折泄漏。57 张 NG 仍然偏少，置信区间较宽；交叉拟合固定阈值 0.29 把召回提到 80.7%，代价是精确率降到 65.7%，适合“先筛后人工复判”的定位。
 
 ## 3. 单次留出（链路示例，非主口径）
 
@@ -135,6 +156,13 @@ python -m ai.aoi_cv --folds 5 --arch resnet18 --epochs 12 --patience 4 --bootstr
 python viz/aoi_cv.py
 ```
 
+阈值策略与可靠性（读取 OOF 预测，不重新训练）：
+
+```bash
+python -m ai.aoi_threshold
+python viz/aoi_threshold.py
+```
+
 单次留出 + ONNX 导出：
 
 ```bash
@@ -156,6 +184,8 @@ python -m ai.aoi_cv --folds 5 --arch resnet18 --device cuda
 | `out/ai/aoi_cv/oof_predictions.csv` | 每张图的 OOF 概率、预测、所属折、该折阈值 |
 | `out/ai/aoi_cv/fold_0.json` … `fold_4.json` | 每折完整训练历史、验证/测试指标、逐图预测 |
 | `out/ai/aoi_cv/cv_report.png` | 逐折指标、OOF ROC、PR、混淆矩阵四联图 |
+| `out/ai/aoi_cv/threshold_policy.json` | 逐折阈值、交叉拟合阈值、OOF 指标、Brier/ECE、可靠性分箱 |
+| `out/ai/aoi_cv/threshold_report.png` | 阈值扫描、逐折阈值、可靠性图 |
 | `out/ai/aoi_train/manifest.csv` | 626 张唯一图的路径、标签、划分、SHA-256 前缀、尺寸、重复数 |
 | `out/ai/aoi_train/data_audit.json` | 旧 OK/NG 目录同图异标的审计证据（662 对同名同哈希） |
 | `out/ai/aoi_train/model.pt` | ResNet18 checkpoint（state_dict、类别、输入尺寸、验证指标） |
@@ -193,12 +223,13 @@ print("NG" if prob_ng >= 0.47 else "OK", round(prob_ng, 3))
 
 - 当前只做 **OK/NG 二分类**，不做缺件、偏移、立碑等缺陷细分；多缺陷分类需要额外标签。
 - 本地只有 57 张唯一 NG；5 折每折测试 11–12 张 NG，单折指标仍有波动，OOF 和 CI 才是主口径。
-- 每折阈值 0.28–0.46 不统一，说明概率校准还不稳定；上产线前要做温度校准或固定工作点。
-- 没有做温度校准、跨批次复测、与远程 VLM 的逐图一致性对比。
+- 每折阈值 0.28–0.46 不统一；交叉拟合固定阈值 0.29 把召回提到 80.7%，但仍是 OOF 描述，不是独立测试。
+- 概率可靠性 Brier 0.0378 / ECE 0.0309，但没有做温度校准；上产线前需要独立校准集和固定工作点。
+- 没有做跨批次复测、与远程 VLM 的逐图一致性对比。
 - 下一步优先级：补更多真实 NG（或使用完整数据集）> 阈值/温度校准 > 缺陷多分类 > 与 `ai/aoi.py` 的远程 VLM 做一致性对比。
 
 ## 8. 看板集成
 
-`ai/report.py` 优先读取 `out/ai/aoi_cv/metrics.json`，在 `out/ai/index.html` 的远程 VLM 区之后追加“本地 AOI 二分类 · CPU 训练 · 5 折交叉验证”区块，展示 OOF Acc / F1 / AUC、TP/FN、CV 四联图，并把单次留出四联图收进折叠区作为链路示例。`ai/launch.py --reuse` 可只重建看板、不重新调用远程模型。
+`ai/report.py` 优先读取 `out/ai/aoi_cv/metrics.json` 与 `out/ai/aoi_cv/threshold_policy.json`，在 `out/ai/index.html` 的远程 VLM 区之后追加“本地 AOI 二分类 · CPU 训练 · 5 折交叉验证”区块，展示 OOF Acc / F1 / AUC、TP/FN、CV 四联图、固定阈值 0.29 的召回/F1，并把阈值/可靠性图和单次留出四联图收进折叠区作为链路示例。`ai/launch.py --reuse` 可只重建看板、不重新调用远程模型。
 
 看板截图：`out/fig/ai_local_aoi.png`。

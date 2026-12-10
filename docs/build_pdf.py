@@ -304,7 +304,8 @@ def build() -> Path:
                 f"OOF Acc {oof['accuracy']*100:.1f}%、F1(NG) {oof['f1_ng']:.3f}、AUC {oof['roc_auc']:.3f}"
                 f"（TP {oof['confusion']['tp']} / FN {oof['confusion']['fn']}）；"
                 f"单次留出 {lm_test['n']} 张 Acc {lm_test['accuracy']*100:.1f}%、"
-                f"F1 {lm_test['f1_ng']:.3f} 仅作链路示例。", bullet))
+                f"F1 {lm_test['f1_ng']:.3f} 仅作链路示例；交叉拟合固定阈值 0.29 时 Recall 80.7%、"
+                f"F1 0.724、Precision 65.7%。", bullet))
         else:
             story.append(Paragraph(
                 f"• 本地 CPU 二分类：{lm['train_config']['arch']}，{lm['dataset']['total_unique']} 张唯一图；"
@@ -584,7 +585,8 @@ def report_md() -> Path:
             lines.append(f"- 本地 CPU 二分类（5 折 CV）：{cv['dataset']['total_unique']} 张唯一图，"
                          f"OOF Acc {oof['accuracy']*100:.1f}%、F1(NG) {oof['f1_ng']:.3f}、"
                          f"AUC {oof['roc_auc']:.3f}（TP {oof['confusion']['tp']} / FN {oof['confusion']['fn']}）；"
-                         f"单次留出 {lt['n']} 张 Acc {lt['accuracy']*100:.1f}%、F1 {lt['f1_ng']:.3f} 仅作链路示例。")
+                         f"单次留出 {lt['n']} 张 Acc {lt['accuracy']*100:.1f}%、F1 {lt['f1_ng']:.3f} 仅作链路示例；"
+                         f"交叉拟合固定阈值 0.29 时 Recall 80.7%、F1 0.724、Precision 65.7%。")
         else:
             lines.append(f"- 本地 CPU 二分类：{lm['dataset']['total_unique']} 张唯一图，测试集 {lt['n']} 张"
                          f"（{lt['confusion']['tp'] + lt['confusion']['fn']} NG）Acc {lt['accuracy']*100:.1f}%、"

@@ -115,6 +115,16 @@ def build(scenario: str, use_llm: bool = True, aoi_limit: int = 0,
         status["aoi_cv_oof_auc"] = cv["oof"]["roc_auc"]
         status["aoi_cv_elapsed_s"] = cv["elapsed_s"]
         status["aoi_primary_metric"] = "5-fold OOF"
+    thr_metrics = OUT / "aoi_cv" / "threshold_policy.json"
+    if thr_metrics.exists():
+        thr = json.loads(thr_metrics.read_text(encoding="utf-8"))
+        cf = thr["cross_fitted"]
+        status["aoi_cv_fixed_threshold"] = thr["median_threshold"]
+        status["aoi_cv_fixed_accuracy"] = cf["accuracy"]
+        status["aoi_cv_fixed_recall_ng"] = cf["recall_ng"]
+        status["aoi_cv_fixed_f1_ng"] = cf["f1_ng"]
+        status["aoi_cv_brier"] = thr["calibration_raw"]["brier"]
+        status["aoi_cv_ece_10bin"] = thr["calibration_raw"]["ece_10bin"]
     (OUT / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2),
                                      encoding="utf-8")
     print(f"[4/4] 看板 -> {path}")

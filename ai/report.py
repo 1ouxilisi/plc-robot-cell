@@ -155,6 +155,8 @@ def _local_aoi_html() -> str:
 
     lm = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
     cv = json.loads(cv_path.read_text(encoding="utf-8")) if cv_path.exists() else None
+    thr_path = OUT / "aoi_cv" / "threshold_policy.json"
+    thr = json.loads(thr_path.read_text(encoding="utf-8")) if thr_path.exists() else None
     dataset = cv["dataset"] if cv else lm["dataset"]
 
     def img_tag(png: Path, alt: str) -> str:
@@ -169,6 +171,22 @@ def _local_aoi_html() -> str:
         cv_image = img_tag(OUT / "aoi_cv" / "cv_report.png", "AOI 5 折交叉验证报告")
         single_image = img_tag(OUT / "aoi_train" / "training_report.png",
                                "单次留出训练报告")
+        threshold_html = ""
+        if thr:
+            cf = thr["cross_fitted"]
+            thr_image = img_tag(OUT / "aoi_cv" / "threshold_report.png",
+                                "AOI 阈值策略与可靠性")
+            threshold_html = f"""<div class="metrics"><div><b>{thr['median_threshold']:.2f}</b>固定阈值候选</div>
+<div><b>{cf['accuracy']*100:.1f}%</b>交叉拟合 Acc</div>
+<div><b>{cf['recall_ng']*100:.1f}%</b>Recall(NG)</div>
+<div><b>{cf['f1_ng']:.3f}</b>F1(NG)</div></div>
+<p class="ev">阈值策略：逐折阈值 0.28–0.46 波动较大；交叉拟合固定阈值
+{thr['median_threshold']:.2f} 的 OOF 为 Acc {cf['accuracy']*100:.1f}%、Recall {cf['recall_ng']*100:.1f}%、
+F1 {cf['f1_ng']:.3f}（TP {cf['confusion']['tp']} / FN {cf['confusion']['fn']}）。
+这是部署候选，不是独立测试精度；上产线仍需独立校准集。</p>
+<details><summary>阈值扫描与可靠性（Brier {thr['calibration_raw']['brier']:.4f} · ECE {thr['calibration_raw']['ece_10bin']:.4f}）</summary>
+{thr_image}
+<p class="ev">可靠性按 10 个概率分箱统计；57 张 NG 下分箱波动大，ECE 只作参考，不声称已完成概率校准。</p></details>"""
         single_html = ""
         if lm:
             st = lm["test"]
@@ -192,6 +210,7 @@ FP {conf['fp']} / FN {conf['fn']}。每折阈值只在验证折上选（0.28–0
 {dataset['by_label'].get('NG', 0)} NG），按真实 NG 哈希重建标签。结果只验证训练/ONNX 链路，
 不代表产线精度。</p>
 {cv_image}
+{threshold_html}
 {single_html}
 <p class="ev">产物：<code>out/ai/aoi_cv/metrics.json</code>、<code>folds.csv</code>、
 <code>oof_predictions.csv</code>、<code>cv_report.png</code>；单次训练与 ONNX 在
