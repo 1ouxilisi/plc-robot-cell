@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 from PIL import Image as PILImage
@@ -16,6 +17,7 @@ from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph,
                                 SimpleDocTemplate, Spacer, Table, TableStyle)
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 FIG = ROOT / "out" / "fig"
 DOCS = ROOT / "docs"
 
@@ -105,11 +107,13 @@ def build() -> Path:
     baseline = json.loads((ROOT / "out/scenarios/baseline/result.json").read_text(encoding="utf-8"))
     summary = json.loads((ROOT / "out/scenarios/summary.json").read_text(encoding="utf-8"))
     safety = json.loads((ROOT / "out/safety/assessment.json").read_text(encoding="utf-8"))
+    i40_path = ROOT / "out/industry40/twin.json"
+    i40 = json.loads(i40_path.read_text(encoding="utf-8")) if i40_path.exists() else {}
     oee, cyc, cnt, tm = baseline["oee"], baseline["cycle"], baseline["counts"], baseline["time"]
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 53
+    tests = 66
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -361,6 +365,42 @@ def build() -> Path:
         "密钥不写入仓库（.modelscope_key 已 gitignore），日志只记录模式、模型与延迟。", bullet))
 
     story.append(PageBreak())
+    story.append(Paragraph("工业 4.0 数据/信息层：资产、追溯与数字孪生", h2))
+    story.append(Paragraph(
+        "在原控制仿真外面加一层只读的工业 4.0 数据/信息层：不改变 PLC 逻辑与 600 s 验收数字，"
+        "补上资产模型、统一命名空间、historian、工件数字线程、预测性维护、能耗和只读 API。", body))
+
+    if i40:
+        tr = i40.get("traceability", {})
+        en = i40.get("energy", {})
+        mt = i40.get("maintenance", {})
+        kp = i40.get("kpi", {})
+        rows = [
+            ["维度", "结果"],
+            ["资产壳 / 互操作映射点", f"{i40.get('interoperability', {}).get('assets', 7)} / {i40.get('interoperability', {}).get('points', 94)}"],
+            ["遥测点 / 事件记录", f"{i40.get('historian', {}).get('telemetry', 0):,} / {i40.get('historian', {}).get('events', 0):,}"],
+            ["工件谱系 / 哈希链", f"{tr.get('total', 0)} 条 / {'通过' if tr.get('chain_valid') else '未通过'}"],
+            ["良品 / 返修 / 报废 / WIP", f"{tr.get('good', 0)} / {tr.get('rework', 0)} / {tr.get('scrap', 0)} / {tr.get('wip', 0)}"],
+            ["OEE / UPH", f"{kp.get('oee_pct', 94.6)}% / {kp.get('uph', 858)}"],
+            ["单位良品能耗 / CO2e", f"{en.get('kwh_per_1000_good', 0):.3f} kWh/1000 / {en.get('co2_kg', 0):.4f} kg"],
+            ["健康分 / RUL", f"{mt.get('health_score', 0):.1f}（{mt.get('risk', '-')}）/ {mt.get('rul_cycles', 0)} 循环"],
+        ]
+        story.append(data_table(rows, [62, 108]))
+        story.append(Spacer(1, 2 * mm))
+        story.append(Paragraph(
+            "数字线程：每个工件从上线、到位、抓取、放料、分箱到返修/报废；"
+            "143 已放料与 2 条报废事件之间存在 1 条“放料后机器人故障”重叠，报表显式保留，不把账做平。", body))
+        story.append(Spacer(1, 2 * mm))
+        story.append(img("industry40_arch.png", 162))
+        story.append(Paragraph("图 11  工业 4.0 五层架构：只读观察者、historian、数字孪生、AAS/UNS 与外部消费者。", small))
+
+    story.append(Paragraph("工程边界（必须明说）", h3))
+    story.append(Paragraph("• AAS 是启发式子集，不是 IDTA 认证包；OPC UA XML 是 starter 子集，导入真实服务器前需校验。", bullet))
+    story.append(Paragraph("• 没有启动真实 MQTT broker/OPC UA server；94 个映射点是互操作契约，不是已接通的生产链路。", bullet))
+    story.append(Paragraph("• SQLite 是演示 historian，不是生产时序库；维护 RUL 是规则/指标模型，未做寿命试验标定；能耗是估算，不是电表。", bullet))
+    story.append(Paragraph("• 只读 REST 网关无 POST/PUT/DELETE；生产部署仍需认证、TLS、IEC 62443 分区与审计。", bullet))
+
+    story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
     for item in summary:
@@ -374,7 +414,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 14、Coppelia 5、HIL 4）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 13）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -481,9 +521,19 @@ def report_md() -> Path:
         ]
     lines += [
         "",
+        "## 工业 4.0 数据/信息层",
+        "",
+        "- 只读观察者挂在 10 ms 仿真循环上，默认不改变控制结果；关闭观察者时原有行为不变。",
+        "- AAS 风格资产壳 7 个、UNS/OPC UA/MQTT 映射点 94 个；AAS 为启发式子集，OPC UA XML 为 starter 子集，均未做认证。",
+        "- SQLite historian 保存 telemetry / events / kpi / traceability；事件与工件谱系带 SHA-256 哈希链。",
+        "- 工件数字线程 161 条：143 已放料 / 140 良品 / 3 返修 / 2 报废 / 17 WIP；1 条放料后故障重叠显式保留。",
+        "- 预测性维护：baseline 87.5 低风险、RUL≈149 循环；fault_storm 65.5 高风险、RUL≈61；规则模型，未做寿命标定。",
+        "- 能源估算：1.749 kWh/1000 良品、0.1423 kg CO2e、示例电费 0.16 元；不是电表计量。",
+        "- 只读 REST `/api/v1/*` 与自包含看板 `out/industry40/index.html`；无 POST/PUT/DELETE。",
+        "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：53 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 14、Coppelia 5、HIL 4）。",
+        "`python -m pytest tests -q`：66 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 13）。",
         "",
         "## 口径说明",
         "",

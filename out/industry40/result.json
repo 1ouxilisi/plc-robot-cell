@@ -1,0 +1,98 @@
+{
+  "config": {
+    "duration_s": 600,
+    "seed": 7,
+    "fault_rate": 0.004,
+    "defect_rate": 0.018,
+    "chatter_per_s": 0.0,
+    "supply_interval": [
+      2.9,
+      4.1
+    ],
+    "estop_at": null,
+    "estop_hold": 3.0
+  },
+  "counts": {
+    "spawned": 161,
+    "placed": 143,
+    "good": 140,
+    "rework": 3,
+    "scrap": 2,
+    "retries": 1,
+    "faults": 2,
+    "bin_changes": 3,
+    "chatter_events": 0
+  },
+  "time": {
+    "total_s": 600,
+    "planned_stop_s": 36.0,
+    "unplanned_stop_s": 6.040000000000134,
+    "run_s": 557.9599999999998
+  },
+  "cycle": {
+    "count": 142,
+    "min_s": 3.5499999999999545,
+    "p50_s": 3.5500000000000114,
+    "p95_s": 3.550000000000068,
+    "max_s": 3.930000000000007,
+    "mean_s": 3.5597887323943653,
+    "takt_s": 3.8099999999999454
+  },
+  "oee": {
+    "availability": 0.9892907801418437,
+    "performance": 0.9764678471574887,
+    "quality": 0.9790209790209791,
+    "oee": 0.9457446808510505,
+    "uph": 858.0,
+    "good_uph": 840.0
+  },
+  "faults": {
+    "mttr_s": 3.020000000000067,
+    "intervals": [
+      [
+        467.76,
+        470.78
+      ],
+      [
+        530.04,
+        533.06
+      ]
+    ]
+  },
+  "bin_changes": {
+    "intervals": [
+      [
+        146.71,
+        158.71
+      ],
+      [
+        299.82,
+        311.82
+      ],
+      [
+        453.18,
+        465.18
+      ]
+    ]
+  },
+  "robot": {
+    "max_joint_speed_deg_s": 271.42689105743733,
+    "max_torque_ratio": 0.7121561626775234,
+    "max_torque_nm": 22.219272275538728,
+    "torque_joint": 1,
+    "planned_segments": 1305,
+    "torque_limit_nm": 31.2
+  },
+  "final_counters": {
+    "C1": 142,
+    "C2": 31,
+    "C3": 1,
+    "C4": 3
+  },
+  "plc": {
+    "scan_count": 60000,
+    "scan_ms": 10,
+    "inputs": 11,
+    "outputs": 7
+  }
+}

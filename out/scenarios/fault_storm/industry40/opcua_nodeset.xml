@@ -1,0 +1,511 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UANodeSet xmlns="http://opcfoundation.org/UA/2011/03/UANodeSet.xsd"
+  xmlns:uax="http://opcfoundation.org/UA/2008/02/Types.xsd"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <NamespaceUris><Uri>urn:plc-scara:industry40</Uri></NamespaceUris>
+  <Models><Model ModelUri="urn:plc-scara:industry40" Version="1.0.0"
+    PublicationDate="2026-12-10T00:00:00Z" /></Models>
+  <Aliases>
+    <Alias Alias="Boolean">i=1</Alias><Alias Alias="Int32">i=6</Alias>
+    <Alias Alias="Double">i=11</Alias><Alias Alias="String">i=12</Alias>
+    <Alias Alias="HasComponent">i=47</Alias><Alias Alias="Organizes">i=35</Alias>
+  </Aliases>
+  <UAObject NodeId="ns=1;s=Line-01" BrowseName="1:Line-01" ParentNodeId="i=85">
+    <DisplayName>Line-01</DisplayName>
+    <References><Reference ReferenceType="Organizes" IsForward="false">i=85</Reference></References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;s=Line-01.Identification.Manufacturer" BrowseName="1:Line-01.Identification.Manufacturer" ParentNodeId="ns=1;s=Line-01" DataType="String" ValueRank="-2">
+    <DisplayName>Manufacturer</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:String>Self-developed simulation</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Identification.Model" BrowseName="1:Line-01.Identification.Model" ParentNodeId="ns=1;s=Line-01" DataType="String" ValueRank="-2">
+    <DisplayName>Model</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:String>PLC-SCARA-FlexSort</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Identification.SerialNumber" BrowseName="1:Line-01.Identification.SerialNumber" ParentNodeId="ns=1;s=Line-01" DataType="String" ValueRank="-2">
+    <DisplayName>SerialNumber</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:String>SIM-LINE-01</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Identification.SimulationOnly" BrowseName="1:Line-01.Identification.SimulationOnly" ParentNodeId="ns=1;s=Line-01" DataType="Boolean" ValueRank="-2">
+    <DisplayName>SimulationOnly</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Boolean>true</uax:Boolean></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Identification.Scenario" BrowseName="1:Line-01.Identification.Scenario" ParentNodeId="ns=1;s=Line-01" DataType="String" ValueRank="-2">
+    <DisplayName>Scenario</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:String>fault_storm</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.OperationalData.OEE" BrowseName="1:Line-01.OperationalData.OEE" ParentNodeId="ns=1;s=Line-01" DataType="Double" ValueRank="-2">
+    <DisplayName>OEE</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Double>0.932</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.OperationalData.UPH" BrowseName="1:Line-01.OperationalData.UPH" ParentNodeId="ns=1;s=Line-01" DataType="Double" ValueRank="-2">
+    <DisplayName>UPH</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Double>840.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.OperationalData.Availability" BrowseName="1:Line-01.OperationalData.Availability" ParentNodeId="ns=1;s=Line-01" DataType="Double" ValueRank="-2">
+    <DisplayName>Availability</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Double>0.973</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.OperationalData.Performance" BrowseName="1:Line-01.OperationalData.Performance" ParentNodeId="ns=1;s=Line-01" DataType="Double" ValueRank="-2">
+    <DisplayName>Performance</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Double>0.972</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.OperationalData.Quality" BrowseName="1:Line-01.OperationalData.Quality" ParentNodeId="ns=1;s=Line-01" DataType="Double" ValueRank="-2">
+    <DisplayName>Quality</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Double>0.986</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.OperationalData.CycleP50" BrowseName="1:Line-01.OperationalData.CycleP50" ParentNodeId="ns=1;s=Line-01" DataType="Double" ValueRank="-2">
+    <DisplayName>CycleP50</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Double>3.55</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.OperationalData.CycleP95" BrowseName="1:Line-01.OperationalData.CycleP95" ParentNodeId="ns=1;s=Line-01" DataType="Double" ValueRank="-2">
+    <DisplayName>CycleP95</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Double>3.55</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.OperationalData.Faults" BrowseName="1:Line-01.OperationalData.Faults" ParentNodeId="ns=1;s=Line-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>Faults</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Int32>5</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.OperationalData.WIP" BrowseName="1:Line-01.OperationalData.WIP" ParentNodeId="ns=1;s=Line-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>WIP</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Int32>15</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.ProductionPlan.ShiftDuration" BrowseName="1:Line-01.ProductionPlan.ShiftDuration" ParentNodeId="ns=1;s=Line-01" DataType="Double" ValueRank="-2">
+    <DisplayName>ShiftDuration</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Double>600.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.ProductionPlan.Produced" BrowseName="1:Line-01.ProductionPlan.Produced" ParentNodeId="ns=1;s=Line-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>Produced</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Int32>140</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.ProductionPlan.Good" BrowseName="1:Line-01.ProductionPlan.Good" ParentNodeId="ns=1;s=Line-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>Good</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Int32>138</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.ProductionPlan.Rework" BrowseName="1:Line-01.ProductionPlan.Rework" ParentNodeId="ns=1;s=Line-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>Rework</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Int32>2</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.ProductionPlan.Scrap" BrowseName="1:Line-01.ProductionPlan.Scrap" ParentNodeId="ns=1;s=Line-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>Scrap</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Int32>5</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Energy.TotalKWh" BrowseName="1:Line-01.Energy.TotalKWh" ParentNodeId="ns=1;s=Line-01" DataType="Double" ValueRank="-2">
+    <DisplayName>TotalKWh</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Double>0.241</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Energy.KWhPer1000Good" BrowseName="1:Line-01.Energy.KWhPer1000Good" ParentNodeId="ns=1;s=Line-01" DataType="Double" ValueRank="-2">
+    <DisplayName>KWhPer1000Good</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Double>1.743</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Energy.CO2Kg" BrowseName="1:Line-01.Energy.CO2Kg" ParentNodeId="ns=1;s=Line-01" DataType="Double" ValueRank="-2">
+    <DisplayName>CO2Kg</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Double>0.14</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Energy.EnergyCostCNY" BrowseName="1:Line-01.Energy.EnergyCostCNY" ParentNodeId="ns=1;s=Line-01" DataType="Double" ValueRank="-2">
+    <DisplayName>EnergyCostCNY</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Double>0.16</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Maintenance.HealthScore" BrowseName="1:Line-01.Maintenance.HealthScore" ParentNodeId="ns=1;s=Line-01" DataType="Double" ValueRank="-2">
+    <DisplayName>HealthScore</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Double>65.5</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Maintenance.Risk" BrowseName="1:Line-01.Maintenance.Risk" ParentNodeId="ns=1;s=Line-01" DataType="String" ValueRank="-2">
+    <DisplayName>Risk</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:String>high</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Maintenance.RULCycles" BrowseName="1:Line-01.Maintenance.RULCycles" ParentNodeId="ns=1;s=Line-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>RULCycles</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Int32>61</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Maintenance.TopDriver" BrowseName="1:Line-01.Maintenance.TopDriver" ParentNodeId="ns=1;s=Line-01" DataType="String" ValueRank="-2">
+    <DisplayName>TopDriver</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:String>fault_rate</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Maintenance.Actions" BrowseName="1:Line-01.Maintenance.Actions" ParentNodeId="ns=1;s=Line-01" DataType="String" ValueRank="-2">
+    <DisplayName>Actions</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:String>复核机器人重复定位、真空/伺服报警与 PLC 8 s 超时记录；把故障间隔纳入班次点检。 | 复核 J1/J2 减速器、负载与轨迹速度；力矩占比接近 85% 时降低加速度或减载。 | 分析非计划停机区间与 MTTR；把高频故障做成首件/班次检查项。</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Traceability.Records" BrowseName="1:Line-01.Traceability.Records" ParentNodeId="ns=1;s=Line-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>Records</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Int32>160</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Traceability.ChainValid" BrowseName="1:Line-01.Traceability.ChainValid" ParentNodeId="ns=1;s=Line-01" DataType="Boolean" ValueRank="-2">
+    <DisplayName>ChainValid</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Boolean>true</uax:Boolean></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Traceability.LastHash" BrowseName="1:Line-01.Traceability.LastHash" ParentNodeId="ns=1;s=Line-01" DataType="String" ValueRank="-2">
+    <DisplayName>LastHash</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:String>f8a2960f93f74ce58c23b3e643d90c7e704f527bc0f4acdda163978c89901121</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Safety.Validation" BrowseName="1:Line-01.Safety.Validation" ParentNodeId="ns=1;s=Line-01" DataType="String" ValueRank="-2">
+    <DisplayName>Validation</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:String>simulation-only</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.Safety.EmergencyStopTested" BrowseName="1:Line-01.Safety.EmergencyStopTested" ParentNodeId="ns=1;s=Line-01" DataType="Boolean" ValueRank="-2">
+    <DisplayName>EmergencyStopTested</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Boolean>false</uax:Boolean></Value>
+  </UAVariable>
+  <UAObject NodeId="ns=1;s=Cell-01" BrowseName="1:Cell-01" ParentNodeId="i=85">
+    <DisplayName>Cell-01</DisplayName>
+    <References><Reference ReferenceType="Organizes" IsForward="false">i=85</Reference></References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;s=Cell-01.Identification.Manufacturer" BrowseName="1:Cell-01.Identification.Manufacturer" ParentNodeId="ns=1;s=Cell-01" DataType="String" ValueRank="-2">
+    <DisplayName>Manufacturer</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
+    <Value><uax:String>Self-developed simulation</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Cell-01.Identification.Model" BrowseName="1:Cell-01.Identification.Model" ParentNodeId="ns=1;s=Cell-01" DataType="String" ValueRank="-2">
+    <DisplayName>Model</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
+    <Value><uax:String>FlexibleSortingCell</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Cell-01.Identification.SerialNumber" BrowseName="1:Cell-01.Identification.SerialNumber" ParentNodeId="ns=1;s=Cell-01" DataType="String" ValueRank="-2">
+    <DisplayName>SerialNumber</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
+    <Value><uax:String>SIM-CELL-01</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Cell-01.OperationalData.WIP" BrowseName="1:Cell-01.OperationalData.WIP" ParentNodeId="ns=1;s=Cell-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>WIP</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
+    <Value><uax:Int32>15</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Cell-01.OperationalData.Faults" BrowseName="1:Cell-01.OperationalData.Faults" ParentNodeId="ns=1;s=Cell-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>Faults</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
+    <Value><uax:Int32>5</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Cell-01.OperationalData.BinChanges" BrowseName="1:Cell-01.OperationalData.BinChanges" ParentNodeId="ns=1;s=Cell-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>BinChanges</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
+    <Value><uax:Int32>3</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Cell-01.OperationalData.ChatterEvents" BrowseName="1:Cell-01.OperationalData.ChatterEvents" ParentNodeId="ns=1;s=Cell-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>ChatterEvents</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
+    <Value><uax:Int32>0</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Cell-01.Process.BeltSpeed" BrowseName="1:Cell-01.Process.BeltSpeed" ParentNodeId="ns=1;s=Cell-01" DataType="Double" ValueRank="-2">
+    <DisplayName>BeltSpeed</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
+    <Value><uax:Double>300.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Cell-01.Process.PartGap" BrowseName="1:Cell-01.Process.PartGap" ParentNodeId="ns=1;s=Cell-01" DataType="Double" ValueRank="-2">
+    <DisplayName>PartGap</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
+    <Value><uax:Double>120.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Cell-01.Process.BinCapacity" BrowseName="1:Cell-01.Process.BinCapacity" ParentNodeId="ns=1;s=Cell-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>BinCapacity</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
+    <Value><uax:Int32>36</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Cell-01.Process.DefectRate" BrowseName="1:Cell-01.Process.DefectRate" ParentNodeId="ns=1;s=Cell-01" DataType="Double" ValueRank="-2">
+    <DisplayName>DefectRate</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
+    <Value><uax:Double>0.018</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Cell-01.Maintenance.HealthScore" BrowseName="1:Cell-01.Maintenance.HealthScore" ParentNodeId="ns=1;s=Cell-01" DataType="Double" ValueRank="-2">
+    <DisplayName>HealthScore</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
+    <Value><uax:Double>65.5</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Cell-01.Maintenance.Risk" BrowseName="1:Cell-01.Maintenance.Risk" ParentNodeId="ns=1;s=Cell-01" DataType="String" ValueRank="-2">
+    <DisplayName>Risk</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
+    <Value><uax:String>high</uax:String></Value>
+  </UAVariable>
+  <UAObject NodeId="ns=1;s=Robot-01" BrowseName="1:Robot-01" ParentNodeId="i=85">
+    <DisplayName>Robot-01</DisplayName>
+    <References><Reference ReferenceType="Organizes" IsForward="false">i=85</Reference></References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;s=Robot-01.Identification.Manufacturer" BrowseName="1:Robot-01.Identification.Manufacturer" ParentNodeId="ns=1;s=Robot-01" DataType="String" ValueRank="-2">
+    <DisplayName>Manufacturer</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:String>Self-developed simulation</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Identification.Model" BrowseName="1:Robot-01.Identification.Model" ParentNodeId="ns=1;s=Robot-01" DataType="String" ValueRank="-2">
+    <DisplayName>Model</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:String>SCARA-2R-600</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Identification.SerialNumber" BrowseName="1:Robot-01.Identification.SerialNumber" ParentNodeId="ns=1;s=Robot-01" DataType="String" ValueRank="-2">
+    <DisplayName>SerialNumber</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:String>SIM-ROBOT-01</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Identification.Payload" BrowseName="1:Robot-01.Identification.Payload" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
+    <DisplayName>Payload</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Double>1.2</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Kinematics.ReachMax" BrowseName="1:Robot-01.Kinematics.ReachMax" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
+    <DisplayName>ReachMax</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Double>600.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Kinematics.Joint1Limit" BrowseName="1:Robot-01.Kinematics.Joint1Limit" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
+    <DisplayName>Joint1Limit</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Double>140.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Kinematics.Joint2Limit" BrowseName="1:Robot-01.Kinematics.Joint2Limit" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
+    <DisplayName>Joint2Limit</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Double>145.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Kinematics.MaxJointSpeed" BrowseName="1:Robot-01.Kinematics.MaxJointSpeed" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
+    <DisplayName>MaxJointSpeed</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Double>271.4</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Kinematics.MaxTorqueRatio" BrowseName="1:Robot-01.Kinematics.MaxTorqueRatio" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
+    <DisplayName>MaxTorqueRatio</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Double>0.712</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Kinematics.MaxTorqueNm" BrowseName="1:Robot-01.Kinematics.MaxTorqueNm" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
+    <DisplayName>MaxTorqueNm</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Double>22.219</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Kinematics.TorqueLimitNm" BrowseName="1:Robot-01.Kinematics.TorqueLimitNm" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
+    <DisplayName>TorqueLimitNm</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Double>31.2</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Kinematics.TorqueJoint" BrowseName="1:Robot-01.Kinematics.TorqueJoint" ParentNodeId="ns=1;s=Robot-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>TorqueJoint</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Int32>1</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Maintenance.HealthScore" BrowseName="1:Robot-01.Maintenance.HealthScore" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
+    <DisplayName>HealthScore</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Double>65.5</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Maintenance.Risk" BrowseName="1:Robot-01.Maintenance.Risk" ParentNodeId="ns=1;s=Robot-01" DataType="String" ValueRank="-2">
+    <DisplayName>Risk</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:String>high</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Maintenance.RULCycles" BrowseName="1:Robot-01.Maintenance.RULCycles" ParentNodeId="ns=1;s=Robot-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>RULCycles</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Int32>61</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Maintenance.Actions" BrowseName="1:Robot-01.Maintenance.Actions" ParentNodeId="ns=1;s=Robot-01" DataType="String" ValueRank="-2">
+    <DisplayName>Actions</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:String>复核机器人重复定位、真空/伺服报警与 PLC 8 s 超时记录；把故障间隔纳入班次点检。 | 复核 J1/J2 减速器、负载与轨迹速度；力矩占比接近 85% 时降低加速度或减载。 | 分析非计划停机区间与 MTTR；把高频故障做成首件/班次检查项。</uax:String></Value>
+  </UAVariable>
+  <UAObject NodeId="ns=1;s=PLC-01" BrowseName="1:PLC-01" ParentNodeId="i=85">
+    <DisplayName>PLC-01</DisplayName>
+    <References><Reference ReferenceType="Organizes" IsForward="false">i=85</Reference></References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;s=PLC-01.Identification.Manufacturer" BrowseName="1:PLC-01.Identification.Manufacturer" ParentNodeId="ns=1;s=PLC-01" DataType="String" ValueRank="-2">
+    <DisplayName>Manufacturer</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=PLC-01</Reference></References>
+    <Value><uax:String>Self-developed simulation</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=PLC-01.Identification.Model" BrowseName="1:PLC-01.Identification.Model" ParentNodeId="ns=1;s=PLC-01" DataType="String" ValueRank="-2">
+    <DisplayName>Model</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=PLC-01</Reference></References>
+    <Value><uax:String>SoftPLC-IL</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=PLC-01.Identification.SerialNumber" BrowseName="1:PLC-01.Identification.SerialNumber" ParentNodeId="ns=1;s=PLC-01" DataType="String" ValueRank="-2">
+    <DisplayName>SerialNumber</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=PLC-01</Reference></References>
+    <Value><uax:String>SIM-PLC-01</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=PLC-01.Program.Language" BrowseName="1:PLC-01.Program.Language" ParentNodeId="ns=1;s=PLC-01" DataType="String" ValueRank="-2">
+    <DisplayName>Language</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=PLC-01</Reference></References>
+    <Value><uax:String>IEC 61131-3 IL subset</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=PLC-01.Program.ScanMs" BrowseName="1:PLC-01.Program.ScanMs" ParentNodeId="ns=1;s=PLC-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>ScanMs</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=PLC-01</Reference></References>
+    <Value><uax:Int32>10</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=PLC-01.Program.Networks" BrowseName="1:PLC-01.Program.Networks" ParentNodeId="ns=1;s=PLC-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>Networks</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=PLC-01</Reference></References>
+    <Value><uax:Int32>17</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=PLC-01.Program.ScanCount" BrowseName="1:PLC-01.Program.ScanCount" ParentNodeId="ns=1;s=PLC-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>ScanCount</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=PLC-01</Reference></References>
+    <Value><uax:Int32>60000</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=PLC-01.Safety.EmergencyStopConfigured" BrowseName="1:PLC-01.Safety.EmergencyStopConfigured" ParentNodeId="ns=1;s=PLC-01" DataType="Boolean" ValueRank="-2">
+    <DisplayName>EmergencyStopConfigured</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=PLC-01</Reference></References>
+    <Value><uax:Boolean>true</uax:Boolean></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=PLC-01.Safety.GuardDoorConfigured" BrowseName="1:PLC-01.Safety.GuardDoorConfigured" ParentNodeId="ns=1;s=PLC-01" DataType="Boolean" ValueRank="-2">
+    <DisplayName>GuardDoorConfigured</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=PLC-01</Reference></References>
+    <Value><uax:Boolean>true</uax:Boolean></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=PLC-01.Safety.Validation" BrowseName="1:PLC-01.Safety.Validation" ParentNodeId="ns=1;s=PLC-01" DataType="String" ValueRank="-2">
+    <DisplayName>Validation</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=PLC-01</Reference></References>
+    <Value><uax:String>simulation-only</uax:String></Value>
+  </UAVariable>
+  <UAObject NodeId="ns=1;s=Conveyor-01" BrowseName="1:Conveyor-01" ParentNodeId="i=85">
+    <DisplayName>Conveyor-01</DisplayName>
+    <References><Reference ReferenceType="Organizes" IsForward="false">i=85</Reference></References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;s=Conveyor-01.Identification.Manufacturer" BrowseName="1:Conveyor-01.Identification.Manufacturer" ParentNodeId="ns=1;s=Conveyor-01" DataType="String" ValueRank="-2">
+    <DisplayName>Manufacturer</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Conveyor-01</Reference></References>
+    <Value><uax:String>Self-developed simulation</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Conveyor-01.Identification.Model" BrowseName="1:Conveyor-01.Identification.Model" ParentNodeId="ns=1;s=Conveyor-01" DataType="String" ValueRank="-2">
+    <DisplayName>Model</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Conveyor-01</Reference></References>
+    <Value><uax:String>Belt-Stopper-Bin</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Conveyor-01.Identification.SerialNumber" BrowseName="1:Conveyor-01.Identification.SerialNumber" ParentNodeId="ns=1;s=Conveyor-01" DataType="String" ValueRank="-2">
+    <DisplayName>SerialNumber</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Conveyor-01</Reference></References>
+    <Value><uax:String>SIM-CONV-01</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Conveyor-01.Process.BeltSpeed" BrowseName="1:Conveyor-01.Process.BeltSpeed" ParentNodeId="ns=1;s=Conveyor-01" DataType="Double" ValueRank="-2">
+    <DisplayName>BeltSpeed</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Conveyor-01</Reference></References>
+    <Value><uax:Double>300.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Conveyor-01.Process.BeltLength" BrowseName="1:Conveyor-01.Process.BeltLength" ParentNodeId="ns=1;s=Conveyor-01" DataType="Double" ValueRank="-2">
+    <DisplayName>BeltLength</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Conveyor-01</Reference></References>
+    <Value><uax:Double>2020.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Conveyor-01.Process.BinCapacity" BrowseName="1:Conveyor-01.Process.BinCapacity" ParentNodeId="ns=1;s=Conveyor-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>BinCapacity</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Conveyor-01</Reference></References>
+    <Value><uax:Int32>36</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Conveyor-01.Process.BinChanges" BrowseName="1:Conveyor-01.Process.BinChanges" ParentNodeId="ns=1;s=Conveyor-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>BinChanges</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Conveyor-01</Reference></References>
+    <Value><uax:Int32>3</uax:Int32></Value>
+  </UAVariable>
+  <UAObject NodeId="ns=1;s=Vision-01" BrowseName="1:Vision-01" ParentNodeId="i=85">
+    <DisplayName>Vision-01</DisplayName>
+    <References><Reference ReferenceType="Organizes" IsForward="false">i=85</Reference></References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;s=Vision-01.Identification.Manufacturer" BrowseName="1:Vision-01.Identification.Manufacturer" ParentNodeId="ns=1;s=Vision-01" DataType="String" ValueRank="-2">
+    <DisplayName>Manufacturer</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Vision-01</Reference></References>
+    <Value><uax:String>Self-developed simulation</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Vision-01.Identification.Model" BrowseName="1:Vision-01.Identification.Model" ParentNodeId="ns=1;s=Vision-01" DataType="String" ValueRank="-2">
+    <DisplayName>Model</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Vision-01</Reference></References>
+    <Value><uax:String>AOI-AI-Assist</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Vision-01.Identification.SerialNumber" BrowseName="1:Vision-01.Identification.SerialNumber" ParentNodeId="ns=1;s=Vision-01" DataType="String" ValueRank="-2">
+    <DisplayName>SerialNumber</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Vision-01</Reference></References>
+    <Value><uax:String>SIM-VISION-01</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Vision-01.Inspection.Mode" BrowseName="1:Vision-01.Inspection.Mode" ParentNodeId="ns=1;s=Vision-01" DataType="String" ValueRank="-2">
+    <DisplayName>Mode</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Vision-01</Reference></References>
+    <Value><uax:String>AI-assisted, human review</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Vision-01.Inspection.Dataset" BrowseName="1:Vision-01.Inspection.Dataset" ParentNodeId="ns=1;s=Vision-01" DataType="String" ValueRank="-2">
+    <DisplayName>Dataset</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Vision-01</Reference></References>
+    <Value><uax:String>SMT-AOI public dataset (Apache-2.0)</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Vision-01.Inspection.ProductionAccuracyClaim" BrowseName="1:Vision-01.Inspection.ProductionAccuracyClaim" ParentNodeId="ns=1;s=Vision-01" DataType="String" ValueRank="-2">
+    <DisplayName>ProductionAccuracyClaim</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Vision-01</Reference></References>
+    <Value><uax:String>none</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Vision-01.Inspection.LastEvalAccuracy" BrowseName="1:Vision-01.Inspection.LastEvalAccuracy" ParentNodeId="ns=1;s=Vision-01" DataType="Double" ValueRank="-2">
+    <DisplayName>LastEvalAccuracy</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Vision-01</Reference></References>
+    <Value><uax:Double>0.0</uax:Double></Value>
+  </UAVariable>
+  <UAObject NodeId="ns=1;s=Safety-01" BrowseName="1:Safety-01" ParentNodeId="i=85">
+    <DisplayName>Safety-01</DisplayName>
+    <References><Reference ReferenceType="Organizes" IsForward="false">i=85</Reference></References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;s=Safety-01.Identification.Manufacturer" BrowseName="1:Safety-01.Identification.Manufacturer" ParentNodeId="ns=1;s=Safety-01" DataType="String" ValueRank="-2">
+    <DisplayName>Manufacturer</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Safety-01</Reference></References>
+    <Value><uax:String>Self-developed simulation</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Safety-01.Identification.Model" BrowseName="1:Safety-01.Identification.Model" ParentNodeId="ns=1;s=Safety-01" DataType="String" ValueRank="-2">
+    <DisplayName>Model</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Safety-01</Reference></References>
+    <Value><uax:String>Safety-Function-Simplified</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Safety-01.Identification.SerialNumber" BrowseName="1:Safety-01.Identification.SerialNumber" ParentNodeId="ns=1;s=Safety-01" DataType="String" ValueRank="-2">
+    <DisplayName>SerialNumber</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Safety-01</Reference></References>
+    <Value><uax:String>SIM-SAFETY-01</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Safety-01.Safety.PLTarget" BrowseName="1:Safety-01.Safety.PLTarget" ParentNodeId="ns=1;s=Safety-01" DataType="String" ValueRank="-2">
+    <DisplayName>PLTarget</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Safety-01</Reference></References>
+    <Value><uax:String>d (simplified)</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Safety-01.Safety.ResponseTimeMs" BrowseName="1:Safety-01.Safety.ResponseTimeMs" ParentNodeId="ns=1;s=Safety-01" DataType="Double" ValueRank="-2">
+    <DisplayName>ResponseTimeMs</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Safety-01</Reference></References>
+    <Value><uax:Double>120.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Safety-01.Safety.SafetyDistanceMm" BrowseName="1:Safety-01.Safety.SafetyDistanceMm" ParentNodeId="ns=1;s=Safety-01" DataType="Double" ValueRank="-2">
+    <DisplayName>SafetyDistanceMm</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Safety-01</Reference></References>
+    <Value><uax:Double>342.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Safety-01.Safety.Validation" BrowseName="1:Safety-01.Safety.Validation" ParentNodeId="ns=1;s=Safety-01" DataType="String" ValueRank="-2">
+    <DisplayName>Validation</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Safety-01</Reference></References>
+    <Value><uax:String>simulation-only</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Safety-01.Safety.Certified" BrowseName="1:Safety-01.Safety.Certified" ParentNodeId="ns=1;s=Safety-01" DataType="Boolean" ValueRank="-2">
+    <DisplayName>Certified</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Safety-01</Reference></References>
+    <Value><uax:Boolean>false</uax:Boolean></Value>
+  </UAVariable>
+</UANodeSet>

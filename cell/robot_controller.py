@@ -139,7 +139,7 @@ class RobotController:
 
         self.elapsed += dt
         if self.fault_at is not None and self.elapsed >= self.fault_at:
-            self._trigger_fault()
+            self._trigger_fault(now)
             return
 
         seg = self.segments[self.seg_idx]
@@ -202,9 +202,9 @@ class RobotController:
             self.pending_record = None
         self.part = None
 
-    def _trigger_fault(self) -> None:
+    def _trigger_fault(self, now: float = 0.0) -> None:
         if self.part is not None:
-            self.cell.discard_part(self.part, reason="robot_fault")
+            self.cell.discard_part(self.part, reason="robot_fault", now=now)
         self.part = None
         self.pending_record = None
         self.state = "FAULT"
@@ -215,10 +215,10 @@ class RobotController:
         self.fault_at = None
         self._go_home()
 
-    def emergency_stop(self) -> None:
+    def emergency_stop(self, now: float = 0.0) -> None:
         """安全回路断开：立即停止并保持故障，等待人工复位。"""
         if self.part is not None:
-            self.cell.discard_part(self.part, reason="estop")
+            self.cell.discard_part(self.part, reason="estop", now=now)
         self.part = None
         self.pending_record = None
         self.state = "ESTOP"

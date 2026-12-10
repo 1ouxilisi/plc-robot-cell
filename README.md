@@ -1,6 +1,6 @@
-# PLC × SCARA 柔性分拣单元（仿真案例）
+# PLC × SCARA 柔性分拣单元（仿真案例 · 工业 4.0 升级版）
 
-一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收**。核心逻辑只用 Python 标准库，10 ms 扫描周期，53 项自动化测试，5 个验收场景，附 36 秒演示视频与 AI 运维层（魔搭 / 硅基流动）。
+一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，66 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
 
 > 定位：个人自研的仿真案例，用于展示 PLC 程序设计与机器人集成能力。不是企业交付项目，不声称任何雇主或产线经历；所有指标由本仓库代码在普通笔记本上复现。
 
@@ -8,11 +8,12 @@
 
 ```bash
 cd plc-robot-cell
-python -m pytest tests -q                 # 53 项测试
+python -m pytest tests -q                 # 66 项测试（原 53 + 工业 4.0 13）
 python analysis/run_scenarios.py          # 跑 5 个验收场景，约 15 s
+python -m industry40.run --scenario baseline --serve   # 工业 4.0 看板/API：http://127.0.0.1:8770/
 python viz/diagrams.py                    # 生成架构图/梯形图/时序图/曲线
 python viz/animate.py                     # 渲染 36 s 演示视频（约 1 min）
-python docs/build_pdf.py                  # 生成 7 页案例说明 PDF
+python docs/build_pdf.py                  # 生成 8 页案例说明 PDF
 python docs/build_one_pager.py            # 生成英文一页案例卡
 python safety/assessment.py               # 安全功能评估（PL/响应时间）
 
@@ -50,7 +51,28 @@ python -m ai.launch --scenario baseline --no-llm           # 强制规则模式
 - 故障率提高到 3%，5 次故障全部自动恢复，可用率仍有 97.3%。
 - 180 s 急停 5 s：安全回路切断、故障锁存、复位后重新启动，恢复生产。
 
-## AI 运维层（魔搭 / 硅基流动）
+## 工业 4.0 数据/信息层
+
+在原控制仿真外面加一层**只读**的工业 4.0 数据/信息层，不改变 PLC 逻辑与 600 s 验收数字：
+
+- **AAS 风格资产壳**：7 个资产（Line/Cell/Robot/PLC/Conveyor/Vision/Safety），含 Identification、OperationalData、ProductionPlan、Energy、Maintenance、Traceability、Safety、Kinematics、Program、Process、Inspection 子模型。
+- **UNS + 互操作映射**：`enterprise/site/area/line/cell/asset/submodel/property`，同时生成 MQTT topic 与 OPC UA NodeId；baseline 94 个映射点。
+- **SQLite historian**：telemetry、events、kpi、traceability 四张表；事件与工件谱系带 SHA-256 哈希链。
+- **工件数字线程**：161 条全量谱系，143 已放料 / 140 良品 / 3 返修 / 2 报废 / 17 WIP，账与 `result.json` 对齐。
+- **预测性维护**：健康分、风险、RUL、驱动项、维护动作；baseline 87.5 低风险，fault_storm 65.5 高风险。
+- **能源**：1.749 kWh/1000 良品、0.1423 kg CO2e、示例电费 0.16 元（估算，不是电表）。
+- **数字孪生 + 看板 + 只读 API**：`index.html` 与 `/api/v1/*`，无 POST/PUT/DELETE。
+
+```bash
+python -m industry40.run --scenario baseline --serve --port 8770
+# 看板 http://127.0.0.1:8770/
+# API   http://127.0.0.1:8770/api/v1/summary
+python -m pytest tests/test_industry40.py -q   # 13 项
+```
+
+详细架构、映射、API、指标与边界见 `docs/工业4.0升级说明.md`。所有数据来自纯软件仿真；AAS/OPC UA 是工程化子集，不声称 IDTA/OPC UA 认证，historian 不是生产级时序库，维护 RUL 未做寿命试验标定。
+
+
 
 - **数据**：`mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset`（Apache-2.0），本地 1,324 张炉前元件图（OK 662 / NG 662），只做零样本链路验证，不代表工业精度。
 - **模型**：文本诊断 `Qwen/Qwen3.5-27B`；视觉主模型 `OpenGVLab/InternVL3_5-241B-A28B`（实测 401），自动回退 `Qwen/Qwen3.5-122B-A10B`。
@@ -109,13 +131,14 @@ cell/      输送线/挡停/料箱模型、机器人控制器、10 ms 仿真主�
 safety/    ISO 13849-1 简化安全评估（PL、响应时间、安全距离）
 hmi/       只读 HMI：Modbus 轮询、终端状态行、实时演示服务
 ai/        魔搭客户端、遥测/规则诊断、AOI 评估、HTML 看板、一键启动
+industry40/ AAS 风格资产壳、UNS/OPC UA/MQTT 映射、SQLite historian、数字孪生、预测性维护、追溯、能源、只读 API/看板
 sim/       CoppeliaSim 可选回放：时间线解析、姿态矩阵、场景构建
 coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
-tests/     53 项单元/集成测试
-docs/      I/O 清单、案例说明（7 页 PDF）、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告
-out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png
+tests/     66 项单元/集成测试（含工业 4.0 13 项）
+docs/      I/O 清单、案例说明（8 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告
+out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png、industry40/ 数字孪生看板与 API 产物
 ```
 
 ## 工程边界

@@ -1,0 +1,130 @@
+"""一键运行工业 4.0 升级层：仿真 → 资产模型 → historian → 数字孪生 → 看板/API。"""
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime
+from pathlib import Path
+
+from analysis.run_scenarios import SCENARIOS
+from cell.simulate import SimConfig, Simulation
+
+from .aas import aas_document, build_asset_shells, nodeset_xml, write_aas
+from .dashboard import write as write_dashboard
+from .energy import estimate_energy
+from .gateway import GatewayArtifacts, serve
+from .historian import Historian
+from .maintenance import assess_maintenance
+from .observer import Industry40Observer
+from .traceability import build_traceability, export_csv, export_json, summarize
+from .twin import build_twin
+from .uns import build_integration_points
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load_baseline(path: Path) -> dict | None:
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
+                 baseline_path: str | Path | None = None,
+                 sample_dt: float = 1.0) -> GatewayArtifacts:
+    if scenario not in SCENARIOS:
+        raise SystemExit(f"未知场景 {scenario}，可选：{', '.join(SCENARIOS)}")
+    out = Path(out_dir) if out_dir else ROOT / "out" / "industry40"
+    out.mkdir(parents=True, exist_ok=True)
+
+    # 每次运行生成独立快照，避免重复运行把 historian 计数累加。
+    historian_path = out / "historian.sqlite"
+    if historian_path.exists():
+        historian_path.unlink()
+    historian = Historian(historian_path)
+    observer = Industry40Observer(historian, sample_dt=sample_dt)
+    cfg = dict(SCENARIOS[scenario])
+    cfg["record_timeline"] = False
+    sim = Simulation(SimConfig(**cfg), observer=observer)
+    result = sim.run()
+    sim.export(out, result)
+
+    records = build_traceability(sim)
+    trace_summary = summarize(records)
+    export_json(records, out / "traceability.json", trace_summary)
+    export_csv(records, out / "traceability.csv")
+    historian.write_traceability(records)
+
+    energy = estimate_energy(result)
+    baseline = result if scenario == "baseline" else _load_baseline(
+        Path(baseline_path) if baseline_path else ROOT / "out" / "scenarios" / "baseline" / "result.json"
+    )
+    maintenance = assess_maintenance(result, baseline=baseline, scenario=scenario)
+
+    shells = build_asset_shells(result, scenario, maintenance, energy, trace_summary)
+    write_aas(shells, out / "aas.json", scenario)
+    (out / "opcua_nodeset.xml").write_text(nodeset_xml(shells), encoding="utf-8")
+    integration = build_integration_points(shells)
+    (out / "integration.json").write_text(json.dumps({
+        "schema": "plc-scara/integration/1.0",
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "points": [p.to_dict() for p in integration],
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    stats = historian.stats()
+    twin = build_twin(result, scenario, maintenance, energy, trace_summary,
+                      shells, integration, historian_stats=stats)
+    (out / "twin.json").write_text(json.dumps(twin, ensure_ascii=False, indent=2),
+                                   encoding="utf-8")
+    events = historian.query_events(100)
+    trace_dicts = [r.to_dict() for r in records]
+    write_dashboard(twin, shells, integration, trace_summary, trace_dicts, events,
+                    out / "index.html")
+    historian.write_kpi(result["time"]["total_s"], {
+        "oee": round(result["oee"]["oee"], 4),
+        "uph": round(result["oee"]["uph"], 1),
+        "energy_kwh": energy.total_kwh,
+        "health": maintenance.health_score,
+        "trace_records": trace_summary["total"],
+    })
+
+    print(f"[industry40] scenario={scenario} out={out}")
+    print(f"  OEE={result['oee']['oee']*100:.1f}%  UPH={result['oee']['uph']:.0f}  "
+          f"energy={energy.kwh_per_1000_good:.2f} kWh/1000  "
+          f"health={maintenance.health_score:.0f} ({maintenance.risk})  "
+          f"trace={trace_summary['total']} chain={'OK' if trace_summary['chain_valid'] else 'BAD'}")
+    print(f"  assets={len(shells)}  integration_points={len(integration)}  "
+          f"events={stats['events']}  telemetry={stats['telemetry']}")
+
+    return GatewayArtifacts(
+        out_dir=out, twin=twin, aas=shells, trace_summary=trace_summary,
+        trace_records=trace_dicts, integration=integration, historian=historian,
+    )
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="PLC × SCARA 工业 4.0 升级层")
+    ap.add_argument("--scenario", default="baseline", choices=list(SCENARIOS))
+    ap.add_argument("--out", default=None, help="输出目录，默认 out/industry40")
+    ap.add_argument("--baseline", default=None, help="用于节拍漂移对比的 baseline result.json")
+    ap.add_argument("--sample-dt", type=float, default=1.0, help="遥测采样周期，默认 1 s")
+    ap.add_argument("--serve", action="store_true")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8770)
+    args = ap.parse_args()
+
+    artifacts = run_scenario(args.scenario, args.out, args.baseline, args.sample_dt)
+    if args.serve:
+        serve(artifacts, host=args.host, port=args.port)
+    else:
+        print(f"  dashboard: {artifacts.out_dir / 'index.html'}")
+        print(f"  api:       python -m industry40.run --scenario {args.scenario} --serve --port {args.port}")
+        if artifacts.historian:
+            artifacts.historian.close()
+
+
+if __name__ == "__main__":
+    main()

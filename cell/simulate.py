@@ -43,9 +43,11 @@ class Interval:
 
 class Simulation:
     def __init__(self, config: SimConfig | None = None, program_path: str | Path | None = None,
-                 plc=None):
+                 plc=None, observer=None):
         self.cfg = config or SimConfig()
         self.rng = random.Random(self.cfg.seed)
+        # 可选观察者：工业 4.0 数据采集/数字孪生挂载点；默认 None，不改变原有行为。
+        self.observer = observer
         program = program_path or Path(__file__).resolve().parents[1] / "plc" / "program.il"
         # plc 可注入 RemotePLC 等兼容对象；默认仍是本地 SoftPLC。
         self.plc = plc if plc is not None else SoftPLC(program, scan_ms=int(self.cfg.dt * 1000))
@@ -75,13 +77,19 @@ class Simulation:
     # ------------------------------------------------------------------
     def run(self) -> dict:
         steps = int(self.cfg.duration / self.cfg.dt)
+        if self.observer is not None:
+            self.observer.on_start(self)
         for i in range(steps):
             self.t = i * self.cfg.dt
             self._tick()
+            if self.observer is not None:
+                self.observer.on_tick(self, self.t)
             if self.cfg.record_timeline and i % 10 == 0:
                 self._record()
         self._close_intervals()
         result = self._result()
+        if self.observer is not None:
+            self.observer.on_finish(self, result)
         return result
 
     def _tick(self) -> None:
@@ -92,7 +100,7 @@ class Simulation:
         if cfg.estop_at is not None and cfg.estop_at <= self.t < cfg.estop_at + cfg.estop_hold:
             if not self.estop_active:
                 self.estop_active = True
-                self.robot.emergency_stop()
+                self.robot.emergency_stop(self.t)
         elif cfg.estop_at is not None and self.t >= cfg.estop_at + cfg.estop_hold:
             if self.estop_active:
                 self.estop_active = False
@@ -294,6 +302,12 @@ class Simulation:
                 "C2": self.plc.counter_value("C2"),
                 "C3": self.plc.counter_value("C3"),
                 "C4": self.plc.counter_value("C4"),
+            },
+            "plc": {
+                "scan_count": getattr(self.plc, "scan_count", 0),
+                "scan_ms": int(cfg.dt * 1000),
+                "inputs": len(getattr(self.plc, "inputs", {})),
+                "outputs": len(getattr(self.plc, "outputs", {})),
             },
         }
         return result

@@ -38,6 +38,8 @@ class Cell:
         self.state = CellState()
         self.state.next_spawn_t = rng.uniform(*supply_interval)
         self.total_spawned = 0
+        # 全量工件谱系：即使已放行/报废也保留，供追溯与数字孪生使用。
+        self.spawned: list[Part] = []
 
     # ---------- 传感器 ----------
     def part_at_pick(self) -> Part | None:
@@ -64,12 +66,16 @@ class Cell:
             {"pid": part.pid, "bin": bin_name, "defect": part.defect}
         )
 
-    def discard_part(self, part: Part, reason: str) -> None:
+    def discard_part(self, part: Part, reason: str, now: float | None = None) -> None:
         if part in self.state.parts:
             self.state.parts.remove(part)
         part.state = "scrap"
         self.state.carried = None
-        self.state.scraps.append({"pid": part.pid, "reason": reason})
+        self.state.scraps.append({
+            "pid": part.pid,
+            "reason": reason,
+            "t": 0.0 if now is None else now,
+        })
 
     # ---------- 物理步进 ----------
     def step(self, dt: float, now: float, belt_on: bool, stopper_extended: bool) -> None:
@@ -104,6 +110,7 @@ class Cell:
             spawn_t=now,
         )
         self.state.parts.append(part)
+        self.spawned.append(part)
         self.state.next_pid += 1
         self.total_spawned += 1
         self.state.next_spawn_t = now + self.rng.uniform(*self.supply_interval)

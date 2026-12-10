@@ -1,0 +1,227 @@
+"""工业 4.0 数字孪生看板（自包含 HTML，无外部 CDN）。"""
+from __future__ import annotations
+
+import html
+from datetime import datetime
+from pathlib import Path
+
+
+CSS = """
+:root{--bg:#070d14;--panel:#0e1824;--panel2:#0b1420;--line:#1d3144;--txt:#dce9f6;
+--dim:#7f97ad;--ok:#38d996;--warn:#ffb020;--bad:#ff5d5d;--accent:#36b7ff;--violet:#9d8cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 700px at 15% -10%,#123049 0,#070d14 55%);
+color:var(--txt);font-family:"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:1280px;margin:0 auto;padding:30px 26px 54px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;border-bottom:1px solid var(--line);padding-bottom:18px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px;letter-spacing:.2px}
+.sub{color:var(--dim);font-size:12.5px}.badge{display:inline-block;padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:700}
+.live{background:rgba(56,217,150,.10);color:var(--ok);border:1px solid rgba(56,217,150,.35)}
+.sim{background:rgba(54,183,255,.10);color:var(--accent);border:1px solid rgba(54,183,255,.30)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;margin:20px 0}
+.kpi{background:linear-gradient(180deg,#101d2b,#0c1621);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.kpi .k{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:uppercase}
+.kpi .v{font-size:23px;font-weight:800;margin:2px 0}.kpi .n{font-size:10.5px;color:var(--dim)}
+.good{color:var(--ok)}.warnc{color:var(--warn)}.badc{color:var(--bad)}.accent{color:var(--accent)}
+section{background:linear-gradient(180deg,#0f1b28,#0b1520);border:1px solid var(--line);border-radius:14px;padding:19px 20px;margin:14px 0}
+h2{font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:#a8c8e6;margin:0 0 12px}
+h3{font-size:13px;margin:14px 0 6px;color:#cfe4f8}.two{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.layer{background:#0b1622;border:1px solid var(--line);border-radius:10px;padding:12px}
+.layer .n{font-size:10px;color:var(--dim);letter-spacing:1px}.layer .t{font-size:14px;font-weight:700;margin:3px 0}
+.layer .d{font-size:11px;color:var(--dim);min-height:34px}.layer .s{font-size:10px;color:var(--ok);margin-top:6px}
+.bar{height:8px;background:#162737;border-radius:20px;overflow:hidden;margin:5px 0 10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2d8cf0,#38d996)}
+.bar.p i{background:linear-gradient(90deg,#ffb020,#ff7a45)}.bar.q i{background:linear-gradient(90deg,#9d8cff,#36b7ff)}
+table{width:100%;border-collapse:collapse;font-size:11.5px}th,td{padding:7px 8px;border-bottom:1px solid #172839;text-align:left;vertical-align:top}
+th{color:#8fa9c1;font-weight:600;font-size:10.5px;letter-spacing:.5px}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:#9bb4cc;word-break:break-all}
+.pill{display:inline-block;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700}
+.p-ok{background:rgba(56,217,150,.12);color:var(--ok)}.p-warn{background:rgba(255,176,32,.12);color:var(--warn)}
+.p-bad{background:rgba(255,93,93,.12);color:var(--bad)}.p-info{background:rgba(54,183,255,.12);color:var(--accent)}
+.alarm{padding:8px 10px;border-left:3px solid var(--warn);background:#12202e;border-radius:0 7px 7px 0;margin:6px 0;font-size:12px}
+.alarm.high{border-color:var(--bad)}.alarm.info{border-color:var(--accent)}.alarm.medium{border-color:var(--warn)}
+.act{padding:7px 9px;background:#0b1723;border:1px solid #16293b;border-radius:7px;margin:6px 0;font-size:11.5px;color:#c4d7e8}
+.driver{display:flex;justify-content:space-between;gap:8px;font-size:11px;border-bottom:1px dashed #172839;padding:5px 0}
+.driver b{color:#dce9f6}.note{color:var(--dim);font-size:11px;margin-top:8px}
+footer{color:#5d7489;font-size:10.5px;margin-top:22px;line-height:1.8}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:#0b1622;padding:1px 4px;border-radius:4px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.three{grid-template-columns:1fr}.wrap{padding:20px 14px 40px}h1{font-size:23px}}
+@media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
+"""
+
+
+def _cls(v: float, good: float, warn: float, reverse: bool = False) -> str:
+    if reverse:
+        return "good" if v <= good else ("warnc" if v <= warn else "badc")
+    return "good" if v >= good else ("warnc" if v >= warn else "badc")
+
+
+def _kpi(label: str, value: str, note: str, cls: str = "") -> str:
+    return (f'<div class="kpi"><div class="k">{html.escape(label)}</div>'
+            f'<div class="v {cls}">{html.escape(value)}</div>'
+            f'<div class="n">{html.escape(note)}</div></div>')
+
+
+def _pill(text: str, kind: str) -> str:
+    return f'<span class="pill p-{kind}">{html.escape(text)}</span>'
+
+
+def _risk_pill(risk: str) -> str:
+    return _pill({"low": "低风险", "medium": "中风险", "high": "高风险"}.get(risk, risk), 
+                 {"low": "ok", "medium": "warn", "high": "bad"}.get(risk, "info"))
+
+
+def _asset_health(shells) -> dict:
+    out = {}
+    for shell in shells:
+        health = risk = None
+        for sm in shell.submodels:
+            if sm.id_short != "Maintenance":
+                continue
+            for p in sm.properties:
+                if p.id_short == "HealthScore":
+                    health = p.value
+                elif p.id_short == "Risk":
+                    risk = p.value
+        out[shell.id_short] = {"health": health, "risk": risk}
+    return out
+
+
+def render(twin: dict, shells, integration, trace_summary: dict,
+           trace_records: list[dict], events: list[dict]) -> str:
+    k = twin["kpi"]
+    e = twin["energy"]
+    m = twin["maintenance"]
+    trace = twin["traceability"]
+    hs = _asset_health(shells)
+
+    layers = "".join(
+        f'<div class="layer"><div class="n">{html.escape(x["layer"])}</div>'
+        f'<div class="t">{html.escape(x["standard"])}</div>'
+        f'<div class="d">{html.escape(x["implementation"])}</div>'
+        f'<div class="s">● implemented</div></div>' for x in twin["layers"])
+
+    principles = "".join(
+        f'<tr><td>{html.escape(x["principle"])}</td><td>{html.escape(x["implementation"])}</td></tr>'
+        for x in twin["design_principles"])
+
+    alarms = "".join(
+        f'<div class="alarm {html.escape(str(a.get("level", "medium")))}">'
+        f'<b>{html.escape(str(a.get("code", "")))}</b> · {html.escape(str(a.get("text", "")))}</div>'
+        for a in twin["alarms"][:8]) or '<div class="alarm info">无告警，指标在阈值内。</div>'
+
+    drivers = "".join(
+        f'<div class="driver"><span>{html.escape(d["label"])}</span>'
+        f'<b>{d["penalty"]:.1f}</b></div>' for d in m["drivers"][:5])
+    actions = "".join(f'<div class="act">• {html.escape(a)}</div>' for a in m["actions"][:4])
+
+    asset_rows = "".join(
+        f'<tr><td><b>{html.escape(s.id_short)}</b><div class="mono">{html.escape(s.global_asset_id)}</div></td>'
+        f'<td>{len(s.submodels)}</td><td class="num">{"" if hs[s.id_short]["health"] is None else f"{hs[s.id_short]['health']:.0f}"}</td>'
+        f'<td>{_risk_pill(str(hs[s.id_short]["risk"] or "n/a"))}</td>'
+        f'<td>{html.escape(", ".join(sm.id_short for sm in s.submodels[:4]))}</td></tr>'
+        for s in shells)
+
+    by_status: dict[str, list[dict]] = {}
+    for r in trace_records:
+        by_status.setdefault(str(r.get("result", "")), []).append(r)
+    sample = []
+    for status in ("GOOD", "REWORK", "SCRAP", "WIP"):
+        sample.extend(by_status.get(status, [])[:3])
+    sample = sample[:12]
+    trace_rows = "".join(
+        f'<tr><td class="num">{r.get("part_id")}</td><td>{_pill(str(r.get("result")), {"GOOD":"ok","REWORK":"warn","SCRAP":"bad","WIP":"info"}.get(str(r.get("result")), "info"))}</td>'
+        f'<td>{html.escape(str(r.get("bin") or "-"))}</td><td class="num">{"" if r.get("cycle_s") is None else f"{r.get('cycle_s'):.2f}"}</td>'
+        f'<td class="num">{"" if r.get("spawn_t") is None else f"{r.get('spawn_t'):.1f}"}</td>'
+        f'<td class="mono">{html.escape(str(r.get("hash", ""))[:14])}…</td></tr>'
+        for r in sample)
+
+    int_rows = "".join(
+        f'<tr><td>{html.escape(p.asset_id)}</td><td>{html.escape(p.submodel)}.{html.escape(p.property)}</td>'
+        f'<td class="mono">{html.escape(p.topic)}</td><td class="mono">{html.escape(p.opcua_node_id)}</td>'
+        f'<td>{html.escape(p.opcua_data_type)}</td></tr>'
+        for p in integration[:14])
+
+    event_rows = "".join(
+        f'<tr><td class="num">{ev.get("ts", 0):.1f}</td><td>{html.escape(str(ev.get("event_type")))}</td>'
+        f'<td>{html.escape(str(ev.get("asset_id") or "-"))}</td>'
+        f'<td class="mono">{html.escape(str(ev.get("hash", ""))[:12])}…</td></tr>'
+        for ev in events[-12:])
+
+    trace_badge = _pill("链有效" if trace.get("chain_valid") else "链异常",
+                        "ok" if trace.get("chain_valid") else "bad")
+    return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工业 4.0 数字孪生 · PLC × SCARA</title><style>{CSS}</style></head><body><div class="wrap">
+<header><div><h1>工业 4.0 数字孪生</h1>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>{html.escape(twin["scenario"])}</b> · 生成于 {datetime.now():%Y-%m-%d %H:%M:%S}</div>
+<div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
+<div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
+
+<div class="grid">
+{_kpi("OEE", f"{k['oee_pct']}%", f"UPH {k['uph']}", _cls(k['oee_pct'], 90, 80))}
+{_kpi("可用率", f"{k['availability_pct']}%", f"故障 {k['faults']} 次", _cls(k['availability_pct'], 98, 95))}
+{_kpi("质量", f"{k['quality_pct']}%", f"报废 {k['scrap']} 件", _cls(k['quality_pct'], 97.5, 96))}
+{_kpi("能耗/千良品", f"{e['kwh_per_1000_good']:.1f}", "kWh/1000 pcs", "")}
+{_kpi("健康分", f"{m['health_score']:.1f}", f"RUL≈{m['rul_cycles']} 循环", _cls(m['health_score'], 85, 70))}
+{_kpi("工件谱系", f"{trace.get('total', 0)}", f"链{'有效' if trace.get('chain_valid') else '异常'}", "good" if trace.get("chain_valid") else "badc")}
+</div>
+
+<section><h2>五层架构 · 从控制单元到信息物理系统</h2><div class="three">{layers}</div></section>
+
+<div class="two">
+<section><h2>OEE 与能耗</h2>
+<div class="sub">可用率 {k['availability_pct']}%</div><div class="bar"><i style="width:{k['availability_pct']}%"></i></div>
+<div class="sub">性能 {k['performance_pct']}%</div><div class="bar p"><i style="width:{k['performance_pct']}%"></i></div>
+<div class="sub">质量 {k['quality_pct']}%</div><div class="bar q"><i style="width:{k['quality_pct']}%"></i></div>
+<h3>能源与可持续性</h3>
+<table><tr><th>指标</th><th>数值</th><th>口径</th></tr>
+<tr><td>总电耗</td><td class="num">{e['total_kwh']:.3f} kWh</td><td>机器人+输送+控制+待机</td></tr>
+<tr><td>单位良品能耗</td><td class="num">{e['kwh_per_1000_good']:.2f} kWh/1000</td><td>越低越好</td></tr>
+<tr><td>CO2e</td><td class="num">{e['co2_kg']:.3f} kg</td><td>电网因子 {0.581:.3f} kg/kWh</td></tr>
+<tr><td>示例电费</td><td class="num">¥{e['cost_cny']:.2f}</td><td>0.65 元/kWh，仅演示</td></tr></table>
+<p class="note">不是电表计量；系数可配置。工业 4.0 不只看产量，也看单位良品能源与碳强度。</p>
+</section>
+<section><h2>预测性维护</h2>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div><div class="sub">健康分</div><div style="font-size:34px;font-weight:800" class="{_cls(m['health_score'],85,70)}">{m['health_score']:.1f}</div></div>
+<div style="text-align:right">{_risk_pill(m['risk'])}<div class="sub">RUL≈{m['rul_cycles']} 循环</div><div class="sub">异常分 {m['anomaly_score']:.2f}</div></div></div>
+<h3>主要驱动</h3>{drivers}
+<h3>建议动作</h3>{actions}
+<p class="note">{html.escape(m['note'])}</p>
+</section></div>
+
+<section><h2>告警与事件</h2>{alarms}</section>
+
+<section><h2>资产壳 · AAS 风格模型</h2>
+<table><tr><th>资产</th><th>子模型</th><th>健康分</th><th>风险</th><th>主要子模型</th></tr>{asset_rows}</table>
+<p class="note">完整 AAS JSON 与 OPC UA NodeSet starter 子集见 <code>out/industry40/aas.json</code>、<code>opcua_nodeset.xml</code>。</p></section>
+
+<section><h2>工件数字线程 · 哈希链追溯</h2>
+<div class="sub" style="margin-bottom:8px">{trace_badge} · 总记录 {trace.get('total',0)} · 已放料 {trace.get('placed',0)} · 良品 {trace.get('good',0)} · 返修 {trace.get('rework',0)} · 报废 {trace.get('scrap',0)} · WIP {trace.get('wip',0)} · 重叠 {trace.get('overlap',0)} · 末哈希 <span class="mono">{html.escape(str(trace.get('last_hash',''))[:18])}…</span></div>
+<table><tr><th>工件</th><th>结果</th><th>箱</th><th>循环/s</th><th>上线/s</th><th>记录哈希</th></tr>{trace_rows}</table>
+<p class="note">每条记录含 prev_hash + hash；篡改任意字段会导致链校验失败。它不是区块链，但能证明记录完整性。</p></section>
+
+<section><h2>互操作契约 · UNS / MQTT / OPC UA</h2>
+<div class="sub" style="margin-bottom:8px">映射点 {twin['interoperability']['points']} · MQTT topics {twin['interoperability']['mqtt_topics']} · OPC UA nodes {twin['interoperability']['opcua_nodes']}</div>
+<table><tr><th>资产</th><th>属性</th><th>UNS / MQTT topic</th><th>OPC UA NodeId</th><th>类型</th></tr>{int_rows}</table>
+<p class="note">命名规则：enterprise/site/area/line/cell/asset/submodel/property；这是本案例的 UNS 约定，不绑定具体 broker。</p></section>
+
+<div class="two">
+<section><h2>设计原则映射</h2><table><tr><th>工业 4.0 原则</th><th>本项目实现</th></tr>{principles}</table></section>
+<section><h2>事件审计链</h2>
+<table><tr><th>t/s</th><th>事件</th><th>资产</th><th>hash</th></tr>{event_rows}</table>
+<p class="note">事件表同样带 prev_hash + hash；由 observer 只读采集，不参与控制。</p></section></div>
+
+<footer>口径：个人自研纯软件仿真，不是企业交付、不是真实产线，不含真实 PLC/机器人/电表；AAS/OPC UA/UNS 为工程化子集与映射示例，不声称认证合规。<br>
+复现：<code>python -m industry40.run --scenario baseline --serve</code> · 数据：<code>out/industry40/</code> · 生成器：industry40/dashboard.py</footer>
+</div></body></html>"""
+
+
+def write(twin: dict, shells, integration, trace_summary: dict,
+          trace_records: list[dict], events: list[dict], path: str | Path) -> Path:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(render(twin, shells, integration, trace_summary, trace_records, events),
+                    encoding="utf-8")
+    return path

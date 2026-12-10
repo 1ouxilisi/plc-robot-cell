@@ -131,7 +131,7 @@ curl -s http://127.0.0.1:8765/healthz
 测试：
 
 ```bash
-python -m pytest tests -q       # 53 passed
+python -m pytest tests -q       # 66 passed（原 53 + 工业 4.0 13）
 ```
 
 AI 层 14 项测试不触网：用假 transport 验证 Bearer 头、ModelScope/SiliconFlow 端点与模型字段、JSON 提取、401 回退、网络中断包装、动作归一化、瓶颈校验与一致性守卫、AOI 指标与报告渲染。

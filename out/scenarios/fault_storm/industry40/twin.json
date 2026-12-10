@@ -1,0 +1,303 @@
+{
+  "schema": "plc-scara/digital-twin/1.0",
+  "generated_at": "2026-12-10T08:39:57+00:00",
+  "scenario": "fault_storm",
+  "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
+  "kpi": {
+    "placed": 140,
+    "good": 138,
+    "rework": 2,
+    "scrap": 5,
+    "uph": 840,
+    "quality_uph": 828,
+    "oee_pct": 93.2,
+    "availability_pct": 97.3,
+    "performance_pct": 97.2,
+    "quality_pct": 98.6,
+    "cycle_p50_s": 3.55,
+    "cycle_p95_s": 3.55,
+    "takt_s": 3.81,
+    "planned_stop_s": 36.0,
+    "unplanned_stop_s": 15.1,
+    "faults": 5,
+    "mttr_s": 3.02,
+    "bin_changes": 3,
+    "chatter_events": 0,
+    "max_joint_speed": 271,
+    "torque_ratio_pct": 71.2,
+    "torque_nm": 22.2,
+    "spawned": 160,
+    "wip": 17
+  },
+  "oee_waterfall": {
+    "availability": 97.3,
+    "performance": 97.2,
+    "quality": 98.6,
+    "oee": 93.2
+  },
+  "energy": {
+    "total_kwh": 0.2406,
+    "robot_kwh": 0.1661,
+    "conveyor_kwh": 0.0534,
+    "controls_kwh": 0.02,
+    "idle_kwh": 0.0011,
+    "kwh_per_1000_good": 1.743,
+    "co2_kg": 0.1398,
+    "cost_cny": 0.16,
+    "robot_active_s": 498.3,
+    "conveyor_run_s": 548.9,
+    "idle_s": 51.1,
+    "note": "仿真估算，不是电表计量；系数可配置"
+  },
+  "maintenance": {
+    "health_score": 65.5,
+    "risk": "high",
+    "rul_cycles": 61,
+    "top_driver": "fault_rate",
+    "top_driver_label": "非计划停机",
+    "drivers": [
+      {
+        "key": "fault_rate",
+        "label": "非计划停机",
+        "value": 3.571428571428571,
+        "penalty": 26.428571428571427,
+        "detail": "5 次 / 140 件 = 3.6 次/百件"
+      },
+      {
+        "key": "torque",
+        "label": "力矩余量",
+        "value": 0.7121561626775234,
+        "penalty": 3.551780724429905,
+        "detail": "最大力矩占比 71.2%（阈值 85%）"
+      },
+      {
+        "key": "availability",
+        "label": "可用率",
+        "value": 0.9732269503546097,
+        "penalty": 3.386524822695136,
+        "detail": "可用率 97.3%（目标 ≥98%）"
+      },
+      {
+        "key": "retry_rate",
+        "label": "抓取重试",
+        "value": 1.4285714285714286,
+        "penalty": 1.142857142857143,
+        "detail": "2 次重试 / 140 件"
+      },
+      {
+        "key": "cycle_drift",
+        "label": "节拍漂移",
+        "value": 0.0,
+        "penalty": 0.0,
+        "detail": "P95 3.55 s vs 基线 P50 3.55 s"
+      },
+      {
+        "key": "chatter",
+        "label": "传感器抖动",
+        "value": 0.0,
+        "penalty": 0.0,
+        "detail": "0 次光电抖动"
+      },
+      {
+        "key": "estop",
+        "label": "急停事件",
+        "value": 0.0,
+        "penalty": 0.0,
+        "detail": "无急停"
+      }
+    ],
+    "actions": [
+      "复核机器人重复定位、真空/伺服报警与 PLC 8 s 超时记录；把故障间隔纳入班次点检。",
+      "复核 J1/J2 减速器、负载与轨迹速度；力矩占比接近 85% 时降低加速度或减载。",
+      "分析非计划停机区间与 MTTR；把高频故障做成首件/班次检查项。"
+    ],
+    "anomaly_score": 0.69,
+    "baseline_used": true,
+    "note": "规则/指标模型；RUL 未经过寿命试验标定，仅用于演示与排程参考"
+  },
+  "traceability": {
+    "total": 160,
+    "good": 138,
+    "rework": 2,
+    "scrap": 5,
+    "wip": 17,
+    "placed": 140,
+    "overlap": 2,
+    "chain_valid": true,
+    "chain_records": 160,
+    "first_bad": null,
+    "last_hash": "f8a2960f93f74ce58c23b3e643d90c7e704f527bc0f4acdda163978c89901121"
+  },
+  "alarms": [
+    {
+      "level": "high",
+      "code": "FAULT_FREQ",
+      "text": "5 次非计划停机，MTTR 3.0 s"
+    },
+    {
+      "level": "info",
+      "code": "BIN_CHANGE",
+      "text": "3 次计划换箱"
+    },
+    {
+      "level": "high",
+      "code": "MAINT_HIGH",
+      "text": "预测性维护健康分 66，风险高，RUL≈61 循环"
+    },
+    {
+      "level": "info",
+      "code": "ENERGY",
+      "text": "能耗 1.7 kWh/1000 良品，CO2e 0.14 kg"
+    }
+  ],
+  "layers": [
+    {
+      "layer": "资产层",
+      "standard": "AAS-inspired asset shells",
+      "implementation": "7 个资产壳，覆盖 Line/Cell/Robot/PLC/Conveyor/Vision/Safety",
+      "status": "implemented"
+    },
+    {
+      "layer": "连接层",
+      "standard": "UNS + OPC UA NodeSet subset + REST",
+      "implementation": "94 个映射点，MQTT topic 与 OPC UA NodeId 双映射",
+      "status": "implemented"
+    },
+    {
+      "layer": "信息层",
+      "standard": "SQLite historian + hash chain",
+      "implementation": "遥测、事件、KPI、工件谱系；事件与谱系带 SHA-256 链",
+      "status": "implemented"
+    },
+    {
+      "layer": "功能层",
+      "standard": "Digital twin / OEE / energy / predictive maintenance",
+      "implementation": "实时 KPI、能耗强度、健康分、RUL、维护动作建议",
+      "status": "implemented"
+    },
+    {
+      "layer": "业务层",
+      "standard": "KPI dashboard + maintenance work order",
+      "implementation": "看板、告警、追溯查询、只读 API",
+      "status": "implemented"
+    }
+  ],
+  "design_principles": [
+    {
+      "principle": "互操作性 Interoperability",
+      "implementation": "AAS 风格模型 + UNS + OPC UA/MQTT 映射"
+    },
+    {
+      "principle": "虚拟化 Virtualization",
+      "implementation": "数字孪生快照 + historian 回放"
+    },
+    {
+      "principle": "去中心化 Decentralization",
+      "implementation": "资产壳按资产拆分，观察者不写控制逻辑"
+    },
+    {
+      "principle": "实时性 Real-time",
+      "implementation": "10 ms 控制循环、1 s 遥测采样、只读 API"
+    },
+    {
+      "principle": "服务化 Service orientation",
+      "implementation": "REST /api/v1/*，可被 MES/SCADA 调用"
+    },
+    {
+      "principle": "模块化 Modularity",
+      "implementation": "观察者/资产模型/维护/能源/追溯可独立替换"
+    }
+  ],
+  "interoperability": {
+    "points": 94,
+    "assets": 7,
+    "mqtt_topics": 94,
+    "opcua_nodes": 94,
+    "submodels": [
+      "Energy",
+      "Identification",
+      "Inspection",
+      "Kinematics",
+      "Maintenance",
+      "OperationalData",
+      "Process",
+      "ProductionPlan",
+      "Program",
+      "Safety",
+      "Traceability"
+    ]
+  },
+  "assets": [
+    {
+      "id_short": "Line-01",
+      "global_asset_id": "urn:plc-scara:asset:line-01",
+      "submodels": [
+        "Identification",
+        "OperationalData",
+        "ProductionPlan",
+        "Energy",
+        "Maintenance",
+        "Traceability",
+        "Safety"
+      ]
+    },
+    {
+      "id_short": "Cell-01",
+      "global_asset_id": "urn:plc-scara:asset:cell-01",
+      "submodels": [
+        "Identification",
+        "OperationalData",
+        "Process",
+        "Maintenance"
+      ]
+    },
+    {
+      "id_short": "Robot-01",
+      "global_asset_id": "urn:plc-scara:asset:robot-01",
+      "submodels": [
+        "Identification",
+        "Kinematics",
+        "Maintenance"
+      ]
+    },
+    {
+      "id_short": "PLC-01",
+      "global_asset_id": "urn:plc-scara:asset:plc-01",
+      "submodels": [
+        "Identification",
+        "Program",
+        "Safety"
+      ]
+    },
+    {
+      "id_short": "Conveyor-01",
+      "global_asset_id": "urn:plc-scara:asset:conveyor-01",
+      "submodels": [
+        "Identification",
+        "Process"
+      ]
+    },
+    {
+      "id_short": "Vision-01",
+      "global_asset_id": "urn:plc-scara:asset:vision-01",
+      "submodels": [
+        "Identification",
+        "Inspection"
+      ]
+    },
+    {
+      "id_short": "Safety-01",
+      "global_asset_id": "urn:plc-scara:asset:safety-01",
+      "submodels": [
+        "Identification",
+        "Safety"
+      ]
+    }
+  ],
+  "historian": {
+    "telemetry": 1320,
+    "events": 321,
+    "traceability": 160,
+    "kpi": 1
+  }
+}

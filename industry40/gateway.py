@@ -1,0 +1,197 @@
+"""只读工业 4.0 API 网关（REST + 静态看板）。
+
+端点：
+  GET /healthz
+  GET /api/v1/summary
+  GET /api/v1/assets
+  GET /api/v1/assets/{id}
+  GET /api/v1/twin
+  GET /api/v1/oee
+  GET /api/v1/energy
+  GET /api/v1/maintenance
+  GET /api/v1/traceability?limit=50
+  GET /api/v1/integration
+  GET /api/v1/uns
+  GET /api/v1/events?limit=50
+  GET /api/v1/telemetry?asset_id=Robot-01&limit=50
+
+只读设计：没有 POST/PUT/DELETE，仿真写操作不暴露到网络。
+"""
+from __future__ import annotations
+
+import json
+import mimetypes
+from dataclasses import dataclass
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, urlparse
+
+from .historian import Historian
+
+
+@dataclass
+class GatewayArtifacts:
+    out_dir: Path
+    twin: dict
+    aas: list
+    trace_summary: dict
+    trace_records: list[dict]
+    integration: list
+    historian: Historian | None = None
+
+
+def _json_bytes(payload: Any) -> bytes:
+    return json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
+
+
+class GatewayHandler(BaseHTTPRequestHandler):
+    server_version = "PLC-SCARA-Industry40/1.0"
+
+    def __init__(self, *args, artifacts: GatewayArtifacts, **kwargs):
+        self.artifacts = artifacts
+        super().__init__(*args, **kwargs)
+
+    # ---------- helpers ----------
+    def _send(self, status: int, body: bytes, content_type: str) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, payload: Any, status: int = 200) -> None:
+        self._send(status, _json_bytes(payload), "application/json; charset=utf-8")
+
+    def _file(self, path: Path, content_type: str | None = None) -> None:
+        if not path.exists() or not path.is_file():
+            self._json({"error": "not_found", "path": str(path)}, 404)
+            return
+        self._send(200, path.read_bytes(),
+                   content_type or mimetypes.guess_type(str(path))[0] or "application/octet-stream")
+
+    def _limit(self, query: dict, default: int = 50) -> int:
+        try:
+            return max(1, min(int(query.get("limit", [default])[0]), 1000))
+        except (TypeError, ValueError):
+            return default
+
+    # ---------- routes ----------
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        path = parsed.path.rstrip("/") or "/"
+        query = parse_qs(parsed.query)
+        a = self.artifacts
+
+        if path in ("/", "/index.html", "/dashboard"):
+            self._file(a.out_dir / "index.html", "text/html; charset=utf-8")
+            return
+        if path == "/healthz":
+            stats = a.historian.stats() if a.historian else {}
+            self._json({
+                "status": "ok",
+                "scenario": a.twin.get("scenario"),
+                "assets": len(a.aas),
+                "trace_records": a.trace_summary.get("total", 0),
+                "chain_valid": bool(a.trace_summary.get("chain_valid")),
+                "historian": stats,
+            })
+            return
+        if path == "/api/v1/summary":
+            self._json({
+                "twin": a.twin,
+                "assets": [{"idShort": s.id_short, "id": s.global_asset_id,
+                            "submodels": [sm.id_short for sm in s.submodels]} for s in a.aas],
+                "traceability": a.trace_summary,
+                "interoperability": a.twin.get("interoperability", {}),
+            })
+            return
+        if path == "/api/v1/assets":
+            self._json([{
+                "idShort": s.id_short,
+                "id": s.global_asset_id,
+                "assetKind": s.asset_kind,
+                "submodels": [sm.id_short for sm in s.submodels],
+            } for s in a.aas])
+            return
+        if path.startswith("/api/v1/assets/"):
+            asset_id = path[len("/api/v1/assets/"):]
+            for s in a.aas:
+                if s.id_short == asset_id:
+                    self._json(s.to_dict())
+                    return
+            self._json({"error": "asset_not_found", "asset_id": asset_id}, 404)
+            return
+        if path == "/api/v1/twin":
+            self._json(a.twin)
+            return
+        if path == "/api/v1/oee":
+            self._json({"kpi": a.twin.get("kpi", {}), "waterfall": a.twin.get("oee_waterfall", {})})
+            return
+        if path == "/api/v1/energy":
+            self._json(a.twin.get("energy", {}))
+            return
+        if path == "/api/v1/maintenance":
+            self._json(a.twin.get("maintenance", {}))
+            return
+        if path == "/api/v1/traceability":
+            limit = self._limit(query, 50)
+            records = a.trace_records
+            if not records and a.historian:
+                records = a.historian.query_traceability(limit)
+            self._json({"summary": a.trace_summary, "records": records[:limit]})
+            return
+        if path == "/api/v1/integration":
+            self._json([p.to_dict() for p in a.integration])
+            return
+        if path == "/api/v1/uns":
+            self._json({"topics": [p.topic for p in a.integration],
+                        "summary": a.twin.get("interoperability", {})})
+            return
+        if path == "/api/v1/events":
+            limit = self._limit(query, 50)
+            self._json(a.historian.query_events(limit) if a.historian else [])
+            return
+        if path == "/api/v1/telemetry":
+            limit = self._limit(query, 50)
+            asset_id = query.get("asset_id", [None])[0]
+            self._json(a.historian.query_telemetry(asset_id=asset_id, limit=limit)
+                       if a.historian else [])
+            return
+        if path in ("/aas.json", "/opcua_nodeset.xml", "/integration.json",
+                    "/traceability.json", "/traceability.csv", "/twin.json"):
+            self._file(a.out_dir / path.lstrip("/"))
+            return
+        self._json({"error": "not_found", "path": path}, 404)
+
+    def do_POST(self):
+        self._json({"error": "read_only_gateway"}, 405)
+
+    do_PUT = do_POST
+    do_DELETE = do_POST
+
+    def log_message(self, fmt, *args):
+        # 静默：避免每个静态资源请求刷屏；需要审计时写 historian event。
+        return
+
+
+def make_server(artifacts: GatewayArtifacts, host: str = "127.0.0.1",
+                port: int = 8770) -> ThreadingHTTPServer:
+    def factory(*args, **kwargs):
+        return GatewayHandler(*args, artifacts=artifacts, **kwargs)
+    ThreadingHTTPServer.allow_reuse_address = True
+    return ThreadingHTTPServer((host, port), factory)
+
+
+def serve(artifacts: GatewayArtifacts, host: str = "127.0.0.1", port: int = 8770) -> None:
+    httpd = make_server(artifacts, host, port)
+    print(f"[industry40] dashboard http://{host}:{httpd.server_port}/")
+    print(f"[industry40] api       http://{host}:{httpd.server_port}/api/v1/summary")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
