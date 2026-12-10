@@ -20,3 +20,7 @@ out/pdf_one_p*.png
 
 # Sheet 技能重算临时副本
 out/industry40/.sheet-calculated/
+
+# AOI 旧模型/旧 CV 存档，不纳入版本库
+out/ai/aoi_train_mobilenet/
+out/ai/aoi_cv_mobilenet/

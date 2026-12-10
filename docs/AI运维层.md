@@ -105,7 +105,7 @@ python -m ai.launch --provider siliconflow --scenario baseline --aoi 24 --serve
 
 评估结果写 `out/ai/aoi_eval.json`；旧口径存档为 `out/ai/aoi_eval_invalid_duplicated_labels.json`，不覆盖任何生产结论。
 
-本地 CPU 二分类（MobileNetV3-Small，626 张唯一图，测试集 94 张 8 NG）已接入看板：`out/ai/index.html` 在远程 VLM 区之后显示“本地 AOI 二分类 · CPU 训练”，包含 Acc 95.7%、F1(NG) 0.75、AUC 0.939 与训练报告四联图；口径仍是链路验证，不是产线精度。截图见 `out/fig/ai_local_aoi.png`。
+本地 CPU 二分类（ResNet18，626 张唯一图）已接入看板：`out/ai/index.html` 在远程 VLM 区之后显示“本地 AOI 二分类 · CPU 训练 · 5 折交叉验证”，主指标为 5 折 OOF Acc 94.6%、F1(NG) 0.712、AUC 0.966（TP 42 / FN 15），并展示 CV 四联图；单次留出 94 张（8 NG）Acc 96.8%、F1(NG) 0.769 收在折叠区，仅作链路示例。口径仍是链路验证，不是产线精度。截图见 `out/fig/ai_local_aoi.png`。
 
 ## 5.1 诊断评测与一致性守卫
 
@@ -134,7 +134,7 @@ curl -s http://127.0.0.1:8765/healthz
 测试：
 
 ```bash
-python -m pytest tests -q       # 80 passed（原 53 + 工业 4.0 27）
+python -m pytest tests -q       # 82 passed（原 53 + 工业 4.0 27 + AOI CV 2）
 ```
 
 AI 层 14 项测试不触网：用假 transport 验证 Bearer 头、ModelScope/SiliconFlow 端点与模型字段、JSON 提取、401 回退、网络中断包装、动作归一化、瓶颈校验与一致性守卫、AOI 指标与报告渲染。

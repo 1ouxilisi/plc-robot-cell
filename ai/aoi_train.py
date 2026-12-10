@@ -316,7 +316,7 @@ def _class_weights(samples: list[Sample]) -> list[float]:
 def train(args: argparse.Namespace, samples: list[Sample]) -> dict:
     import torch
     from torch import nn
-    from torch.utils.data import DataLoader
+    from torch.utils.data import DataLoader, WeightedRandomSampler
 
     torch.manual_seed(args.seed)
     random.seed(args.seed)
@@ -342,16 +342,27 @@ def train(args: argparse.Namespace, samples: list[Sample]) -> dict:
     train_ds = AoiDataset(splits["train"], train_tf)
     val_ds = AoiDataset(splits["val"], eval_tf)
     test_ds = AoiDataset(splits["test"], eval_tf)
-    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True,
-                              num_workers=args.num_workers)
+    if args.sampler == "balanced":
+        counts = Counter(s.label for s in splits["train"])
+        sample_weights = [1.0 / counts[s.label] for s in splits["train"]]
+        sampler = WeightedRandomSampler(sample_weights, num_samples=len(splits["train"]),
+                                        replacement=True)
+        train_loader = DataLoader(train_ds, batch_size=args.batch_size, sampler=sampler,
+                                  num_workers=args.num_workers)
+    else:
+        train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True,
+                                  num_workers=args.num_workers)
     val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False,
                             num_workers=args.num_workers)
     test_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False,
                              num_workers=args.num_workers)
 
     model = build_model(args.arch, args.pretrained).to(device)
-    weights = _class_weights(splits["train"]) if args.class_weight == "balanced" else None
-    criterion = nn.CrossEntropyLoss(weight=torch.tensor(weights, device=device) if weights else None)
+    weights = (_class_weights(splits["train"])
+               if args.class_weight == "balanced" and args.sampler != "balanced" else None)
+    criterion = nn.CrossEntropyLoss(
+        weight=torch.tensor(weights, device=device) if weights else None,
+        label_smoothing=args.label_smoothing)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, args.epochs))
 
@@ -434,7 +445,8 @@ def train(args: argparse.Namespace, samples: list[Sample]) -> dict:
         "train_config": {
             "arch": args.arch, "pretrained": args.pretrained,
             "image_size": [height, width], "batch_size": args.batch_size,
-            "epochs_requested": args.epochs, "class_weight": args.class_weight,
+            "epochs_requested": args.epochs, "sampler": args.sampler,
+            "class_weight": args.class_weight, "label_smoothing": args.label_smoothing,
             "lr": args.lr, "weight_decay": args.weight_decay, "seed": args.seed,
             "device": device, "torch": torch.__version__,
             "torch_threads": torch.get_num_threads(),
@@ -458,8 +470,8 @@ def train(args: argparse.Namespace, samples: list[Sample]) -> dict:
             "本地子集去重后 626 张（569 OK / 57 NG），不是完整 52 万张炉前 AOI；指标只用于验证训练链路，不代表工业精度。",
             "标签按真实 NG 图片哈希重建，并已按 SHA-256 去重，避免同图跨集泄漏。",
             "测试集在训练与选型中未使用；模型选择只看验证集 F1(NG)，分类阈值也只在验证集上选，再原样用于测试集。",
-            "验证集只有 9 张 NG、测试集只有 8 张 NG，单次指标波动大；不要把 0.75 之类的数字当成产线精度。",
-            "CPU 训练使用 MobileNetV3-Small + ImageNet 预训练；GPU 上可用同一命令加 --device cuda 提速。",
+            "验证集只有 9 张 NG、测试集只有 8 张 NG，单次指标波动大；单次留出只作链路示例，不能当成产线精度。",
+            f"CPU 训练使用 {args.arch} + ImageNet 预训练；GPU 上可用同一命令加 --device cuda 提速。",
         ],
     }
     (args.out / "metrics.json").write_text(json.dumps(result, ensure_ascii=False, indent=2),
@@ -490,20 +502,22 @@ def main() -> None:
     ap.add_argument("--ng-dir", type=Path, default=DEFAULT_NG)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--arch", choices=("mobilenet_v3_small", "resnet18"),
-                    default="mobilenet_v3_small")
+                    default="resnet18")
     ap.add_argument("--image-size", type=parse_size, default=(128, 224),
                     help="高x宽，默认 128x224，贴近原图 105x59 的宽高比")
     ap.add_argument("--epochs", type=int, default=12)
     ap.add_argument("--batch-size", type=int, default=32)
-    ap.add_argument("--lr", type=float, default=3e-4)
-    ap.add_argument("--weight-decay", type=float, default=1e-4)
+    ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--weight-decay", type=float, default=1e-3)
     ap.add_argument("--device", choices=("auto", "cpu", "cuda"), default="cpu")
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--num-workers", type=int, default=0)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--limit", type=int, default=0, help="只取部分训练集做 CPU 冒烟")
-    ap.add_argument("--patience", type=int, default=5)
-    ap.add_argument("--class-weight", choices=("balanced", "none"), default="balanced")
+    ap.add_argument("--patience", type=int, default=4)
+    ap.add_argument("--sampler", choices=("shuffle", "balanced"), default="balanced")
+    ap.add_argument("--class-weight", choices=("balanced", "none"), default="none")
+    ap.add_argument("--label-smoothing", type=float, default=0.05)
     ap.add_argument("--pretrained", action=argparse.BooleanOptionalAction, default=True)
     ap.add_argument("--onnx", action=argparse.BooleanOptionalAction, default=True)
     ap.add_argument("--manifest-only", action="store_true", help="只重建清单，不训练")

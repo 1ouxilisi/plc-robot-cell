@@ -52,6 +52,8 @@ h2{font-size:15px;margin:0 0 14px;color:#a9c7e2;letter-spacing:1.2px;text-transf
 .metrics{display:flex;gap:22px;flex-wrap:wrap;margin:4px 0 10px}.metrics div{font-size:13px;color:var(--dim)}
 .metrics b{font-size:20px;color:var(--txt);margin-right:5px}
 .local-aoi img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:12px}
+.local-aoi details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.local-aoi summary{cursor:pointer;color:var(--dim);font-size:12px}
 footer{color:#5f7488;font-size:11px;margin-top:26px;line-height:1.8}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.aoi{grid-template-columns:repeat(4,1fr)}}
 """
@@ -147,22 +149,62 @@ def _aoi_html(aoi: dict | None, provider: str = "modelscope") -> str:
 
 def _local_aoi_html() -> str:
     path = OUT / "aoi_train" / "metrics.json"
-    if not path.exists():
+    cv_path = OUT / "aoi_cv" / "metrics.json"
+    if not path.exists() and not cv_path.exists():
         return ""
-    lm = json.loads(path.read_text(encoding="utf-8"))
+
+    lm = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    cv = json.loads(cv_path.read_text(encoding="utf-8")) if cv_path.exists() else None
+    dataset = cv["dataset"] if cv else lm["dataset"]
+
+    def img_tag(png: Path, alt: str) -> str:
+        if not png.exists():
+            return ""
+        data = base64.b64encode(png.read_bytes()).decode("ascii")
+        return f'<img src="data:image/png;base64,{data}" alt="{alt}">'
+
+    if cv:
+        oof = cv["oof"]
+        conf = oof["confusion"]
+        cv_image = img_tag(OUT / "aoi_cv" / "cv_report.png", "AOI 5 折交叉验证报告")
+        single_image = img_tag(OUT / "aoi_train" / "training_report.png",
+                               "单次留出训练报告")
+        single_html = ""
+        if lm:
+            st = lm["test"]
+            ng_test = st["confusion"]["tp"] + st["confusion"]["fn"]
+            single_html = f"""<details><summary>单次留出对照（仅作链路示例）</summary>
+<p class="ev">{lm['train_config']['arch']} · 128×224 · {st['n']} 张测试（{ng_test} NG）·
+阈值 {lm['threshold_tuned_on_val']:.2f}：准确率 {st['accuracy']*100:.1f}%、
+F1(NG) {st['f1_ng']:.3f}、AUC {st['roc_auc']:.3f}。
+测试集只有 {ng_test} 张 NG，单次结果波动大，主口径以 5 折 OOF 为准。</p>
+{single_image}</details>"""
+        return f"""<section class="local-aoi"><h2>本地 AOI 二分类 · CPU 训练 · 5 折交叉验证</h2>
+<div class="metrics"><div><b>{oof['accuracy']*100:.1f}%</b>OOF 准确率</div>
+<div><b>{oof['f1_ng']:.3f}</b>F1(NG)</div><div><b>{oof['roc_auc']:.3f}</b>OOF AUC</div>
+<div><b>{conf['tp']} / {conf['fn']}</b>TP / FN</div><div><b>{dataset['total_unique']}</b>张唯一图</div></div>
+<p class="ev">ResNet18 · 128×224 · 5 折分层 · 平衡采样 · 12 轮早停 · CPU
+{cv['elapsed_s']:.0f} s。OOF：Precision(NG) {oof['precision_ng']*100:.1f}%、
+Recall(NG) {oof['recall_ng']*100:.1f}%、Specificity {oof['specificity_ok']*100:.1f}%、
+Balanced Acc {oof['balanced_accuracy']*100:.1f}%；混淆矩阵 TP {conf['tp']} / TN {conf['tn']} /
+FP {conf['fp']} / FN {conf['fn']}。每折阈值只在验证折上选（0.28–0.46），测试折只评一次。
+数据集去重后 {dataset['total_unique']} 张（{dataset['by_label'].get('OK', 0)} OK /
+{dataset['by_label'].get('NG', 0)} NG），按真实 NG 哈希重建标签。结果只验证训练/ONNX 链路，
+不代表产线精度。</p>
+{cv_image}
+{single_html}
+<p class="ev">产物：<code>out/ai/aoi_cv/metrics.json</code>、<code>folds.csv</code>、
+<code>oof_predictions.csv</code>、<code>cv_report.png</code>；单次训练与 ONNX 在
+<code>out/ai/aoi_train/</code>；说明见 <code>docs/AOI-CPU训练.md</code>。</p></section>"""
+
     test = lm["test"]
-    dataset = lm["dataset"]
     ng_test = test["confusion"]["tp"] + test["confusion"]["fn"]
-    image = ""
-    report_png = OUT / "aoi_train" / "training_report.png"
-    if report_png.exists():
-        data = base64.b64encode(report_png.read_bytes()).decode("ascii")
-        image = f'<img src="data:image/png;base64,{data}" alt="本地 AOI 训练报告">'
+    image = img_tag(OUT / "aoi_train" / "training_report.png", "本地 AOI 训练报告")
     return f"""<section class="local-aoi"><h2>本地 AOI 二分类 · CPU 训练</h2>
 <div class="metrics"><div><b>{test['accuracy']*100:.1f}%</b>测试准确率</div>
 <div><b>{test['f1_ng']:.2f}</b>F1(NG)</div><div><b>{test['roc_auc']:.3f}</b>AUC</div>
 <div><b>{test['n']}</b>张测试（{ng_test} NG）</div></div>
-<p class="ev">MobileNetV3-Small · 128×224 · 类别加权 · 20 轮早停。数据集去重后
+<p class="ev">{lm['train_config']['arch']} · 128×224 · 平衡采样 · 12 轮早停。数据集去重后
 {dataset['total_unique']} 张（{dataset['by_label'].get('OK', 0)} OK /
 {dataset['by_label'].get('NG', 0)} NG），按真实 NG 哈希重建标签，测试集只在最后评估一次。
 结果只验证训练/ONNX 链路，不代表产线精度。</p>

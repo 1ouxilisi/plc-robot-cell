@@ -7,6 +7,8 @@ import pytest
 
 import ai.diagnose as diag_mod
 from ai.aoi import _metrics, balanced_sample
+from ai.aoi_cv import assign_folds, bootstrap_ci
+from ai.aoi_train import Sample
 import http.client
 import urllib.request
 
@@ -154,3 +156,28 @@ def test_report_has_diagnosis_and_aoi_gate():
     html = render("baseline", snap, out, None)
     assert "AI 运维简报" in html and "RULE MODE" in html
     assert "数据集已就位" in html and "视觉评估未运行" in html
+
+
+def test_aoi_cv_folds_are_stratified_and_disjoint():
+    samples = ([Sample(path=f"ok{i}.jpg", label="OK") for i in range(23)]
+               + [Sample(path=f"ng{i}.jpg", label="NG") for i in range(9)])
+    folds = assign_folds(samples, 5, seed=7)
+    assert set(folds) == {s.path for s in samples}
+    for label in ("OK", "NG"):
+        counts = [sum(1 for s in samples if s.label == label and folds[s.path] == k)
+                  for k in range(5)]
+        assert max(counts) - min(counts) <= 1
+    for k in range(5):
+        test = {s.path for s in samples if folds[s.path] == k}
+        val = {s.path for s in samples if folds[s.path] == (k + 1) % 5}
+        assert test.isdisjoint(val)
+
+
+def test_aoi_cv_bootstrap_intervals_are_ordered():
+    rows = [{"label": "NG", "pred": "NG"}, {"label": "NG", "pred": "OK"},
+            {"label": "OK", "pred": "OK"}, {"label": "OK", "pred": "NG"},
+            {"label": "OK", "pred": "OK"}, {"label": "NG", "pred": "NG"}]
+    ci = bootstrap_ci(rows, n=80, seed=3)
+    assert set(ci) == {"accuracy", "recall_ng", "precision_ng", "f1_ng"}
+    for lo, hi in ci.values():
+        assert 0.0 <= lo <= hi <= 1.0

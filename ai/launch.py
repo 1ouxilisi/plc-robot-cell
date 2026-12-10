@@ -103,6 +103,18 @@ def build(scenario: str, use_llm: bool = True, aoi_limit: int = 0,
         status["aoi_local_test_accuracy"] = lm["test"]["accuracy"]
         status["aoi_local_test_f1_ng"] = lm["test"]["f1_ng"]
         status["aoi_local_test_auc"] = lm["test"]["roc_auc"]
+    cv_metrics = OUT / "aoi_cv" / "metrics.json"
+    if cv_metrics.exists():
+        cv = json.loads(cv_metrics.read_text(encoding="utf-8"))
+        status["aoi_cv_folds"] = cv["config"]["folds"]
+        status["aoi_cv_model"] = cv["config"]["arch"]
+        status["aoi_cv_device"] = cv["config"]["device"]
+        status["aoi_cv_oof_accuracy"] = cv["oof"]["accuracy"]
+        status["aoi_cv_oof_f1_ng"] = cv["oof"]["f1_ng"]
+        status["aoi_cv_oof_recall_ng"] = cv["oof"]["recall_ng"]
+        status["aoi_cv_oof_auc"] = cv["oof"]["roc_auc"]
+        status["aoi_cv_elapsed_s"] = cv["elapsed_s"]
+        status["aoi_primary_metric"] = "5-fold OOF"
     (OUT / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2),
                                      encoding="utf-8")
     print(f"[4/4] 看板 -> {path}")

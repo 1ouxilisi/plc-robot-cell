@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 80
+    tests = 82
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -292,14 +292,25 @@ def build() -> Path:
             f"NG 召回 {am['recall_ng']*100:.0f}%、精确率 {am['precision_ng']*100:.0f}%；"
             "仅作复核辅助，不纳入验收。", bullet))
     local_metrics = ROOT / "out/ai/aoi_train/metrics.json"
+    cv_metrics = ROOT / "out/ai/aoi_cv/metrics.json"
     if local_metrics.exists():
         lm = json.loads(local_metrics.read_text(encoding="utf-8"))
         lm_test = lm["test"]
-        story.append(Paragraph(
-            f"• 本地 CPU 二分类：MobileNetV3-Small，{lm['dataset']['total_unique']} 张唯一图；"
-            f"测试集 {lm_test['n']} 张（{lm_test['confusion']['tp'] + lm_test['confusion']['fn']} NG）"
-            f"Acc {lm_test['accuracy']*100:.1f}%、F1(NG) {lm_test['f1_ng']:.2f}、AUC {lm_test['roc_auc']:.3f}；"
-            "只验证训练/ONNX 链路，不代表产线精度。", bullet))
+        if cv_metrics.exists():
+            cv = json.loads(cv_metrics.read_text(encoding="utf-8"))
+            oof = cv["oof"]
+            story.append(Paragraph(
+                f"• 本地 CPU 二分类（5 折 CV）：ResNet18，{cv['dataset']['total_unique']} 张唯一图；"
+                f"OOF Acc {oof['accuracy']*100:.1f}%、F1(NG) {oof['f1_ng']:.3f}、AUC {oof['roc_auc']:.3f}"
+                f"（TP {oof['confusion']['tp']} / FN {oof['confusion']['fn']}）；"
+                f"单次留出 {lm_test['n']} 张 Acc {lm_test['accuracy']*100:.1f}%、"
+                f"F1 {lm_test['f1_ng']:.3f} 仅作链路示例。", bullet))
+        else:
+            story.append(Paragraph(
+                f"• 本地 CPU 二分类：{lm['train_config']['arch']}，{lm['dataset']['total_unique']} 张唯一图；"
+                f"测试集 {lm_test['n']} 张（{lm_test['confusion']['tp'] + lm_test['confusion']['fn']} NG）"
+                f"Acc {lm_test['accuracy']*100:.1f}%、F1(NG) {lm_test['f1_ng']:.2f}、AUC {lm_test['roc_auc']:.3f}；"
+                "只验证训练/ONNX 链路，不代表产线精度。", bullet))
     story.append(Paragraph(
         "• 鉴权：只接受 ms- 开头的 API-Inference Key（环境变量或 ~/.modelscope/api_key）；"
         "SDK 的 git_token/session 不能替代，避免把登录态误当推理凭证。", bullet))
@@ -470,7 +481,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 27）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 27）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -563,12 +574,21 @@ def report_md() -> Path:
     else:
         lines.append("- AOI：数据集已就位，视觉评估未运行（需 API Key）。")
     local_metrics = ROOT / "out/ai/aoi_train/metrics.json"
+    cv_metrics = ROOT / "out/ai/aoi_cv/metrics.json"
     if local_metrics.exists():
         lm = json.loads(local_metrics.read_text(encoding="utf-8"))
         lt = lm["test"]
-        lines.append(f"- 本地 CPU 二分类：{lm['dataset']['total_unique']} 张唯一图，测试集 {lt['n']} 张"
-                     f"（{lt['confusion']['tp'] + lt['confusion']['fn']} NG）Acc {lt['accuracy']*100:.1f}%、"
-                     f"F1(NG) {lt['f1_ng']:.2f}、AUC {lt['roc_auc']:.3f}；只验证训练/ONNX 链路，不代表产线精度。")
+        if cv_metrics.exists():
+            cv = json.loads(cv_metrics.read_text(encoding="utf-8"))
+            oof = cv["oof"]
+            lines.append(f"- 本地 CPU 二分类（5 折 CV）：{cv['dataset']['total_unique']} 张唯一图，"
+                         f"OOF Acc {oof['accuracy']*100:.1f}%、F1(NG) {oof['f1_ng']:.3f}、"
+                         f"AUC {oof['roc_auc']:.3f}（TP {oof['confusion']['tp']} / FN {oof['confusion']['fn']}）；"
+                         f"单次留出 {lt['n']} 张 Acc {lt['accuracy']*100:.1f}%、F1 {lt['f1_ng']:.3f} 仅作链路示例。")
+        else:
+            lines.append(f"- 本地 CPU 二分类：{lm['dataset']['total_unique']} 张唯一图，测试集 {lt['n']} 张"
+                         f"（{lt['confusion']['tp'] + lt['confusion']['fn']} NG）Acc {lt['accuracy']*100:.1f}%、"
+                         f"F1(NG) {lt['f1_ng']:.2f}、AUC {lt['roc_auc']:.3f}；只验证训练/ONNX 链路，不代表产线精度。")
     hil_path = ROOT / "out/hil/baseline/result.json"
     if hil_path.exists():
         hil = json.loads(hil_path.read_text(encoding="utf-8"))
@@ -603,7 +623,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：80 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 27）。",
+        "`python -m pytest tests -q`：82 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 27）。",
         "",
         "## 口径说明",
         "",

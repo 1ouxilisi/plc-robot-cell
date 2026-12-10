@@ -1,6 +1,6 @@
 # PLC × SCARA 柔性分拣单元（仿真案例 · 工业 4.0 升级版）
 
-一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，80 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
+一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，82 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
 
 > 定位：个人自研的仿真案例，用于展示 PLC 程序设计与机器人集成能力。不是企业交付项目，不声称任何雇主或产线经历；所有指标由本仓库代码在普通笔记本上复现。
 
@@ -8,7 +8,7 @@
 
 ```bash
 cd plc-robot-cell
-python -m pytest tests -q                 # 80 项测试（原 53 + 工业 4.0 27）
+python -m pytest tests -q                 # 82 项测试（原 53 + 工业 4.0 27 + AOI CV 2）
 python analysis/run_scenarios.py          # 跑 5 个验收场景，约 15 s
 python -m industry40.run --scenario baseline --serve   # 工业 4.0 看板/API：http://127.0.0.1:8770/
 python -m industry40.opcua_server --scenario baseline --port 4840   # 可启动 OPC UA server
@@ -23,7 +23,8 @@ python safety/assessment.py               # 安全功能评估（PL/响应时间
 export MODELSCOPE_API_KEY=ms-xxxxxxxx
 python -m ai.launch --scenario baseline --aoi 24 --serve   # http://127.0.0.1:8765/
 python -m ai.launch --scenario baseline --no-llm           # 强制规则模式
-python -m ai.aoi_train --epochs 20 --patience 8            # 本地 AOI 二分类，CPU 约 100 s
+python -m ai.aoi_train --arch resnet18 --epochs 12 --patience 4  # 本地 AOI 二分类，CPU 约 3 min
+python -m ai.aoi_cv --folds 5 --arch resnet18 --epochs 12 --patience 4 --bootstrap 1000  # 5 折 CV，约 10 min
 ```
 
 只依赖 Python 3.12；核心仿真与 Modbus/HMI 只用标准库，绘图需要 `matplotlib`，PDF 需要 `reportlab`；协议层可选 `asyncua`（OPC UA server）与 `paho-mqtt`（MQTT 发布器）。
@@ -92,9 +93,9 @@ python -m pytest tests/test_industry40.py tests/test_industry40_interop.py tests
 - **回退**：无 Key、401、超时或 JSON 不合法时，自动切规则引擎，报告标注 `RULE FALLBACK`，不伪造模型输出。
 - **实测**：4/5 场景由 Qwen 真实诊断，急停场景网络中断自动回退；模型瓶颈判断与规则引擎 4/4 一致，不一致会在看板标红要求复核。
 - **评测**：`python -m ai.eval_diagnosis` 生成 `out/ai/diagnosis_eval.*`，统计真实调用数、回退数、瓶颈一致率、延迟与 token。
-- **本地 CPU 训练**：MobileNetV3-Small + ImageNet 预训练，128×224，类别加权，20 轮早停；测试集 94 张（8 NG）Acc 95.7%、Precision/Recall/F1(NG) 均 0.75、AUC 0.939。只验证训练/ONNX 链路，不是产线精度；已接入 `out/ai/index.html` 的“本地 AOI 二分类”区，详见 `docs/AOI-CPU训练.md`。
+- **本地 CPU 训练**：ResNet18 + ImageNet 预训练，128×224，平衡采样，5 折分层交叉验证。OOF 626 张唯一图：Acc 94.6%、F1(NG) 0.712、AUC 0.966、TP 42 / FN 15；单次留出 94 张仅作链路示例（Acc 96.8%、F1 0.769）。不是产线精度；已接入 `out/ai/index.html` 的“本地 AOI 二分类 · 5 折交叉验证”区，详见 `docs/AOI-CPU训练.md`。
 - **AOI 远程零样本**：修正标签后重跑 24 张，20 张成功（4 张限流 429）；准确率 60%、NG 召回 100%、精确率 55.6%，仅作复核辅助。旧的 70.8% / 66.7% 因标签目录重复已作废，不再引用。
-- **产物**：`out/ai/index.html` 自包含运维看板、`out/ai/diagnosis_*.json` 诊断记录、`out/ai/aoi_eval.json` 视觉评估、`out/ai/aoi_train/` 本地模型/ONNX/指标/训练报告图。
+- **产物**：`out/ai/index.html` 自包含运维看板、`out/ai/diagnosis_*.json` 诊断记录、`out/ai/aoi_eval.json` 视觉评估、`out/ai/aoi_train/` 单次模型/ONNX/指标、`out/ai/aoi_cv/` 5 折结果与 CV 报告图。
 
 ## 可选：切换硅基流动
 
@@ -149,7 +150,7 @@ sim/       CoppeliaSim 可选回放：时间线解析、姿态矩阵、场景构
 coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
-tests/     80 项单元/集成测试（含工业 4.0 27 项）
+tests/     82 项单元/集成测试（含工业 4.0 27 项）
 docs/      I/O 清单、案例说明（10 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告
 out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png、industry40/ 数字孪生看板、API 产物与 MES 运营工作簿
 ```
@@ -161,5 +162,5 @@ out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png、indus
 - 安全评估为 ISO 13849-1 简化计算（MTTFd 取典型值、PFHd 估算），不替代第三方认证；未做 EN ISO 10218 机器人专用要求与 SIL 评估。
 - 抓取假设工件位置固定；实机需要视觉纠偏与真空压力反馈，程序已预留重试分支。
 - HIL-lite 是软件层回环：Modbus TCP 走本机回环，不含真实 PLC、电气回路与硬实时；当前 PLC 侧是 `LocalPLCDriver` 包装的软 PLC，不是 OpenPLC runtime。它验证接口分层与结果一致性，不替代实机 FAT/SAT。
-- AI 诊断只读仿真遥测，不接入真实设备；AOI 为远程零样本 + 本地 CPU 二分类冒烟，均不能外推为产线检测准确率。本地训练只有 57 张唯一 NG，测试集只有 8 张 NG，指标波动很大。
+- AI 诊断只读仿真遥测，不接入真实设备；AOI 为远程零样本 + 本地 CPU 二分类冒烟，均不能外推为产线检测准确率。本地训练只有 57 张唯一 NG，5 折每折测试 11–12 张 NG；单次留出测试只有 8 张 NG，波动更大，主口径用 5 折 OOF。
 - 实机落地时：PLC 程序可移植到符合 IEC 61131-3 的平台，机器人接口替换为硬接线或 Modbus TCP，HMI 可直接读取 `plc/modbus_server.py` 的寄存器表。

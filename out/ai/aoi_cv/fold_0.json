@@ -1,0 +1,1150 @@
+{
+  "fold": 0,
+  "counts": {
+    "train": {
+      "NG": 33,
+      "OK": 341
+    },
+    "val": {
+      "NG": 12,
+      "OK": 114
+    },
+    "test": {
+      "NG": 12,
+      "OK": 114
+    }
+  },
+  "best_epoch": 6,
+  "threshold": 0.28,
+  "val_at_0.5": {
+    "n": 126,
+    "accuracy": 0.9365,
+    "precision_ng": 0.6667,
+    "recall_ng": 0.6667,
+    "specificity_ok": 0.9649,
+    "f1_ng": 0.6667,
+    "balanced_accuracy": 0.8158,
+    "confusion": {
+      "tp": 8,
+      "tn": 110,
+      "fp": 4,
+      "fn": 4
+    },
+    "roc_auc": 0.9656
+  },
+  "val_at_tuned": {
+    "n": 126,
+    "accuracy": 0.9444,
+    "precision_ng": 0.6471,
+    "recall_ng": 0.9167,
+    "specificity_ok": 0.9474,
+    "f1_ng": 0.7586,
+    "balanced_accuracy": 0.932,
+    "confusion": {
+      "tp": 11,
+      "tn": 108,
+      "fp": 6,
+      "fn": 1
+    },
+    "roc_auc": 0.9656
+  },
+  "test": {
+    "n": 126,
+    "accuracy": 0.9206,
+    "precision_ng": 0.5714,
+    "recall_ng": 0.6667,
+    "specificity_ok": 0.9474,
+    "f1_ng": 0.6154,
+    "balanced_accuracy": 0.807,
+    "confusion": {
+      "tp": 8,
+      "tn": 108,
+      "fp": 6,
+      "fn": 4
+    },
+    "roc_auc": 0.9386
+  },
+  "elapsed_s": 154.44,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.3721,
+      "val_f1_ng": 0.5714,
+      "val_recall_ng": 0.6667,
+      "val_balanced_accuracy": 0.7982
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.2134,
+      "val_f1_ng": 0.5,
+      "val_recall_ng": 0.5833,
+      "val_balanced_accuracy": 0.7522
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1589,
+      "val_f1_ng": 0.4762,
+      "val_recall_ng": 0.4167,
+      "val_balanced_accuracy": 0.6908
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.1533,
+      "val_f1_ng": 0.4,
+      "val_recall_ng": 0.25,
+      "val_balanced_accuracy": 0.625
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.1409,
+      "val_f1_ng": 0.6087,
+      "val_recall_ng": 0.5833,
+      "val_balanced_accuracy": 0.7741
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.1314,
+      "val_f1_ng": 0.6667,
+      "val_recall_ng": 0.6667,
+      "val_balanced_accuracy": 0.8158
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.1435,
+      "val_f1_ng": 0.6364,
+      "val_recall_ng": 0.5833,
+      "val_balanced_accuracy": 0.7785
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.1354,
+      "val_f1_ng": 0.6667,
+      "val_recall_ng": 0.5833,
+      "val_balanced_accuracy": 0.7829
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.1458,
+      "val_f1_ng": 0.6667,
+      "val_recall_ng": 0.5833,
+      "val_balanced_accuracy": 0.7829
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.1305,
+      "val_f1_ng": 0.4444,
+      "val_recall_ng": 0.3333,
+      "val_balanced_accuracy": 0.6579
+    }
+  ],
+  "test_rows": [
+    {
+      "label": "NG",
+      "pred": "NG",
+      "prob_ng": 0.87764,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638815_4_291.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.071975,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638838_3_275.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.022168,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638874_1_220.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.166813,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638874_1_232.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.026194,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638993_6_90.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "NG",
+      "prob_ng": 0.555695,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639234_2_215.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.101116,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1640262_6_230.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.034067,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1640333_6_277.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.063151,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646788_1_467.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.019803,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646803_1_467.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.165466,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646805_1_467.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.029072,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646830_5_78.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.026246,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646832_1_467.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.026572,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647377_1_431.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.11875,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647466_3_376.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.061292,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647566_3_83.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.015867,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647588_2_383.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.033159,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647657_3_83.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.039241,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647681_1_69.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.002537,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647749_1_90.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "NG",
+      "pred": "OK",
+      "prob_ng": 0.07082,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1630850_6_295.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "NG",
+      "pred": "NG",
+      "prob_ng": 0.425803,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638881_2_215.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "NG",
+      "pred": "NG",
+      "prob_ng": 0.357888,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638899_2_26.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "NG",
+      "pred": "NG",
+      "prob_ng": 0.720563,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639819_1_237.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "NG",
+      "pred": "NG",
+      "prob_ng": 0.989426,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1640223_3_168.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "NG",
+      "pred": "NG",
+      "prob_ng": 0.945683,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1640275_3_324.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "NG",
+      "pred": "OK",
+      "prob_ng": 0.183794,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646783_3_219.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "NG",
+      "pred": "OK",
+      "prob_ng": 0.104444,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646895_2_48.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "NG",
+      "pred": "NG",
+      "prob_ng": 0.420285,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646935_3_251.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.008997,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1630845_4_195.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "NG",
+      "prob_ng": 0.451772,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1630847_5_480.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.009772,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1630856_3_83.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.015509,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1630856_5_95.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.200545,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1630857_1_376.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.062709,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638816_4_131.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.005117,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638816_4_232.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.026946,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638816_5_131.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.00212,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638830_5_52.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.00669,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638836_1_233.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.0431,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638840_1_132.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.002357,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638851_1_233.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.006462,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638853_5_262.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.00135,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638857_5_262.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.021918,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638859_5_262.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.014707,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638878_1_220.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.034895,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638880_1_257.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.266024,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638882_2_114.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.019041,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638886_3_275.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.264066,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638891_2_215.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.008317,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638891_3_125.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.003813,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638894_1_233.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.021801,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638905_6_90.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.096581,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638910_3_39.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.037286,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638926_5_90.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.025167,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638930_5_122.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.042448,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638934_4_90.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.017626,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638945_3_40.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.0235,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638951_5_90.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.011589,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638952_1_43.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.012093,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638978_5_90.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "NG",
+      "prob_ng": 0.304326,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638993_3_49.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.001071,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639089_3_52.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "NG",
+      "prob_ng": 0.778225,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639263_2_188.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.027551,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639344_5_219.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.026381,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639600_1_234.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.020918,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639768_6_90.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.017022,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639787_3_275.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.060023,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639861_6_171.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.027781,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1640233_3_122.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.029671,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1640241_1_234.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.062005,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1640249_4_74.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.010696,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1640250_6_261.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.007818,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1640270_6_261.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.014804,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646774_1_405.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.019626,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646774_3_467.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.017352,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646783_1_272.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.019248,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646800_3_431.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.011438,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646837_3_467.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.02605,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646872_3_431.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.034237,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646881_3_333.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.053468,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646935_3_80.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.090682,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646990_6_45.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.023295,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647088_1_69.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.06225,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647110_1_69.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.017458,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647244_1_346.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.008379,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647244_4_273.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.027342,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647262_6_370.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.048913,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647277_3_370.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.027737,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647466_1_69.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.0774,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647466_6_67.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.01114,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647533_3_83.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.159118,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647550_3_83.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.062015,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647557_3_83.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.062589,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647579_3_83.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.087995,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647599_3_83.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.005915,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647612_3_431.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.03188,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647628_3_83.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.053951,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647635_3_83.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.017109,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647645_1_431.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.052313,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647647_3_83.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.022245,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647651_1_69.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.069485,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647653_5_37.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.017518,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647672_3_83.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.045541,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647674_1_69.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.006799,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647725_5_350.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "NG",
+      "pred": "OK",
+      "prob_ng": 0.071185,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1630858_5_5.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "NG",
+      "pred": "NG",
+      "prob_ng": 0.983951,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639137_3_169.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.025242,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638824_1_132.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "NG",
+      "prob_ng": 0.842853,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638882_6_112.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.189603,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638883_6_214.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.038511,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638915_5_122.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.141867,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1638950_3_262.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.03569,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639012_5_219.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.035982,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639275_1_132.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "NG",
+      "prob_ng": 0.585682,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639601_2_114.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.001148,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639601_2_52.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.025269,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639763_5_90.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.003507,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639935_5_232.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.025412,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1639956_5_42.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.021487,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646774_1_467.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.015228,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1646857_1_467.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.060582,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647253_2_349.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.043609,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647305_1_69.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.016216,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647425_5_70.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.007851,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647570_5_191.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    },
+    {
+      "label": "OK",
+      "pred": "OK",
+      "prob_ng": 0.024021,
+      "path": "data/modelscope/aoi/炉前AOI_OK/炉前/1647623_1_69.jpg",
+      "fold": 0,
+      "threshold": 0.28
+    }
+  ]
+}
