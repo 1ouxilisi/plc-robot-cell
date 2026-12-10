@@ -1,0 +1,137 @@
+{
+  "dataset": {
+    "total_unique": 626,
+    "by_label": {
+      "NG": 57,
+      "OK": 569
+    },
+    "by_split": {
+      "train": {
+        "NG": 40,
+        "OK": 398
+      },
+      "val": {
+        "NG": 9,
+        "OK": 85
+      },
+      "test": {
+        "NG": 8,
+        "OK": 86
+      }
+    },
+    "matrix": {
+      "train/OK": 398,
+      "train/NG": 40,
+      "val/OK": 85,
+      "val/NG": 9,
+      "test/OK": 86,
+      "test/NG": 8
+    },
+    "duplicates_removed": 36,
+    "image_size_range": {
+      "min_w": 53,
+      "max_w": 167,
+      "min_h": 53,
+      "max_h": 248
+    }
+  },
+  "train_config": {
+    "arch": "mobilenet_v3_small",
+    "pretrained": true,
+    "image_size": [
+      128,
+      224
+    ],
+    "batch_size": 32,
+    "epochs_requested": 20,
+    "class_weight": "balanced",
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "seed": 7,
+    "device": "cpu",
+    "torch": "2.15.0+cpu",
+    "torch_threads": 4,
+    "train_samples_used": 438
+  },
+  "best_epoch": 10,
+  "best_val_at_0.5": {
+    "n": 94,
+    "accuracy": 0.9681,
+    "precision_ng": 1.0,
+    "recall_ng": 0.6667,
+    "specificity_ok": 1.0,
+    "f1_ng": 0.8,
+    "balanced_accuracy": 0.8333,
+    "confusion": {
+      "tp": 6,
+      "tn": 85,
+      "fp": 0,
+      "fn": 3
+    },
+    "roc_auc": 0.9595
+  },
+  "val_at_tuned": {
+    "n": 94,
+    "accuracy": 0.9681,
+    "precision_ng": 1.0,
+    "recall_ng": 0.6667,
+    "specificity_ok": 1.0,
+    "f1_ng": 0.8,
+    "balanced_accuracy": 0.8333,
+    "confusion": {
+      "tp": 6,
+      "tn": 85,
+      "fp": 0,
+      "fn": 3
+    },
+    "roc_auc": 0.9595
+  },
+  "threshold_tuned_on_val": 0.37,
+  "test": {
+    "n": 94,
+    "accuracy": 0.9574,
+    "precision_ng": 0.75,
+    "recall_ng": 0.75,
+    "specificity_ok": 0.9767,
+    "f1_ng": 0.75,
+    "balanced_accuracy": 0.8634,
+    "confusion": {
+      "tp": 6,
+      "tn": 84,
+      "fp": 2,
+      "fn": 2
+    },
+    "roc_auc": 0.939
+  },
+  "test_at_0.5": {
+    "n": 94,
+    "accuracy": 0.9362,
+    "precision_ng": 0.6667,
+    "recall_ng": 0.5,
+    "specificity_ok": 0.9767,
+    "f1_ng": 0.5714,
+    "balanced_accuracy": 0.7384,
+    "confusion": {
+      "tp": 4,
+      "tn": 84,
+      "fp": 2,
+      "fn": 4
+    },
+    "roc_auc": 0.939
+  },
+  "elapsed_s": 98.16,
+  "artifacts": {
+    "checkpoint": "out/ai/aoi_train/model.pt",
+    "onnx": "out/ai/aoi_train/model.onnx",
+    "history": "out/ai/aoi_train/training_history.json",
+    "manifest": "out/ai/aoi_train/manifest.csv",
+    "threshold_sweep": "out/ai/aoi_train/threshold_sweep_val.json"
+  },
+  "notes": [
+    "本地子集去重后 626 张（569 OK / 57 NG），不是完整 52 万张炉前 AOI；指标只用于验证训练链路，不代表工业精度。",
+    "标签按真实 NG 图片哈希重建，并已按 SHA-256 去重，避免同图跨集泄漏。",
+    "测试集在训练与选型中未使用；模型选择只看验证集 F1(NG)，分类阈值也只在验证集上选，再原样用于测试集。",
+    "验证集只有 9 张 NG、测试集只有 8 张 NG，单次指标波动大；不要把 0.75 之类的数字当成产线精度。",
+    "CPU 训练使用 MobileNetV3-Small + ImageNet 预训练；GPU 上可用同一命令加 --device cuda 提速。"
+  ]
+}

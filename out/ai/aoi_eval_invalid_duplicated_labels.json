@@ -1,0 +1,265 @@
+{
+  "repo": "mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset",
+  "provider": "siliconflow",
+  "model": "Qwen/Qwen3-VL-32B-Instruct",
+  "model_primary": "Qwen/Qwen3-VL-32B-Instruct",
+  "fallback_reason": null,
+  "prompt": "这是 SMT 产线炉前 AOI 的元件局部图。请判断贴装状态。\n只输出 JSON：{\"label\":\"OK\" 或 \"NG\",\"confidence\":0到1,\"defect\":\"无/偏移/立碑/缺件/异物/连锡/其他\",\"reason\":\"一句话\"}\n不要输出 Markdown。",
+  "metrics": {
+    "n": 24,
+    "accuracy": 0.667,
+    "precision_ng": 0.643,
+    "recall_ng": 0.75,
+    "f1_ng": 0.692,
+    "confusion": {
+      "tp": 9,
+      "tn": 7,
+      "fp": 5,
+      "fn": 3
+    }
+  },
+  "rows": [
+    {
+      "file": "1638837_1_233.jpg",
+      "label": "OK",
+      "pred": "OK",
+      "confidence": 0.95,
+      "defect": "无",
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 1.4,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1638837_1_233.jpg"
+    },
+    {
+      "file": "1647550_3_83.jpg",
+      "label": "OK",
+      "pred": "OK",
+      "confidence": 0.95,
+      "defect": "无",
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 1.67,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1647550_3_83.jpg"
+    },
+    {
+      "file": "1646935_3_251.jpg",
+      "label": "NG",
+      "pred": "NG",
+      "confidence": 0.85,
+      "defect": "偏移",
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 1.46,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1646935_3_251.jpg"
+    },
+    {
+      "file": "1646868_1_90.jpg",
+      "label": "NG",
+      "pred": "NG",
+      "confidence": 0.85,
+      "defect": "偏移",
+      "reason": "元件在焊盘上位置偏移，未对准中心",
+      "latency_s": 1.66,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1646868_1_90.jpg"
+    },
+    {
+      "file": "1647510_2_383.jpg",
+      "label": "OK",
+      "pred": "OK",
+      "confidence": 0.95,
+      "defect": "无",
+      "reason": "元件贴装位置正常，无明显偏移或缺陷",
+      "latency_s": 2.18,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1647510_2_383.jpg"
+    },
+    {
+      "file": "1638846_2_316.jpg",
+      "label": "OK",
+      "pred": "NG",
+      "confidence": 0.8,
+      "defect": "偏移",
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 4.11,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1638846_2_316.jpg"
+    },
+    {
+      "file": "1638968_5_232.jpg",
+      "label": "OK",
+      "pred": "OK",
+      "confidence": 0.95,
+      "defect": "无",
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 1.9,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1638968_5_232.jpg"
+    },
+    {
+      "file": "1638852_4_131.jpg",
+      "label": "NG",
+      "pred": "NG",
+      "confidence": 0.85,
+      "defect": "偏移",
+      "reason": "元件在焊盘上位置偏移，未对准中心",
+      "latency_s": 13.73,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1638852_4_131.jpg"
+    },
+    {
+      "file": "1638871_2_222.jpg",
+      "label": "NG",
+      "pred": "OK",
+      "confidence": 0.95,
+      "defect": "无",
+      "reason": "元件贴装位置正常，无明显偏移或缺陷",
+      "latency_s": 2.35,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1638871_2_222.jpg"
+    },
+    {
+      "file": "1639020_1_45.jpg",
+      "label": "NG",
+      "pred": "NG",
+      "confidence": 0.7,
+      "defect": "偏移",
+      "reason": "元件位置偏离焊盘中心，存在明显偏移现象",
+      "latency_s": 3.21,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1639020_1_45.jpg"
+    },
+    {
+      "file": "1638875_6_214.jpg",
+      "label": "OK",
+      "pred": "NG",
+      "confidence": 0.85,
+      "defect": "偏移",
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 1.58,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1638875_6_214.jpg"
+    },
+    {
+      "file": "1638854_5_103.jpg",
+      "label": "OK",
+      "pred": "NG",
+      "confidence": 0.85,
+      "defect": "偏移",
+      "reason": "元件在焊盘上位置偏移，未对准中心",
+      "latency_s": 3.12,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1638854_5_103.jpg"
+    },
+    {
+      "file": "1646830_1_467.jpg",
+      "label": "OK",
+      "pred": "NG",
+      "confidence": 0.8,
+      "defect": "偏移",
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 2.96,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1646830_1_467.jpg"
+    },
+    {
+      "file": "1647621_3_83.jpg",
+      "label": "OK",
+      "pred": "OK",
+      "confidence": 0.95,
+      "defect": "无",
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 1.94,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1647621_3_83.jpg"
+    },
+    {
+      "file": "1640223_3_178.jpg",
+      "label": "OK",
+      "pred": "NG",
+      "confidence": 0.85,
+      "defect": "偏移",
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 3.14,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1640223_3_178.jpg"
+    },
+    {
+      "file": "1638890_4_90.jpg",
+      "label": "NG",
+      "pred": "NG",
+      "confidence": 0.85,
+      "defect": "偏移",
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 3.21,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1638890_4_90.jpg"
+    },
+    {
+      "file": "1647570_5_191 - 复制 .jpg",
+      "label": "NG",
+      "pred": "NG",
+      "confidence": 0.8,
+      "defect": "偏移",
+      "reason": "元件两侧焊盘与焊膏位置不匹配，存在明显偏移",
+      "latency_s": 3.49,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1647570_5_191 - 复制 .jpg"
+    },
+    {
+      "file": "1638830_2_112.jpg",
+      "label": "NG",
+      "pred": "OK",
+      "confidence": 0.95,
+      "defect": "无",
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 4.58,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1638830_2_112.jpg"
+    },
+    {
+      "file": "1638847_1_132.jpg",
+      "label": "NG",
+      "pred": "NG",
+      "confidence": 0.85,
+      "defect": "偏移",
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 1.66,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1638847_1_132.jpg"
+    },
+    {
+      "file": "1638906_6_336.jpg",
+      "label": "OK",
+      "pred": "OK",
+      "confidence": 0.95,
+      "defect": "无",
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 5.66,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1638906_6_336.jpg"
+    },
+    {
+      "file": "1638874_1_232.jpg",
+      "label": "NG",
+      "pred": "NG",
+      "confidence": 0.85,
+      "defect": "偏移",
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 2.43,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1638874_1_232.jpg"
+    },
+    {
+      "file": "1647603_3_83 - 复制 .jpg",
+      "label": "NG",
+      "pred": "OK",
+      "confidence": 0.95,
+      "defect": "无",
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 1.52,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1647603_3_83 - 复制 .jpg"
+    },
+    {
+      "file": "1646881_3_333.jpg",
+      "label": "NG",
+      "pred": "NG",
+      "confidence": 0.85,
+      "defect": "偏移",
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 1.74,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1646881_3_333.jpg"
+    },
+    {
+      "file": "1646783_3_80.jpg",
+      "label": "OK",
+      "pred": "OK",
+      "confidence": 0.95,
+      "defect": "无",
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 3.71,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1646783_3_80.jpg"
+    }
+  ],
+  "errors": [],
+  "note": "零样本冒烟评估：105×59 原图放大到 420×236；仅验证数据/模型链路，不代表工业精度。"
+}

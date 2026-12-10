@@ -20,7 +20,7 @@
 | --- | --- |
 | AOI 数据集 | `mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset` |
 | 许可 | Apache-2.0 |
-| 本地规模 | 1,324 张炉前元件图：OK 662 / NG 662 |
+| 本地规模 | 626 张唯一炉前图（569 OK / 57 NG）；旧 `炉前AOI_OK` / `炉前AOI_NG` 目录同图异标，已按真实 NG 哈希修复并去重 |
 | 文本模型 | `Qwen/Qwen3.5-27B` |
 | 视觉主模型 | `OpenGVLab/InternVL3_5-241B-A28B`（实测 401） |
 | 视觉回退 | `Qwen/Qwen3.5-122B-A10B` |
@@ -75,9 +75,9 @@ python -m ai.launch --provider siliconflow --scenario baseline --aoi 24 --serve
 
 也可以设置 `AI_PROVIDER=siliconflow` 作为默认；`--provider modelscope` 可随时切回魔搭。看板在真实返回时显示 `SILICONFLOW LIVE`，调用失败则显示 `MODEL FALLBACK` 并记录原因。没有 Key 时是 `RULE MODE`，不会把规则输出标成模型输出。
 
-当前状态（2026-12-10）：已用真实 SiliconFlow Key 跑通 baseline + 24 张 AOI。文本诊断 28.1 s，瓶颈 `robot_cycle`，与规则引擎一致；AOI 使用 `Qwen/Qwen3-VL-32B-Instruct`，24 张准确率 66.7%、NG 召回 75%、NG 精确率 64.3%、混淆矩阵 TP 9 / TN 7 / FP 5 / FN 3，0 个协议错误。作为双 provider 真实调用证据，不把这次 AOI 精度写成优于魔搭。
+当前状态（2026-12-10）：曾用真实 SiliconFlow Key 跑通 baseline + 24 张 AOI，文本诊断 28.1 s、瓶颈 `robot_cycle` 与规则一致。但 AOI 抽样目录当时存在同图异标，66.7% / 70.8% 等精度数字已作废，只保留“双 provider 真实调用”记录；修正标签后的远程零样本见第 5 节。
 
-补充对照：同一次 24 张抽样用 `Qwen/Qwen3.5-27B` 做 AOI 时，准确率 58.3%、NG 召回 100%、精确率 54.5%，出现 10 个 OK→NG 误报；因此 AOI 默认改用专用视觉模型。
+补充对照：同一套旧抽样下 `Qwen/Qwen3.5-27B` 的 58.3% 同样受标签重复影响，不再作为模型选型依据。AOI 仍默认专用视觉模型，但精度需用修正标签重跑后再比较。
 
 ## 4. 诊断输出与规则
 
@@ -93,16 +93,17 @@ python -m ai.launch --provider siliconflow --scenario baseline --aoi 24 --serve
 
 ## 5. AOI 视觉复核
 
-`ai/aoi.py` 从 OK/NG 各分层抽样，把 105×59 元件图放大到 420×236 并轻提对比度，再转 base64 调视觉模型，输出 `label/confidence/defect/reason`，计算准确率、NG 精确率/召回率、混淆矩阵。
+`ai/aoi.py` 先按真实 NG 图哈希重建标签并去重，再从 OK/NG 分层抽样；把 105×59 元件图放大到 420×236 并轻提对比度，转 base64 调视觉模型，输出 `label/confidence/defect/reason`，计算准确率、NG 精确率/召回率、混淆矩阵。
 
-实测（2026-12-09，24 张，OK/NG 各 12）：
+修正标签后的实测（2026-12-10，24 张抽样，OK/NG 各 12）：
 
 - `InternVL3_5-241B-A28B` 返回 `HTTP 401 user token expired`，自动回退 `Qwen/Qwen3.5-122B-A10B`。
-- 准确率 70.8%，NG 召回 100%，NG 精确率 63.2%；混淆矩阵 TP 12 / TN 5 / FP 7 / FN 0。
-- 结论：高召回、低精确，适合做“先筛后人工复判”的辅助，不能替代 AOI 设备或作为验收指标。
+- 20 张成功、4 张因 429 限流失败；准确率 60.0%，NG 召回 100%，NG 精确率 55.6%；混淆矩阵 TP 10 / TN 2 / FP 8 / FN 0。
+- 结论：高召回、低精确，适合“先筛后人工复判”，不能替代 AOI 设备或作为验收指标。
+- 旧的 24 张 70.8% / 66.7% 指标因两个标签目录是同一批图而作废，不应再引用。
 - 图像小、缺陷细微，零样本结果波动大；要上产线需更高分辨率图和监督微调/缺陷标注。
 
-评估结果写 `out/ai/aoi_eval.json`，不覆盖任何生产结论。
+评估结果写 `out/ai/aoi_eval.json`；旧口径存档为 `out/ai/aoi_eval_invalid_duplicated_labels.json`，不覆盖任何生产结论。
 
 ## 5.1 诊断评测与一致性守卫
 
@@ -139,7 +140,7 @@ AI 层 14 项测试不触网：用假 transport 验证 Bearer 头、ModelScope/S
 ## 6.1 实测记录
 
 - 文本诊断：baseline / starved / chatter / fault_storm 四个场景由 `Qwen/Qwen3.5-27B` 成功返回，延迟 42–55 s；estop 场景遇到 `RemoteDisconnected`，自动回退规则引擎，报告标注 `MODEL FALLBACK`。
-- 视觉：主模型 401 后回退 `Qwen/Qwen3.5-122B-A10B`，24 张零样本 70.8% 准确率、100% NG 召回。
+- 视觉：主模型 401 后回退 `Qwen/Qwen3.5-122B-A10B`；修正标签后 24 张抽样 20 张成功，准确率 60.0%、NG 召回 100%；旧 70.8% / 66.7% 因标签重复作废。
 - Key 存放在 `~/.modelscope/api_key`（权限 600），不进入仓库、日志或报告。
 
 ## 7. 边界

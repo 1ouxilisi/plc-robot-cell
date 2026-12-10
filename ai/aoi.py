@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 from .client import ModelScopeClient, ModelScopeError
-from .config import AOI_DIR, AOI_REPO, OUT, has_key, provider_name
+from .config import AOI_DIR, AOI_REPO, DATA, OUT, has_key, provider_name
 
 PROMPT = """这是 SMT 产线炉前 AOI 的元件局部图。请判断贴装状态。
 只输出 JSON：{"label":"OK" 或 "NG","confidence":0到1,"defect":"无/偏移/立碑/缺件/异物/连锡/其他","reason":"一句话"}
@@ -20,12 +20,41 @@ PROMPT = """这是 SMT 产线炉前 AOI 的元件局部图。请判断贴装状�
 def download(dest: Path = AOI_DIR) -> Path:
     from modelscope.hub.snapshot_download import dataset_snapshot_download
     dest.mkdir(parents=True, exist_ok=True)
-    dataset_snapshot_download(AOI_REPO, allow_patterns=["README.md", "*.jpg"],
+    dataset_snapshot_download(AOI_REPO,
+                              allow_patterns=["README.md", "炉前AOI_OK/**", "炉前NG图片/**"],
                               local_dir=str(dest))
     return dest
 
 
+def _sha256(path: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def collect(dest: Path = AOI_DIR) -> list[dict]:
+    """按真实 NG 图哈希重建标签，避免旧 OK/NG 目录同图异标。
+
+    优先使用 ``dest/炉前AOI_OK`` 的混合图 + ``data/modelscope/aoi_ng``
+    的真实 NG 清单；下载目录里没有单独 NG 时，也接受
+    ``dest/炉前NG图片``。只有找不到 NG 清单时才回退旧目录，并打印警告。
+    """
+    mixed = dest / "炉前AOI_OK"
+    ng_dir = DATA / "aoi_ng"
+    if not ng_dir.exists():
+        ng_dir = dest / "炉前NG图片"
+    if mixed.exists() and ng_dir.exists():
+        ng_hashes = {_sha256(p) for p in ng_dir.rglob("*.jpg")}
+        seen: dict[str, dict] = {}
+        for p in sorted(mixed.rglob("*.jpg")):
+            h = _sha256(p)
+            seen.setdefault(h, {"path": p, "label": "NG" if h in ng_hashes else "OK"})
+        return list(seen.values())
+
+    print("[warn] 未找到真实 NG 清单，回退旧 OK/NG 目录；若两目录同图异标，评估无效")
     items = []
     for label, sub in (("OK", "炉前AOI_OK"), ("NG", "炉前AOI_NG")):
         for p in sorted((dest / sub).rglob("*.jpg")):

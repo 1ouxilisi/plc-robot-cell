@@ -57,7 +57,8 @@ def build() -> Path:
         Paragraph(f"• Peak torque {robot['max_torque_nm']:.1f} N·m ({robot['max_torque_ratio']*100:.0f}% of limit) on the B-bin return; speed remains the cycle-time constraint.", bullet),
         Paragraph("AI operations layer", h2),
         Paragraph("- ModelScope API-Inference: Qwen3.5-27B shift diagnosis; InternVL3.5-241B returns 401, auto-fallback to Qwen3.5-122B-A10B for 24-image AOI review.", bullet),
-        Paragraph("- 24-image zero-shot: 70.8% accuracy, 100% NG recall, 63.2% precision; screening aid only, not an acceptance metric.", bullet),
+        Paragraph("- 24-image zero-shot after label repair: 20 returned, 60.0% accuracy, 100% NG recall, 55.6% precision; old 70.8% is invalid due to duplicate label folders.", bullet),
+        Paragraph("- Local CPU binary model (MobileNetV3-Small, 626 unique images): 95.7% test accuracy, F1(NG) 0.75, AUC 0.939 on 94 held-out images; pipeline validation only.", bullet),
         Paragraph("- Optional backends: CoppeliaSim 3D replay (visual only) and Modbus TCP HIL-lite (600 s matches baseline: 143 parts, OEE 94.6%).", bullet),
     ]
     ev_path = ROOT / "out/ai/diagnosis_eval.json"

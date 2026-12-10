@@ -1,5 +1,7 @@
 # SiliconFlow 实测记录
 
+> **2026-12-10 口径修正**：本文第 3 节的 AOI 指标来自旧的 `炉前AOI_OK` / `炉前AOI_NG` 目录，这两个目录实际是同一批图（662 对逐张同哈希）。因此 66.7% / 58.3% / 70.8% 等 AOI 精度数字全部作废，只保留“双 provider 真实调用跑通”的记录。修正标签后的远程零样本结果见 `docs/AI运维层.md` 第 5 节与 `out/ai/aoi_eval.json`。
+
 日期：2026-12-10  
 环境：Windows / Python 3.13.16 / 项目本地副本  
 端点：`https://api.siliconflow.cn/v1`  

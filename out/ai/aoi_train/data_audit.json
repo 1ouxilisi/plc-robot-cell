@@ -1,0 +1,15 @@
+{
+  "old_dirs": {
+    "炉前AOI_OK": 662,
+    "炉前AOI_NG": 662
+  },
+  "same_filenames": 662,
+  "same_filename_and_hash": 662,
+  "unique_hashes_cross_both_dirs": 626,
+  "unique_total_after_dedupe": 626,
+  "unique_ok": 569,
+  "unique_ng": 57,
+  "duplicates_removed": 36,
+  "true_ng_source": "data/modelscope/aoi_ng/炉前NG图片/炉前NG (64 files, 57 unique hashes)",
+  "note": "OK/NG directories are duplicate copies of the same mixed set; labels rebuilt by NG hash."
+}

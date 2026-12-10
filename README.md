@@ -15,7 +15,7 @@ python -m industry40.opcua_server --scenario baseline --port 4840   # 可启动 
 python -m industry40.mqtt_publisher --scenario baseline --dry-run    # 94 条 MQTT 消息
 python viz/diagrams.py                    # 生成架构图/梯形图/时序图/曲线
 python viz/animate.py                     # 渲染 36 s 演示视频（约 1 min）
-python docs/build_pdf.py                  # 生成 9 页案例说明 PDF
+python docs/build_pdf.py                  # 生成 10 页案例说明 PDF
 python docs/build_one_pager.py            # 生成英文一页案例卡
 python safety/assessment.py               # 安全功能评估（PL/响应时间）
 
@@ -23,6 +23,7 @@ python safety/assessment.py               # 安全功能评估（PL/响应时间
 export MODELSCOPE_API_KEY=ms-xxxxxxxx
 python -m ai.launch --scenario baseline --aoi 24 --serve   # http://127.0.0.1:8765/
 python -m ai.launch --scenario baseline --no-llm           # 强制规则模式
+python -m ai.aoi_train --epochs 20 --patience 8            # 本地 AOI 二分类，CPU 约 100 s
 ```
 
 只依赖 Python 3.12；核心仿真与 Modbus/HMI 只用标准库，绘图需要 `matplotlib`，PDF 需要 `reportlab`；协议层可选 `asyncua`（OPC UA server）与 `paho-mqtt`（MQTT 发布器）。
@@ -85,20 +86,21 @@ python -m pytest tests/test_industry40.py tests/test_industry40_interop.py tests
 
 ## AI 运维层（魔搭 / 硅基流动）
 
-- **数据**：`mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset`（Apache-2.0），本地 1,324 张炉前元件图（OK 662 / NG 662），只做零样本链路验证，不代表工业精度。
+- **数据**：`mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset`（Apache-2.0），本地混合 662 张炉前元件图。`炉前AOI_OK` / `炉前AOI_NG` 两个目录是同一批图（662 对逐张同哈希），不能直接按目录名训练；已用 `炉前NG图片` 的真实 NG 清单按哈希重建标签并去重，得到 **626 张唯一图（569 OK / 57 NG，移除 36 张重复图）**。
 - **模型**：文本诊断 `Qwen/Qwen3.5-27B`；视觉主模型 `OpenGVLab/InternVL3_5-241B-A28B`（实测 401），自动回退 `Qwen/Qwen3.5-122B-A10B`。
 - **鉴权**：只接受 `ms-` 开头的 API-Inference Key；`~/.modelscope/credentials` 里的 git_token/session 是 SDK 登录态，不能当推理 Key。
 - **回退**：无 Key、401、超时或 JSON 不合法时，自动切规则引擎，报告标注 `RULE FALLBACK`，不伪造模型输出。
 - **实测**：4/5 场景由 Qwen 真实诊断，急停场景网络中断自动回退；模型瓶颈判断与规则引擎 4/4 一致，不一致会在看板标红要求复核。
 - **评测**：`python -m ai.eval_diagnosis` 生成 `out/ai/diagnosis_eval.*`，统计真实调用数、回退数、瓶颈一致率、延迟与 token。
-- **AOI**：24 张零样本准确率 70.8%、NG 召回 100%、精确率 63.2%，仅作复核辅助，不纳入验收。
-- **产物**：`out/ai/index.html` 自包含运维看板、`out/ai/diagnosis_*.json` 诊断记录、`out/ai/aoi_eval.json` 视觉评估。
+- **本地 CPU 训练**：MobileNetV3-Small + ImageNet 预训练，128×224，类别加权，20 轮早停；测试集 94 张（8 NG）Acc 95.7%、Precision/Recall/F1(NG) 均 0.75、AUC 0.939。只验证训练/ONNX 链路，不是产线精度；详见 `docs/AOI-CPU训练.md`。
+- **AOI 远程零样本**：修正标签后重跑 24 张，20 张成功（4 张限流 429）；准确率 60%、NG 召回 100%、精确率 55.6%，仅作复核辅助。旧的 70.8% / 66.7% 因标签目录重复已作废，不再引用。
+- **产物**：`out/ai/index.html` 自包含运维看板、`out/ai/diagnosis_*.json` 诊断记录、`out/ai/aoi_eval.json` 视觉评估、`out/ai/aoi_train/` 本地模型/ONNX/指标/训练报告图。
 
 ## 可选：切换硅基流动
 
 默认走魔搭 ModelScope；也可以把 AI 层切到硅基流动的 OpenAI 兼容端点。文本诊断用 `Qwen/Qwen3.5-27B`，AOI 用专用视觉模型 `Qwen/Qwen3-VL-32B-Instruct`。
 
-2026-12-10 已用真实 SiliconFlow Key 跑通 baseline + 24 张 AOI：诊断 28.1 s，瓶颈 `robot_cycle`，与规则引擎一致；AOI 24 张准确率 66.7%、NG 召回 75%、精确率 64.3%，低于魔搭链路的 70.8%，只作为真实调用证据，不作为精度亮点。
+2026-12-10 曾用真实 SiliconFlow Key 跑通 baseline + 24 张 AOI：诊断 28.1 s，瓶颈 `robot_cycle`，与规则引擎一致。但当时 AOI 抽样目录存在同图异标，66.7% / 70.8% 等精度指标已作废，只保留“双 provider 真实调用”这一条记录；修正标签后的远程零样本已用 ModelScope 重跑，见上。
 
 ```bash
 mkdir -p ~/.siliconflow && chmod 700 ~/.siliconflow
@@ -148,7 +150,7 @@ coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
 tests/     80 项单元/集成测试（含工业 4.0 27 项）
-docs/      I/O 清单、案例说明（9 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告
+docs/      I/O 清单、案例说明（10 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告
 out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png、industry40/ 数字孪生看板、API 产物与 MES 运营工作簿
 ```
 
@@ -159,5 +161,5 @@ out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png、indus
 - 安全评估为 ISO 13849-1 简化计算（MTTFd 取典型值、PFHd 估算），不替代第三方认证；未做 EN ISO 10218 机器人专用要求与 SIL 评估。
 - 抓取假设工件位置固定；实机需要视觉纠偏与真空压力反馈，程序已预留重试分支。
 - HIL-lite 是软件层回环：Modbus TCP 走本机回环，不含真实 PLC、电气回路与硬实时；当前 PLC 侧是 `LocalPLCDriver` 包装的软 PLC，不是 OpenPLC runtime。它验证接口分层与结果一致性，不替代实机 FAT/SAT。
-- AI 诊断只读仿真遥测，不接入真实设备；AOI 为零样本冒烟评估，不能外推为产线检测准确率。
+- AI 诊断只读仿真遥测，不接入真实设备；AOI 为远程零样本 + 本地 CPU 二分类冒烟，均不能外推为产线检测准确率。本地训练只有 57 张唯一 NG，测试集只有 8 张 NG，指标波动很大。
 - 实机落地时：PLC 程序可移植到符合 IEC 61131-3 的平台，机器人接口替换为硬接线或 Modbus TCP，HMI 可直接读取 `plc/modbus_server.py` 的寄存器表。

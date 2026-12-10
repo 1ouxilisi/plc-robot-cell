@@ -262,9 +262,10 @@ def build() -> Path:
     story.append(img("ai_arch.png", 166))
     story.append(Paragraph("图 9  AI 运维层数据流：遥测 → 模型诊断 → 报告；AOI 图像走视觉模型，数据集本地缓存。", small))
 
-    aoi_root = ROOT / "data/modelscope/aoi"
-    ok_n = len(list((aoi_root / "炉前AOI_OK").rglob("*.jpg")))
-    ng_n = len(list((aoi_root / "炉前AOI_NG").rglob("*.jpg")))
+    from ai.aoi import collect
+    aoi_items = collect()
+    ok_n = sum(x["label"] == "OK" for x in aoi_items)
+    ng_n = sum(x["label"] == "NG" for x in aoi_items)
     status_path = ROOT / "out/ai/status.json"
     status = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {}
     provider = status.get("provider") or status.get("mode") or "modelscope"
@@ -272,7 +273,7 @@ def build() -> Path:
     story.append(Paragraph("数据集与模型", h3))
     story.append(Paragraph(
         f"• AOI 数据：mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset，Apache-2.0，"
-        f"本地 {ok_n + ng_n:,} 张炉前元件图（OK {ok_n:,} / NG {ng_n:,}），用于零样本链路验证，不代表工业精度。", bullet))
+        f"本地 {ok_n + ng_n:,} 张唯一炉前元件图（OK {ok_n:,} / NG {ng_n:,}，已按真实 NG 哈希重建并去重），用于训练/零样本链路验证，不代表工业精度。", bullet))
     if provider == "siliconflow":
         story.append(Paragraph(
             "• 模型路由：SiliconFlow 文本诊断 Qwen/Qwen3.5-27B；AOI Qwen/Qwen3-VL-32B-Instruct；"
@@ -290,6 +291,15 @@ def build() -> Path:
             f"• AOI 实测（{aoi_provider}）：{am['n']} 张零样本，准确率 {am['accuracy']*100:.1f}%、"
             f"NG 召回 {am['recall_ng']*100:.0f}%、精确率 {am['precision_ng']*100:.0f}%；"
             "仅作复核辅助，不纳入验收。", bullet))
+    local_metrics = ROOT / "out/ai/aoi_train/metrics.json"
+    if local_metrics.exists():
+        lm = json.loads(local_metrics.read_text(encoding="utf-8"))
+        lm_test = lm["test"]
+        story.append(Paragraph(
+            f"• 本地 CPU 二分类：MobileNetV3-Small，{lm['dataset']['total_unique']} 张唯一图；"
+            f"测试集 {lm_test['n']} 张（{lm_test['confusion']['tp'] + lm_test['confusion']['fn']} NG）"
+            f"Acc {lm_test['accuracy']*100:.1f}%、F1(NG) {lm_test['f1_ng']:.2f}、AUC {lm_test['roc_auc']:.3f}；"
+            "只验证训练/ONNX 链路，不代表产线精度。", bullet))
     story.append(Paragraph(
         "• 鉴权：只接受 ms- 开头的 API-Inference Key（环境变量或 ~/.modelscope/api_key）；"
         "SDK 的 git_token/session 不能替代，避免把登录态误当推理凭证。", bullet))
@@ -333,10 +343,8 @@ def build() -> Path:
             if aoi_eval_path.exists():
                 ae2 = json.loads(aoi_eval_path.read_text(encoding="utf-8"))
                 am2 = ae2["metrics"]
-                aoi_txt = (f"AOI 用 {status.get('aoi_model')}，{am2['n']} 张准确率 "
-                           f"{am2['accuracy']*100:.1f}%、NG 召回 {am2['recall_ng']*100:.0f}%、"
-                           f"精确率 {am2['precision_ng']*100:.0f}%；低于魔搭链路的 70.8%，"
-                           "只作双 provider 真实调用证据，不作为精度提升。")
+                aoi_txt = (f"AOI 用 {status.get('aoi_model')}；旧 24 张指标因标签目录重复已作废，"
+                           "不再用于 provider 精度对比。")
             story.append(Paragraph(
                 f"本次构建已实际调用硅基流动（本地 Windows 副本实测）：baseline 由 {status.get('model')} 诊断成功，"
                 f"延迟 {base_lat_txt}；其余场景沿用魔搭记录，5 份诊断中 {n_model} 份来自真实模型、"
@@ -531,7 +539,7 @@ def report_md() -> Path:
         "## AI 运维层",
         "",
         f"- 运行模式：{status.get('mode', '未运行')}；provider：{provider}；API Key：{'已配置' if status.get('api_key_present') else '未配置'}。",
-        "- 数据集：mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset（Apache-2.0），本地 1,324 张炉前元件图。",
+        "- 数据集：mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset（Apache-2.0），旧 OK/NG 目录同图异标，已按真实 NG 哈希重建并去重为 626 张唯一图（569 OK / 57 NG）。",
     ]
     if provider == "siliconflow":
         lines.append(f"- 模型：SiliconFlow 文本诊断 {status.get('model', 'Qwen/Qwen3.5-27B')}；"
@@ -547,14 +555,20 @@ def report_md() -> Path:
         aoi = json.loads(aoi_path.read_text(encoding="utf-8"))
         m = aoi["metrics"]
         if aoi.get("provider") == "siliconflow":
-            lines.append(f"- SiliconFlow AOI 实测：{m['n']} 张准确率 {m['accuracy']*100:.1f}%、"
-                         f"NG 召回 {m['recall_ng']*100:.0f}%、精确率 {m['precision_ng']*100:.1f}%；"
-                         "低于魔搭链路的 70.8%，仅作双 provider 真实调用证据，不作为精度亮点。"
+            lines.append(f"- SiliconFlow AOI：旧 {m['n']} 张指标因标签目录重复已作废，"
+                         "不再用于 provider 精度对比；仅保留真实调用记录。"
                          "（本地 Windows 副本实测；云主机仓库不保存 Key。）")
         else:
             lines.append(f"- AOI 零样本抽样 {m['n']} 张：准确率 {m['accuracy']*100:.1f}%，NG 精确率 {m['precision_ng']*100:.1f}%，召回率 {m['recall_ng']*100:.0f}%。仅作复核辅助。")
     else:
         lines.append("- AOI：数据集已就位，视觉评估未运行（需 API Key）。")
+    local_metrics = ROOT / "out/ai/aoi_train/metrics.json"
+    if local_metrics.exists():
+        lm = json.loads(local_metrics.read_text(encoding="utf-8"))
+        lt = lm["test"]
+        lines.append(f"- 本地 CPU 二分类：{lm['dataset']['total_unique']} 张唯一图，测试集 {lt['n']} 张"
+                     f"（{lt['confusion']['tp'] + lt['confusion']['fn']} NG）Acc {lt['accuracy']*100:.1f}%、"
+                     f"F1(NG) {lt['f1_ng']:.2f}、AUC {lt['roc_auc']:.3f}；只验证训练/ONNX 链路，不代表产线精度。")
     hil_path = ROOT / "out/hil/baseline/result.json"
     if hil_path.exists():
         hil = json.loads(hil_path.read_text(encoding="utf-8"))

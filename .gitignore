@@ -11,6 +11,8 @@ data/
 out/ai/*.png
 out/ai/page*.png
 out/ai/status.json
+out/ai/aoi_train/*.pt
+out/ai/aoi_train/*.onnx
 out/hil_test/
 out/pdf_case_p*.png
 out/pdf_one_p*.png
