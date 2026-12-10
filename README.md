@@ -68,7 +68,7 @@ python -m ai.aoi_threshold                                          # 阈值/可
 - **能源**：1.749 kWh/1000 良品、0.1423 kg CO2e、示例电费 0.16 元（估算，不是电表）。
 - **数字孪生 + 看板 + 只读 API**：`index.html` 与 `/api/v1/*`，无 POST/PUT/DELETE。
 - **可启动协议层**：`industry40/opcua_server.py` 把资产壳暴露成只读 OPC UA 地址空间（需 `asyncua`）；`industry40/mqtt_publisher.py` 按 UNS 映射发布 94 条 MQTT 消息（需 `paho-mqtt`，不内置 broker）。
-- **MES-lite / ISA-95 L3**：工单 `WO-DEMO-001`（计划 160 / 产出 143 / WIP 17 / 完成 89.4%）、物料呼叫、质量放行 `LOT-DEMO-001`（FPY 97.9%）、班次 KPI；暴露 `/api/v1/mes`、`/orders`、`/materials`、`/quality`、`/shift`。
+- **MES-lite / ISA-95 L3**：工单 `WO-DEMO-001`（计划 160 / 产出 143 / WIP 17 / 完成 89.4%）、物料呼叫、质量放行 `LOT-DEMO-001`（FPY 97.9%）、班次 KPI；暴露 `/api/v1/mes`、`/orders`、`/materials`、`/quality`、`/shift` 与 `/api/v1/aoi`。
 - **库存与齐套**：PLATE-01 期初 52 + A 箱交付 108 = 已发 160，期末 0（低于安全库存 36，`REORDER`）；返修料可用 3、MC-004 申请 36、缺口 33（`SHORTAGE`）；`/api/v1/inventory`。
 - **APS-lite 排产**：下一班 4 单 / 5,100 件，EDD + 顺序相关换型，负荷 79.9%、0 延期；`/api/v1/schedule` 与看板甘特图。
 - **OEE 损失树**：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；`/api/v1/losses`，时间账闭合。
@@ -77,7 +77,7 @@ python -m ai.aoi_threshold                                          # 阈值/可
 ```bash
 python -m industry40.run --scenario baseline --serve --port 8770
 # 看板 http://127.0.0.1:8770/
-# API   http://127.0.0.1:8770/api/v1/summary 与 /api/v1/mes
+# API   http://127.0.0.1:8770/api/v1/summary、/api/v1/mes 与 /api/v1/aoi
 
 python -m industry40.opcua_server --scenario baseline --port 4840
 python -m industry40.mqtt_publisher --scenario baseline --dry-run

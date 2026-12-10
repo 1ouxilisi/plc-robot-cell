@@ -9,6 +9,7 @@
   GET /api/v1/oee
   GET /api/v1/energy
   GET /api/v1/maintenance
+  GET /api/v1/aoi
   GET /api/v1/mes
   GET /api/v1/orders
   GET /api/v1/materials
@@ -51,6 +52,68 @@ class GatewayArtifacts:
 
 def _json_bytes(payload: Any) -> bytes:
     return json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
+
+
+def _load_aoi_summary(out_dir: Path) -> dict:
+    """读取 AOI 5 折结果；缺文件时返回可诊断的不可用状态。"""
+    base = Path(out_dir) / "ai" / "aoi_cv"
+    metrics_path = base / "metrics.json"
+    policy_path = base / "threshold_policy.json"
+    if not metrics_path.exists():
+        return {"available": False, "reason": "aoi_metrics_not_found",
+                "source": "ai/aoi_cv/metrics.json"}
+    try:
+        m = json.loads(metrics_path.read_text(encoding="utf-8"))
+        t = json.loads(policy_path.read_text(encoding="utf-8")) if policy_path.exists() else {}
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"available": False, "reason": "aoi_metrics_unreadable",
+                "detail": str(exc), "source": "ai/aoi_cv/metrics.json"}
+
+    ds = m.get("dataset", {})
+    cfg = m.get("config", {})
+    oof = m.get("oof", {})
+    labels = ds.get("by_label", {})
+    cal = t.get("calibration_raw", {})
+    return {
+        "available": True,
+        "model": {
+            "arch": cfg.get("arch", "resnet18"),
+            "device": cfg.get("device", "cpu"),
+            "image_size": cfg.get("image_size"),
+            "folds": cfg.get("folds"),
+        },
+        "dataset": {
+            "unique_images": ds.get("total_unique"),
+            "ok": labels.get("OK"),
+            "ng": labels.get("NG"),
+            "duplicates_removed": ds.get("duplicates_removed"),
+        },
+        "oof": oof,
+        "bootstrap_95ci": m.get("oof_bootstrap_95ci", {}),
+        "threshold_policy": {
+            "per_fold_thresholds": t.get("per_fold_thresholds", {}),
+            "median_threshold": t.get("median_threshold"),
+            "cross_fitted": t.get("cross_fitted", {}),
+            "fixed_at_median": t.get("fixed_at_median", {}),
+            "default_0_5": t.get("raw_at_0.5", {}),
+            "calibration": {"brier": cal.get("brier"), "ece_10bin": cal.get("ece_10bin")},
+        },
+        "source": {
+            "metrics": "ai/aoi_cv/metrics.json",
+            "threshold_policy": "ai/aoi_cv/threshold_policy.json",
+        },
+        "boundaries": [
+            "5 折 OOF，每张唯一图只测一次；不是产线精度承诺。",
+            "数据集仅 57 张 NG，Bootstrap CI 较宽；Brier/ECE 未做温度校准。",
+            "逐折阈值、交叉拟合阈值、默认 0.5 三套矩阵口径不同，不能混用。",
+        ],
+    }
+
+
+def _mes_payload(a: "GatewayArtifacts") -> dict:
+    mes = dict(a.twin.get("mes", {}))
+    mes["aoi"] = _load_aoi_summary(a.out_dir)
+    return mes
 
 
 class GatewayHandler(BaseHTTPRequestHandler):
@@ -114,7 +177,7 @@ class GatewayHandler(BaseHTTPRequestHandler):
                             "submodels": [sm.id_short for sm in s.submodels]} for s in a.aas],
                 "traceability": a.trace_summary,
                 "interoperability": a.twin.get("interoperability", {}),
-                "mes": a.twin.get("mes", {}),
+                "mes": _mes_payload(a),
             })
             return
         if path == "/api/v1/assets":
@@ -145,8 +208,11 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path == "/api/v1/maintenance":
             self._json(a.twin.get("maintenance", {}))
             return
+        if path == "/api/v1/aoi":
+            self._json(_load_aoi_summary(a.out_dir))
+            return
         if path == "/api/v1/mes":
-            self._json(a.twin.get("mes", {}))
+            self._json(_mes_payload(a))
             return
         if path == "/api/v1/orders":
             self._json(a.twin.get("mes", {}).get("order", {}))

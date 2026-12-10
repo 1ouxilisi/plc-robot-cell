@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from industry40.gateway import make_server
+from industry40.gateway import GatewayArtifacts, make_server
 from industry40.run import run_scenario
 
 
@@ -114,12 +114,22 @@ def test_isa95_layers(mes):
 
 
 def test_mes_gateway_endpoints(artifacts):
-    httpd = make_server(artifacts, port=0)
+    repo = Path(__file__).resolve().parents[1]
+    api_out = artifacts.out_dir.parent / "aoi-api-out"
+    (api_out / "ai" / "aoi_cv").mkdir(parents=True, exist_ok=True)
+    for name in ("metrics.json", "threshold_policy.json"):
+        shutil.copyfile(repo / "out" / "ai" / "aoi_cv" / name,
+                        api_out / "ai" / "aoi_cv" / name)
+    api = GatewayArtifacts(out_dir=api_out, twin=artifacts.twin, aas=artifacts.aas,
+                           trace_summary=artifacts.trace_summary,
+                           trace_records=artifacts.trace_records,
+                           integration=artifacts.integration, historian=artifacts.historian)
+    httpd = make_server(api, port=0)
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     base = f"http://127.0.0.1:{httpd.server_port}"
     try:
-        for path in ["/api/v1/mes", "/api/v1/orders", "/api/v1/materials",
+        for path in ["/api/v1/mes", "/api/v1/aoi", "/api/v1/orders", "/api/v1/materials",
                      "/api/v1/quality", "/api/v1/shift", "/api/v1/schedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -137,6 +147,19 @@ def test_mes_gateway_endpoints(artifacts):
             loss = json.loads(resp.read().decode("utf-8"))
             assert loss["check_sum_s"] == 600.0
             assert loss["productive_s"] == 533.4
+        with urllib.request.urlopen(base + "/api/v1/aoi", timeout=5) as resp:
+            aoi = json.loads(resp.read().decode("utf-8"))
+            assert aoi["available"] is True
+            assert aoi["dataset"]["unique_images"] == 626
+            assert aoi["oof"]["confusion"]["tp"] == 42
+            assert aoi["threshold_policy"]["cross_fitted"]["confusion"]["tp"] == 46
+        with urllib.request.urlopen(base + "/api/v1/mes", timeout=5) as resp:
+            mes_api = json.loads(resp.read().decode("utf-8"))
+            assert mes_api["order"]["order_id"] == "WO-DEMO-001"
+            assert mes_api["aoi"]["available"] is True
+        with urllib.request.urlopen(base + "/api/v1/summary", timeout=5) as resp:
+            summary = json.loads(resp.read().decode("utf-8"))
+            assert summary["mes"]["aoi"]["dataset"]["unique_images"] == 626
     finally:
         httpd.shutdown()
         httpd.server_close()

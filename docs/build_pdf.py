@@ -448,7 +448,7 @@ def build() -> Path:
         story.append(Paragraph("• MES-lite 是仿真语义层，不是 SAP/金蝶/用友等真实 MES/ERP，也没有工单下达、排产或真实库存过账；库存是演示台账。", bullet))
         story.append(Paragraph("• 计划数 160 是演示批量；工单、物料呼叫、库存齐套与质量放行由一次 600 s 仿真推导，不是现场工单。", bullet))
         story.append(Paragraph("• FPY 用良品/已放料计算；质量放行不替代客户验收、量具 MSA 或第三方认证。", bullet))
-        story.append(Paragraph("• API 是只读：/api/v1/mes、/orders、/materials、/quality、/shift、/schedule、/losses；没有写接口。", bullet))
+        story.append(Paragraph("• API 是只读：/api/v1/mes、/aoi、/orders、/materials、/quality、/shift、/schedule、/losses；没有写接口。", bullet))
         story.append(Paragraph("从仿真到 MES 的可审计链路", h3))
         flow = [
             ["环节", "实现", "产物"],
@@ -462,7 +462,7 @@ def build() -> Path:
         story.append(Spacer(1, 3 * mm))
         story.append(Paragraph("API 读法", h3))
         story.append(Paragraph(
-            "curl http://127.0.0.1:8770/api/v1/mes 返回 order / material_calls / quality / shift / isa95 / boundaries；"
+            "curl http://127.0.0.1:8770/api/v1/mes 返回 order / material_calls / quality / shift / isa95 / boundaries / aoi；/api/v1/aoi 单独返回 AOI 模型卡；"
             "/api/v1/orders 等子端点返回对应对象；库存走 /api/v1/inventory。所有端点只读，适合接内网看板或课程演示。", body))
         story.append(Spacer(1, 3 * mm))
         story.append(img("industry40_mes.png", 92))

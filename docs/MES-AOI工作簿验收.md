@@ -36,6 +36,12 @@
 4. `MES总览!B17` 显示 `94.6% / 0.712`。
 5. `python -m pytest tests -q` 为 **82 passed**；其中 `test_mes_workbook_export` 覆盖 11 表分支。
 
-## 5. 边界
+## 5. API
+
+- `GET /api/v1/aoi`：返回 AOI 模型卡，含 `dataset`、`oof`、`bootstrap_95ci`、`threshold_policy` 与 `boundaries`。
+- `GET /api/v1/mes` 与 `GET /api/v1/summary` 的 `mes` 对象内含 `aoi` 字段；缺指标文件时返回 `available:false`。
+- 模型卡不返回原始图像或逐图预测，避免把测试集路径暴露到网络。
+
+## 6. 边界
 
 AOI 只有 626 张唯一图、57 张 NG，5 折每折测试 11–12 张 NG；Bootstrap CI 较宽，Brier/ECE 未做温度校准。所有指标是 CPU 仿真/公开数据集结果，不是产线精度承诺。
