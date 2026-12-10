@@ -24,8 +24,8 @@ LIGHT = colors.HexColor("#f2f6fb")
 LINE = colors.HexColor("#d5dde7")
 
 styles = getSampleStyleSheet()
-body = ParagraphStyle("body", parent=styles["BodyText"], fontName="CJK", fontSize=8.4,
-                      leading=11.9, textColor=INK, spaceAfter=2.2)
+body = ParagraphStyle("body", parent=styles["BodyText"], fontName="CJK", fontSize=8.2,
+                      leading=11.3, textColor=INK, spaceAfter=2.2)
 small = ParagraphStyle("small", parent=body, fontSize=7.1, leading=9.6, textColor=MUTED)
 h1 = ParagraphStyle("h1", parent=body, fontSize=19, leading=23, spaceAfter=1)
 h2 = ParagraphStyle("h2", parent=body, fontSize=10.6, leading=13.5, textColor=ACCENT,
@@ -59,7 +59,8 @@ def build() -> Path:
         Paragraph("- ModelScope API-Inference: Qwen3.5-27B shift diagnosis; InternVL3.5-241B returns 401, auto-fallback to Qwen3.5-122B-A10B for 24-image AOI review.", bullet),
         Paragraph("- 24-image zero-shot after label repair: 20 returned, 60.0% accuracy, 100% NG recall, 55.6% precision; old 70.8% is invalid due to duplicate label folders.", bullet),
         Paragraph("- Local CPU binary model (ResNet18, 626 unique images, 5-fold CV): OOF 94.6% accuracy, F1(NG) 0.712, AUC 0.966; 96.8% / 0.769 on a single 94-image holdout as a pipeline demo; validation only.", bullet),
-        Paragraph("- Optional backends: CoppeliaSim 3D replay (visual only) and Modbus TCP HIL-lite (600 s matches baseline: 143 parts, OEE 94.6%).", bullet),
+        Paragraph("- AOI quality-gate replay: 527 PASS / 42 REVIEW / 51 REJECT / 6 ESCAPE; 0.18 is recall-first; cross-fitted cost 142, not a universal saving claim.", bullet),
+        Paragraph("- Optional: CoppeliaSim 3D replay (visual only); Modbus TCP HIL-lite matches baseline (143 parts, 94.6% OEE).", bullet),
     ]
     ev_path = ROOT / "out/ai/diagnosis_eval.json"
     if ev_path.exists():
@@ -115,7 +116,7 @@ def build() -> Path:
         Paragraph("Soft PLC · robot integration · cycle-time and OEE acceptance", ParagraphStyle(
             "sub", parent=body, fontSize=9.5, leading=12, textColor=MUTED)),
         Paragraph("Self-initiated simulation case · 2026 · ~8,680 lines Python + 140 lines IEC 61131-3 IL", small),
-        Spacer(1, 3 * mm),
+        Spacer(1, 2 * mm),
     ]
 
     kpi = Table([[
@@ -135,7 +136,7 @@ def build() -> Path:
         ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
     ]))
     story.append(kpi)
-    story.append(Spacer(1, 3 * mm))
+    story.append(Spacer(1, 2 * mm))
 
     cols = Table([[left, right]], colWidths=[88 * mm, 88 * mm])
     cols.setStyle(TableStyle([
@@ -155,7 +156,7 @@ def build() -> Path:
 
     out = ROOT / "docs" / "one-pager-en.pdf"
     doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=17 * mm, rightMargin=17 * mm,
-                            topMargin=12 * mm, bottomMargin=10 * mm,
+                            topMargin=10 * mm, bottomMargin=9 * mm,
                             title="PLC x SCARA Flexible Sorting Cell", author="Self-initiated simulation case")
     doc.build(story)
     return out

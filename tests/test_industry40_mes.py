@@ -162,6 +162,12 @@ def test_mes_gateway_endpoints(artifacts):
             assert gate["available"] is True
             assert gate["policy"]["threshold"] == 0.18
             assert gate["decisions"] == {"pass": 527, "review": 42, "reject": 51, "escape": 6}
+            assert gate["cost"]["basis"] == "in_sample_global_threshold_scan"
+            assert gate["cost"]["relative"] == 102
+            assert gate["cost"]["baseline_0_29"] == 122
+            assert gate["cost"]["cross_fitted"]["cost"] == 142
+            assert gate["cost"]["cross_fitted"]["savings_vs_fixed_0_29_pct"] == -16.4
+            assert gate["cost"]["cross_fitted"]["thresholds"] == [0.19, 0.18, 0.07, 0.18, 0.07]
             assert gate["rates"]["escape_rate_pct"] == 10.53
             assert [x["decision"] for x in gate["disposition_plan"]] == [
                 "PASS", "REVIEW", "REJECT", "ESCAPE"]
