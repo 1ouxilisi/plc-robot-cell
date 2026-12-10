@@ -334,7 +334,7 @@ def build() -> Path:
                            f"精确率 {am2['precision_ng']*100:.0f}%；低于魔搭链路的 70.8%，"
                            "只作双 provider 真实调用证据，不作为精度提升。")
             story.append(Paragraph(
-                f"本次构建已实际调用硅基流动：baseline 由 {status.get('model')} 诊断成功，"
+                f"本次构建已实际调用硅基流动（本地 Windows 副本实测）：baseline 由 {status.get('model')} 诊断成功，"
                 f"延迟 {base_lat_txt}；其余场景沿用魔搭记录，5 份诊断中 {n_model} 份来自真实模型、"
                 f"{n_fb} 次回退。{aoi_txt}", small))
         else:
@@ -460,7 +460,8 @@ def report_md() -> Path:
         if aoi.get("provider") == "siliconflow":
             lines.append(f"- SiliconFlow AOI 实测：{m['n']} 张准确率 {m['accuracy']*100:.1f}%、"
                          f"NG 召回 {m['recall_ng']*100:.0f}%、精确率 {m['precision_ng']*100:.1f}%；"
-                         "低于魔搭链路的 70.8%，仅作双 provider 真实调用证据，不作为精度亮点。")
+                         "低于魔搭链路的 70.8%，仅作双 provider 真实调用证据，不作为精度亮点。"
+                         "（本地 Windows 副本实测；云主机仓库不保存 Key。）")
         else:
             lines.append(f"- AOI 零样本抽样 {m['n']} 张：准确率 {m['accuracy']*100:.1f}%，NG 精确率 {m['precision_ng']*100:.1f}%，召回率 {m['recall_ng']*100:.0f}%。仅作复核辅助。")
     else:
