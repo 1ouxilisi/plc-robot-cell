@@ -649,5 +649,17 @@ def _export_aoi_sheet(wb, out_path: Path) -> bool:
         _body(ov, row, ["AOI 质量门回放", "未生成", "PASS / REVIEW / REJECT / ESCAPE",
                         f"缺 {gate.get('source', 'quality_policy.json')}"], text_cols={4})
     ov.row_dimensions[row].height = 34
+    if gate.get("available"):
+        summary = gate.get("action_summary", {})
+        by = summary.get("by_decision", {})
+        row = ov.max_row + 1
+        _body(ov, row, [
+            "AOI 处置清单",
+            f"{summary.get('total', 0)} 条 / {by.get('REVIEW', 0)} 复检 / "
+            f"{by.get('REJECT', 0)} 返修报废 / {by.get('ESCAPE', 0)} 漏放",
+            "OPEN",
+            "quality_actions.csv；离线回放",
+        ], text_cols={4})
+        ov.row_dimensions[row].height = 34
     ov.print_area = f"A1:F{row}"
     return True

@@ -49,6 +49,18 @@ OOF 预测（626 条）
 
 `/api/v1/aoi/gate` 的 `disposition_plan` 把四类决策映射成 MES 对象：PASS → `quality_lot` 放行入库；REVIEW → `quality_review` 人工复检；REJECT → `quality_action` 返修/报废待判；ESCAPE → `quality_event` 漏放记录并追溯。它是处置计划，不是已经开出的 51 张返修工单。
 
+## 3.1 处置动作台账
+
+`python -m ai.aoi_actions` 把每条非 PASS 的 OOF 预测展开成一条动作：
+
+- 99 条 OPEN：`REVIEW` 42 / `REJECT` 51 / `ESCAPE` 6；
+- 字段：`action_id`、`image_id`、`source_path`、`label`、`prob_ng`、`fold`、`decision`、`status`、`priority`、`mes_object`；
+- 输出：`out/ai/aoi_cv/quality_actions.json` 与 `quality_actions.csv`；
+- API：`GET /api/v1/aoi/actions?decision=REVIEW&limit=100`，可按决策筛选；
+- 工作簿：`MES总览!A19:D19` 显示 `99 条 / 42 复检 / 51 返修报废 / 6 漏放`。
+
+动作是**回放台账**：`OPEN` 只是“待人工处理”，没有回写真实 MES、没有触发 PLC 分拣。
+
 ## 4. API
 
 ```bash
@@ -57,7 +69,8 @@ curl -s http://127.0.0.1:8770/api/v1/mes | python -m json.tool
 curl -s http://127.0.0.1:8770/api/v1/quality | python -m json.tool
 ```
 
-- `/api/v1/aoi/gate`：质量门回放对象，含 `policy`、`decisions`、`quality_lot`、`disposition_plan`、`rates`、`cost`、`boundaries`。
+- `/api/v1/aoi/gate`：质量门回放对象，含 `policy`、`decisions`、`quality_lot`、`disposition_plan`、`action_summary`、`actions`、`rates`、`cost`、`boundaries`。
+- `/api/v1/aoi/actions?decision=REVIEW`：99 条动作的筛选视图。
 - `/api/v1/mes` 与 `/api/v1/summary` 的 `mes` 对象中带 `aoi` 与 `aoi_gate`。
 - `/api/v1/quality` 在原质量放行对象上追加 `aoi_gate`。
 - 缺 `quality_policy.json` 时返回 `available:false`，不影响其他端点。
@@ -82,6 +95,7 @@ curl -s http://127.0.0.1:8770/api/v1/quality | python -m json.tool
 
 ```bash
 python -m ai.aoi_quality_policy
+python -m ai.aoi_actions
 python -m industry40.run --scenario baseline --serve --port 8770
 # 演示视频（已录制，52 秒无配音）
 out/fig/AOI闭环演示-52s.mp4

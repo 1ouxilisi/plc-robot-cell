@@ -44,6 +44,7 @@ APS=4 orders  qty=5100  load=79.9%  late=0
 
 - 5 折 OOF：Acc 94.57%、F1(NG) 0.7119、AUC 0.9663。
 - 质量门：阈值 0.18，PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6。
+- 处置清单：99 条 OPEN，`/api/v1/aoi/actions?decision=REVIEW` 可筛。
 
 ```bash
 curl -s http://127.0.0.1:8770/api/v1/aoi | python -m json.tool
@@ -70,6 +71,7 @@ curl -s http://127.0.0.1:8770/api/v1/mes | python -m json.tool
 
 - `MES总览!A17:D17`：AOI 模型摘要 `94.6% / 0.712`。
 - `MES总览!A18:D18`：质量门 `626 检验 / 527 放行 / 42 复检 / 51 拦截 / 6 漏放`。
+- `MES总览!A19:D19`：处置清单 `99 条 / 42 复检 / 51 返修报废 / 6 漏放`，状态 OPEN。
 - `AOI模型` 页：三套主矩阵（逐折 / 交叉拟合 / 默认 0.5）分开标注；第 66 行是质量门策略视图。
 
 > 三套矩阵不能混用；质量门 0.18 是第四个策略视图，只用于成本决策，不替代主精度口径。

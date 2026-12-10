@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 
@@ -19,6 +20,66 @@ def find_aoi_base(out_dir: str | Path) -> Path | None:
         if (candidate / "metrics.json").exists():
             return candidate
     return None
+
+
+DECISION_ORDER = {"REVIEW": 0, "REJECT": 1, "ESCAPE": 2}
+
+
+def _load_actions(base: Path, threshold: float, confusion: dict) -> tuple[list[dict], dict]:
+    """把 OOF 预测展开成可执行的 MES 处置清单；PASS 不入清单。"""
+    csv_path = base / "oof_predictions.csv"
+    if not csv_path.exists():
+        return [], {"available": False, "reason": "oof_predictions_not_found",
+                    "source": "ai/aoi_cv/oof_predictions.csv"}
+    rows: list[dict] = []
+    with csv_path.open(encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            try:
+                prob = float(row.get("prob_ng", ""))
+            except (TypeError, ValueError):
+                continue
+            label = (row.get("label") or "").upper()
+            if prob >= threshold:
+                decision = "REJECT" if label == "NG" else "REVIEW"
+            elif label == "NG":
+                decision = "ESCAPE"
+            else:
+                continue
+            rows.append({
+                "replay_lot": "AOI-REPLAY-001",
+                "decision": decision,
+                "image_id": Path(row.get("path", "")).stem,
+                "source_path": row.get("path", ""),
+                "label": label,
+                "prob_ng": round(prob, 6),
+                "fold": int(row.get("fold", 0) or 0),
+                "status": "OPEN",
+                "priority": "HIGH" if decision in {"REJECT", "ESCAPE"} else "NORMAL",
+                "mes_object": {"REVIEW": "quality_review", "REJECT": "quality_action",
+                               "ESCAPE": "quality_event"}[decision],
+            })
+    rows.sort(key=lambda x: (DECISION_ORDER.get(x["decision"], 9), x["source_path"]))
+    for i, row in enumerate(rows, 1):
+        row["action_id"] = f"AOI-ACT-{i:03d}"
+    by_decision = {k: sum(1 for x in rows if x["decision"] == k)
+                   for k in ("REVIEW", "REJECT", "ESCAPE")}
+    expected = {"REVIEW": int(confusion.get("fp", 0)),
+                "REJECT": int(confusion.get("tp", 0)),
+                "ESCAPE": int(confusion.get("fn", 0))}
+    summary = {
+        "available": True,
+        "total": len(rows),
+        "by_decision": by_decision,
+        "by_status": {"OPEN": len(rows)},
+        "by_mes_object": {
+            "quality_review": by_decision["REVIEW"],
+            "quality_action": by_decision["REJECT"],
+            "quality_event": by_decision["ESCAPE"],
+        },
+        "matches_gate": by_decision == expected,
+        "source": "ai/aoi_cv/oof_predictions.csv",
+    }
+    return rows, summary
 
 
 def build_aoi_gate(out_dir: str | Path) -> dict:
@@ -49,6 +110,8 @@ def build_aoi_gate(out_dir: str | Path) -> dict:
         "review_load_pct": round(fp / n * 100, 2) if n else 0.0,
     }
     baseline = policy.get("baseline_fixed_0_29", {})
+    actions, action_summary = _load_actions(
+        base, float(selected.get("threshold", 0.5)), c)
     return {
         "schema": "plc-scara/aoi-gate/1.0",
         "available": True,
@@ -74,6 +137,8 @@ def build_aoi_gate(out_dir: str | Path) -> dict:
             "disposition": "CONDITIONAL_RELEASE",
             "note": "TP 进入返修/报废待判，FP 进入复检，FN 为漏放；不是原工单 WO-DEMO-001 的计数。",
         },
+        "action_summary": action_summary,
+        "actions": actions,
         "disposition_plan": [
             {"decision": "PASS", "target": "FG", "qty": tn,
              "action": "放行入库", "mes_object": "quality_lot"},

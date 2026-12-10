@@ -11,6 +11,7 @@
   GET /api/v1/maintenance
   GET /api/v1/aoi
   GET /api/v1/aoi/gate
+  GET /api/v1/aoi/actions?decision=REVIEW&limit=100
   GET /api/v1/mes
   GET /api/v1/orders
   GET /api/v1/materials
@@ -216,6 +217,21 @@ class GatewayHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/v1/aoi/gate":
             self._json(build_aoi_gate(a.out_dir))
+            return
+        if path == "/api/v1/aoi/actions":
+            gate = build_aoi_gate(a.out_dir)
+            actions = gate.get("actions", [])
+            decision = query.get("decision", [None])[0]
+            if decision:
+                actions = [x for x in actions if x.get("decision") == decision.upper()]
+            limit = self._limit(query, 100)
+            self._json({
+                "schema": "plc-scara/aoi-actions/1.0",
+                "available": gate.get("available", False),
+                "count": len(actions),
+                "summary": gate.get("action_summary", {}),
+                "actions": actions[:limit],
+            })
             return
         if path == "/api/v1/mes":
             self._json(_mes_payload(a))

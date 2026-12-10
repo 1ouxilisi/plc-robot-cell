@@ -12,6 +12,8 @@
 
 `MES总览!A18:D18` 是 AOI 质量门摘要行：`626 检验 / 527 放行 / 42 复检 / 51 拦截 / 6 漏放`。
 
+`MES总览!A19:D19` 是处置清单摘要：`99 条 / 42 复检 / 51 返修报废 / 6 漏放`，状态 `OPEN`。
+
 ## 2. AOI 模型页的三套混淆矩阵
 
 这三个矩阵使用不同阈值，不能互相替代：
@@ -28,6 +30,8 @@
 
 `AOI模型!A66` 记录质量门策略：阈值 0.18，TP51 / FP42 / FN6 / TN527，相对成本 102 vs 固定 0.29 的 122（-16.4%）。
 
+`out/ai/aoi_cv/quality_actions.csv` 是 99 条 OPEN 动作台账；API `/api/v1/aoi/actions?decision=REVIEW` 可筛。
+
 它是**第四个策略视图**，不是第四套主矩阵：口径为 626 条 OOF 概率的全局回放，成本比 10:1；不并入 `WO-DEMO-001` 的 143 件。处置为 PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6，对应 `AOI-REPLAY-001` 独立回放批次。
 
 ## 3. 在线版与打印版
@@ -41,9 +45,10 @@
 1. 本地工作簿 sheet 数为 11，最后一张为 `AOI模型`。
 2. `AOI模型!B6` 为 `0.9457`，`B9` 为 `0.7119`，`B13` 为 `TP 42 / TN 550 / FP 19 / FN 15`。
 3. `AOI模型!E38:E42` 公式计算结果为 Precision 0.6885、Recall 0.7368、Specificity 0.9666、Accuracy 0.9457、F1 0.7119。
-4. `MES总览!B17` 显示 `94.6% / 0.712`，`A18:D18` 显示质量门 626 / 527 / 42 / 51 / 6。
+4. `MES总览!B17` 显示 `94.6% / 0.712`，`A18:D18` 显示质量门 626 / 527 / 42 / 51 / 6，`A19:D19` 显示 99 条 OPEN。
 5. `AOI模型!A66` 有质量门策略说明，`A66:J66` 已合并。
-6. `python -m pytest tests -q` 为 **82 passed**；其中 `test_mes_workbook_export` 覆盖 11 表分支，`test_mes_gateway_endpoints` 覆盖 AOI API 与质量门。
+6. `python -m ai.aoi_actions` 生成 `quality_actions.csv/json`；当前 99 条，`matches_gate=true`。
+7. `python -m pytest tests -q` 为 **82 passed**；其中 `test_mes_workbook_export` 覆盖 11 表分支，`test_mes_gateway_endpoints` 覆盖 AOI API、质量门与动作清单。
 
 ## 5. API
 

@@ -93,7 +93,8 @@ def test_mes_workbook_export(artifacts):
     aoi_root = artifacts.out_dir.parent / "aoi-workbook"
     (aoi_root / "industry40").mkdir(parents=True, exist_ok=True)
     (aoi_root / "ai" / "aoi_cv").mkdir(parents=True, exist_ok=True)
-    for name in ("metrics.json", "threshold_policy.json", "quality_policy.json"):
+    for name in ("metrics.json", "threshold_policy.json", "quality_policy.json",
+                 "oof_predictions.csv"):
         shutil.copyfile(repo / "out" / "ai" / "aoi_cv" / name,
                         aoi_root / "ai" / "aoi_cv" / name)
     aoi_path = export_mes_workbook(artifacts.twin, aoi_root / "industry40" / "MES运营分析.xlsx")
@@ -103,6 +104,8 @@ def test_mes_workbook_export(artifacts):
     assert wb_aoi["AOI模型"]["B6"].value == pytest.approx(0.9457, abs=1e-4)
     assert wb_aoi["AOI模型"]["E38"].value == "=C39/(C38+C39)"
     assert wb_aoi["MES总览"]["B17"].value.startswith("=TEXT('AOI模型'!B6")
+    assert wb_aoi["MES总览"]["A19"].value == "AOI 处置清单"
+    assert "99 条" in wb_aoi["MES总览"]["B19"].value
     wb_aoi.close()
 
 
@@ -117,7 +120,8 @@ def test_mes_gateway_endpoints(artifacts):
     repo = Path(__file__).resolve().parents[1]
     api_out = artifacts.out_dir.parent / "aoi-api-out"
     (api_out / "ai" / "aoi_cv").mkdir(parents=True, exist_ok=True)
-    for name in ("metrics.json", "threshold_policy.json", "quality_policy.json"):
+    for name in ("metrics.json", "threshold_policy.json", "quality_policy.json",
+                 "oof_predictions.csv"):
         shutil.copyfile(repo / "out" / "ai" / "aoi_cv" / name,
                         api_out / "ai" / "aoi_cv" / name)
     api = GatewayArtifacts(out_dir=api_out, twin=artifacts.twin, aas=artifacts.aas,
@@ -161,6 +165,15 @@ def test_mes_gateway_endpoints(artifacts):
             assert gate["rates"]["escape_rate_pct"] == 10.53
             assert [x["decision"] for x in gate["disposition_plan"]] == [
                 "PASS", "REVIEW", "REJECT", "ESCAPE"]
+            assert gate["action_summary"]["total"] == 99
+            assert gate["action_summary"]["matches_gate"] is True
+            assert len(gate["actions"]) == 99
+            assert {x["decision"] for x in gate["actions"]} == {"REVIEW", "REJECT", "ESCAPE"}
+        with urllib.request.urlopen(base + "/api/v1/aoi/actions?decision=ESCAPE", timeout=5) as resp:
+            actions = json.loads(resp.read().decode("utf-8"))
+            assert actions["count"] == 6
+            assert all(x["decision"] == "ESCAPE" for x in actions["actions"])
+            assert actions["summary"]["by_decision"]["ESCAPE"] == 6
         with urllib.request.urlopen(base + "/api/v1/mes", timeout=5) as resp:
             mes_api = json.loads(resp.read().decode("utf-8"))
             assert mes_api["order"]["order_id"] == "WO-DEMO-001"
