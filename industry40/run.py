@@ -10,6 +10,7 @@ from analysis.run_scenarios import SCENARIOS
 from cell.simulate import SimConfig, Simulation
 
 from .aas import aas_document, build_asset_shells, nodeset_xml, write_aas
+from .aoi_loop import build_aoi_gate
 from .dashboard import write as write_dashboard
 from .energy import estimate_energy
 from .gateway import GatewayArtifacts, serve
@@ -69,6 +70,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     )
     maintenance = assess_maintenance(result, baseline=baseline, scenario=scenario)
     mes = build_mes(result, trace_summary, energy, maintenance, scenario)
+    aoi_gate = build_aoi_gate(out)
+    if aoi_gate.get("available"):
+        mes["aoi_gate"] = aoi_gate
 
     shells = build_asset_shells(result, scenario, maintenance, energy, trace_summary)
     write_aas(shells, out / "aas.json", scenario)

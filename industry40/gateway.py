@@ -10,6 +10,7 @@
   GET /api/v1/energy
   GET /api/v1/maintenance
   GET /api/v1/aoi
+  GET /api/v1/aoi/gate
   GET /api/v1/mes
   GET /api/v1/orders
   GET /api/v1/materials
@@ -36,6 +37,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+from .aoi_loop import build_aoi_gate, find_aoi_base
 from .historian import Historian
 
 
@@ -56,12 +58,12 @@ def _json_bytes(payload: Any) -> bytes:
 
 def _load_aoi_summary(out_dir: Path) -> dict:
     """读取 AOI 5 折结果；缺文件时返回可诊断的不可用状态。"""
-    base = Path(out_dir) / "ai" / "aoi_cv"
-    metrics_path = base / "metrics.json"
-    policy_path = base / "threshold_policy.json"
-    if not metrics_path.exists():
+    base = find_aoi_base(out_dir)
+    if base is None:
         return {"available": False, "reason": "aoi_metrics_not_found",
                 "source": "ai/aoi_cv/metrics.json"}
+    metrics_path = base / "metrics.json"
+    policy_path = base / "threshold_policy.json"
     try:
         m = json.loads(metrics_path.read_text(encoding="utf-8"))
         t = json.loads(policy_path.read_text(encoding="utf-8")) if policy_path.exists() else {}
@@ -113,6 +115,7 @@ def _load_aoi_summary(out_dir: Path) -> dict:
 def _mes_payload(a: "GatewayArtifacts") -> dict:
     mes = dict(a.twin.get("mes", {}))
     mes["aoi"] = _load_aoi_summary(a.out_dir)
+    mes["aoi_gate"] = build_aoi_gate(a.out_dir)
     return mes
 
 
@@ -211,6 +214,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path == "/api/v1/aoi":
             self._json(_load_aoi_summary(a.out_dir))
             return
+        if path == "/api/v1/aoi/gate":
+            self._json(build_aoi_gate(a.out_dir))
+            return
         if path == "/api/v1/mes":
             self._json(_mes_payload(a))
             return
@@ -221,7 +227,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
             self._json(a.twin.get("mes", {}).get("material_calls", []))
             return
         if path == "/api/v1/quality":
-            self._json(a.twin.get("mes", {}).get("quality", {}))
+            quality = dict(a.twin.get("mes", {}).get("quality", {}))
+            quality["aoi_gate"] = build_aoi_gate(a.out_dir)
+            self._json(quality)
             return
         if path == "/api/v1/shift":
             self._json(a.twin.get("mes", {}).get("shift", {}))

@@ -93,7 +93,7 @@ def test_mes_workbook_export(artifacts):
     aoi_root = artifacts.out_dir.parent / "aoi-workbook"
     (aoi_root / "industry40").mkdir(parents=True, exist_ok=True)
     (aoi_root / "ai" / "aoi_cv").mkdir(parents=True, exist_ok=True)
-    for name in ("metrics.json", "threshold_policy.json"):
+    for name in ("metrics.json", "threshold_policy.json", "quality_policy.json"):
         shutil.copyfile(repo / "out" / "ai" / "aoi_cv" / name,
                         aoi_root / "ai" / "aoi_cv" / name)
     aoi_path = export_mes_workbook(artifacts.twin, aoi_root / "industry40" / "MES运营分析.xlsx")
@@ -117,7 +117,7 @@ def test_mes_gateway_endpoints(artifacts):
     repo = Path(__file__).resolve().parents[1]
     api_out = artifacts.out_dir.parent / "aoi-api-out"
     (api_out / "ai" / "aoi_cv").mkdir(parents=True, exist_ok=True)
-    for name in ("metrics.json", "threshold_policy.json"):
+    for name in ("metrics.json", "threshold_policy.json", "quality_policy.json"):
         shutil.copyfile(repo / "out" / "ai" / "aoi_cv" / name,
                         api_out / "ai" / "aoi_cv" / name)
     api = GatewayArtifacts(out_dir=api_out, twin=artifacts.twin, aas=artifacts.aas,
@@ -129,7 +129,7 @@ def test_mes_gateway_endpoints(artifacts):
     thread.start()
     base = f"http://127.0.0.1:{httpd.server_port}"
     try:
-        for path in ["/api/v1/mes", "/api/v1/aoi", "/api/v1/orders", "/api/v1/materials",
+        for path in ["/api/v1/mes", "/api/v1/aoi", "/api/v1/aoi/gate", "/api/v1/orders", "/api/v1/materials",
                      "/api/v1/quality", "/api/v1/shift", "/api/v1/schedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -153,13 +153,26 @@ def test_mes_gateway_endpoints(artifacts):
             assert aoi["dataset"]["unique_images"] == 626
             assert aoi["oof"]["confusion"]["tp"] == 42
             assert aoi["threshold_policy"]["cross_fitted"]["confusion"]["tp"] == 46
+        with urllib.request.urlopen(base + "/api/v1/aoi/gate", timeout=5) as resp:
+            gate = json.loads(resp.read().decode("utf-8"))
+            assert gate["available"] is True
+            assert gate["policy"]["threshold"] == 0.18
+            assert gate["decisions"] == {"pass": 527, "review": 42, "reject": 51, "escape": 6}
+            assert gate["rates"]["escape_rate_pct"] == 10.53
+            assert [x["decision"] for x in gate["disposition_plan"]] == [
+                "PASS", "REVIEW", "REJECT", "ESCAPE"]
         with urllib.request.urlopen(base + "/api/v1/mes", timeout=5) as resp:
             mes_api = json.loads(resp.read().decode("utf-8"))
             assert mes_api["order"]["order_id"] == "WO-DEMO-001"
             assert mes_api["aoi"]["available"] is True
+            assert mes_api["aoi_gate"]["decisions"]["escape"] == 6
         with urllib.request.urlopen(base + "/api/v1/summary", timeout=5) as resp:
             summary = json.loads(resp.read().decode("utf-8"))
             assert summary["mes"]["aoi"]["dataset"]["unique_images"] == 626
+            assert summary["mes"]["aoi_gate"]["available"] is True
+        with urllib.request.urlopen(base + "/api/v1/quality", timeout=5) as resp:
+            quality_api = json.loads(resp.read().decode("utf-8"))
+            assert quality_api["aoi_gate"]["quality_lot"]["lot_id"] == "AOI-REPLAY-001"
     finally:
         httpd.shutdown()
         httpd.server_close()

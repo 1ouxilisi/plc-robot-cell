@@ -26,6 +26,7 @@ python -m ai.launch --scenario baseline --no-llm           # 强制规则模式
 python -m ai.aoi_train --arch resnet18 --epochs 12 --patience 4  # 本地 AOI 二分类，CPU 约 3 min
 python -m ai.aoi_cv --folds 5 --arch resnet18 --epochs 12 --patience 4 --bootstrap 1000  # 5 折 CV，约 10 min
 python -m ai.aoi_threshold                                          # 阈值/可靠性诊断，秒级
+python -m ai.aoi_quality_policy                                     # 质量成本阈值，秒级
 ```
 
 只依赖 Python 3.12；核心仿真与 Modbus/HMI 只用标准库，绘图需要 `matplotlib`，PDF 需要 `reportlab`；协议层可选 `asyncua`（OPC UA server）与 `paho-mqtt`（MQTT 发布器）。
@@ -68,7 +69,7 @@ python -m ai.aoi_threshold                                          # 阈值/可
 - **能源**：1.749 kWh/1000 良品、0.1423 kg CO2e、示例电费 0.16 元（估算，不是电表）。
 - **数字孪生 + 看板 + 只读 API**：`index.html` 与 `/api/v1/*`，无 POST/PUT/DELETE。
 - **可启动协议层**：`industry40/opcua_server.py` 把资产壳暴露成只读 OPC UA 地址空间（需 `asyncua`）；`industry40/mqtt_publisher.py` 按 UNS 映射发布 94 条 MQTT 消息（需 `paho-mqtt`，不内置 broker）。
-- **MES-lite / ISA-95 L3**：工单 `WO-DEMO-001`（计划 160 / 产出 143 / WIP 17 / 完成 89.4%）、物料呼叫、质量放行 `LOT-DEMO-001`（FPY 97.9%）、班次 KPI；暴露 `/api/v1/mes`、`/orders`、`/materials`、`/quality`、`/shift` 与 `/api/v1/aoi`。
+- **MES-lite / ISA-95 L3**：工单 `WO-DEMO-001`（计划 160 / 产出 143 / WIP 17 / 完成 89.4%）、物料呼叫、质量放行 `LOT-DEMO-001`（FPY 97.9%）、班次 KPI；暴露 `/api/v1/mes`、`/orders`、`/materials`、`/quality`、`/shift`、`/api/v1/aoi` 与 `/api/v1/aoi/gate`。
 - **库存与齐套**：PLATE-01 期初 52 + A 箱交付 108 = 已发 160，期末 0（低于安全库存 36，`REORDER`）；返修料可用 3、MC-004 申请 36、缺口 33（`SHORTAGE`）；`/api/v1/inventory`。
 - **APS-lite 排产**：下一班 4 单 / 5,100 件，EDD + 顺序相关换型，负荷 79.9%、0 延期；`/api/v1/schedule` 与看板甘特图。
 - **OEE 损失树**：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；`/api/v1/losses`，时间账闭合。
@@ -77,7 +78,7 @@ python -m ai.aoi_threshold                                          # 阈值/可
 ```bash
 python -m industry40.run --scenario baseline --serve --port 8770
 # 看板 http://127.0.0.1:8770/
-# API   http://127.0.0.1:8770/api/v1/summary、/api/v1/mes 与 /api/v1/aoi
+# API   http://127.0.0.1:8770/api/v1/summary、/api/v1/mes、/api/v1/aoi 与 /api/v1/aoi/gate
 
 python -m industry40.opcua_server --scenario baseline --port 4840
 python -m industry40.mqtt_publisher --scenario baseline --dry-run
@@ -95,6 +96,8 @@ python -m pytest tests/test_industry40.py tests/test_industry40_interop.py tests
 - **实测**：4/5 场景由 Qwen 真实诊断，急停场景网络中断自动回退；模型瓶颈判断与规则引擎 4/4 一致，不一致会在看板标红要求复核。
 - **评测**：`python -m ai.eval_diagnosis` 生成 `out/ai/diagnosis_eval.*`，统计真实调用数、回退数、瓶颈一致率、延迟与 token。
 - **本地 CPU 训练**：ResNet18 + ImageNet 预训练，128×224，平衡采样，5 折分层交叉验证。OOF 626 张唯一图：Acc 94.6%、F1(NG) 0.712、AUC 0.966、TP 42 / FN 15；单次留出 94 张仅作链路示例（Acc 96.8%、F1 0.769）。交叉拟合固定阈值 0.29 时 OOF Recall(NG) 80.7%、F1 0.724，代价是精确率 65.7%；不是产线精度，已接入 `out/ai/index.html` 的“本地 AOI 二分类 · 5 折交叉验证”区，详见 `docs/AOI-CPU训练.md`。
+- **AOI 质量门回放**：626 条 OOF 预测 → PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6；质量成本阈值 0.18（成本比 10:1，Recall 89.47%，相对固定 0.29 的成本 122 降到 102）；`/api/v1/aoi/gate`、`/api/v1/mes` 与工作簿 `MES总览!A18:D18` 可查。它是离线回放，不并入原工单 143 件，详见 `docs/AOI质量闭环说明.md`。
+- **AOI 闭环演示**：`out/fig/AOI闭环演示-52s.mp4`，1440×900 无配音快剪；工业 4.0 看板 → `/api/v1/aoi/gate` 实时渲染 → 工作簿 `AOI模型` 两页 → 收口页。3 分钟讲解按 `docs/演示脚本-AOI闭环.md`。
 - **AOI 远程零样本**：修正标签后重跑 24 张，20 张成功（4 张限流 429）；准确率 60%、NG 召回 100%、精确率 55.6%，仅作复核辅助。旧的 70.8% / 66.7% 因标签目录重复已作废，不再引用。
 - **产物**：`out/ai/index.html` 自包含运维看板、`out/ai/diagnosis_*.json` 诊断记录、`out/ai/aoi_eval.json` 视觉评估、`out/ai/aoi_train/` 单次模型/ONNX/指标、`out/ai/aoi_cv/` 5 折结果、CV 报告图、阈值策略与可靠性图。
 
@@ -152,7 +155,7 @@ coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
 tests/     82 项单元/集成测试（含工业 4.0 27 项）
-docs/      I/O 清单、案例说明（11 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告、MES-AOI 工作簿验收
+docs/      I/O 清单、案例说明（11 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告、MES-AOI 工作簿验收、AOI 质量闭环说明、AOI 闭环演示脚本
 out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png、industry40/ 数字孪生看板、API 产物与 MES 运营工作簿
 ```
 

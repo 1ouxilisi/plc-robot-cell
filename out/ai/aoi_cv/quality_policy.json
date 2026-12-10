@@ -1,0 +1,104 @@
+{
+  "schema": "plc-scara/aoi-quality-policy/1.0",
+  "method": "OOF 概率回放；成本 = FP + cost_ratio × FN；先满足 recall 下限，再选成本最低阈值。",
+  "n": 626,
+  "cost_ratio": 10.0,
+  "recall_floor": 0.85,
+  "selected": {
+    "threshold": 0.18,
+    "confusion": {
+      "tp": 51,
+      "tn": 527,
+      "fp": 42,
+      "fn": 6
+    },
+    "n": 626,
+    "accuracy": 0.9233,
+    "precision_ng": 0.5484,
+    "recall_ng": 0.8947,
+    "specificity_ok": 0.9262,
+    "f1_ng": 0.68,
+    "balanced_accuracy": 0.9105,
+    "cost": 102.0,
+    "cost_per_1000": 162.94
+  },
+  "baseline_fixed_0_29": {
+    "threshold": 0.29,
+    "confusion": {
+      "tp": 47,
+      "tn": 547,
+      "fp": 22,
+      "fn": 10
+    },
+    "n": 626,
+    "accuracy": 0.9489,
+    "precision_ng": 0.6812,
+    "recall_ng": 0.8246,
+    "specificity_ok": 0.9613,
+    "f1_ng": 0.746,
+    "balanced_accuracy": 0.8929,
+    "cost": 122.0,
+    "cost_per_1000": 194.89
+  },
+  "savings_vs_fixed_0_29_pct": 16.4,
+  "sensitivity": [
+    {
+      "cost_ratio": 2,
+      "threshold": 0.24,
+      "recall_ng": 0.8596,
+      "precision_ng": 0.6125,
+      "confusion": {
+        "tp": 49,
+        "tn": 538,
+        "fp": 31,
+        "fn": 8
+      },
+      "cost": 47.0
+    },
+    {
+      "cost_ratio": 5,
+      "threshold": 0.24,
+      "recall_ng": 0.8596,
+      "precision_ng": 0.6125,
+      "confusion": {
+        "tp": 49,
+        "tn": 538,
+        "fp": 31,
+        "fn": 8
+      },
+      "cost": 71.0
+    },
+    {
+      "cost_ratio": 10,
+      "threshold": 0.18,
+      "recall_ng": 0.8947,
+      "precision_ng": 0.5484,
+      "confusion": {
+        "tp": 51,
+        "tn": 527,
+        "fp": 42,
+        "fn": 6
+      },
+      "cost": 102.0
+    },
+    {
+      "cost_ratio": 20,
+      "threshold": 0.07,
+      "recall_ng": 0.9825,
+      "precision_ng": 0.359,
+      "confusion": {
+        "tp": 56,
+        "tn": 469,
+        "fp": 100,
+        "fn": 1
+      },
+      "cost": 120.0
+    }
+  ],
+  "notes": [
+    "策略视图：阈值在整份 OOF 概率上全局扫描，不是逐折验证阈值，也不替代 5 折 OOF 主指标。",
+    "成本比 10:1 是演示假设，不是客户质量成本；上产线需用真实返工/报废/漏检成本重算。",
+    "626 条 OOF、57 张 NG；阈值和成本结论仍有较大不确定性。",
+    "本文件不重新训练模型，不改变 metrics.json 与 threshold_policy.json。"
+  ]
+}

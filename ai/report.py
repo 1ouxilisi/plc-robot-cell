@@ -157,6 +157,8 @@ def _local_aoi_html() -> str:
     cv = json.loads(cv_path.read_text(encoding="utf-8")) if cv_path.exists() else None
     thr_path = OUT / "aoi_cv" / "threshold_policy.json"
     thr = json.loads(thr_path.read_text(encoding="utf-8")) if thr_path.exists() else None
+    qp_path = OUT / "aoi_cv" / "quality_policy.json"
+    qp = json.loads(qp_path.read_text(encoding="utf-8")) if qp_path.exists() else None
     dataset = cv["dataset"] if cv else lm["dataset"]
 
     def img_tag(png: Path, alt: str) -> str:
@@ -187,6 +189,18 @@ F1 {cf['f1_ng']:.3f}（TP {cf['confusion']['tp']} / FN {cf['confusion']['fn']}�
 <details><summary>阈值扫描与可靠性（Brier {thr['calibration_raw']['brier']:.4f} · ECE {thr['calibration_raw']['ece_10bin']:.4f}）</summary>
 {thr_image}
 <p class="ev">可靠性按 10 个概率分箱统计；57 张 NG 下分箱波动大，ECE 只作参考，不声称已完成概率校准。</p></details>"""
+        quality_html = ""
+        if qp:
+            qs = qp["selected"]
+            qc = qs["confusion"]
+            quality_html = f"""<div class="metrics"><div><b>{qs['threshold']:.2f}</b>质量门阈值</div>
+<div><b>{qs['recall_ng']*100:.1f}%</b>Recall(NG)</div>
+<div><b>{qc['fn']}</b>漏放 / {qc['tp']} 拦截</div>
+<div><b>{qp['savings_vs_fixed_0_29_pct']:.1f}%</b>相对成本下降</div></div>
+<p class="ev">质量门回放（策略视图）：626 条 OOF → PASS {qc['tn']} / REVIEW {qc['fp']} /
+REJECT {qc['tp']} / ESCAPE {qc['fn']}；成本比 {qp['cost_ratio']:.0f}:1，相对固定 0.29 的
+成本 {qp['baseline_fixed_0_29']['cost']:.0f} 降到 {qs['cost']:.0f}。这是离线回放，
+不与 600 s 原工单 143 件混算，也不代表已接入产线。</p>"""
         single_html = ""
         if lm:
             st = lm["test"]
@@ -211,6 +225,7 @@ FP {conf['fp']} / FN {conf['fn']}。每折阈值只在验证折上选（0.28–0
 不代表产线精度。</p>
 {cv_image}
 {threshold_html}
+{quality_html}
 {single_html}
 <p class="ev">产物：<code>out/ai/aoi_cv/metrics.json</code>、<code>folds.csv</code>、
 <code>oof_predictions.csv</code>、<code>cv_report.png</code>；单次训练与 ONNX 在

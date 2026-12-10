@@ -403,8 +403,10 @@ def export_mes_workbook(twin: dict, out_path: str | Path) -> Path:
 
 
 def _export_aoi_sheet(wb, out_path: Path) -> bool:
-    """把 AOI 5 折 CV 与阈值策略写成结果页；缺结果文件时静默跳过。"""
+    """把 AOI 5 折 CV、阈值策略与质量门回放写成结果页；缺结果文件时静默跳过。"""
     import json
+
+    from .aoi_loop import build_aoi_gate
 
     base = Path(out_path).resolve().parents[1]
     cv_path = base / "ai" / "aoi_cv" / "metrics.json"
@@ -607,6 +609,7 @@ def _export_aoi_sheet(wb, out_path: Path) -> bool:
         "复现：python -m ai.aoi_cv --folds 5 --arch resnet18 --epochs 12 --patience 4 --bootstrap 1000；python -m ai.aoi_threshold。",
         "产物：out/ai/aoi_cv/metrics.json、threshold_policy.json、threshold_report.png；看板 out/ai/index.html。",
         "口径：核心/矩阵为逐折验证阈值累计；交叉拟合 0.29 为 TP46/TN545/FP24/FN11；默认 0.5 为 TP35/TN555/FP14/FN22，三者不可混用。",
+        "质量门回放（策略视图）：阈值 0.18，TP51/FP42/FN6/TN527，相对成本 102 vs 固定 0.29 的 122（-16.4%）；是离线 OOF 回放，不与原工单 143 件混算。",
     ]
     for note in notes:
         ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=10)
@@ -623,7 +626,7 @@ def _export_aoi_sheet(wb, out_path: Path) -> bool:
     ws.sheet_view.showGridLines = False
     ws.sheet_properties.tabColor = "00B0F0"
 
-    # 总览追加一行
+    # 总览追加 AOI 模型与质量门回放
     ov = wb["MES总览"]
     row = ov.max_row + 1
     _body(ov, row, [
@@ -632,5 +635,19 @@ def _export_aoi_sheet(wb, out_path: Path) -> bool:
         "Acc / F1(NG)",
         "ResNet18 CPU；626 图；逐折阈值 0.28–0.46",
     ], text_cols={4})
+    gate = build_aoi_gate(base)
+    row = ov.max_row + 1
+    if gate.get("available"):
+        d = gate["decisions"]
+        _body(ov, row, [
+            "AOI 质量门回放",
+            f"626 检验 / {d['pass']} 放行 / {d['review']} 复检 / {d['reject']} 拦截 / {d['escape']} 漏放",
+            "PASS / REVIEW / REJECT / ESCAPE",
+            f"离线 OOF 回放；阈值 {gate['policy']['threshold']:.2f}；成本比 {gate['policy']['cost_ratio']:.0f}:1",
+        ], text_cols={4})
+    else:
+        _body(ov, row, ["AOI 质量门回放", "未生成", "PASS / REVIEW / REJECT / ESCAPE",
+                        f"缺 {gate.get('source', 'quality_policy.json')}"], text_cols={4})
+    ov.row_dimensions[row].height = 34
     ov.print_area = f"A1:F{row}"
     return True

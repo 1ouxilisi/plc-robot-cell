@@ -185,6 +185,7 @@ python -m ai.aoi_cv --folds 5 --arch resnet18 --device cuda
 | `out/ai/aoi_cv/fold_0.json` … `fold_4.json` | 每折完整训练历史、验证/测试指标、逐图预测 |
 | `out/ai/aoi_cv/cv_report.png` | 逐折指标、OOF ROC、PR、混淆矩阵四联图 |
 | `out/ai/aoi_cv/threshold_policy.json` | 逐折阈值、交叉拟合阈值、OOF 指标、Brier/ECE、可靠性分箱 |
+| `out/ai/aoi_cv/quality_policy.json` | 质量成本策略：0.18 阈值、TP51/FP42/FN6/TN527、成本敏感性与边界 |
 | `out/ai/aoi_cv/threshold_report.png` | 阈值扫描、逐折阈值、可靠性图 |
 | `out/ai/aoi_train/manifest.csv` | 626 张唯一图的路径、标签、划分、SHA-256 前缀、尺寸、重复数 |
 | `out/ai/aoi_train/data_audit.json` | 旧 OK/NG 目录同图异标的审计证据（662 对同名同哈希） |
@@ -195,6 +196,19 @@ python -m ai.aoi_cv --folds 5 --arch resnet18 --device cuda
 | `out/ai/aoi_train/threshold_sweep_val.json` | 验证集 0.05–0.95 阈值扫描 |
 | `out/ai/aoi_train/predictions_test.json` | 测试集逐图概率与选用阈值下的预测 |
 | `out/ai/aoi_train/training_report.png` | 单次训练损失、验证曲线、阈值扫描、混淆矩阵四联图 |
+
+## 5.1 质量成本策略
+
+`python -m ai.aoi_quality_policy` 读取 `oof_predictions.csv`，在 OOF 概率上全局扫描阈值，按 `FP + 10 × FN` 选成本最低点，并约束 `Recall(NG) ≥ 85%`。
+
+- 选中阈值 0.18：TP51 / FP42 / FN6 / TN527，Recall 89.47%、Precision 54.84%、F1 0.680；
+- 固定 0.29：TP47 / FP22 / FN10 / TN547，Recall 82.46%、Precision 68.12%、F1 0.746；
+- 相对成本 102 vs 122，下降 16.4%；
+- 成本比 2:1 / 5:1 / 10:1 / 20:1 的敏感性见 `quality_policy.json`。
+
+这是**策略视图**：阈值在整份 OOF 概率上全局扫描，不是逐折验证阈值，也不替代 `metrics.json` 的 5 折 OOF 主指标。它回答的是“如果漏检比误报贵 10 倍，工作点该放哪”，不是“模型精度提高了”。
+
+质量门回放见 `docs/AOI质量闭环说明.md`：626 条 OOF → PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6；不并入原工单 143 件。
 
 ## 6. ONNX 推理示例
 

@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-10T10:22:02+00:00",
+  "generated_at": "2026-12-10T13:30:08+00:00",
   "scenario": "baseline",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-10T10:22:02+00:00",
+    "generated_at": "2026-12-10T13:30:08+00:00",
     "scenario": "baseline",
     "order": {
       "order_id": "WO-DEMO-001",
@@ -473,7 +473,91 @@
       "质量放行不替代客户验收、量具 MSA 或第三方认证。",
       "APS-lite 排产是合成工单与交期，单机、无限产能，不回写 PLC。",
       "物料台账是演示账，期初与安全库存为示例值，不是现场盘点或 ERP 过账。"
-    ]
+    ],
+    "aoi_gate": {
+      "schema": "plc-scara/aoi-gate/1.0",
+      "available": true,
+      "scope": "626 条 OOF 预测的离线回放；质量处置投影，不是产线实时检测。",
+      "replay_lot": "AOI-REPLAY-001",
+      "source": "ai/aoi_cv/quality_policy.json",
+      "policy": {
+        "threshold": 0.18,
+        "cost_ratio": 10.0,
+        "recall_floor": 0.85,
+        "recall_ng": 0.8947,
+        "precision_ng": 0.5484,
+        "f1_ng": 0.68
+      },
+      "decisions": {
+        "pass": 527,
+        "review": 42,
+        "reject": 51,
+        "escape": 6
+      },
+      "quality_lot": {
+        "lot_id": "AOI-REPLAY-001",
+        "inspected_qty": 626,
+        "released_qty": 527,
+        "review_qty": 42,
+        "rework_or_scrap_qty": 51,
+        "escape_qty": 6,
+        "disposition": "CONDITIONAL_RELEASE",
+        "note": "TP 进入返修/报废待判，FP 进入复检，FN 为漏放；不是原工单 WO-DEMO-001 的计数。"
+      },
+      "disposition_plan": [
+        {
+          "decision": "PASS",
+          "target": "FG",
+          "qty": 527,
+          "action": "放行入库",
+          "mes_object": "quality_lot"
+        },
+        {
+          "decision": "REVIEW",
+          "target": "REVIEW_QUEUE",
+          "qty": 42,
+          "action": "人工复检",
+          "mes_object": "quality_review"
+        },
+        {
+          "decision": "REJECT",
+          "target": "REWORK_OR_SCRAP",
+          "qty": 51,
+          "action": "返修/报废待判",
+          "mes_object": "quality_action"
+        },
+        {
+          "decision": "ESCAPE",
+          "target": "ESCAPE_LOG",
+          "qty": 6,
+          "action": "漏放记录并追溯",
+          "mes_object": "quality_event"
+        }
+      ],
+      "rates": {
+        "escape_rate_pct": 10.53,
+        "false_reject_rate_pct": 7.38,
+        "review_load_pct": 6.71
+      },
+      "confusion": {
+        "tp": 51,
+        "tn": 527,
+        "fp": 42,
+        "fn": 6
+      },
+      "cost": {
+        "relative": 102.0,
+        "per_1000": 162.94,
+        "baseline_0_29": 122.0,
+        "savings_vs_fixed_0_29_pct": 16.4
+      },
+      "boundaries": [
+        "离线回放：不与 600 s 仿真工单 WO-DEMO-001 的 143 件混算。",
+        "TP 的返修/报废比例未标定，只表示“被质量门拦下”。",
+        "成本比 10:1 是演示假设，不是客户质量成本；上产线需用真实成本重算。",
+        "57 张 NG，阈值与成本结论不确定性较大。"
+      ]
+    }
   },
   "alarms": [
     {
@@ -632,7 +716,7 @@
     }
   ],
   "historian": {
-    "telemetry": 6600,
+    "telemetry": 220,
     "events": 317,
     "traceability": 161,
     "kpi": 1

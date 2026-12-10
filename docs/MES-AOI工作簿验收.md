@@ -8,7 +8,9 @@
 
 `MES总览`、`工单`、`物料呼叫`、`库存齐套`、`质量放行`、`班次KPI`、`APS排产`、`OEE损失`、`ISA95`、`口径与校验`、`AOI模型`。
 
-`MES总览!A17:D17` 是 AOI 摘要行，`B17` 用公式引用 `AOI模型!B6` 与 `B9`，当前显示 `94.6% / 0.712`。
+`MES总览!A17:D17` 是 AOI 模型摘要行，`B17` 用公式引用 `AOI模型!B6` 与 `B9`，当前显示 `94.6% / 0.712`。
+
+`MES总览!A18:D18` 是 AOI 质量门摘要行：`626 检验 / 527 放行 / 42 复检 / 51 拦截 / 6 漏放`。
 
 ## 2. AOI 模型页的三套混淆矩阵
 
@@ -22,6 +24,12 @@
 
 对外主口径是逐折阈值下的 5 折 OOF；交叉拟合用于检验“固定阈值是否可行”；默认 0.5 只作对照，不作为交付指标。
 
+## 2.1 质量门回放（策略视图）
+
+`AOI模型!A66` 记录质量门策略：阈值 0.18，TP51 / FP42 / FN6 / TN527，相对成本 102 vs 固定 0.29 的 122（-16.4%）。
+
+它是**第四个策略视图**，不是第四套主矩阵：口径为 626 条 OOF 概率的全局回放，成本比 10:1；不并入 `WO-DEMO-001` 的 143 件。处置为 PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6，对应 `AOI-REPLAY-001` 独立回放批次。
+
 ## 3. 在线版与打印版
 
 - 飞书在线表用于查看、编辑和协作，单元格回读检查的是内容与显示，不是打印分页。
@@ -33,13 +41,16 @@
 1. 本地工作簿 sheet 数为 11，最后一张为 `AOI模型`。
 2. `AOI模型!B6` 为 `0.9457`，`B9` 为 `0.7119`，`B13` 为 `TP 42 / TN 550 / FP 19 / FN 15`。
 3. `AOI模型!E38:E42` 公式计算结果为 Precision 0.6885、Recall 0.7368、Specificity 0.9666、Accuracy 0.9457、F1 0.7119。
-4. `MES总览!B17` 显示 `94.6% / 0.712`。
-5. `python -m pytest tests -q` 为 **82 passed**；其中 `test_mes_workbook_export` 覆盖 11 表分支。
+4. `MES总览!B17` 显示 `94.6% / 0.712`，`A18:D18` 显示质量门 626 / 527 / 42 / 51 / 6。
+5. `AOI模型!A66` 有质量门策略说明，`A66:J66` 已合并。
+6. `python -m pytest tests -q` 为 **82 passed**；其中 `test_mes_workbook_export` 覆盖 11 表分支，`test_mes_gateway_endpoints` 覆盖 AOI API 与质量门。
 
 ## 5. API
 
 - `GET /api/v1/aoi`：返回 AOI 模型卡，含 `dataset`、`oof`、`bootstrap_95ci`、`threshold_policy` 与 `boundaries`。
-- `GET /api/v1/mes` 与 `GET /api/v1/summary` 的 `mes` 对象内含 `aoi` 字段；缺指标文件时返回 `available:false`。
+- `GET /api/v1/aoi/gate`：返回质量门回放，含 `policy`、`decisions`、`quality_lot`、`rates`、`cost` 与 `boundaries`。
+- `GET /api/v1/mes` 与 `GET /api/v1/summary` 的 `mes` 对象内含 `aoi` 和 `aoi_gate`；`GET /api/v1/quality` 也追加 `aoi_gate`。
+- 缺指标文件或质量策略文件时返回 `available:false`，不阻塞 MES 其他端点。
 - 模型卡不返回原始图像或逐图预测，避免把测试集路径暴露到网络。
 
 ## 6. 边界

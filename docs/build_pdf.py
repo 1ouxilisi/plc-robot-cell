@@ -448,7 +448,7 @@ def build() -> Path:
         story.append(Paragraph("• MES-lite 是仿真语义层，不是 SAP/金蝶/用友等真实 MES/ERP，也没有工单下达、排产或真实库存过账；库存是演示台账。", bullet))
         story.append(Paragraph("• 计划数 160 是演示批量；工单、物料呼叫、库存齐套与质量放行由一次 600 s 仿真推导，不是现场工单。", bullet))
         story.append(Paragraph("• FPY 用良品/已放料计算；质量放行不替代客户验收、量具 MSA 或第三方认证。", bullet))
-        story.append(Paragraph("• API 是只读：/api/v1/mes、/aoi、/orders、/materials、/quality、/shift、/schedule、/losses；没有写接口。", bullet))
+        story.append(Paragraph("• API 是只读：/api/v1/mes、/aoi、/aoi/gate、/orders、/materials、/quality、/shift、/schedule、/losses；没有写接口。", bullet))
         story.append(Paragraph("从仿真到 MES 的可审计链路", h3))
         flow = [
             ["环节", "实现", "产物"],
@@ -462,14 +462,14 @@ def build() -> Path:
         story.append(Spacer(1, 3 * mm))
         story.append(Paragraph("API 读法", h3))
         story.append(Paragraph(
-            "curl http://127.0.0.1:8770/api/v1/mes 返回 order / material_calls / quality / shift / isa95 / boundaries / aoi；/api/v1/aoi 单独返回 AOI 模型卡；"
+            "curl http://127.0.0.1:8770/api/v1/mes 返回 order / material_calls / quality / shift / isa95 / boundaries / aoi / aoi_gate；/api/v1/aoi 返回模型卡，/api/v1/aoi/gate 返回质量门回放；"
             "/api/v1/orders 等子端点返回对应对象；库存走 /api/v1/inventory。所有端点只读，适合接内网看板或课程演示。", body))
         story.append(Spacer(1, 3 * mm))
         story.append(img("industry40_mes.png", 92))
         story.append(Paragraph("MES-lite 看板局部：工单、物料呼叫、库存齐套、质量放行与班次报表同屏。", small))
         story.append(Spacer(1, 2 * mm))
         story.append(img("mes_aoi_sheet.png", 165))
-        story.append(Paragraph("MES 工作簿 AOI 模型页：5 折 OOF 指标、阈值策略、逐折结果与混淆矩阵；完整 11 表见 xlsx / 飞书在线版。", small))
+        story.append(Paragraph("MES 工作簿 AOI 模型页：5 折 OOF 指标、阈值策略、逐折结果与混淆矩阵；质量门回放为 626 检验 / 527 放行 / 42 复检 / 51 拦截 / 6 漏放。完整 11 表见 xlsx / 飞书在线版。", small))
         story.append(Paragraph("• 核心：626 张唯一图，OOF Acc 94.6% / F1(NG) 0.712；固定 0.29 阈值候选的交叉拟合 Acc 94.4% / F1 0.724。", bullet))
         story.append(Paragraph("• 矩阵：TP 42 / TN 550 / FP 19 / FN 15；Recall(NG) 73.7%、Precision(NG) 68.9%，适合先筛后人工复判。", bullet))
         story.append(Paragraph("• 边界：57 张 NG，Bootstrap CI 较宽；未做温度校准，不把 OOF 指标当成产线精度承诺。", bullet))
@@ -627,6 +627,7 @@ def report_md() -> Path:
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
         "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
+        "- AOI 质量门回放：626 条 OOF → PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6；策略阈值 0.18、成本比 10:1；离线回放，不并入 WO-DEMO-001 的 143 件。",
         "- 边界：MES-lite 是仿真语义层，不是 SAP/金蝶/用友；计划数 160 为演示批量，质量放行不替代客户验收/MSA。",
         "",
         "## 测试",
