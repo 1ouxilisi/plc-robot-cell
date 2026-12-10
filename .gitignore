@@ -15,3 +15,6 @@ out/hil_test/
 out/pdf_case_p*.png
 out/pdf_one_p*.png
 .siliconflow_key
+
+# Sheet 技能重算临时副本
+out/industry40/.sheet-calculated/

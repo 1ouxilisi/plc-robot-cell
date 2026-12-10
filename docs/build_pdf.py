@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 79
+    tests = 80
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -461,19 +461,20 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 26）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 27）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
     story.append(Paragraph("• 安全评估：python safety/assessment.py，输出 out/safety/assessment.json 与 docs/安全评估.md。", bullet))
-    story.append(Paragraph("• 代码：plc/program.il（17 个网络）、plc/runtime.py、robot/scara.py + trajectory.py + dynamics.py、cell/simulate.py、ai/。", bullet))
+    story.append(Paragraph("• 代码与工作簿：plc/program.il、plc/runtime.py、robot/scara.py + trajectory.py + dynamics.py、cell/simulate.py、ai/；out/industry40/MES运营分析.xlsx（9 表，公式化，飞书在线版随本轮交付）。", bullet))
     story.append(Paragraph("边界与下一步", h2))
     story.append(Paragraph("• 动力学为刚体模型，未含关节柔性、减速器背隙与摩擦辨识；下一步可做参数辨识或硬件在环。", bullet))
     story.append(Paragraph("• 抓取假设工件位置固定，实机需要视觉纠偏与真空压力反馈（程序已预留重试分支）。", bullet))
     story.append(Paragraph("• 安全评估为 ISO 13849-1 简化计算，未做第三方认证；量产需按实际器件手册与完整验证流程复核。", bullet))
     story.append(Paragraph("• 可扩展：多工位节拍平衡、双机器人协同、MES 追溯；HIL 驱动可替换为 OpenPLC/CODESYS。", bullet))
-    story.append(Paragraph(f"结论：10 分钟产出 {cnt['placed']} 件，OEE {oee['oee']*100:.1f}%。", body))
-    story.append(Paragraph("压力场景指标按预期退化并可恢复；控制、节拍、力矩与安全约束均达标。所有指标由仓库代码生成。", body))
+    story.append(Paragraph(
+        f"结论：10 分钟产出 {cnt['placed']} 件，OEE {oee['oee']*100:.1f}%；压力场景指标按预期退化并可恢复，"
+        "控制、节拍、力矩与安全约束均达标。所有指标由仓库代码生成。", body))
 
     out = DOCS / "案例说明.pdf"
     doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm,
@@ -581,11 +582,12 @@ def report_md() -> Path:
         "- MES-lite：工单 WO-DEMO-001（计划 160 / 产出 143 / WIP 17 / 完成 89.4%）、质量放行 LOT-DEMO-001（FPY 97.9%）、班次 KPI 与 ISA-95 L0–L4 映射；新增 /api/v1/mes、/orders、/materials、/quality、/shift。",
         "- APS-lite：下一班 4 单 / 5,100 件，EDD + 顺序相关换型，负荷 79.9%、0 延期；新增 /api/v1/schedule 与看板甘特图。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
+        "- Excel 导出：MES运营分析.xlsx 共 9 个工作表，派生列公式化，便于生产/质量/计划继续核对。",
         "- 边界：MES-lite 是仿真语义层，不是 SAP/金蝶/用友；计划数 160 为演示批量，质量放行不替代客户验收/MSA。",
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：79 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 26）。",
+        "`python -m pytest tests -q`：80 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 27）。",
         "",
         "## 口径说明",
         "",

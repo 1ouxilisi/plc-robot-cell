@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-10T09:40:01+00:00",
+  "generated_at": "2026-12-10T09:50:08+00:00",
   "scenario": "baseline",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-10T09:40:01+00:00",
+    "generated_at": "2026-12-10T09:50:08+00:00",
     "scenario": "baseline",
     "order": {
       "order_id": "WO-DEMO-001",

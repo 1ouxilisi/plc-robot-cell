@@ -16,6 +16,10 @@ from .gateway import GatewayArtifacts, serve
 from .historian import Historian
 from .maintenance import assess_maintenance
 from .mes import build_mes
+try:
+    from .mes_export import export_mes_workbook
+except ImportError:  # openpyxl 是可选依赖
+    export_mes_workbook = None
 from .observer import Industry40Observer
 from .traceability import build_traceability, export_csv, export_json, summarize
 from .twin import build_twin
@@ -85,6 +89,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     trace_dicts = [r.to_dict() for r in records]
     write_dashboard(twin, shells, integration, trace_summary, trace_dicts, events,
                     out / "index.html")
+    xlsx_path = None
+    if export_mes_workbook:
+        xlsx_path = export_mes_workbook(twin, out / "MES运营分析.xlsx")
     historian.write_kpi(result["time"]["total_s"], {
         "oee": round(result["oee"]["oee"], 4),
         "uph": round(result["oee"]["uph"], 1),
@@ -106,6 +113,8 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     sch = mes["schedule"]["totals"]
     print(f"  APS={sch['orders']} orders  qty={sch['qty']}  load={sch['load_pct']}%  "
           f"late={sch['late_orders']}")
+    if xlsx_path:
+        print(f"  workbook={xlsx_path}")
 
     return GatewayArtifacts(
         out_dir=out, twin=twin, aas=shells, trace_summary=trace_summary,

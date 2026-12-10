@@ -61,6 +61,21 @@ def test_shift_report_matches_twin(mes, artifacts):
     assert s["trace_coverage_pct"] == pytest.approx(100.0, abs=0.1)
 
 
+def test_mes_workbook_export(artifacts):
+    from openpyxl import load_workbook
+
+    path = artifacts.out_dir / "MES运营分析.xlsx"
+    assert path.exists()
+    wb = load_workbook(path, data_only=False)
+    assert wb.sheetnames == ["MES总览", "工单", "物料呼叫", "质量放行", "班次KPI",
+                             "APS排产", "OEE损失", "ISA95", "口径与校验"]
+    assert wb["工单"]["I3"].value == "=IF(C3=0,0,D3/C3)"
+    assert wb["APS排产"]["B13"].value == "=COUNTA(B7:B10)"
+    assert wb["OEE损失"]["B13"].value == "=SUM(B8:B12)"
+    assert wb["口径与校验"]["B5"].value.startswith("=IF(ABS(")
+    wb.close()
+
+
 def test_isa95_layers(mes):
     layers = {x["level"]: x for x in mes["isa95"]}
     assert set(layers) == {"L0", "L1", "L2", "L3", "L4"}

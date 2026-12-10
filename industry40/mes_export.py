@@ -1,0 +1,352 @@
+"""MES-lite 运营分析工作簿导出。
+
+把 twin 里的工单、物料、质量、班次、APS 排产和 OEE 损失树写成可编辑 Excel；
+派生列用公式，便于在表格里继续核对，而不是一份静态截图。
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.properties import PageSetupProperties
+
+NAVY = "17365D"
+BLUE = "1F4E78"
+LIGHT = "D9EAF7"
+GREY = "F2F2F2"
+WHITE = "FFFFFF"
+THIN = Side(style="thin", color="B7C9D9")
+BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+
+
+def _title(ws, text: str, width: int = 10):
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=width)
+    c = ws.cell(1, 1, text)
+    c.font = Font(bold=True, size=14, color=WHITE)
+    c.fill = PatternFill("solid", fgColor=NAVY)
+    c.alignment = Alignment(vertical="center")
+    ws.row_dimensions[1].height = 28
+
+
+def _sub(ws, text: str, row: int, width: int = 10):
+    ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=width)
+    c = ws.cell(row, 1, text)
+    c.font = Font(size=9, color="6B7785")
+    c.alignment = Alignment(wrap_text=True, vertical="top")
+    ws.row_dimensions[row].height = 28
+
+
+def _header(ws, row: int, headers: list[str]):
+    for col, text in enumerate(headers, 1):
+        c = ws.cell(row, col, text)
+        c.font = Font(bold=True, color=WHITE, size=10)
+        c.fill = PatternFill("solid", fgColor=BLUE)
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = BORDER
+    ws.row_dimensions[row].height = 26
+
+
+def _widths(ws, widths: list[float]):
+    for i, w in enumerate(widths, 1):
+        ws.column_dimensions[get_column_letter(i)].width = w
+
+
+def _print(ws, landscape: bool = False):
+    ws.page_setup.orientation = "landscape" if landscape else "portrait"
+    ws.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+    ws.print_options.horizontalCentered = True
+    ws.print_area = f"A1:{get_column_letter(ws.max_column)}{ws.max_row}"
+
+
+def _body(ws, row: int, values: list, pct_cols: set[int] | None = None,
+          num_cols: set[int] | None = None, text_cols: set[int] | None = None):
+    pct_cols = pct_cols or set()
+    num_cols = num_cols or set()
+    text_cols = text_cols or set()
+    for col, value in enumerate(values, 1):
+        c = ws.cell(row, col, value)
+        c.border = BORDER
+        c.alignment = Alignment(vertical="top", wrap_text=col in text_cols, indent=1)
+        if col in pct_cols:
+            c.number_format = "0.0%"
+            c.alignment = Alignment(horizontal="center", vertical="top")
+        elif col in num_cols:
+            c.number_format = "#,##0.00"
+    return row + 1
+
+
+def _section(ws, row: int, text: str, width: int = 8):
+    ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=width)
+    c = ws.cell(row, 1, text)
+    c.font = Font(bold=True, size=10, color=NAVY)
+    c.fill = PatternFill("solid", fgColor=LIGHT)
+    c.border = BORDER
+    return row + 1
+
+
+def export_mes_workbook(twin: dict, out_path: str | Path) -> Path:
+    """把 MES 快照导出为带公式的 xlsx。"""
+    mes = twin.get("mes") or {}
+    order = mes.get("order") or {}
+    quality = mes.get("quality") or {}
+    shift = mes.get("shift") or {}
+    calls = mes.get("material_calls") or []
+    schedule = mes.get("schedule") or {}
+    losses = mes.get("losses") or {}
+    schedule_orders = schedule.get("orders") or []
+    loss_items = losses.get("items") or []
+    isa95 = mes.get("isa95") or []
+
+    wb = Workbook()
+    wb.calculation.fullCalcOnLoad = True
+    ws = wb.active
+    ws.title = "MES总览"
+
+    # ---------- 总览 ----------
+    _title(ws, "MES-lite 运营分析 · PLC × SCARA 柔性分拣单元", 6)
+    _sub(ws, f"场景 {twin.get('scenario', '-')} · 600 s 仿真 · 数据源 out/industry40/twin.json；"
+             "所有产出为仿真语义，不是现场 MES/ERP。", 2, 6)
+    _header(ws, 4, ["指标", "数值", "单位", "口径"])
+    rows = [
+        ("生产工单", "=工单!A3", "", "当前工单"),
+        ("计划数 / 产出 / WIP", "=工单!C3&\" / \"&工单!D3&\" / \"&工单!H3", "件", "计划、已放料、在制"),
+        ("完成率", "=工单!I3", "", "产出 / 计划"),
+        ("FPY", "=工单!J3", "", "良品 / 产出"),
+        ("OEE", "=班次KPI!B3", "", "可用率 × 性能 × 质量"),
+        ("UPH", "=班次KPI!B4", "件/小时", "600 s 折算"),
+        ("单位良品能耗", "=班次KPI!B8", "kWh/1000", "估算，不是电表"),
+        ("健康分", "=班次KPI!B9", "分", "规则模型"),
+        ("APS 工单数 / 负荷", "=APS排产!B13&\" 单 / \"&TEXT(APS排产!B15,\"0.0%\")", "", "下一班演示排产"),
+        ("OEE 损失合计", "=OEE损失!B13", "s", "计划停机 + 三项损失 + 有效"),
+        ("质量放行", "=质量放行!H3", "", "条件放行"),
+    ]
+    r = 5
+    for label, value, unit, note in rows:
+        r = _body(ws, r, [label, value, unit, note], pct_cols={2} if label in {"完成率", "FPY", "OEE"} else set())
+    ws.freeze_panes = "A5"
+    _widths(ws, [24, 34, 13, 42])
+    _print(ws, landscape=False)
+    ws.sheet_view.showGridLines = False
+
+    # ---------- 工单 ----------
+    ws = wb.create_sheet("工单")
+    _title(ws, "生产工单", 12)
+    _header(ws, 2, ["工单号", "产品", "计划数", "产出", "良品", "返修", "报废", "WIP",
+                     "完成率", "FPY", "状态", "交期"])
+    r = 3
+    _body(ws, r, [
+        order.get("order_id", ""), order.get("product", ""), order.get("planned_qty", 0),
+        order.get("produced_qty", 0), order.get("good_qty", 0), order.get("rework_qty", 0),
+        order.get("scrap_qty", 0), order.get("wip_qty", 0),
+        "=IF(C3=0,0,D3/C3)", "=IF(D3=0,0,E3/D3)", order.get("status", ""), order.get("due_date", ""),
+    ], pct_cols={9, 10})
+    ws.freeze_panes = "A3"
+    _widths(ws, [16, 13, 10, 10, 10, 9, 9, 9, 10, 9, 16, 12])
+    _print(ws, landscape=True)
+    ws.sheet_view.showGridLines = False
+
+    # ---------- 物料 ----------
+    ws = wb.create_sheet("物料呼叫")
+    _title(ws, "物料呼叫与换箱", 9)
+    _header(ws, 2, ["呼叫号", "箱", "物料", "申请数", "已交付", "交付率", "状态", "原因", "触发"])
+    r = 3
+    for c in calls:
+        r = _body(ws, r, [
+            c.get("call_id", ""), c.get("bin_id", ""), c.get("material", ""),
+            c.get("requested_qty", 0), c.get("delivered_qty", 0),
+            f"=IF(D{r}=0,0,E{r}/D{r})", c.get("status", ""), c.get("reason", ""), c.get("trigger", ""),
+        ], pct_cols={6})
+    ws.freeze_panes = "A3"
+    _widths(ws, [11, 7, 20, 10, 10, 10, 13, 20, 17])
+    _print(ws, landscape=True)
+    ws.sheet_view.showGridLines = False
+
+    # ---------- 质量 ----------
+    ws = wb.create_sheet("质量放行")
+    _title(ws, "质量放行", 9)
+    _header(ws, 2, ["批次", "工单", "检验", "放行", "返修", "报废", "FPY", "处置", "说明"])
+    r = 3
+    _body(ws, r, [
+        quality.get("lot_id", ""), quality.get("order_id", ""), quality.get("inspected_qty", 0),
+        quality.get("released_qty", 0), quality.get("rework_qty", 0), quality.get("scrap_qty", 0),
+        "=IF(C3=0,0,D3/C3)", quality.get("disposition", ""), quality.get("note", ""),
+    ], pct_cols={7}, text_cols={9})
+    ws.row_dimensions[3].height = 34
+    ws.freeze_panes = "A3"
+    _widths(ws, [16, 16, 10, 10, 10, 10, 9, 26, 40])
+    _print(ws, landscape=True)
+    ws.sheet_view.showGridLines = False
+
+    # ---------- 班次 ----------
+    ws = wb.create_sheet("班次KPI")
+    _title(ws, "班次 KPI", 4)
+    _header(ws, 2, ["指标", "数值", "单位", "口径"])
+    shift_rows = [
+        ("OEE", shift.get("oee_pct", 0) / 100.0, "", "可用率 × 性能 × 质量"),
+        ("UPH", shift.get("uph", 0), "件/小时", "600 s 折算"),
+        ("良品", shift.get("good_qty", 0), "件", "完成记录"),
+        ("报废", shift.get("scrap_qty", 0), "件", "完成记录"),
+        ("总电耗", shift.get("energy_kwh", 0), "kWh", "机器人+输送+控制+待机估算"),
+        ("单位良品能耗", shift.get("kwh_per_1000_good", 0), "kWh/1000", "越低越好"),
+        ("健康分", shift.get("health_score", 0), "分", f"风险 {shift.get('health_risk', '-')}"),
+        ("追溯记录", shift.get("trace_records", 0), "条", "工件数字线程"),
+        ("追溯覆盖", shift.get("trace_coverage_pct", 0) / 100.0, "", "记录 / 上线"),
+    ]
+    r = 3
+    for label, value, unit, note in shift_rows:
+        r = _body(ws, r, [label, value, unit, note],
+                  pct_cols={2} if label in {"OEE", "追溯覆盖"} else set())
+    ws.freeze_panes = "A3"
+    _widths(ws, [20, 14, 13, 40])
+    _print(ws, landscape=False)
+    ws.sheet_view.showGridLines = False
+
+    # ---------- APS ----------
+    ws = wb.create_sheet("APS排产")
+    _title(ws, "APS-lite 下一班排产与换型", 11)
+    ws["A2"] = "UPH"; ws["B2"] = schedule.get("uph", 858)
+    ws["A3"] = "规划时长(min)"; ws["B3"] = schedule.get("horizon_min", 480)
+    ws["A4"] = "规则"; ws["B4"] = schedule.get("rule", "")
+    for c in ("A2", "A3", "A4", "B2", "B3", "B4"):
+        ws[c].fill = PatternFill("solid", fgColor=GREY)
+        ws[c].border = BORDER
+    ws.merge_cells("B4:K4")
+    _header(ws, 6, ["顺序", "工单", "产品", "数量", "交期(min)", "换型(min)",
+                     "换型开始", "加工开始", "加工结束", "余量(min)", "状态"])
+    r = 7
+    for o in schedule_orders:
+        _body(ws, r, [
+            o.get("sequence", 0), o.get("order_id", ""), o.get("product", ""), o.get("qty", 0),
+            o.get("due_min", 0), o.get("changeover_min", 0),
+            0 if r == 7 else f"=I{r-1}",
+            f"=G{r}+F{r}",
+            f"=H{r}+D{r}/$B$2*60",
+            f"=E{r}-I{r}",
+            f'=IF(J{r}<0,"LATE",IF(J{r}<15,"TIGHT","PLANNED"))',
+        ], num_cols={8, 9, 10})
+        r += 1
+    # summary
+    ws["A12"] = "合计数量"; ws["B12"] = "=SUM(D7:D10)"
+    ws["A13"] = "工单数"; ws["B13"] = "=COUNTA(B7:B10)"
+    ws["A14"] = "负荷(min)"; ws["B14"] = "=I10"
+    ws["A15"] = "负荷率"; ws["B15"] = "=B14/B3"
+    ws["B15"].number_format = "0.0%"
+    ws["A16"] = "延期单数"; ws["B16"] = '=COUNTIF(K7:K10,"LATE")'
+    for row in range(12, 17):
+        ws.cell(row, 1).font = Font(bold=True)
+        ws.cell(row, 1).fill = PatternFill("solid", fgColor=GREY)
+        ws.cell(row, 1).border = BORDER
+        ws.cell(row, 2).border = BORDER
+        ws.cell(row, 2).alignment = Alignment(horizontal="right", indent=1)
+    for row in range(7, 11):
+        ws.cell(row, 1).alignment = Alignment(horizontal="center")
+        ws.cell(row, 11).alignment = Alignment(horizontal="center")
+    ws.freeze_panes = "A7"
+    _widths(ws, [14, 16, 13, 10, 11, 11, 11, 11, 11, 11, 13])
+    _print(ws, landscape=True)
+    ws.sheet_view.showGridLines = False
+
+    # ---------- OEE 损失 ----------
+    ws = wb.create_sheet("OEE损失")
+    _title(ws, "OEE 损失树 · 600 s 时间账", 4)
+    ws["A2"] = "日历时间(s)"; ws["B2"] = losses.get("calendar_s", 600)
+    ws["A3"] = "计划停机(s)"; ws["B3"] = losses.get("planned_stop_s", 0)
+    ws["A4"] = "计划生产(s)"; ws["B4"] = "=B2-B3"
+    ws["A5"] = "OEE"; ws["B5"] = losses.get("oee_pct", 0) / 100.0
+    ws["B5"].number_format = "0.0%"
+    for row in range(2, 6):
+        ws.cell(row, 1).fill = PatternFill("solid", fgColor=GREY)
+        ws.cell(row, 1).border = BORDER
+        ws.cell(row, 1).font = Font(bold=True)
+        ws.cell(row, 2).border = BORDER
+    _header(ws, 7, ["项目", "秒", "占日历", "说明"])
+    r = 8
+    for x in loss_items:
+        _body(ws, r, [x.get("label", ""), x.get("seconds", 0), f"=B{r}/$B$2", x.get("note", "")],
+              pct_cols={3}, num_cols={2}, text_cols={4})
+        r += 1
+    # productive + total + check
+    _body(ws, r, ["完全有效时间", f"=B2-SUM(B8:B{r-1})", f"=B{r}/$B$2", "日历时间 - 全部损失"],
+          pct_cols={3}, num_cols={2}, text_cols={4})
+    prod_row = r
+    r += 1
+    _body(ws, r, ["合计", f"=SUM(B8:B{prod_row})", f"=B{r}/$B$2", "应等于日历时间"],
+          pct_cols={3}, num_cols={2}, text_cols={4})
+    total_row = r
+    r += 1
+    _body(ws, r, ["OEE 损失(不含计划停机)", f"=B{total_row}-B{prod_row}-B3", f"=B{r}/$B$2",
+                  "可用率 + 性能 + 质量"], pct_cols={3}, num_cols={2}, text_cols={4})
+    ws.freeze_panes = "A8"
+    _widths(ws, [30, 12, 12, 50])
+    _print(ws, landscape=True)
+    ws.sheet_view.showGridLines = False
+
+    # ---------- ISA95 ----------
+    ws = wb.create_sheet("ISA95")
+    _title(ws, "ISA-95 分层映射", 4)
+    _header(ws, 2, ["层级", "名称", "本项目的实现", "边界"])
+    r = 3
+    bounds = {
+        "L0": "仿真过程", "L1": "SoftPLC，不是真实 PLC",
+        "L2": "观察者/historian，不是生产 SCADA",
+        "L3": "MES-lite 语义层，不是完整 MES",
+        "L4": "ERP 占位，未接入",
+    }
+    for x in isa95:
+        _body(ws, r, [x.get("level", ""), x.get("name", ""), x.get("implementation", ""),
+                      bounds.get(x.get("level", ""), "")], text_cols={3, 4})
+        r += 1
+    ws.freeze_panes = "A3"
+    _widths(ws, [8, 14, 38, 34])
+    _print(ws, landscape=True)
+    ws.sheet_view.showGridLines = False
+
+    # ---------- 口径与校验 ----------
+    ws = wb.create_sheet("口径与校验")
+    _title(ws, "口径与校验", 4)
+    r = 3
+    r = _section(ws, r, "自动校验")
+    _header(ws, r, ["检查项", "结果", "期望", "说明"])
+    r += 1
+    checks = [
+        ("OEE 损失合计", "=IF(ABS(OEE损失!B13-600)<0.01,\"PASS\",\"CHECK\")", "600 s", "时间账闭合"),
+        ("APS 负荷不超规划", "=IF(APS排产!B14<=APS排产!B3,\"PASS\",\"CHECK\")", "<=480 min", "排产落在班次内"),
+        ("质量放行 = 良品", "=IF(质量放行!D3=工单!E3,\"PASS\",\"CHECK\")", "140", "放行数与工单一致"),
+        ("物料呼叫数", "=IF(COUNTA(物料呼叫!A3:A6)=4,\"PASS\",\"CHECK\")", "4", "3 条交付 + 1 条待处理"),
+    ]
+    for name, result, expect, note in checks:
+        r = _body(ws, r, [name, result, expect, note], text_cols={4})
+    r += 1
+    r = _section(ws, r, "边界（必须明说）")
+    notes = [
+        "MES-lite 是仿真语义层，不是 SAP/金蝶/用友；没有工单下达、排产优化、库存过账。",
+        "APS-lite 是合成工单、单机、无限产能；换型时间为示例值，不回写 PLC。",
+        "OEE 损失按理想节拍折算，不是财务成本或工时系统；计划停机单列。",
+        "质量放行不替代客户验收、量具 MSA 或第三方认证。",
+        "工作簿由 twin.json 生成；派生列是公式，修改源值后 Excel 会重算。",
+    ]
+    for n in notes:
+        ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=4)
+        c = ws.cell(r, 1, "• " + n)
+        c.alignment = Alignment(wrap_text=True, vertical="top")
+        c.border = BORDER
+        ws.row_dimensions[r].height = 30
+        r += 1
+    _widths(ws, [24, 18, 16, 52])
+    _print(ws, landscape=True)
+    ws.sheet_view.showGridLines = False
+
+    # tab colors
+    for name, color in {"MES总览": "1F4E78", "工单": "2E75B6", "物料呼叫": "2E75B6",
+                        "质量放行": "7030A0", "班次KPI": "548235", "APS排产": "BF8F00",
+                        "OEE损失": "C00000", "ISA95": "7F7F7F", "口径与校验": "404040"}.items():
+        wb[name].sheet_properties.tabColor = color
+
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    wb.save(out_path)
+    return out_path

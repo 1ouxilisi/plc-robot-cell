@@ -1,6 +1,6 @@
 # PLC × SCARA 柔性分拣单元（仿真案例 · 工业 4.0 升级版）
 
-一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，79 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
+一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，80 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
 
 > 定位：个人自研的仿真案例，用于展示 PLC 程序设计与机器人集成能力。不是企业交付项目，不声称任何雇主或产线经历；所有指标由本仓库代码在普通笔记本上复现。
 
@@ -8,7 +8,7 @@
 
 ```bash
 cd plc-robot-cell
-python -m pytest tests -q                 # 79 项测试（原 53 + 工业 4.0 26）
+python -m pytest tests -q                 # 80 项测试（原 53 + 工业 4.0 27）
 python analysis/run_scenarios.py          # 跑 5 个验收场景，约 15 s
 python -m industry40.run --scenario baseline --serve   # 工业 4.0 看板/API：http://127.0.0.1:8770/
 python -m industry40.opcua_server --scenario baseline --port 4840   # 可启动 OPC UA server
@@ -68,6 +68,7 @@ python -m ai.launch --scenario baseline --no-llm           # 强制规则模式
 - **MES-lite / ISA-95 L3**：工单 `WO-DEMO-001`（计划 160 / 产出 143 / WIP 17 / 完成 89.4%）、物料呼叫、质量放行 `LOT-DEMO-001`（FPY 97.9%）、班次 KPI；暴露 `/api/v1/mes`、`/orders`、`/materials`、`/quality`、`/shift`。
 - **APS-lite 排产**：下一班 4 单 / 5,100 件，EDD + 顺序相关换型，负荷 79.9%、0 延期；`/api/v1/schedule` 与看板甘特图。
 - **OEE 损失树**：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；`/api/v1/losses`，时间账闭合。
+- **Excel 导出**：`out/industry40/MES运营分析.xlsx`，9 个工作表（总览/工单/物料/质量/班次/APS/OEE损失/ISA95/校验），派生列用公式，可继续改源值复核。
 
 ```bash
 python -m industry40.run --scenario baseline --serve --port 8770
@@ -140,14 +141,14 @@ cell/      输送线/挡停/料箱模型、机器人控制器、10 ms 仿真主�
 safety/    ISO 13849-1 简化安全评估（PL、响应时间、安全距离）
 hmi/       只读 HMI：Modbus 轮询、终端状态行、实时演示服务
 ai/        魔搭客户端、遥测/规则诊断、AOI 评估、HTML 看板、一键启动
-industry40/ AAS 风格资产壳、UNS/OPC UA/MQTT 映射、可启动 OPC UA server/MQTT 发布器、SQLite historian、数字孪生、预测性维护、追溯、能源、MES-lite（工单/物料/质量/班次/APS 排产）、只读 API/看板
+industry40/ AAS 风格资产壳、UNS/OPC UA/MQTT 映射、可启动 OPC UA server/MQTT 发布器、SQLite historian、数字孪生、预测性维护、追溯、能源、MES-lite（工单/物料/质量/班次/APS 排产/OEE 损失）、Excel 导出、只读 API/看板
 sim/       CoppeliaSim 可选回放：时间线解析、姿态矩阵、场景构建
 coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
-tests/     79 项单元/集成测试（含工业 4.0 26 项）
+tests/     80 项单元/集成测试（含工业 4.0 27 项）
 docs/      I/O 清单、案例说明（9 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告
-out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png、industry40/ 数字孪生看板与 API 产物
+out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png、industry40/ 数字孪生看板、API 产物与 MES 运营工作簿
 ```
 
 ## 工程边界
