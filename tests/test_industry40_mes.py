@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import json
+import shutil
 import threading
 import urllib.request
+from pathlib import Path
 
 import pytest
 
@@ -83,6 +85,25 @@ def test_mes_workbook_export(artifacts):
     assert wb["库存齐套"]["H6"].value == "=MAX(0,G6-E6)"
     assert wb["口径与校验"]["B5"].value.startswith("=IF(ABS(")
     wb.close()
+
+    # AOI 页：把已提交的 5 折指标复制到临时 out，验证 11 表分支。
+    from industry40.mes_export import export_mes_workbook
+
+    repo = Path(__file__).resolve().parents[1]
+    aoi_root = artifacts.out_dir.parent / "aoi-workbook"
+    (aoi_root / "industry40").mkdir(parents=True, exist_ok=True)
+    (aoi_root / "ai" / "aoi_cv").mkdir(parents=True, exist_ok=True)
+    for name in ("metrics.json", "threshold_policy.json"):
+        shutil.copyfile(repo / "out" / "ai" / "aoi_cv" / name,
+                        aoi_root / "ai" / "aoi_cv" / name)
+    aoi_path = export_mes_workbook(artifacts.twin, aoi_root / "industry40" / "MES运营分析.xlsx")
+    wb_aoi = load_workbook(aoi_path, data_only=False)
+    assert len(wb_aoi.sheetnames) == 11
+    assert wb_aoi.sheetnames[-1] == "AOI模型"
+    assert wb_aoi["AOI模型"]["B6"].value == pytest.approx(0.9457, abs=1e-4)
+    assert wb_aoi["AOI模型"]["E38"].value == "=C39/(C38+C39)"
+    assert wb_aoi["MES总览"]["B17"].value.startswith("=TEXT('AOI模型'!B6")
+    wb_aoi.close()
 
 
 def test_isa95_layers(mes):
