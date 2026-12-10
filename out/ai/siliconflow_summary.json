@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-10",
+  "provider": "siliconflow",
+  "endpoint": "https://api.siliconflow.cn/v1",
+  "text_model": "Qwen/Qwen3.5-27B",
+  "aoi_model": "Qwen/Qwen3-VL-32B-Instruct",
+  "enable_thinking": false,
+  "baseline": {
+    "spawned": 161,
+    "placed": 143,
+    "good": 140,
+    "rework": 3,
+    "scrap": 2,
+    "uph": 858,
+    "oee_pct": 94.6,
+    "availability_pct": 98.9,
+    "performance_pct": 97.6,
+    "quality_pct": 97.9,
+    "cycle_p50_s": 3.55,
+    "faults": 2,
+    "mttr_s": 3.02,
+    "bin_changes": 3
+  },
+  "diagnosis": {
+    "mode": "siliconflow",
+    "model": "Qwen/Qwen3.5-27B",
+    "latency_s": 28.11,
+    "bottleneck": "robot_cycle",
+    "guardrail": "match",
+    "fallback": false
+  },
+  "aoi": {
+    "n": 24,
+    "accuracy": 0.667,
+    "precision_ng": 0.643,
+    "recall_ng": 0.75,
+    "f1_ng": 0.692,
+    "confusion": {"tp": 9, "tn": 7, "fp": 5, "fn": 3},
+    "errors": 0,
+    "latency_mean_s": 3.10,
+    "latency_max_s": 13.73,
+    "latency_total_s": 74.41
+  },
+  "comparison": {
+    "aoi_qwen35_27b": {"accuracy": 0.583, "precision_ng": 0.545, "recall_ng": 1.0, "confusion": {"tp": 12, "tn": 2, "fp": 10, "fn": 0}},
+    "modelscope_chain": {"accuracy": 0.708, "precision_ng": 0.632, "recall_ng": 1.0, "confusion": {"tp": 12, "tn": 5, "fp": 7, "fn": 0}}
+  },
+  "resume_guidance": "可写双 provider 真实调用与回退；不写 AOI 精度提升或高精度 AOI。"
+}

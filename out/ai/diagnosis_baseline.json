@@ -53,51 +53,49 @@
     ]
   },
   "diagnosis": {
-    "summary": "产线运行稳定，OEE 为 94.6%，可用率 98.9%，质量 97.9%，均满足高绩效阈值。无安全急停事件，少量故障已快速恢复。",
-    "root_cause": "系统处于稳定运行状态，产能提升受限于机器人当前物理节拍能力与生产节拍的匹配关系，非异常故障导致。",
+    "summary": "产线运行稳定，OEE 为 94.6%，各项指标均优于高绩效阈值。系统无安全停机，无上游供料瓶颈，主要约束为机器人当前节拍略高于理论节拍时间。",
+    "root_cause": "机器人节拍约束（robot_cycle）：在稳定运行状态下，机器人平均节拍（3.55s）虽快于理论节拍（3.81s），但性能指数（97.6%）表明系统运行在节拍极限附近，且无其他故障或质量因素拉低整体效率。",
     "evidence": [
-      "kpi.oee_pct: 94.6",
-      "kpi.availability_pct: 98.9",
-      "kpi.quality_pct: 97.9",
-      "kpi.cycle_p50_s: 3.55",
-      "kpi.faults: 2",
-      "kpi.unplanned_stop_s: 6.0"
+      "oee_pct: 94.6",
+      "availability_pct: 98.9",
+      "quality_pct: 97.9",
+      "performance_pct: 97.6",
+      "cycle_p50_s: 3.55",
+      "takt_s: 3.81"
     ],
     "bottleneck": "robot_cycle",
     "actions": [
       {
         "priority": 1,
-        "action": "收集 3 件返修与 2 件报废的具体缺陷代码并分析根因 (需现场数据)",
-        "owner": "工艺工程师"
+        "action": "维持当前运行参数，无需干预，系统处于高绩效稳定状态。",
+        "owner": "值班工程师"
       },
       {
         "priority": 2,
-        "action": "持续监控关节力矩比 (当前 71.2%)，确保未接近 31.2 N·m 限值",
-        "owner": "自动化工程师"
-      },
-      {
-        "priority": 3,
-        "action": "评估 3 次换箱累计 36s 的计划停机时间，优化换箱流程",
-        "owner": "生产主管"
+        "action": "监控未来周期内的 cycle_p95_s 波动，若持续接近 takt_s 则需现场数据优化路径规划。",
+        "owner": "工艺工程师"
       }
     ],
     "severity": "low",
-    "confidence": 0.95,
-    "source": "modelscope",
-    "mode": "modelscope",
+    "confidence": 0.98,
+    "source": "siliconflow",
+    "mode": "siliconflow",
+    "provider": "siliconflow",
     "model": "Qwen/Qwen3.5-27B",
-    "latency_s": 55.09,
+    "endpoint": "https://api.siliconflow.cn/v1/chat/completions",
+    "latency_s": 11.18,
     "usage": {
-      "prompt_tokens": 1066,
-      "completion_tokens": 4656,
-      "total_tokens": 5722,
+      "prompt_tokens": 1068,
+      "completion_tokens": 404,
+      "total_tokens": 1472,
       "completion_tokens_details": {
-        "reasoning_tokens": 4258,
-        "text_tokens": 398
+        "reasoning_tokens": 0
       },
       "prompt_tokens_details": {
-        "text_tokens": 1066
-      }
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 1068
     },
     "key_present": true,
     "guardrail": "match"

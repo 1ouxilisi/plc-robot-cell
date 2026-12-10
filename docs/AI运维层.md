@@ -55,7 +55,7 @@ python -m ai.launch --scenario starved --no-llm --serve
 
 ## 3.1 硅基流动（可选）
 
-硅基流动提供 OpenAI 兼容端点，默认 `https://api.siliconflow.cn/v1`。本项目用 `Qwen/Qwen3.5-27B` 同时做文本诊断与 AOI 视觉复核；该模型原生支持图像输入。
+硅基流动提供 OpenAI 兼容端点，默认 `https://api.siliconflow.cn/v1`。本项目文本诊断用 `Qwen/Qwen3.5-27B`，AOI 用专用视觉模型 `Qwen/Qwen3-VL-32B-Instruct`；两个模型的测速与结果分开记录。
 
 Key 解析顺序：
 
@@ -75,7 +75,9 @@ python -m ai.launch --provider siliconflow --scenario baseline --aoi 24 --serve
 
 也可以设置 `AI_PROVIDER=siliconflow` 作为默认；`--provider modelscope` 可随时切回魔搭。看板在真实返回时显示 `SILICONFLOW LIVE`，调用失败则显示 `MODEL FALLBACK` 并记录原因。没有 Key 时是 `RULE MODE`，不会把规则输出标成模型输出。
 
-当前状态：协议、Key 解析、诊断、AOI、看板和评测代码已接入，用假 transport 覆盖端点与模型字段；**尚未用真实 SiliconFlow Key 跑过一次完整 5 场景**，所以不把 SiliconFlow 的延迟/token/准确率写进案例指标。
+当前状态（2026-12-10）：已用真实 SiliconFlow Key 跑通 baseline + 24 张 AOI。文本诊断 28.1 s，瓶颈 `robot_cycle`，与规则引擎一致；AOI 使用 `Qwen/Qwen3-VL-32B-Instruct`，24 张准确率 66.7%、NG 召回 75%、NG 精确率 64.3%、混淆矩阵 TP 9 / TN 7 / FP 5 / FN 3，0 个协议错误。作为双 provider 真实调用证据，不把这次 AOI 精度写成优于魔搭。
+
+补充对照：同一次 24 张抽样用 `Qwen/Qwen3.5-27B` 做 AOI 时，准确率 58.3%、NG 召回 100%、精确率 54.5%，出现 10 个 OK→NG 误报；因此 AOI 默认改用专用视觉模型。
 
 ## 4. 诊断输出与规则
 

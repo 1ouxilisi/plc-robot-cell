@@ -63,7 +63,9 @@ python -m ai.launch --scenario baseline --no-llm           # 强制规则模式
 
 ## 可选：切换硅基流动
 
-默认走魔搭 ModelScope；也可以把 AI 层切到硅基流动的 OpenAI 兼容端点。模型用 `Qwen/Qwen3.5-27B`，它原生多模态，文本诊断和 AOI 复核共用同一模型。
+默认走魔搭 ModelScope；也可以把 AI 层切到硅基流动的 OpenAI 兼容端点。文本诊断用 `Qwen/Qwen3.5-27B`，AOI 用专用视觉模型 `Qwen/Qwen3-VL-32B-Instruct`。
+
+2026-12-10 已用真实 SiliconFlow Key 跑通 baseline + 24 张 AOI：诊断 28.1 s，瓶颈 `robot_cycle`，与规则引擎一致；AOI 24 张准确率 66.7%、NG 召回 75%、精确率 64.3%，低于魔搭链路的 70.8%，只作为真实调用证据，不作为精度亮点。
 
 ```bash
 mkdir -p ~/.siliconflow && chmod 700 ~/.siliconflow

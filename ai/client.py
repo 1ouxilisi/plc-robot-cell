@@ -45,7 +45,7 @@ class ChatResult:
 Transport = Callable[[str, dict, dict], dict]
 
 
-def _default_transport(url: str, headers: dict, payload: dict, timeout: float = 120.0) -> dict:
+def _default_transport(url: str, headers: dict, payload: dict, timeout: float = 300.0) -> dict:
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method="POST")
     try:
@@ -99,10 +99,12 @@ class ModelScopeClient:
         return self.transport(self.endpoint, headers, payload)
 
     def chat(self, messages: list[dict], model: str | None = None, temperature: float = 0.0,
-             max_tokens: int = 900) -> ChatResult:
+             max_tokens: int = 900, extra: dict | None = None) -> ChatResult:
         model = model or self.text_model
         payload = {"model": model, "messages": messages, "temperature": temperature,
                    "max_tokens": max_tokens}
+        if extra:
+            payload.update(extra)
         t0 = time.perf_counter()
         data = self._post(payload)
         latency = time.perf_counter() - t0
@@ -115,8 +117,8 @@ class ModelScopeClient:
                           raw=data)
 
     def chat_json(self, messages: list[dict], model: str | None = None,
-                  max_tokens: int = 800) -> tuple[dict, ChatResult]:
-        result = self.chat(messages, model=model, max_tokens=max_tokens)
+                  max_tokens: int = 800, extra: dict | None = None) -> tuple[dict, ChatResult]:
+        result = self.chat(messages, model=model, max_tokens=max_tokens, extra=extra)
         try:
             return extract_json(result.content), result
         except InvalidJSON:
@@ -124,11 +126,13 @@ class ModelScopeClient:
                 {"role": "assistant", "content": result.content[:1200]},
                 {"role": "user", "content": "只输出合法 JSON，不要 Markdown，不要解释。"},
             ]
-            result = self.chat(repair, model=model, max_tokens=max_tokens, temperature=0.0)
+            result = self.chat(repair, model=model, max_tokens=max_tokens, temperature=0.0,
+                               extra=extra)
             return extract_json(result.content), result
 
     def vision_json(self, image_path: str | Path, prompt: str,
-                    model: str | None = None, max_tokens: int = 500) -> tuple[dict, ChatResult]:
+                    model: str | None = None, max_tokens: int = 500,
+                    extra: dict | None = None) -> tuple[dict, ChatResult]:
         path = Path(image_path)
         mime = mimetypes.guess_type(path.name)[0] or "image/jpeg"
         b64 = base64.b64encode(path.read_bytes()).decode("ascii")
@@ -137,4 +141,4 @@ class ModelScopeClient:
             {"type": "text", "text": prompt},
         ]
         return self.chat_json([{"role": "user", "content": content}], model=model or self.vlm_model,
-                              max_tokens=max_tokens)
+                              max_tokens=max_tokens, extra=extra)

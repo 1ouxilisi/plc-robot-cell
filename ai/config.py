@@ -18,10 +18,10 @@ VLM_MODEL = os.environ.get("MODELSCOPE_VLM_MODEL", "OpenGVLab/InternVL3_5-241B-A
 VLM_FALLBACK_MODEL = os.environ.get("MODELSCOPE_VLM_FALLBACK", "Qwen/Qwen3.5-122B-A10B")
 BASE_URL = os.environ.get("MODELSCOPE_BASE_URL", "https://api-inference.modelscope.cn/v1")
 
-# 硅基流动：Qwen3.5-27B 原生多模态，同一模型可做文本诊断与 AOI 复核
+# 硅基流动：文本诊断用 Qwen3.5-27B；AOI 用专用视觉模型 Qwen3-VL-32B-Instruct
 SILICONFLOW_BASE_URL = os.environ.get("SILICONFLOW_BASE_URL", "https://api.siliconflow.cn/v1")
 SILICONFLOW_TEXT_MODEL = os.environ.get("SILICONFLOW_TEXT_MODEL", "Qwen/Qwen3.5-27B")
-SILICONFLOW_VLM_MODEL = os.environ.get("SILICONFLOW_VLM_MODEL", "Qwen/Qwen3.5-27B")
+SILICONFLOW_VLM_MODEL = os.environ.get("SILICONFLOW_VLM_MODEL", "Qwen/Qwen3-VL-32B-Instruct")
 SILICONFLOW_VLM_FALLBACK = os.environ.get("SILICONFLOW_VLM_FALLBACK", "").strip() or None
 
 AOI_REPO = "mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset"

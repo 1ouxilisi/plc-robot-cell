@@ -99,7 +99,8 @@ def diagnose(snap: dict, client: ModelScopeClient | None = None,
 
     client = client or ModelScopeClient(provider=provider)
     try:
-        parsed, chat = client.chat_json(build_messages(snap))
+        parsed, chat = client.chat_json(build_messages(snap),
+                                        extra={"enable_thinking": False})
         result = validate(parsed)
         result.update({"source": provider, "mode": provider, "provider": provider,
                        "model": chat.model, "endpoint": client.endpoint,

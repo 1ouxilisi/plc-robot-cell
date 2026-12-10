@@ -250,10 +250,10 @@ def build() -> Path:
     story.append(Paragraph("• 未覆盖：EN ISO 10218 机器人专用要求、SIL 评估与器件实测 MTTFd；量产前需第三方复核。", bullet))
 
     story.append(PageBreak())
-    story.append(Paragraph("AI 运维层：魔搭数据集 + 模型 + API", h2))
+    story.append(Paragraph("AI 运维层：公开数据集 + 双 provider + API", h2))
     story.append(Paragraph(
-        "在控制与安全之外，增加一层不侵入 PLC 的 AI 运维：读取仿真遥测，调用魔搭 API-Inference 做故障诊断；"
-        "用公开 SMT 炉前 AOI 数据集验证视觉复核链路；Key 缺失、401 或超时时自动回退到规则引擎，报告显式标注来源。", body))
+        "在控制与安全之外，增加一层不侵入 PLC 的 AI 运维：读取仿真遥测，调用模型 API 做故障诊断；"
+        "用公开 SMT 炉前 AOI 数据集验证视觉复核链路；支持魔搭与硅基流动切换，Key 缺失、401 或超时时自动回退到规则引擎，报告显式标注来源。", body))
     story.append(Spacer(1, 1.5 * mm))
     story.append(img("ai_arch.png", 166))
     story.append(Paragraph("图 9  AI 运维层数据流：遥测 → 模型诊断 → 报告；AOI 图像走视觉模型，数据集本地缓存。", small))
@@ -263,20 +263,27 @@ def build() -> Path:
     ng_n = len(list((aoi_root / "炉前AOI_NG").rglob("*.jpg")))
     status_path = ROOT / "out/ai/status.json"
     status = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {}
-    live = status.get("mode") == "modelscope"
+    provider = status.get("provider") or status.get("mode") or "modelscope"
+    live = provider in ("modelscope", "siliconflow")
     story.append(Paragraph("数据集与模型", h3))
     story.append(Paragraph(
         f"• AOI 数据：mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset，Apache-2.0，"
         f"本地 {ok_n + ng_n:,} 张炉前元件图（OK {ok_n:,} / NG {ng_n:,}），用于零样本链路验证，不代表工业精度。", bullet))
-    story.append(Paragraph(
-        "• 模型路由：文本诊断 Qwen/Qwen3.5-27B；视觉主模型 OpenGVLab/InternVL3_5-241B-A28B（实测 401）"
-        "自动回退 Qwen/Qwen3.5-122B-A10B；端点 api-inference.modelscope.cn/v1。", bullet))
+    if provider == "siliconflow":
+        story.append(Paragraph(
+            "• 模型路由：SiliconFlow 文本诊断 Qwen/Qwen3.5-27B；AOI Qwen/Qwen3-VL-32B-Instruct；"
+            "端点 api.siliconflow.cn/v1。魔搭链路保留为默认备选。", bullet))
+    else:
+        story.append(Paragraph(
+            "• 模型路由：文本诊断 Qwen/Qwen3.5-27B；视觉主模型 OpenGVLab/InternVL3_5-241B-A28B（实测 401）"
+            "自动回退 Qwen/Qwen3.5-122B-A10B；端点 api-inference.modelscope.cn/v1。", bullet))
     aoi_eval_path = ROOT / "out/ai/aoi_eval.json"
     if aoi_eval_path.exists():
         ae = json.loads(aoi_eval_path.read_text(encoding="utf-8"))
         am = ae["metrics"]
+        aoi_provider = "SiliconFlow" if ae.get("provider") == "siliconflow" else "ModelScope"
         story.append(Paragraph(
-            f"• AOI 实测：{am['n']} 张零样本，准确率 {am['accuracy']*100:.1f}%、"
+            f"• AOI 实测（{aoi_provider}）：{am['n']} 张零样本，准确率 {am['accuracy']*100:.1f}%、"
             f"NG 召回 {am['recall_ng']*100:.0f}%、精确率 {am['precision_ng']*100:.0f}%；"
             "仅作复核辅助，不纳入验收。", bullet))
     story.append(Paragraph(
@@ -292,7 +299,7 @@ def build() -> Path:
         obj = json.loads(path.read_text(encoding="utf-8"))
         sn, dg = obj["snapshot"], obj["diagnosis"]
         act = dg["actions"][0]["action"] if dg.get("actions") else "—"
-        src = "模型" if dg.get("mode") == "modelscope" else "规则"
+        src = "模型" if dg.get("mode") in ("modelscope", "siliconflow") else "规则"
         drows.append([name, sn.get("bottleneck_label", "—"), f"{sn['kpi']['oee_pct']}%",
                       src, Paragraph(act, small)])
     t = data_table(drows, [26, 25, 16, 20, 87])
@@ -308,20 +315,41 @@ def build() -> Path:
                 modes.append(dg.get("mode"))
                 if dg.get("latency_s"):
                     lats.append(dg["latency_s"])
-        n_live = sum(m == "modelscope" for m in modes)
+        n_model = sum(m in ("modelscope", "siliconflow") for m in modes)
         n_fb = sum(m == "rule_fallback" for m in modes)
         lat_txt = f"{min(lats):.0f}–{max(lats):.0f} s" if lats else "—"
-        story.append(Paragraph(
-            f"本次构建已实际调用魔搭：{n_live}/5 场景由 {status.get('model')} 诊断成功，"
-            f"{n_fb} 次网络中断自动回退；文本延迟 {lat_txt}。"
-            "视觉主模型 401 后回退 Qwen3.5-122B-A10B，调用记录见 out/ai/diagnosis_*.json。", small))
-        eval_path = ROOT / "out/ai/diagnosis_eval.json"
-        if eval_path.exists():
-            ev = json.loads(eval_path.read_text(encoding="utf-8"))
+        if provider == "siliconflow":
+            base_dg = {}
+            base_path = ROOT / "out/ai/diagnosis_baseline.json"
+            if base_path.exists():
+                base_dg = json.loads(base_path.read_text(encoding="utf-8")).get("diagnosis", {})
+            base_lat = base_dg.get("latency_s")
+            base_lat_txt = f"{base_lat:.1f} s" if base_lat else "—"
+            aoi_txt = ""
+            if aoi_eval_path.exists():
+                ae2 = json.loads(aoi_eval_path.read_text(encoding="utf-8"))
+                am2 = ae2["metrics"]
+                aoi_txt = (f"AOI 用 {status.get('aoi_model')}，{am2['n']} 张准确率 "
+                           f"{am2['accuracy']*100:.1f}%、NG 召回 {am2['recall_ng']*100:.0f}%、"
+                           f"精确率 {am2['precision_ng']*100:.0f}%；低于魔搭链路的 70.8%，"
+                           "只作双 provider 真实调用证据，不作为精度提升。")
             story.append(Paragraph(
-                f"瓶颈一致性：{ev['agreement']}/{ev['live_calls']} 个真实模型调用与规则引擎判断一致，"
-                f"平均延迟 {ev['avg_latency_s']} s、累计 {ev['total_tokens']:,} tokens；"
-                "不一致会在看板标红并要求人工复核。", small))
+                f"本次构建已实际调用硅基流动：baseline 由 {status.get('model')} 诊断成功，"
+                f"延迟 {base_lat_txt}；其余场景沿用魔搭记录，5 份诊断中 {n_model} 份来自真实模型、"
+                f"{n_fb} 次回退。{aoi_txt}", small))
+        else:
+            n_live = sum(m == "modelscope" for m in modes)
+            story.append(Paragraph(
+                f"本次构建已实际调用魔搭：{n_live}/5 场景由 {status.get('model')} 诊断成功，"
+                f"{n_fb} 次网络中断自动回退；文本延迟 {lat_txt}。"
+                "视觉主模型 401 后回退 Qwen3.5-122B-A10B，调用记录见 out/ai/diagnosis_*.json。", small))
+            eval_path = ROOT / "out/ai/diagnosis_eval.json"
+            if eval_path.exists():
+                ev = json.loads(eval_path.read_text(encoding="utf-8"))
+                story.append(Paragraph(
+                    f"瓶颈一致性：{ev['agreement']}/{ev['live_calls']} 个真实模型调用与规则引擎判断一致，"
+                    f"平均延迟 {ev['avg_latency_s']} s、累计 {ev['total_tokens']:,} tokens；"
+                    "不一致会在看板标红并要求人工复核。", small))
     else:
         story.append(Paragraph(
             "本次构建未检测到 ms- API-Inference Key：端到端以规则模式启动，页面与 JSON 均标注 RULE FALLBACK。"
@@ -407,26 +435,36 @@ def report_md() -> Path:
                      f"{o['quality']*100:.1f}% | {c['faults']} |")
     status_path = ROOT / "out/ai/status.json"
     status = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {}
+    provider = status.get("provider") or status.get("mode") or "modelscope"
     aoi_path = ROOT / "out/ai/aoi_eval.json"
     lines += [
         "",
         "## AI 运维层",
         "",
-        f"- 运行模式：{status.get('mode', '未运行')}；API Key：{'已配置' if status.get('api_key_present') else '未配置'}。",
+        f"- 运行模式：{status.get('mode', '未运行')}；provider：{provider}；API Key：{'已配置' if status.get('api_key_present') else '未配置'}。",
         "- 数据集：mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset（Apache-2.0），本地 1,324 张炉前元件图。",
-        "- 模型：Qwen/Qwen3.5-27B（文本诊断）；OpenGVLab/InternVL3_5-241B-A28B（主，401）→ Qwen/Qwen3.5-122B-A10B（视觉回退）。",
     ]
+    if provider == "siliconflow":
+        lines.append(f"- 模型：SiliconFlow 文本诊断 {status.get('model', 'Qwen/Qwen3.5-27B')}；"
+                     f"AOI {status.get('aoi_model', 'Qwen/Qwen3-VL-32B-Instruct')}；端点 api.siliconflow.cn/v1。")
+    else:
+        lines.append("- 模型：Qwen/Qwen3.5-27B（文本诊断）；OpenGVLab/InternVL3_5-241B-A28B（主，401）→ Qwen/Qwen3.5-122B-A10B（视觉回退）。")
     eval_path = ROOT / "out/ai/diagnosis_eval.json"
-    if eval_path.exists():
+    if eval_path.exists() and provider != "siliconflow":
         ev = json.loads(eval_path.read_text(encoding="utf-8"))
         lines.append(f"- 诊断评测：{ev['agreement']}/{ev['live_calls']} 个真实模型调用的瓶颈判断与规则一致；"
                      f"{ev['fallbacks']} 个场景回退；平均 {ev['avg_latency_s']} s。")
     if aoi_path.exists():
         aoi = json.loads(aoi_path.read_text(encoding="utf-8"))
         m = aoi["metrics"]
-        lines.append(f"- AOI 零样本抽样 {m['n']} 张：准确率 {m['accuracy']*100:.1f}%，NG 精确率 {m['precision_ng']*100:.1f}%，召回率 {m['recall_ng']*100:.0f}%。仅作复核辅助。")
+        if aoi.get("provider") == "siliconflow":
+            lines.append(f"- SiliconFlow AOI 实测：{m['n']} 张准确率 {m['accuracy']*100:.1f}%、"
+                         f"NG 召回 {m['recall_ng']*100:.0f}%、精确率 {m['precision_ng']*100:.1f}%；"
+                         "低于魔搭链路的 70.8%，仅作双 provider 真实调用证据，不作为精度亮点。")
+        else:
+            lines.append(f"- AOI 零样本抽样 {m['n']} 张：准确率 {m['accuracy']*100:.1f}%，NG 精确率 {m['precision_ng']*100:.1f}%，召回率 {m['recall_ng']*100:.0f}%。仅作复核辅助。")
     else:
-        lines.append("- AOI：数据集已就位，视觉评估未运行（需 ms- API-Inference Key）。")
+        lines.append("- AOI：数据集已就位，视觉评估未运行（需 API Key）。")
     hil_path = ROOT / "out/hil/baseline/result.json"
     if hil_path.exists():
         hil = json.loads(hil_path.read_text(encoding="utf-8"))

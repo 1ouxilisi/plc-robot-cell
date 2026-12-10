@@ -1,20 +1,21 @@
 {
   "repo": "mobiwirefan/SMT-Assembly-Line-AOI-Visual-Inspection-Dataset",
-  "model": "Qwen/Qwen3.5-122B-A10B",
-  "model_primary": "OpenGVLab/InternVL3_5-241B-A28B",
-  "fallback_reason": "HTTP 401: {\"traceId\":\"753d3163eb31\",\"msgCode\":\"A0211\",\"msg\":\"user token expired\",\"data\":null,\"success\":false,\"total\":0}",
+  "provider": "siliconflow",
+  "model": "Qwen/Qwen3-VL-32B-Instruct",
+  "model_primary": "Qwen/Qwen3-VL-32B-Instruct",
+  "fallback_reason": null,
   "prompt": "这是 SMT 产线炉前 AOI 的元件局部图。请判断贴装状态。\n只输出 JSON：{\"label\":\"OK\" 或 \"NG\",\"confidence\":0到1,\"defect\":\"无/偏移/立碑/缺件/异物/连锡/其他\",\"reason\":\"一句话\"}\n不要输出 Markdown。",
   "metrics": {
     "n": 24,
-    "accuracy": 0.708,
-    "precision_ng": 0.632,
-    "recall_ng": 1.0,
-    "f1_ng": 0.774,
+    "accuracy": 0.667,
+    "precision_ng": 0.643,
+    "recall_ng": 0.75,
+    "f1_ng": 0.692,
     "confusion": {
-      "tp": 12,
-      "tn": 5,
-      "fp": 7,
-      "fn": 0
+      "tp": 9,
+      "tn": 7,
+      "fp": 5,
+      "fn": 3
     }
   },
   "rows": [
@@ -22,11 +23,11 @@
       "file": "1638837_1_233.jpg",
       "label": "OK",
       "pred": "OK",
-      "confidence": 0.9,
+      "confidence": 0.95,
       "defect": "无",
-      "reason": "元件贴装位置正常，无明显偏移或缺件现象。",
-      "latency_s": 2.45,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK/炉前/1638837_1_233.jpg"
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 1.4,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1638837_1_233.jpg"
     },
     {
       "file": "1647550_3_83.jpg",
@@ -34,9 +35,9 @@
       "pred": "OK",
       "confidence": 0.95,
       "defect": "无",
-      "reason": "元件两端焊盘对称，贴装位置正常，无明显缺陷。",
-      "latency_s": 1.53,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK/炉前/1647550_3_83.jpg"
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 1.67,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1647550_3_83.jpg"
     },
     {
       "file": "1646935_3_251.jpg",
@@ -44,9 +45,9 @@
       "pred": "NG",
       "confidence": 0.85,
       "defect": "偏移",
-      "reason": "元件明显偏离焊盘位置，存在贴装偏移缺陷。",
-      "latency_s": 2.3,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_NG/炉前/1646935_3_251.jpg"
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 1.46,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1646935_3_251.jpg"
     },
     {
       "file": "1646868_1_90.jpg",
@@ -54,39 +55,39 @@
       "pred": "NG",
       "confidence": 0.85,
       "defect": "偏移",
-      "reason": "元件两端焊盘上的锡膏分布明显不对称，存在横向偏移。",
-      "latency_s": 1.45,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_NG/炉前/1646868_1_90.jpg"
+      "reason": "元件在焊盘上位置偏移，未对准中心",
+      "latency_s": 1.66,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1646868_1_90.jpg"
     },
     {
       "file": "1647510_2_383.jpg",
       "label": "OK",
       "pred": "OK",
-      "confidence": 0.9,
+      "confidence": 0.95,
       "defect": "无",
-      "reason": "元件贴装位置正常，无明显偏移或缺件现象。",
-      "latency_s": 1.2,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK/炉前/1647510_2_383.jpg"
+      "reason": "元件贴装位置正常，无明显偏移或缺陷",
+      "latency_s": 2.18,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1647510_2_383.jpg"
     },
     {
       "file": "1638846_2_316.jpg",
       "label": "OK",
       "pred": "NG",
-      "confidence": 0.85,
+      "confidence": 0.8,
       "defect": "偏移",
-      "reason": "元件明显偏离焊盘中心位置，存在贴装偏移。",
-      "latency_s": 1.85,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK/炉前/1638846_2_316.jpg"
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 4.11,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1638846_2_316.jpg"
     },
     {
       "file": "1638968_5_232.jpg",
       "label": "OK",
       "pred": "OK",
-      "confidence": 0.9,
+      "confidence": 0.95,
       "defect": "无",
-      "reason": "元件贴装位置正常，无明显偏移或缺件现象。",
-      "latency_s": 1.18,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK/炉前/1638968_5_232.jpg"
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 1.9,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1638968_5_232.jpg"
     },
     {
       "file": "1638852_4_131.jpg",
@@ -94,39 +95,39 @@
       "pred": "NG",
       "confidence": 0.85,
       "defect": "偏移",
-      "reason": "元件两端焊盘与PCB焊盘未对齐，存在明显横向偏移。",
-      "latency_s": 1.69,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_NG/炉前/1638852_4_131.jpg"
+      "reason": "元件在焊盘上位置偏移，未对准中心",
+      "latency_s": 13.73,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1638852_4_131.jpg"
     },
     {
       "file": "1638871_2_222.jpg",
       "label": "NG",
-      "pred": "NG",
-      "confidence": 0.85,
-      "defect": "偏移",
-      "reason": "元件在焊盘上位置明显偏离，未对准中心。",
-      "latency_s": 1.64,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_NG/炉前/1638871_2_222.jpg"
+      "pred": "OK",
+      "confidence": 0.95,
+      "defect": "无",
+      "reason": "元件贴装位置正常，无明显偏移或缺陷",
+      "latency_s": 2.35,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1638871_2_222.jpg"
     },
     {
       "file": "1639020_1_45.jpg",
       "label": "NG",
       "pred": "NG",
-      "confidence": 0.85,
-      "defect": "其他",
-      "reason": "图像模糊无法清晰识别元件贴装状态，存在明显运动模糊或对焦问题。",
-      "latency_s": 1.63,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_NG/炉前/1639020_1_45.jpg"
+      "confidence": 0.7,
+      "defect": "偏移",
+      "reason": "元件位置偏离焊盘中心，存在明显偏移现象",
+      "latency_s": 3.21,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1639020_1_45.jpg"
     },
     {
       "file": "1638875_6_214.jpg",
       "label": "OK",
       "pred": "NG",
       "confidence": 0.85,
-      "defect": "立碑",
-      "reason": "右侧元件一端翘起，呈现典型的立碑缺陷。",
-      "latency_s": 1.26,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK/炉前/1638875_6_214.jpg"
+      "defect": "偏移",
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 1.58,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1638875_6_214.jpg"
     },
     {
       "file": "1638854_5_103.jpg",
@@ -134,19 +135,19 @@
       "pred": "NG",
       "confidence": 0.85,
       "defect": "偏移",
-      "reason": "元件在焊盘上明显偏离中心位置，存在贴装偏移。",
-      "latency_s": 1.93,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK/炉前/1638854_5_103.jpg"
+      "reason": "元件在焊盘上位置偏移，未对准中心",
+      "latency_s": 3.12,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1638854_5_103.jpg"
     },
     {
       "file": "1646830_1_467.jpg",
       "label": "OK",
       "pred": "NG",
-      "confidence": 0.85,
+      "confidence": 0.8,
       "defect": "偏移",
-      "reason": "元件明显偏离焊盘位置，存在贴装偏移缺陷",
-      "latency_s": 1.38,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK/炉前/1646830_1_467.jpg"
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 2.96,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1646830_1_467.jpg"
     },
     {
       "file": "1647621_3_83.jpg",
@@ -154,19 +155,19 @@
       "pred": "OK",
       "confidence": 0.95,
       "defect": "无",
-      "reason": "元件贴装位置正常，焊端与焊盘对齐良好，无明显缺陷。",
-      "latency_s": 1.86,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK/炉前/1647621_3_83.jpg"
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 1.94,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1647621_3_83.jpg"
     },
     {
       "file": "1640223_3_178.jpg",
       "label": "OK",
       "pred": "NG",
-      "confidence": 0.95,
-      "defect": "立碑",
-      "reason": "左侧元件一端翘起，呈现典型的立碑缺陷。",
-      "latency_s": 1.77,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK/炉前/1640223_3_178.jpg"
+      "confidence": 0.85,
+      "defect": "偏移",
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 3.14,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1640223_3_178.jpg"
     },
     {
       "file": "1638890_4_90.jpg",
@@ -174,29 +175,29 @@
       "pred": "NG",
       "confidence": 0.85,
       "defect": "偏移",
-      "reason": "元件在焊盘上位置明显偏离，未对准中心。",
-      "latency_s": 1.92,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_NG/炉前/1638890_4_90.jpg"
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 3.21,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1638890_4_90.jpg"
     },
     {
       "file": "1647570_5_191 - 复制 .jpg",
       "label": "NG",
       "pred": "NG",
-      "confidence": 0.95,
-      "defect": "立碑",
-      "reason": "元件一端明显翘起，呈垂直状态，未平贴于焊盘。",
-      "latency_s": 1.46,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_NG/炉前/1647570_5_191 - 复制 .jpg"
+      "confidence": 0.8,
+      "defect": "偏移",
+      "reason": "元件两侧焊盘与焊膏位置不匹配，存在明显偏移",
+      "latency_s": 3.49,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1647570_5_191 - 复制 .jpg"
     },
     {
       "file": "1638830_2_112.jpg",
       "label": "NG",
-      "pred": "NG",
+      "pred": "OK",
       "confidence": 0.95,
-      "defect": "立碑",
-      "reason": "元件一端翘起，呈现垂直于焊盘的状态，符合立碑缺陷特征。",
-      "latency_s": 1.38,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_NG/炉前/1638830_2_112.jpg"
+      "defect": "无",
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 4.58,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1638830_2_112.jpg"
     },
     {
       "file": "1638847_1_132.jpg",
@@ -204,39 +205,39 @@
       "pred": "NG",
       "confidence": 0.85,
       "defect": "偏移",
-      "reason": "元件两端焊盘与 PCB 焊盘未对齐，存在明显横向偏移。",
-      "latency_s": 1.29,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_NG/炉前/1638847_1_132.jpg"
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 1.66,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1638847_1_132.jpg"
     },
     {
       "file": "1638906_6_336.jpg",
       "label": "OK",
-      "pred": "NG",
+      "pred": "OK",
       "confidence": 0.95,
-      "defect": "偏移",
-      "reason": "元件明显偏离焊盘中心位置，存在贴装偏移缺陷。",
-      "latency_s": 1.54,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK/炉前/1638906_6_336.jpg"
+      "defect": "无",
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 5.66,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1638906_6_336.jpg"
     },
     {
       "file": "1638874_1_232.jpg",
       "label": "NG",
       "pred": "NG",
-      "confidence": 0.95,
-      "defect": "立碑",
-      "reason": "元件一端翘起，呈现垂直于焊盘的状态，符合立碑缺陷特征。",
-      "latency_s": 1.26,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_NG/炉前/1638874_1_232.jpg"
+      "confidence": 0.85,
+      "defect": "偏移",
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 2.43,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1638874_1_232.jpg"
     },
     {
       "file": "1647603_3_83 - 复制 .jpg",
       "label": "NG",
-      "pred": "NG",
-      "confidence": 0.9,
-      "defect": "偏移",
-      "reason": "元件明显偏离焊盘位置，存在贴装偏移缺陷",
-      "latency_s": 1.55,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_NG/炉前/1647603_3_83 - 复制 .jpg"
+      "pred": "OK",
+      "confidence": 0.95,
+      "defect": "无",
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 1.52,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1647603_3_83 - 复制 .jpg"
     },
     {
       "file": "1646881_3_333.jpg",
@@ -244,19 +245,19 @@
       "pred": "NG",
       "confidence": 0.85,
       "defect": "偏移",
-      "reason": "元件明显偏离焊盘位置，存在贴装偏移问题。",
-      "latency_s": 1.14,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_NG/炉前/1646881_3_333.jpg"
+      "reason": "元件位置偏离焊盘中心，存在明显偏移",
+      "latency_s": 1.74,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_NG\\炉前\\1646881_3_333.jpg"
     },
     {
       "file": "1646783_3_80.jpg",
       "label": "OK",
-      "pred": "NG",
-      "confidence": 0.85,
-      "defect": "偏移",
-      "reason": "元件明显偏离焊盘位置，存在贴装偏移问题。",
-      "latency_s": 1.64,
-      "path": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK/炉前/1646783_3_80.jpg"
+      "pred": "OK",
+      "confidence": 0.95,
+      "defect": "无",
+      "reason": "元件贴装位置准确，无明显偏移或缺陷",
+      "latency_s": 3.71,
+      "path": "C:\\Users\\ASUS\\Doubao\\chats\\2026-12-10\\new-chat-3\\data\\modelscope\\aoi\\炉前AOI_OK\\炉前\\1646783_3_80.jpg"
     }
   ],
   "errors": [],

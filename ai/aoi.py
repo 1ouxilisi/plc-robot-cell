@@ -91,14 +91,16 @@ def evaluate(limit: int = 12, client: ModelScopeClient | None = None,
         pred = chat = None
         prepared = prepare_image(s["path"])
         try:
-            pred, chat = client.vision_json(prepared, PROMPT, model=active_model)
+            pred, chat = client.vision_json(prepared, PROMPT, model=active_model,
+                                            extra={"enable_thinking": False})
         except (ModelScopeError, ValueError, TypeError) as exc:
             if fallback_model and active_model != fallback_model:
                 fallback_reason = str(exc)[:200]
                 active_model = fallback_model
                 print(f"  primary model failed, fallback -> {active_model}: {fallback_reason[:80]}")
                 try:
-                    pred, chat = client.vision_json(prepared, PROMPT, model=active_model)
+                    pred, chat = client.vision_json(prepared, PROMPT, model=active_model,
+                                            extra={"enable_thinking": False})
                 except (ModelScopeError, ValueError, TypeError) as exc2:
                     errors.append({"file": s["path"].name, "error": str(exc2)[:160]})
                     print(f"  [{i}/{len(samples)}] {s['label']} -> ERR")
