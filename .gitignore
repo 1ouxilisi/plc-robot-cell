@@ -24,3 +24,8 @@ out/industry40/.sheet-calculated/
 # AOI 旧模型/旧 CV 存档，不纳入版本库
 out/ai/aoi_train_mobilenet/
 out/ai/aoi_cv_mobilenet/
+
+# 公开焊点专用模型：模型二进制不入库，报告/指标/脚本入库
+out/ai/public_model/*.onnx
+out/ai/public_model/*.pt
+out/ai/public_model/features_*.npz

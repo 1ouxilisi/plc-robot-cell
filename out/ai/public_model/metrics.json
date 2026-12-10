@@ -1,0 +1,231 @@
+{
+  "schema": "plc-scara/aoi-public-model/1.0",
+  "generated_at": "2026-12-10T23:41:40+0800",
+  "dataset": "/tmp/solder-joint-dataset",
+  "n": 3389,
+  "n_ok": 2735,
+  "n_ng": 654,
+  "n_groups": 3164,
+  "protocol": {
+    "backbone": "ImageNet ResNet18 (frozen) + linear head",
+    "input": "128x224",
+    "folds": 5,
+    "grouping": "exact SHA-256 + dHash Hamming<=4",
+    "threshold": "inner validation per fold; OOF cross-fitted",
+    "epochs": 300
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "n": 678,
+      "ng": 124,
+      "threshold": 0.89,
+      "accuracy": 0.9985,
+      "precision_ng": 0.992,
+      "recall_ng": 1.0,
+      "specificity_ok": 0.9982,
+      "f1_ng": 0.996,
+      "balanced_accuracy": 0.9991,
+      "confusion": {
+        "tp": 124,
+        "tn": 553,
+        "fp": 1,
+        "fn": 0
+      },
+      "roc_auc": 1.0
+    },
+    {
+      "fold": 1,
+      "n": 678,
+      "ng": 136,
+      "threshold": 0.94,
+      "accuracy": 0.9838,
+      "precision_ng": 0.9699,
+      "recall_ng": 0.9485,
+      "specificity_ok": 0.9926,
+      "f1_ng": 0.9591,
+      "balanced_accuracy": 0.9706,
+      "confusion": {
+        "tp": 129,
+        "tn": 538,
+        "fp": 4,
+        "fn": 7
+      },
+      "roc_auc": 0.999
+    },
+    {
+      "fold": 2,
+      "n": 678,
+      "ng": 121,
+      "threshold": 0.74,
+      "accuracy": 0.9926,
+      "precision_ng": 0.9603,
+      "recall_ng": 1.0,
+      "specificity_ok": 0.991,
+      "f1_ng": 0.9798,
+      "balanced_accuracy": 0.9955,
+      "confusion": {
+        "tp": 121,
+        "tn": 552,
+        "fp": 5,
+        "fn": 0
+      },
+      "roc_auc": 0.9998
+    },
+    {
+      "fold": 3,
+      "n": 677,
+      "ng": 137,
+      "threshold": 0.88,
+      "accuracy": 0.9941,
+      "precision_ng": 0.9716,
+      "recall_ng": 1.0,
+      "specificity_ok": 0.9926,
+      "f1_ng": 0.9856,
+      "balanced_accuracy": 0.9963,
+      "confusion": {
+        "tp": 137,
+        "tn": 536,
+        "fp": 4,
+        "fn": 0
+      },
+      "roc_auc": 0.9999
+    },
+    {
+      "fold": 4,
+      "n": 678,
+      "ng": 136,
+      "threshold": 0.93,
+      "accuracy": 0.9912,
+      "precision_ng": 0.9851,
+      "recall_ng": 0.9706,
+      "specificity_ok": 0.9963,
+      "f1_ng": 0.9778,
+      "balanced_accuracy": 0.9834,
+      "confusion": {
+        "tp": 132,
+        "tn": 540,
+        "fp": 2,
+        "fn": 4
+      },
+      "roc_auc": 0.9997
+    }
+  ],
+  "fold_thresholds": [
+    0.89,
+    0.94,
+    0.74,
+    0.88,
+    0.93
+  ],
+  "metrics_cross_fitted": {
+    "n": 3389,
+    "accuracy": 0.992,
+    "precision_ng": 0.9757,
+    "recall_ng": 0.9832,
+    "specificity_ok": 0.9941,
+    "f1_ng": 0.9794,
+    "balanced_accuracy": 0.9887,
+    "confusion": {
+      "tp": 643,
+      "tn": 2719,
+      "fp": 16,
+      "fn": 11
+    },
+    "roc_auc": 0.9998
+  },
+  "metrics_fixed_0_5": {
+    "n": 3389,
+    "accuracy": 0.9867,
+    "precision_ng": 0.9356,
+    "recall_ng": 1.0,
+    "specificity_ok": 0.9835,
+    "f1_ng": 0.9667,
+    "balanced_accuracy": 0.9918,
+    "confusion": {
+      "tp": 654,
+      "tn": 2690,
+      "fp": 45,
+      "fn": 0
+    },
+    "roc_auc": 0.9998
+  },
+  "metrics_at_policy": {
+    "threshold": 0.89,
+    "n": 3389,
+    "accuracy": 0.9923,
+    "precision_ng": 0.9743,
+    "recall_ng": 0.9862,
+    "specificity_ok": 0.9938,
+    "f1_ng": 0.9802,
+    "balanced_accuracy": 0.99,
+    "confusion": {
+      "tp": 645,
+      "tn": 2718,
+      "fp": 17,
+      "fn": 9
+    },
+    "roc_auc": 0.9998
+  },
+  "best_f1_diagnostic": {
+    "threshold": 0.93,
+    "n": 3389,
+    "accuracy": 0.9935,
+    "precision_ng": 0.9832,
+    "recall_ng": 0.9832,
+    "specificity_ok": 0.996,
+    "f1_ng": 0.9832,
+    "balanced_accuracy": 0.9896,
+    "confusion": {
+      "tp": 643,
+      "tn": 2724,
+      "fp": 11,
+      "fn": 11
+    },
+    "roc_auc": 0.9998
+  },
+  "by_defect_type": {
+    "excessive_solder": {
+      "n": 92,
+      "ng": 92,
+      "mean_score": 0.992,
+      "recall_ng": 0.9565
+    },
+    "insufficient_solder": {
+      "n": 148,
+      "ng": 148,
+      "mean_score": 0.9939,
+      "recall_ng": 0.9797
+    },
+    "normal": {
+      "n": 2735,
+      "ng": 0,
+      "mean_score": 0.0233,
+      "recall_ng": null
+    },
+    "shifted_component": {
+      "n": 114,
+      "ng": 114,
+      "mean_score": 1.0,
+      "recall_ng": 1.0
+    },
+    "short": {
+      "n": 300,
+      "ng": 300,
+      "mean_score": 0.996,
+      "recall_ng": 0.9867
+    }
+  },
+  "score_summary_by_label": {
+    "OK": {
+      "n": 2735,
+      "mean": 0.0233,
+      "p50": 0.0004
+    },
+    "NG": {
+      "n": 654,
+      "mean": 0.9956,
+      "p50": 1.0
+    }
+  }
+}

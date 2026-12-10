@@ -1,0 +1,38 @@
+{
+  "sample": "/home/user/Doubao/chats/38459369100357634/plc-robot-cell/data/modelscope/aoi/炉前AOI_OK/炉前/1630845_4_195.jpg",
+  "health": {
+    "status": "ok",
+    "schema": "plc-scara/aoi-edge/1.0",
+    "model_version": "318b4b534ecbbf0f",
+    "threshold": 0.89,
+    "review_low": null,
+    "model": "out/ai/public_model/public_solder_joint.onnx",
+    "metrics": {
+      "uptime_s": 0.0,
+      "total": 0,
+      "errors": 0,
+      "decisions": {},
+      "latency_ms": {
+        "p50": null,
+        "p95": null
+      }
+    }
+  },
+  "infer": {
+    "schema": "plc-scara/aoi-edge/1.0",
+    "image_id": "self-test",
+    "score_ng": 0.999954,
+    "decision": "REJECT",
+    "binary": "NG",
+    "threshold": 0.89,
+    "review_low": null,
+    "model_version": "318b4b534ecbbf0f",
+    "model": "out/ai/public_model/public_solder_joint.onnx",
+    "image_width": 107,
+    "image_height": 57,
+    "latency_ms": 41.22,
+    "metadata": {},
+    "received_at": "2026-12-10T23:40:57+0800"
+  },
+  "invalid_image_status": 400
+}

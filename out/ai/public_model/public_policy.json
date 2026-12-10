@@ -1,0 +1,65 @@
+{
+  "schema": "plc-scara/aoi-public-policy/1.0",
+  "selected": {
+    "threshold": 0.89,
+    "basis": "public_solder_joint_grouped_cv_median_fold_threshold",
+    "note": "public-data-only model; not field validated"
+  },
+  "metrics_cross_fitted": {
+    "n": 3389,
+    "accuracy": 0.992,
+    "precision_ng": 0.9757,
+    "recall_ng": 0.9832,
+    "specificity_ok": 0.9941,
+    "f1_ng": 0.9794,
+    "balanced_accuracy": 0.9887,
+    "confusion": {
+      "tp": 643,
+      "tn": 2719,
+      "fp": 16,
+      "fn": 11
+    },
+    "roc_auc": 0.9998
+  },
+  "metrics_fixed_0_5": {
+    "n": 3389,
+    "accuracy": 0.9867,
+    "precision_ng": 0.9356,
+    "recall_ng": 1.0,
+    "specificity_ok": 0.9835,
+    "f1_ng": 0.9667,
+    "balanced_accuracy": 0.9918,
+    "confusion": {
+      "tp": 654,
+      "tn": 2690,
+      "fp": 45,
+      "fn": 0
+    },
+    "roc_auc": 0.9998
+  },
+  "metrics_at_policy": {
+    "threshold": 0.89,
+    "n": 3389,
+    "accuracy": 0.9923,
+    "precision_ng": 0.9743,
+    "recall_ng": 0.9862,
+    "specificity_ok": 0.9938,
+    "f1_ng": 0.9802,
+    "balanced_accuracy": 0.99,
+    "confusion": {
+      "tp": 645,
+      "tn": 2718,
+      "fp": 17,
+      "fn": 9
+    },
+    "roc_auc": 0.9998
+  },
+  "fold_thresholds": [
+    0.89,
+    0.94,
+    0.74,
+    0.88,
+    0.93
+  ],
+  "model_version": "318b4b534ecbbf0f"
+}

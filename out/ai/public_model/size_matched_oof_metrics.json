@@ -1,0 +1,55 @@
+{
+  "subset": "size-matched 999 (345 OK / 654 NG), grouped OOF only",
+  "n": 999,
+  "n_ok": 345,
+  "n_ng": 654,
+  "cross_fitted": {
+    "n": 999,
+    "accuracy": 0.983,
+    "precision_ng": 0.9908,
+    "recall_ng": 0.9832,
+    "specificity_ok": 0.9826,
+    "f1_ng": 0.987,
+    "balanced_accuracy": 0.9829,
+    "confusion": {
+      "tp": 643,
+      "tn": 339,
+      "fp": 6,
+      "fn": 11
+    },
+    "roc_auc": 0.9993
+  },
+  "fixed_0_5": {
+    "n": 999,
+    "accuracy": 0.984,
+    "precision_ng": 0.9761,
+    "recall_ng": 1.0,
+    "specificity_ok": 0.9536,
+    "f1_ng": 0.9879,
+    "balanced_accuracy": 0.9768,
+    "confusion": {
+      "tp": 654,
+      "tn": 329,
+      "fp": 16,
+      "fn": 0
+    },
+    "roc_auc": 0.9993
+  },
+  "best_f1": {
+    "threshold": 0.52,
+    "n": 999,
+    "accuracy": 0.985,
+    "precision_ng": 0.9776,
+    "recall_ng": 1.0,
+    "specificity_ok": 0.9565,
+    "f1_ng": 0.9887,
+    "balanced_accuracy": 0.9783,
+    "confusion": {
+      "tp": 654,
+      "tn": 330,
+      "fp": 15,
+      "fn": 0
+    },
+    "roc_auc": 0.9993
+  }
+}
