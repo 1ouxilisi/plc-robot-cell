@@ -93,6 +93,11 @@ def render(twin: dict, shells, integration, trace_summary: dict,
     e = twin["energy"]
     m = twin["maintenance"]
     trace = twin["traceability"]
+    mes = twin.get("mes") or {}
+    order = mes.get("order") or {}
+    quality = mes.get("quality") or {}
+    shift = mes.get("shift") or {}
+    calls = mes.get("material_calls") or []
     hs = _asset_health(shells)
 
     layers = "".join(
@@ -150,6 +155,36 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 
     trace_badge = _pill("链有效" if trace.get("chain_valid") else "链异常",
                         "ok" if trace.get("chain_valid") else "bad")
+    order_status = str(order.get("status", "NO_ORDER"))
+    status_kind = {"COMPLETED": "ok", "COMPLETED_WITH_DEVIATION": "warn",
+                   "IN_PROGRESS": "info"}.get(order_status, "info")
+    call_rows = "".join(
+        f'<tr><td class="mono">{html.escape(str(c.get("call_id", "")))}</td>'
+        f'<td>{html.escape(str(c.get("bin_id", "")))}</td>'
+        f'<td class="num">{c.get("requested_qty", 0)}</td>'
+        f'<td>{_pill(str(c.get("status", "")), "ok" if c.get("status") == "DELIVERED" else "warn")}</td></tr>'
+        for c in calls[:4]) or '<tr><td colspan="4" class="note">无物料呼叫</td></tr>'
+    mes_html = ""
+    if order:
+        mes_html = f"""<section><h2>MES-lite · ISA-95 L3 工单 / 物料 / 质量</h2>
+<div class="three">
+<div class="layer"><div class="n">PRODUCTION ORDER</div><div class="t">{html.escape(str(order.get("order_id", "")))} · {_pill(order_status, status_kind)}</div>
+<div class="sub">计划 {order.get("planned_qty", 0)} / 产出 {order.get("produced_qty", 0)} / WIP {order.get("wip_qty", 0)}</div>
+<div class="bar"><i style="width:{order.get("completion_pct", 0)}%"></i></div>
+<div class="sub">完成 {order.get("completion_pct", 0)}% · FPY {order.get("first_pass_yield_pct", 0)}% · 良品 {order.get("good_qty", 0)} · 返修 {order.get("rework_qty", 0)} · 报废 {order.get("scrap_qty", 0)}</div></div>
+<div class="layer"><div class="n">MATERIAL CALLS</div><div class="t">{len(calls)} 条物料呼叫</div>
+<table><tr><th>呼叫</th><th>箱</th><th>数量</th><th>状态</th></tr>{call_rows}</table></div>
+<div class="layer"><div class="n">QUALITY RELEASE</div><div class="t">{html.escape(str(quality.get("lot_id", "-")))} · {html.escape(str(quality.get("disposition", "-")))}</div>
+<div class="sub">检验 {quality.get("inspected_qty", 0)} · 放行 {quality.get("released_qty", 0)} · 返修 {quality.get("rework_qty", 0)} · 报废 {quality.get("scrap_qty", 0)}</div>
+<div class="sub">FPY {quality.get("first_pass_yield_pct", 0)}% · 工单 {html.escape(str(quality.get("order_id", "-")))}</div>
+<div class="note">{html.escape(str(quality.get("note", "")))}</div></div>
+</div>
+<h3>班次报表</h3>
+<table><tr><th>班次</th><th>OEE</th><th>UPH</th><th>良品</th><th>能耗/千良品</th><th>健康分</th><th>追溯覆盖</th></tr>
+<tr><td>{html.escape(str(shift.get("shift_id", "-")))}</td><td class="num">{shift.get("oee_pct", 0)}%</td><td class="num">{shift.get("uph", 0)}</td><td class="num">{shift.get("good_qty", 0)}</td>
+<td class="num">{shift.get("kwh_per_1000_good", 0)} kWh</td><td class="num">{shift.get("health_score", 0)}（{html.escape(str(shift.get("health_risk", "-")))}）</td><td class="num">{shift.get("trace_coverage_pct", 0)}%</td></tr></table>
+<p class="note">ISA-95 L3 语义层：工单/物料/质量/班次。数据由一次 600 s 仿真推导，不是真实 MES/ERP，不替代客户验收。</p>
+</section>"""
     return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>工业 4.0 数字孪生 · PLC × SCARA</title><style>{CSS}</style></head><body><div class="wrap">
@@ -168,6 +203,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </div>
 
 <section><h2>五层架构 · 从控制单元到信息物理系统</h2><div class="three">{layers}</div></section>
+{mes_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

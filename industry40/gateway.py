@@ -9,6 +9,11 @@
   GET /api/v1/oee
   GET /api/v1/energy
   GET /api/v1/maintenance
+  GET /api/v1/mes
+  GET /api/v1/orders
+  GET /api/v1/materials
+  GET /api/v1/quality
+  GET /api/v1/shift
   GET /api/v1/traceability?limit=50
   GET /api/v1/integration
   GET /api/v1/uns
@@ -106,6 +111,7 @@ class GatewayHandler(BaseHTTPRequestHandler):
                             "submodels": [sm.id_short for sm in s.submodels]} for s in a.aas],
                 "traceability": a.trace_summary,
                 "interoperability": a.twin.get("interoperability", {}),
+                "mes": a.twin.get("mes", {}),
             })
             return
         if path == "/api/v1/assets":
@@ -135,6 +141,21 @@ class GatewayHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/v1/maintenance":
             self._json(a.twin.get("maintenance", {}))
+            return
+        if path == "/api/v1/mes":
+            self._json(a.twin.get("mes", {}))
+            return
+        if path == "/api/v1/orders":
+            self._json(a.twin.get("mes", {}).get("order", {}))
+            return
+        if path == "/api/v1/materials":
+            self._json(a.twin.get("mes", {}).get("material_calls", []))
+            return
+        if path == "/api/v1/quality":
+            self._json(a.twin.get("mes", {}).get("quality", {}))
+            return
+        if path == "/api/v1/shift":
+            self._json(a.twin.get("mes", {}).get("shift", {}))
             return
         if path == "/api/v1/traceability":
             limit = self._limit(query, 50)

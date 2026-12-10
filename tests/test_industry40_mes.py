@@ -1,0 +1,89 @@
+"""MES-lite 测试：工单、物料呼叫、质量放行、班次与只读 API。"""
+from __future__ import annotations
+
+import json
+import threading
+import urllib.request
+
+import pytest
+
+from industry40.gateway import make_server
+from industry40.run import run_scenario
+
+
+@pytest.fixture(scope="module")
+def artifacts(tmp_path_factory):
+    out = tmp_path_factory.mktemp("i40-mes")
+    a = run_scenario("baseline", out, sample_dt=30.0)
+    yield a
+    if a.historian:
+        a.historian.close()
+
+
+@pytest.fixture(scope="module")
+def mes(artifacts):
+    return artifacts.twin["mes"]
+
+
+def test_order_matches_baseline_counts(mes):
+    o = mes["order"]
+    assert o["order_id"] == "WO-DEMO-001"
+    assert o["planned_qty"] == 160
+    assert (o["produced_qty"], o["good_qty"], o["rework_qty"], o["scrap_qty"], o["wip_qty"]) == (143, 140, 3, 2, 17)
+    assert o["completion_pct"] == pytest.approx(89.4, abs=0.1)
+    assert o["first_pass_yield_pct"] == pytest.approx(97.9, abs=0.1)
+    assert o["status"] == "IN_PROGRESS"
+
+
+def test_material_calls_reflect_bin_changes(mes):
+    calls = mes["material_calls"]
+    assert len(calls) == 4
+    assert [c["call_id"] for c in calls] == ["MC-001", "MC-002", "MC-003", "MC-004"]
+    assert sum(c["status"] == "DELIVERED" for c in calls) == 3
+    assert calls[-1]["bin_id"] == "B"
+    assert calls[-1]["status"] == "OPEN"
+
+
+def test_quality_release_is_conditional(mes):
+    q = mes["quality"]
+    assert q["lot_id"] == "LOT-DEMO-001"
+    assert (q["inspected_qty"], q["released_qty"], q["rework_qty"], q["scrap_qty"]) == (143, 140, 3, 2)
+    assert q["disposition"] == "CONDITIONAL_RELEASE"
+    assert q["first_pass_yield_pct"] == pytest.approx(97.9, abs=0.1)
+
+
+def test_shift_report_matches_twin(mes, artifacts):
+    s = mes["shift"]
+    k = artifacts.twin["kpi"]
+    assert s["oee_pct"] == pytest.approx(k["oee_pct"], abs=0.1)
+    assert s["uph"] == pytest.approx(k["uph"], abs=1)
+    assert s["health_score"] == pytest.approx(artifacts.twin["maintenance"]["health_score"], abs=0.1)
+    assert s["trace_coverage_pct"] == pytest.approx(100.0, abs=0.1)
+
+
+def test_isa95_layers(mes):
+    layers = {x["level"]: x for x in mes["isa95"]}
+    assert set(layers) == {"L0", "L1", "L2", "L3", "L4"}
+    assert "MES-lite" in layers["L3"]["implementation"]
+    assert "ERP" in layers["L4"]["implementation"]
+
+
+def test_mes_gateway_endpoints(artifacts):
+    httpd = make_server(artifacts, port=0)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{httpd.server_port}"
+    try:
+        for path in ["/api/v1/mes", "/api/v1/orders", "/api/v1/materials",
+                     "/api/v1/quality", "/api/v1/shift"]:
+            with urllib.request.urlopen(base + path, timeout=5) as resp:
+                assert resp.status == 200
+                data = json.loads(resp.read().decode("utf-8"))
+                assert data
+        with urllib.request.urlopen(base + "/api/v1/orders", timeout=5) as resp:
+            order = json.loads(resp.read().decode("utf-8"))
+            assert order["order_id"] == "WO-DEMO-001"
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)

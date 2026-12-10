@@ -43,7 +43,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-10 16:54:53</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-10 17:21:49</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -57,6 +57,25 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 </div>
 
 <section><h2>五层架构 · 从控制单元到信息物理系统</h2><div class="three"><div class="layer"><div class="n">资产层</div><div class="t">AAS-inspired asset shells</div><div class="d">7 个资产壳，覆盖 Line/Cell/Robot/PLC/Conveyor/Vision/Safety</div><div class="s">● implemented</div></div><div class="layer"><div class="n">连接层</div><div class="t">UNS + OPC UA NodeSet subset + REST</div><div class="d">94 个映射点，MQTT topic 与 OPC UA NodeId 双映射</div><div class="s">● implemented</div></div><div class="layer"><div class="n">信息层</div><div class="t">SQLite historian + hash chain</div><div class="d">遥测、事件、KPI、工件谱系；事件与谱系带 SHA-256 链</div><div class="s">● implemented</div></div><div class="layer"><div class="n">功能层</div><div class="t">Digital twin / OEE / energy / predictive maintenance</div><div class="d">实时 KPI、能耗强度、健康分、RUL、维护动作建议</div><div class="s">● implemented</div></div><div class="layer"><div class="n">业务层</div><div class="t">KPI dashboard + maintenance work order</div><div class="d">看板、告警、追溯查询、只读 API</div><div class="s">● implemented</div></div></div></section>
+<section><h2>MES-lite · ISA-95 L3 工单 / 物料 / 质量</h2>
+<div class="three">
+<div class="layer"><div class="n">PRODUCTION ORDER</div><div class="t">WO-DEMO-001 · <span class="pill p-info">IN_PROGRESS</span></div>
+<div class="sub">计划 160 / 产出 143 / WIP 17</div>
+<div class="bar"><i style="width:89.4%"></i></div>
+<div class="sub">完成 89.4% · FPY 97.9% · 良品 140 · 返修 3 · 报废 2</div></div>
+<div class="layer"><div class="n">MATERIAL CALLS</div><div class="t">4 条物料呼叫</div>
+<table><tr><th>呼叫</th><th>箱</th><th>数量</th><th>状态</th></tr><tr><td class="mono">MC-001</td><td>A</td><td class="num">36</td><td><span class="pill p-ok">DELIVERED</span></td></tr><tr><td class="mono">MC-002</td><td>A</td><td class="num">36</td><td><span class="pill p-ok">DELIVERED</span></td></tr><tr><td class="mono">MC-003</td><td>A</td><td class="num">36</td><td><span class="pill p-ok">DELIVERED</span></td></tr><tr><td class="mono">MC-004</td><td>B</td><td class="num">36</td><td><span class="pill p-warn">OPEN</span></td></tr></table></div>
+<div class="layer"><div class="n">QUALITY RELEASE</div><div class="t">LOT-DEMO-001 · CONDITIONAL_RELEASE</div>
+<div class="sub">检验 143 · 放行 140 · 返修 3 · 报废 2</div>
+<div class="sub">FPY 97.9% · 工单 WO-DEMO-001</div>
+<div class="note">仿真质量放行；不是客户验收，也不替代量具/MSA。</div></div>
+</div>
+<h3>班次报表</h3>
+<table><tr><th>班次</th><th>OEE</th><th>UPH</th><th>良品</th><th>能耗/千良品</th><th>健康分</th><th>追溯覆盖</th></tr>
+<tr><td>SHIFT-DEMO-01</td><td class="num">94.6%</td><td class="num">858.0</td><td class="num">140</td>
+<td class="num">1.749 kWh</td><td class="num">87.5（low）</td><td class="num">100.0%</td></tr></table>
+<p class="note">ISA-95 L3 语义层：工单/物料/质量/班次。数据由一次 600 s 仿真推导，不是真实 MES/ERP，不替代客户验收。</p>
+</section>
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

@@ -15,6 +15,7 @@ from .energy import estimate_energy
 from .gateway import GatewayArtifacts, serve
 from .historian import Historian
 from .maintenance import assess_maintenance
+from .mes import build_mes
 from .observer import Industry40Observer
 from .traceability import build_traceability, export_csv, export_json, summarize
 from .twin import build_twin
@@ -63,6 +64,7 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
         Path(baseline_path) if baseline_path else ROOT / "out" / "scenarios" / "baseline" / "result.json"
     )
     maintenance = assess_maintenance(result, baseline=baseline, scenario=scenario)
+    mes = build_mes(result, trace_summary, energy, maintenance, scenario)
 
     shells = build_asset_shells(result, scenario, maintenance, energy, trace_summary)
     write_aas(shells, out / "aas.json", scenario)
@@ -76,7 +78,7 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
 
     stats = historian.stats()
     twin = build_twin(result, scenario, maintenance, energy, trace_summary,
-                      shells, integration, historian_stats=stats)
+                      shells, integration, historian_stats=stats, mes=mes)
     (out / "twin.json").write_text(json.dumps(twin, ensure_ascii=False, indent=2),
                                    encoding="utf-8")
     events = historian.query_events(100)
@@ -98,6 +100,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
           f"trace={trace_summary['total']} chain={'OK' if trace_summary['chain_valid'] else 'BAD'}")
     print(f"  assets={len(shells)}  integration_points={len(integration)}  "
           f"events={stats['events']}  telemetry={stats['telemetry']}")
+    print(f"  MES={mes['order']['order_id']}  order={mes['order']['completion_pct']}%  "
+          f"FPY={mes['quality']['first_pass_yield_pct']}%  "
+          f"material_calls={len(mes['material_calls'])}")
 
     return GatewayArtifacts(
         out_dir=out, twin=twin, aas=shells, trace_summary=trace_summary,

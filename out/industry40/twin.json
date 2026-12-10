@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-10T08:54:53+00:00",
+  "generated_at": "2026-12-10T09:21:49+00:00",
   "scenario": "baseline",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -126,6 +126,126 @@
     "chain_records": 161,
     "first_bad": null,
     "last_hash": "936ec0dd229b3108d2a845aed5cce775c6d8e798a9eebb93954d38fed1f0b981"
+  },
+  "mes": {
+    "schema": "plc-scara/mes-lite/1.0",
+    "generated_at": "2026-12-10T09:21:49+00:00",
+    "scenario": "baseline",
+    "order": {
+      "order_id": "WO-DEMO-001",
+      "product": "PLATE-01",
+      "planned_qty": 160,
+      "produced_qty": 143,
+      "good_qty": 140,
+      "rework_qty": 3,
+      "scrap_qty": 2,
+      "wip_qty": 17,
+      "status": "IN_PROGRESS",
+      "completion_pct": 89.4,
+      "first_pass_yield_pct": 97.9,
+      "due_date": "2026-12-10",
+      "priority": "NORMAL",
+      "customer": "DEMO"
+    },
+    "material_calls": [
+      {
+        "call_id": "MC-001",
+        "bin_id": "A",
+        "material": "PLATE-01",
+        "requested_qty": 36,
+        "delivered_qty": 36,
+        "status": "DELIVERED",
+        "reason": "BIN_FULL",
+        "trigger": "BIN_CHANGE"
+      },
+      {
+        "call_id": "MC-002",
+        "bin_id": "A",
+        "material": "PLATE-01",
+        "requested_qty": 36,
+        "delivered_qty": 36,
+        "status": "DELIVERED",
+        "reason": "BIN_FULL",
+        "trigger": "BIN_CHANGE"
+      },
+      {
+        "call_id": "MC-003",
+        "bin_id": "A",
+        "material": "PLATE-01",
+        "requested_qty": 36,
+        "delivered_qty": 36,
+        "status": "DELIVERED",
+        "reason": "BIN_FULL",
+        "trigger": "BIN_CHANGE"
+      },
+      {
+        "call_id": "MC-004",
+        "bin_id": "B",
+        "material": "PLATE-01-REWORK",
+        "requested_qty": 36,
+        "delivered_qty": 0,
+        "status": "OPEN",
+        "reason": "REWORK_STOCK_LOW",
+        "trigger": "QUALITY_DEVIATION"
+      }
+    ],
+    "quality": {
+      "lot_id": "LOT-DEMO-001",
+      "order_id": "WO-DEMO-001",
+      "inspected_qty": 143,
+      "released_qty": 140,
+      "rework_qty": 3,
+      "scrap_qty": 2,
+      "first_pass_yield_pct": 97.9,
+      "disposition": "CONDITIONAL_RELEASE",
+      "note": "仿真质量放行；不是客户验收，也不替代量具/MSA。"
+    },
+    "shift": {
+      "shift_id": "SHIFT-DEMO-01",
+      "duration_s": 600,
+      "oee_pct": 94.6,
+      "uph": 858.0,
+      "good_qty": 140,
+      "scrap_qty": 2,
+      "energy_kwh": 0.2449,
+      "kwh_per_1000_good": 1.749,
+      "health_score": 87.5,
+      "health_risk": "low",
+      "trace_records": 161,
+      "trace_coverage_pct": 100.0
+    },
+    "isa95": [
+      {
+        "level": "L0",
+        "name": "过程",
+        "implementation": "输送/挡停/机器人物理仿真"
+      },
+      {
+        "level": "L1",
+        "name": "控制",
+        "implementation": "SoftPLC 10 ms + Modbus/HIL-lite"
+      },
+      {
+        "level": "L2",
+        "name": "监控",
+        "implementation": "HMI + observer + historian"
+      },
+      {
+        "level": "L3",
+        "name": "制造执行",
+        "implementation": "MES-lite：工单/物料/质量/班次"
+      },
+      {
+        "level": "L4",
+        "name": "经营",
+        "implementation": "ERP 占位，未接入"
+      }
+    ],
+    "boundaries": [
+      "MES-lite 是仿真语义层，不是 SAP/金蝶/用友等真实 MES/ERP。",
+      "工单数量、物料呼叫与质量放行由一次 600 s 仿真推导，不是现场工单。",
+      "质量放行不替代客户验收、量具 MSA 或第三方认证。"
+    ]
   },
   "alarms": [
     {

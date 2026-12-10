@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 69
+    tests = 75
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -403,6 +403,48 @@ def build() -> Path:
     story.append(Paragraph("• SQLite 是演示 historian，不是生产时序库；维护 RUL 是规则/指标模型，未做寿命试验标定；能耗是估算，不是电表。", bullet))
     story.append(Paragraph("• 只读 REST 网关无 POST/PUT/DELETE；生产部署仍需认证、TLS、IEC 62443 分区与审计。", bullet))
 
+    mes = i40.get("mes", {}) if i40 else {}
+    if mes.get("order"):
+        story.append(PageBreak())
+        story.append(Paragraph("MES-lite：ISA-95 L3 工单、物料与质量放行", h2))
+        story.append(Paragraph(
+            "在数据层之上补一个最小的制造执行语义层：把一次 600 s 仿真整理成生产工单、"
+            "物料呼叫、质量放行和班次报表，并通过只读 API 暴露。它不是完整 MES，也不接 ERP。", body))
+        o, q, sh = mes.get("order", {}), mes.get("quality", {}), mes.get("shift", {})
+        rows = [
+            ["对象", "内容"],
+            ["生产工单", f"{o.get('order_id')} · 计划 {o.get('planned_qty')} / 产出 {o.get('produced_qty')} / WIP {o.get('wip_qty')}"],
+            ["完成率 / FPY", f"{o.get('completion_pct')}% / {o.get('first_pass_yield_pct')}%"],
+            ["物料呼叫", f"{len(mes.get('material_calls', []))} 条：3 条 A 箱已交付，1 条 B 箱返修料待处理"],
+            ["质量放行", f"{q.get('lot_id')} · 检验 {q.get('inspected_qty')} / 放行 {q.get('released_qty')} / 返修 {q.get('rework_qty')} / 报废 {q.get('scrap_qty')}"],
+            ["班次报表", f"OEE {sh.get('oee_pct')}% · UPH {sh.get('uph')} · {sh.get('kwh_per_1000_good')} kWh/1000 · 健康 {sh.get('health_score')}"],
+            ["ISA-95", "L0 过程 / L1 控制 / L2 监控 / L3 MES-lite / L4 ERP 占位"],
+        ]
+        story.append(data_table(rows, [52, 118]))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• MES-lite 是仿真语义层，不是 SAP/金蝶/用友等真实 MES/ERP，也没有工单下达、排产、库存过账。", bullet))
+        story.append(Paragraph("• 计划数 160 是演示批量；工单、物料呼叫与质量放行由一次 600 s 仿真推导，不是现场工单。", bullet))
+        story.append(Paragraph("• FPY 用良品/已放料计算；质量放行不替代客户验收、量具 MSA 或第三方认证。", bullet))
+        story.append(Paragraph("• API 是只读：/api/v1/mes、/orders、/materials、/quality、/shift；没有写接口。", bullet))
+        story.append(Paragraph("从仿真到 MES 的可审计链路", h3))
+        flow = [
+            ["环节", "实现", "产物"],
+            ["L1 控制", "SoftPLC 10 ms 扫描", "C1/C2 计数、工位状态"],
+            ["L2 监控", "只读 observer + historian", "6,600 条遥测、317 条事件"],
+            ["L2 追溯", "工件数字线程", "161 条谱系、SHA-256 链"],
+            ["L3 执行", "MES-lite 聚合", "工单/物料/质量/班次"],
+            ["L4 经营", "ERP 占位", "未接入，不伪造"],
+        ]
+        story.append(data_table(flow, [38, 68, 64]))
+        story.append(Spacer(1, 3 * mm))
+        story.append(Paragraph("API 读法", h3))
+        story.append(Paragraph(
+            "curl http://127.0.0.1:8770/api/v1/mes 返回 order / material_calls / quality / shift / isa95 / boundaries；"
+            "/api/v1/orders 等子端点返回对应对象。所有端点只读，适合接内网看板或课程演示。", body))
+        story.append(Spacer(1, 3 * mm))
+        story.append(img("industry40_mes.png", 162))
+        story.append(Paragraph("MES-lite 看板局部：工单、物料呼叫、质量放行与班次报表同屏。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -417,7 +459,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 16）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 22）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -534,10 +576,12 @@ def report_md() -> Path:
         "- 能源估算：1.749 kWh/1000 良品、0.1423 kg CO2e、示例电费 0.16 元；不是电表计量。",
         "- 只读 REST `/api/v1/*` 与自包含看板 `out/industry40/index.html`；无 POST/PUT/DELETE。",
         "- OPC UA starter server 可启动（需 asyncua）；MQTT 发布器生成 94 条消息（需 paho-mqtt，不内置 broker）。",
+        "- MES-lite：工单 WO-DEMO-001（计划 160 / 产出 143 / WIP 17 / 完成 89.4%）、质量放行 LOT-DEMO-001（FPY 97.9%）、班次 KPI 与 ISA-95 L0–L4 映射；新增 /api/v1/mes、/orders、/materials、/quality、/shift。",
+        "- 边界：MES-lite 是仿真语义层，不是 SAP/金蝶/用友；计划数 160 为演示批量，质量放行不替代客户验收/MSA。",
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：69 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 16）。",
+        "`python -m pytest tests -q`：75 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 14、Coppelia 5、HIL 4、工业 4.0 22）。",
         "",
         "## 口径说明",
         "",

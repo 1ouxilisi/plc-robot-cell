@@ -20,7 +20,8 @@ def build_twin(result: dict, scenario: str,
                trace_summary: dict,
                shells: list[AssetAdministrationShell],
                integration: list[IntegrationPoint],
-               historian_stats: dict | None = None) -> dict:
+               historian_stats: dict | None = None,
+               mes: dict | None = None) -> dict:
     snap = ai_snapshot(result, scenario)
     k = dict(snap["kpi"])
     k["good"] = result.get("counts", {}).get("good", 0)
@@ -78,6 +79,7 @@ def build_twin(result: dict, scenario: str,
         "energy": energy.to_dict(),
         "maintenance": maintenance.to_dict(),
         "traceability": trace_summary,
+        "mes": mes or {},
         "alarms": alarms,
         "layers": layers,
         "design_principles": principles,
