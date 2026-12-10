@@ -75,7 +75,8 @@ def test_mes_gateway_endpoints(artifacts):
     base = f"http://127.0.0.1:{httpd.server_port}"
     try:
         for path in ["/api/v1/mes", "/api/v1/orders", "/api/v1/materials",
-                     "/api/v1/quality", "/api/v1/shift", "/api/v1/schedule"]:
+                     "/api/v1/quality", "/api/v1/shift", "/api/v1/schedule",
+                     "/api/v1/losses"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
                 assert resp.status == 200
                 data = json.loads(resp.read().decode("utf-8"))
@@ -87,6 +88,10 @@ def test_mes_gateway_endpoints(artifacts):
             plan = json.loads(resp.read().decode("utf-8"))
             assert plan["plan_id"] == "APS-DEMO-01"
             assert plan["totals"]["orders"] == 4
+        with urllib.request.urlopen(base + "/api/v1/losses", timeout=5) as resp:
+            loss = json.loads(resp.read().decode("utf-8"))
+            assert loss["check_sum_s"] == 600.0
+            assert loss["productive_s"] == 533.4
     finally:
         httpd.shutdown()
         httpd.server_close()

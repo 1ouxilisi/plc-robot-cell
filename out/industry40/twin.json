@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-10T09:34:54+00:00",
+  "generated_at": "2026-12-10T09:40:01+00:00",
   "scenario": "baseline",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-10T09:34:54+00:00",
+    "generated_at": "2026-12-10T09:40:01+00:00",
     "scenario": "baseline",
     "order": {
       "order_id": "WO-DEMO-001",
@@ -302,6 +302,57 @@
         "APS-lite 是演示排产，不是 APS/ERP；单机、无限产能、无物料约束。",
         "工单与交期是合成数据，不来自真实客户订单；换型时间是示例值。",
         "排产结果不回写 PLC，也不自动下达工单。"
+      ]
+    },
+    "losses": {
+      "schema": "plc-scara/oee-loss/1.0",
+      "calendar_s": 600.0,
+      "planned_stop_s": 36.0,
+      "planned_production_s": 564.0,
+      "items": [
+        {
+          "key": "planned_stop",
+          "label": "计划停机",
+          "category": "planned",
+          "seconds": 36.0,
+          "pct_calendar": 6.0,
+          "note": "3 次换箱 × 12 s；不计入 OEE 损失"
+        },
+        {
+          "key": "availability",
+          "label": "可用率损失",
+          "category": "loss",
+          "seconds": 6.04,
+          "pct_calendar": 1.0,
+          "note": "2 次故障，MTTR 3.02 s"
+        },
+        {
+          "key": "performance",
+          "label": "性能损失",
+          "category": "loss",
+          "seconds": 13.13,
+          "pct_calendar": 2.2,
+          "note": "节拍/微停损失，按理想节拍折算"
+        },
+        {
+          "key": "quality",
+          "label": "质量损失",
+          "category": "loss",
+          "seconds": 11.43,
+          "pct_calendar": 1.9,
+          "note": "3 返修 + 2 报废，按理想节拍折算"
+        }
+      ],
+      "productive_s": 533.4,
+      "productive_pct": 88.9,
+      "oee_loss_s": 30.6,
+      "total_accounted_s": 600.0,
+      "oee_pct": 94.6,
+      "check_sum_s": 600.0,
+      "boundaries": [
+        "损失时间按理想节拍折算，不是财务成本或工时系统。",
+        "计划停机单列，不计入 OEE 可用率损失；OEE 由时间模型反算，和 result.json 对齐。",
+        "这是仿真时间账，不是现场电表/工时/MES 的实际损失。"
       ]
     },
     "isa95": [

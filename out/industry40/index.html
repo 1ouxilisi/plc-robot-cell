@@ -51,11 +51,15 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 .gantt-meta{font-size:9.5px;color:var(--dim);text-align:right;line-height:1.3}
 .gantt-legend{display:flex;gap:14px;margin:8px 0 0 158px;color:var(--dim);font-size:10px}
 .gantt-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.lossbar{display:flex;height:20px;border-radius:6px;overflow:hidden;background:#102233;margin:8px 0}
+.lossbar i{display:block;height:100%}
+.losslegend{display:flex;flex-wrap:wrap;gap:10px;color:var(--dim);font-size:10px;margin:6px 0 10px}
+.losslegend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.three{grid-template-columns:1fr}.wrap{padding:20px 14px 40px}h1{font-size:23px}}
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-10 17:34:54</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-10 17:40:01</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -107,6 +111,12 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <div class="sub">可用率 98.9%</div><div class="bar"><i style="width:98.9%"></i></div>
 <div class="sub">性能 97.6%</div><div class="bar p"><i style="width:97.6%"></i></div>
 <div class="sub">质量 97.9%</div><div class="bar q"><i style="width:97.9%"></i></div>
+<h3>OEE 损失树 · 600 s 时间账</h3>
+<div class="lossbar"><i style="width:6.0%;background:#7f97ad"></i><i style="width:1.0%;background:#ff5d5d"></i><i style="width:2.2%;background:#ffb020"></i><i style="width:1.9%;background:#9d8cff"></i><i style="width:88.9%;background:#38d996"></i></div>
+<div class="losslegend"><span><i style="background:#7f97ad"></i>计划停机</span><span><i style="background:#ff5d5d"></i>可用率</span><span><i style="background:#ffb020"></i>性能</span><span><i style="background:#9d8cff"></i>质量</span><span><i style="background:#38d996"></i>有效时间</span></div>
+<table><tr><th>项目</th><th>秒</th><th>占日历</th><th>说明</th></tr><tr><td>计划停机</td><td class="num">36.00 s</td><td class="num">6.0%</td><td>3 次换箱 × 12 s；不计入 OEE 损失</td></tr><tr><td>可用率损失</td><td class="num">6.04 s</td><td class="num">1.0%</td><td>2 次故障，MTTR 3.02 s</td></tr><tr><td>性能损失</td><td class="num">13.13 s</td><td class="num">2.2%</td><td>节拍/微停损失，按理想节拍折算</td></tr><tr><td>质量损失</td><td class="num">11.43 s</td><td class="num">1.9%</td><td>3 返修 + 2 报废，按理想节拍折算</td></tr>
+<tr><td><b>完全有效时间</b></td><td class="num"><b>533.40 s</b></td><td class="num"><b>88.9%</b></td><td>OEE 94.6%</td></tr></table>
+<p class="note">时间账合计 600.00 s；计划停机单列，不计入可用率损失。按理想节拍折算，不是财务成本。</p>
 <h3>能源与可持续性</h3>
 <table><tr><th>指标</th><th>数值</th><th>口径</th></tr>
 <tr><td>总电耗</td><td class="num">0.245 kWh</td><td>机器人+输送+控制+待机</td></tr>

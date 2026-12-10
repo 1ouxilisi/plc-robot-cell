@@ -57,6 +57,10 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 .gantt-meta{font-size:9.5px;color:var(--dim);text-align:right;line-height:1.3}
 .gantt-legend{display:flex;gap:14px;margin:8px 0 0 158px;color:var(--dim);font-size:10px}
 .gantt-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.lossbar{display:flex;height:20px;border-radius:6px;overflow:hidden;background:#102233;margin:8px 0}
+.lossbar i{display:block;height:100%}
+.losslegend{display:flex;flex-wrap:wrap;gap:10px;color:var(--dim);font-size:10px;margin:6px 0 10px}
+.losslegend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.three{grid-template-columns:1fr}.wrap{padding:20px 14px 40px}h1{font-size:23px}}
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 """
@@ -112,6 +116,8 @@ def render(twin: dict, shells, integration, trace_summary: dict,
     calls = mes.get("material_calls") or []
     schedule = mes.get("schedule") or {}
     sorders = schedule.get("orders") or []
+    losses = mes.get("losses") or {}
+    loss_items = losses.get("items") or []
     hs = _asset_health(shells)
 
     layers = "".join(
@@ -233,6 +239,26 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </div>
 <p class="note">合成工单，单机、无限产能；不回写 PLC，也不自动下达工单。红色竖线是交期，黄色块是换型，蓝色条是加工。</p>
 </section>"""
+    loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
+                   "performance": "#ffb020", "quality": "#9d8cff"}
+    loss_segments = "".join(
+        f'<i style="width:{x.get("pct_calendar", 0)}%;background:{loss_colors.get(x.get("key"), "#7f97ad")}"></i>'
+        for x in loss_items)
+    loss_segments += f'<i style="width:{losses.get("productive_pct", 0)}%;background:#38d996"></i>'
+    loss_rows = "".join(
+        f'<tr><td>{html.escape(str(x.get("label", "")))}</td>'
+        f'<td class="num">{x.get("seconds", 0):.2f} s</td>'
+        f'<td class="num">{x.get("pct_calendar", 0)}%</td>'
+        f'<td>{html.escape(str(x.get("note", "")))}</td></tr>'
+        for x in loss_items)
+    loss_html = ""
+    if loss_items:
+        loss_html = f"""<h3>OEE 损失树 · 600 s 时间账</h3>
+<div class="lossbar">{loss_segments}</div>
+<div class="losslegend"><span><i style="background:#7f97ad"></i>计划停机</span><span><i style="background:#ff5d5d"></i>可用率</span><span><i style="background:#ffb020"></i>性能</span><span><i style="background:#9d8cff"></i>质量</span><span><i style="background:#38d996"></i>有效时间</span></div>
+<table><tr><th>项目</th><th>秒</th><th>占日历</th><th>说明</th></tr>{loss_rows}
+<tr><td><b>完全有效时间</b></td><td class="num"><b>{losses.get("productive_s", 0):.2f} s</b></td><td class="num"><b>{losses.get("productive_pct", 0)}%</b></td><td>OEE {losses.get("oee_pct", 0)}%</td></tr></table>
+<p class="note">时间账合计 {losses.get("check_sum_s", 0):.2f} s；计划停机单列，不计入可用率损失。按理想节拍折算，不是财务成本。</p>"""
     return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>工业 4.0 数字孪生 · PLC × SCARA</title><style>{CSS}</style></head><body><div class="wrap">
@@ -259,6 +285,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <div class="sub">可用率 {k['availability_pct']}%</div><div class="bar"><i style="width:{k['availability_pct']}%"></i></div>
 <div class="sub">性能 {k['performance_pct']}%</div><div class="bar p"><i style="width:{k['performance_pct']}%"></i></div>
 <div class="sub">质量 {k['quality_pct']}%</div><div class="bar q"><i style="width:{k['quality_pct']}%"></i></div>
+{loss_html}
 <h3>能源与可持续性</h3>
 <table><tr><th>指标</th><th>数值</th><th>口径</th></tr>
 <tr><td>总电耗</td><td class="num">{e['total_kwh']:.3f} kWh</td><td>机器人+输送+控制+待机</td></tr>
