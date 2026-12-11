@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 22:59:02</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 23:08:01</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -262,6 +262,13 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <tr><td>0</td><td>80.8%</td><td>57.2%</td></tr><tr><td>5</td><td>85.2%</td><td>68.2%</td></tr><tr><td>10</td><td>89.8%</td><td>78.8%</td></tr><tr><td>15</td><td>92.4%</td><td>86.0%</td></tr><tr><td>20</td><td>95.2%</td><td>91.4%</td></tr><tr><td>25</td><td>96.8%</td><td>95.2%</td></tr><tr><td>30</td><td>98.0%</td><td>97.0%</td></tr><tr><td>45</td><td>99.8%</td><td>99.6%</td></tr><tr><td>60</td><td>100.0%</td><td>100.0%</td></tr>
 </table>
 <p class="note">5% 节拍波动下，0 缓冲的全单准时：EDD 80.8%、平衡 57.2%。要做到 90% 全单准时，EDD 约留 10.4 min、平衡约 18.7 min；95% 分别是 19.6 / 24.7 min。先改序列再谈加缓冲，EDD 在 90%/95% 都少留约 8.3/5.1 min。 分布是演示假设，不是合同 SLA。</p>
+</section>
+<section><h2>交期承诺卡 · 511 min 完工不等于 540 min 能承诺</h2>
+<div class="three"><div class="layer"><div class="n">确定性完工 · 看似可行</div><div class="t">511.5 min</div><div class="sub">离请求 due 还有 28.5 min</div></div><div class="layer"><div class="n">请求 due 的全单准时</div><div class="t">57.6%</div><div class="sub">5% 节拍波动 · 不能按 90% 承诺</div></div><div class="layer"><div class="n">90% 服务建议报到</div><div class="t">610 min</div><div class="sub">比请求晚 70 min</div></div></div>
+<table style="margin-top:12px"><tr><th>due min</th><th>新单全单准时</th><th>既有订单全单准时</th><th>新单 P50 完工</th></tr>
+<tr><td>520</td><td>57.6%</td><td>57.6%</td><td>511.4</td></tr><tr><td>540</td><td>57.6%</td><td>57.6%</td><td>511.4</td></tr><tr><td>560</td><td>57.6%</td><td>57.6%</td><td>511.4</td></tr><tr><td>580</td><td>57.6%</td><td>57.6%</td><td>511.4</td></tr><tr><td>600</td><td>70.6%</td><td>57.6%</td><td>511.4</td></tr><tr><td>610</td><td>97.0%</td><td>57.6%</td><td>511.4</td></tr><tr><td>620</td><td>99.8%</td><td>57.6%</td><td>511.4</td></tr><tr><td>640</td><td>100.0%</td><td>57.6%</td><td>511.4</td></tr>
+</table>
+<p class="note">请求 due 540 min 只有 57.6% 全单准时，不能按 90% 承诺；建议报到 610 min（+70 min）。 新单不插队；物料按齐套；500 次演示分布，不是合同 SLA。</p>
 </section>
 
 <div class="two">

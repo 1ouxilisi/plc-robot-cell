@@ -142,7 +142,7 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/recovery-matrix", "/api/v1/split-recovery",
                      "/api/v1/split-overhead", "/api/v1/config-scan",
                      "/api/v1/yield-capacity", "/api/v1/schedule-risk",
-                     "/api/v1/promise-buffer",
+                     "/api/v1/promise-buffer", "/api/v1/ctp-quote",
                      "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -259,6 +259,13 @@ def test_mes_gateway_endpoints(artifacts):
             assert t90["edd_buffer_min"] == 10.4
             assert t90["balanced_buffer_min"] == 18.7
             assert t90["saving_vs_balanced_min"] == 8.3
+        with urllib.request.urlopen(base + "/api/v1/ctp-quote", timeout=5) as resp:
+            ctp = json.loads(resp.read().decode("utf-8"))
+            assert ctp["schema"] == "plc-scara/ctp-quote/1.0"
+            assert ctp["deterministic"]["inquiry_end_min"] == 511.5
+            assert ctp["requested_service"]["inquiry_on_time_pct"] == 57.6
+            assert ctp["thresholds"]["target_90"]["due_min"] == 605.3
+            assert ctp["quote"]["recommended_due_min"] == 610
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 151
+    tests = 155
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1125,6 +1125,46 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/promise_buffer.json / .csv；看板“交期承诺缓冲 · 先改序列，再谈加缓冲”区块；只读 /api/v1/promise-buffer。", small))
 
+    ctp = mes.get("ctp_quote", {}) if mes else {}
+    if ctp.get("curve"):
+        story.append(PageBreak())
+        story.append(Paragraph("交期承诺卡：511 min 完工不等于 540 min 能承诺", h2))
+        q = ctp["quote"]
+        det = ctp["deterministic"]
+        req = ctp["requested_service"]
+        t90 = ctp["thresholds"]["target_90"]
+        t95 = ctp["thresholds"]["target_95"]
+        story.append(Paragraph(
+            "前面回答“底座计划要留多少缓冲”，客户真正问的是“新单能不能按这个 due 接”。"
+            "默认询单 PLATE-01 / 450 件 / due 540 min；按推荐平衡序列、不插队排在既有 4 单之后；"
+            "3 个连续班次，每班 384 min 可用；500 次配对扰动。", body))
+        rows = [["口径", "数值"],
+                ["确定性开工 / 完工", f"480.0 / {det['inquiry_end_min']:.1f} min"],
+                ["离请求 due 的余量", f"{det['inquiry_slack_min']:.1f} min"],
+                ["540 min 的全单准时", f"{req['inquiry_on_time_pct']:.1f}%"],
+                ["P50 / P95 完工", f"{req['inquiry_end_p50_min']:.1f} / {req['inquiry_end_p95_min']:.1f} min"],
+                ["90% / 95% 服务 due", f"{t90['due_min']:.1f} / {t95['due_min']:.1f} min"],
+                ["5 min 档建议报到", f"{q['recommended_due_min']} min（+{q['gap_vs_requested_min']:.0f} min，"
+                                     f"实测 {t90['service_at_recommended_pct']:.1f}%）"]]
+        story.append(data_table(rows, [62, 100]))
+        story.append(Paragraph("due 扫描（新单 / 既有订单的全单准时）", h3))
+        rows = [["due min", "新单准时", "既有订单准时", "新单 P50 完工"]]
+        for x in ctp["curve"]:
+            if x["due_min"] in (520, 540, 560, 580, 600, 610, 620, 640):
+                rows.append([f"{x['due_min']:.0f}", f"{x['inquiry_on_time_pct']:.1f}%",
+                             f"{x['existing_on_time_pct']:.1f}%", f"{x['inquiry_end_p50_min']:.1f}"])
+        story.append(data_table(rows, [36, 38, 43, 45]))
+        story.append(Paragraph(
+            f"结论：确定性完工 {det['inquiry_end_min']:.1f} min 看似有 {det['inquiry_slack_min']:.1f} min 余量，"
+            f"但 540 min 只有 {req['inquiry_on_time_pct']:.1f}% 全单准时；90% 服务要报到 "
+            f"{t90['due_min']:.1f} min。新单接在既有 4 单之后，会继承底座计划的尾部波动；"
+            "承诺要从服务曲线取，不能从单点完工取。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 新单不插队；插队/急单要另算对既有订单的挤占；物料按齐套处理。", bullet))
+        story.append(Paragraph("• 3 班连续窗口，不含加班/外协；扰动是演示假设，500 次样本误差约 ±2 个百分点，不是合同 SLA。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/ctp_quote.json / .csv；看板“交期承诺卡 · 511 min 完工不等于 540 min 能承诺”区块；只读 /api/v1/ctp-quote。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1139,7 +1179,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 93、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 97、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1299,7 +1339,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：151 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 93、AOI 板级 3）。",
+        "`python -m pytest tests -q`：155 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 97、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

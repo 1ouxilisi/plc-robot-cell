@@ -36,6 +36,7 @@ from .config_scan import build_config_scan, write_config_scan
 from .yield_capacity import build_yield_capacity, write_yield_capacity
 from .schedule_risk import build_schedule_risk, write_schedule_risk
 from .promise_buffer import build_promise_buffer, write_promise_buffer
+from .ctp_quote import build_quote, write_quote
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -180,6 +181,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_promise_buffer(promise, out)
     mes["promise_buffer"] = promise
 
+    # 交期承诺卡：给定新询单，按当前底座计划给出可承诺 due。
+    ctp = build_quote()
+    write_quote(ctp, out)
+    mes["ctp_quote"] = ctp
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -290,6 +296,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     print(f"  BUFFER 90%: EDD {bt['target_90']['edd_buffer_min']} / "
           f"balanced {bt['target_90']['balanced_buffer_min']} min  "
           f"95%: {bt['target_95']['edd_buffer_min']} / {bt['target_95']['balanced_buffer_min']} min")
+    cq, cd = ctp["quote"], ctp["deterministic"]
+    print(f"  CTP det={cd['inquiry_end_min']} min  due540={ctp['requested_service']['inquiry_on_time_pct']}%  "
+          f"p90={ctp['thresholds']['target_90']['due_min']}  recommend={cq['recommended_due_min']} min")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

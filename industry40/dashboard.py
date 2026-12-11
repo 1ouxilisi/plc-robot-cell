@@ -740,6 +740,34 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">{html.escape(pb.get("finding", ""))} 分布是演示假设，不是合同 SLA。</p>
 </section>"""
+    ctp_html = ""
+    ctp_doc = mes.get("ctp_quote") or {}
+    if ctp_doc.get("curve"):
+        q = ctp_doc["quote"]
+        det = ctp_doc["deterministic"]
+        req = ctp_doc["requested_service"]
+        ctp_cards = (
+            f'<div class="layer"><div class="n">确定性完工 · 看似可行</div>'
+            f'<div class="t">{det["inquiry_end_min"]:.1f} min</div>'
+            f'<div class="sub">离请求 due 还有 {det["inquiry_slack_min"]:.1f} min</div></div>'
+            f'<div class="layer"><div class="n">请求 due 的全单准时</div>'
+            f'<div class="t">{req["inquiry_on_time_pct"]:.1f}%</div>'
+            f'<div class="sub">5% 节拍波动 · 不能按 90% 承诺</div></div>'
+            f'<div class="layer"><div class="n">90% 服务建议报到</div>'
+            f'<div class="t">{q["recommended_due_min"]} min</div>'
+            f'<div class="sub">比请求晚 {q["gap_vs_requested_min"]:.0f} min</div></div>')
+        key_due = (500, 520, 540, 560, 580, 600, 610, 620, 640)
+        ctp_rows = "".join(
+            f'<tr><td>{x["due_min"]:.0f}</td><td>{x["inquiry_on_time_pct"]:.1f}%</td>'
+            f'<td>{x["existing_on_time_pct"]:.1f}%</td><td>{x["inquiry_end_p50_min"]:.1f}</td></tr>'
+            for x in ctp_doc["curve"] if x["due_min"] in key_due)
+        ctp_html = f"""<section><h2>交期承诺卡 · 511 min 完工不等于 540 min 能承诺</h2>
+<div class="three">{ctp_cards}</div>
+<table style="margin-top:12px"><tr><th>due min</th><th>新单全单准时</th><th>既有订单全单准时</th><th>新单 P50 完工</th></tr>
+{ctp_rows}
+</table>
+<p class="note">{html.escape(q.get("verdict", ""))} 新单不插队；物料按齐套；500 次演示分布，不是合同 SLA。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -796,6 +824,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {yield_html}
 {risk_html}
 {promise_html}
+{ctp_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

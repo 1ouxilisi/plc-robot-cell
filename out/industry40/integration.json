@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/integration/1.0",
-  "generated_at": "2026-12-11T22:59:02",
+  "generated_at": "2026-12-11T23:08:01",
   "points": [
     {
       "asset_id": "Line-01",
