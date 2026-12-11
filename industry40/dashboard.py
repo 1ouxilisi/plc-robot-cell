@@ -823,6 +823,28 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">{html.escape(mc.get("finding", ""))} 单班承诺，不排第二班；500 次演示分布，不是供应商考核。</p>
 </section>"""
+    rework_html = ""
+    rw_doc = mes.get("rework_promise") or {}
+    if rw_doc.get("cases"):
+        rd = rw_doc["cases"][2]
+        th = rw_doc["thresholds"]
+        rework_html = f"""<section><h2>返修清尾 · 良品口径没算的第二块产能</h2>
+<div class="three">
+<div class="layer"><div class="n">返修件数</div>
+<div class="t">{rw_doc['cases'][0]['rework_units']}</div>
+<div class="sub">按 3/143 返修事件外推</div></div>
+<div class="layer"><div class="n">单工位 4 min/件</div>
+<div class="t">{rd['load_min']:.0f} min</div>
+<div class="sub">超单班 {rd['over_min']:.0f} min</div></div>
+<div class="layer"><div class="n">单工位压进班内上限</div>
+<div class="t">{th['max_rework_min_per_pc']:.2f} min/件</div>
+<div class="sub">或返修率 ≤ {th['max_rework_share_pct']:.2f}%</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>min/件</th><th>返修件</th><th>负荷 min</th><th>班内可做件</th><th>缺口件</th><th>判定</th></tr>
+{''.join(f"<tr><td>{x['rework_min_per_pc']:.0f}</td><td>{x['rework_units']}</td><td>{x['load_min']:.1f}</td><td>{x['capacity_units_per_shift']}</td><td>{x['short_units']}</td><td>{'可行' if x['fit_in_shift'] else '超班 ' + str(x['over_min'])}</td></tr>" for x in rw_doc['cases'])}
+</table>
+<p class="note">{html.escape(rw_doc.get("finding", ""))} 返修节拍是扫描参数，不是设备实测。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -882,6 +904,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {ctp_html}
 {insertion_html}
 {material_html}
+{rework_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

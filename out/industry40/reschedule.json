@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/reschedule/1.1",
-  "generated_at": "2026-12-11T23:20:28",
+  "generated_at": "2026-12-11T23:26:56",
   "positioning": "合成重大停机事件的事件驱动重排演示；单机、单班 + 加班恢复窗口；包含部分 WIP、三种恢复策略与冻结前缀；不是现场事件回放，不回写 PLC，也不替代 APS/ERP。",
   "event": {
     "freeze_after_order": "WO-DEMO-002",

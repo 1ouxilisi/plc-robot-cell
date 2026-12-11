@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 163
+    tests = 167
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1226,6 +1226,37 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/material_promise.json / .csv；看板“来料承诺窗口 · 提前到料也买不到 90%”区块；只读 /api/v1/material-promise。", small))
 
+    rework = mes.get("rework_promise", {}) if mes else {}
+    if rework.get("cases"):
+        story.append(PageBreak())
+        story.append(Paragraph("返修清尾：良品口径没算的第二块产能", h2))
+        rd = rework["cases"][2]
+        th = rework["thresholds"]
+        story.append(Paragraph(
+            "良品口径只算“投 5,218 件出 5,100 件”，没算返修件还要占用返修工位。"
+            "baseline 143 件里 3 件返修（2.1%），按 5,218 件投放折算 110 件返修；"
+            "扫描 2/3/4/6 min/件的返修节拍。", body))
+        rows = [["返修 min/件", "负荷 min", "班内可做件", "缺口件", "判定"]]
+        for x in rework["cases"]:
+            rows.append([f"{x['rework_min_per_pc']:.0f}", f"{x['load_min']:.1f}",
+                         str(x["capacity_units_per_shift"]), str(x["short_units"]),
+                         "可行" if x["fit_in_shift"] else f"超班 {x['over_min']:.1f}"])
+        story.append(data_table(rows, [40, 40, 36, 30, 44]))
+        story.append(Paragraph(
+            f"4 min/件、单工位要 {rd['load_min']:.0f} min，比 384 min 多 {rd['over_min']:.0f} min，"
+            f"单班清不完。单工位要压进班内：返修节拍 ≤{th['max_rework_min_per_pc']:.2f} min/件，"
+            f"或返修率 ≤{th['max_rework_share_pct']:.2f}%，否则至少 "
+            f"{th['stations_needed_at_4min']} 个返修工位。4 min/件、2 个工位时每工位 "
+            f"{rework['two_station_at_4min']['per_station_load_min']:.0f} min，可清完。", body))
+        story.append(Paragraph(
+            "结论：返修不是免费的。它不占主线投放，但占第二块产能和交期尾部；"
+            "良品承诺不只要报投放和 FPY，还要报返修工位。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 返修工位独立于主单元，不回到主线重排；返修件数按 3/143 线性外推。", bullet))
+        story.append(Paragraph("• 不建模返修失败、二次报废与批次集中返修；返修节拍是扫描参数，不是设备实测；清尾时间是工作量下界，不是排程仿真。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/rework_promise.json / .csv；看板“返修清尾 · 良品口径没算的第二块产能”区块；只读 /api/v1/rework-promise。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1240,7 +1271,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 105、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 109、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1400,7 +1431,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：163 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 105、AOI 板级 3）。",
+        "`python -m pytest tests -q`：167 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 109、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

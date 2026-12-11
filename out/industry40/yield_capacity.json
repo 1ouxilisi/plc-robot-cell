@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/yield-capacity/1.0",
-  "generated_at": "2026-12-11T23:20:28",
+  "generated_at": "2026-12-11T23:26:56",
   "positioning": "良品口径产能：把 FPY 与换型首件废料算进单台容量；只做产能/质量口径校正，不做价格/ROI，不是对现场良率的承诺。",
   "source": {
     "duration_s": 600.0,

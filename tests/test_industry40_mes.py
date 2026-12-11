@@ -142,7 +142,7 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/recovery-matrix", "/api/v1/split-recovery",
                      "/api/v1/split-overhead", "/api/v1/config-scan",
                      "/api/v1/yield-capacity", "/api/v1/schedule-risk",
-                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise",
+                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise",
                      "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -280,6 +280,13 @@ def test_mes_gateway_endpoints(artifacts):
             assert mat["comparison"]["nominal_on_time_pct"] == 57.2
             assert mat["comparison"]["best_on_time_pct"] == 68.4
             assert mat["comparison"]["still_below_90"] is True
+        with urllib.request.urlopen(base + "/api/v1/rework-promise", timeout=5) as resp:
+            rw = json.loads(resp.read().decode("utf-8"))
+            assert rw["schema"] == "plc-scara/rework-promise/1.0"
+            assert rw["cases"][0]["rework_units"] == 110
+            assert rw["cases"][2]["load_min"] == 440.0
+            assert rw["cases"][2]["over_min"] == 56.0
+            assert rw["thresholds"]["max_rework_min_per_pc"] == 3.49
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

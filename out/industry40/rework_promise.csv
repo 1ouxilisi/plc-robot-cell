@@ -1,0 +1,5 @@
+﻿rework_min_per_pc,rework_units,load_min,capacity_units_per_shift,short_units,over_min,fit_in_shift
+2.0,110,220.0,192,0,0.0,True
+3.0,110,330.0,128,0,0.0,True
+4.0,110,440.0,96,14,56.0,False
+6.0,110,660.0,64,46,276.0,False

@@ -39,6 +39,7 @@ from .promise_buffer import build_promise_buffer, write_promise_buffer
 from .ctp_quote import build_quote, write_quote
 from .insertion_cost import build_insertion_cost, write_insertion_cost
 from .material_promise import build_material_promise, write_material_promise
+from .rework_promise import build_rework_promise, write_rework_promise
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -198,6 +199,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_material_promise(material, out)
     mes["material_promise"] = material
 
+    # 返修清尾：良品口径未计入的返修工位占用。
+    rework = build_rework_promise()
+    write_rework_promise(rework, out)
+    mes["rework_promise"] = rework
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -317,6 +323,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     mc = material["comparison"]
     print(f"  MATERIAL nominal={mc['nominal_on_time_pct']}%  best={mc['best_on_time_pct']}%  "
           f"latest-zero={material['deterministic']['latest_zero_late_receipt_min']} min")
+    rw = rework["cases"][2]
+    print(f"  REWORK units={rework['cases'][0]['rework_units']}  4min={rw['load_min']}min  "
+          f"over={rw['over_min']}  max={rework['thresholds']['max_rework_min_per_pc']}min/pc")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 
