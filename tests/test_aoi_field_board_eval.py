@@ -50,7 +50,7 @@ def test_board_metrics_and_lot_breakdown(tmp_path: Path):
     assert payload["metrics"]["auc"] == 0.75
     assert payload["by_lot"]["L1"]["f1_ng"] == 1.0
     assert payload["by_lot"]["L2"]["f1_ng"] == 0.0
-    assert payload["blocking"] == []
+    assert payload["blocking"] == ["roi_lt_5"]
     assert set(payload["issues"]["roi_lt_5"]) == {"B1", "B2", "B3", "B4"}
     assert (out / "board_eval.json").exists()
     assert (out / "board_eval.csv").exists()
@@ -108,7 +108,7 @@ def test_mean_aggregation_changes_board_score(tmp_path: Path):
         ["board_id", "board_label_final"],
         [["B1", "OK"], ["B2", "NG"]],
     )
-    payload = evaluate(scores, None, boards, threshold=0.5, aggregate="mean")
+    payload = evaluate(scores, None, boards, threshold=0.5, aggregate="mean", min_roi=1)
     rows = {r["board_id"]: r for r in payload["board_rows"]}
     assert rows["B1"]["score"] == 0.5
     assert rows["B2"]["score"] == 0.6

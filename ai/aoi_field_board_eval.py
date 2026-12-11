@@ -439,6 +439,8 @@ def evaluate(scores: Path, labels: Path | None, boards_path: Path | None,
         payload["blocking"].append("board_label_conflicts")
     if issues["boards_without_roi"]:
         payload["blocking"].append("boards_without_roi")
+    if issues["roi_lt_5"]:
+        payload["blocking"].append("roi_lt_5")
     if out_dir:
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "board_eval.json").write_text(
