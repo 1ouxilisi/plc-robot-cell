@@ -22,7 +22,8 @@ try:
 except ImportError:  # openpyxl 是可选依赖
     export_mes_workbook = None
 from .observer import Industry40Observer
-from .order_run import build_order_run, write_order_run
+from .order_run import (CapacitySpec, MaterialReceipt, MaterialSpec,
+                        build_order_run, write_order_run)
 from .traceability import build_traceability, export_csv, export_json, summarize
 from .twin import build_twin
 from .uns import build_integration_points
@@ -71,12 +72,28 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     )
     maintenance = assess_maintenance(result, baseline=baseline, scenario=scenario)
     mes = build_mes(result, trace_summary, energy, maintenance, scenario)
-    order_run = build_order_run(
-        base_uph=float(result.get("oee", {}).get("uph", 858.0)),
-        base_cycle_s=float(result.get("cycle", {}).get("p50_s", 3.55)),
-    )
+    base_uph = float(result.get("oee", {}).get("uph", 858.0))
+    base_cycle_s = float(result.get("cycle", {}).get("p50_s", 3.55))
+    order_run = build_order_run(base_uph=base_uph, base_cycle_s=base_cycle_s)
     write_order_run(order_run, out)
     mes["order_run"] = order_run
+
+    # 跨班滚动：同一批订单放进两个 480 min 班次窗口；订单不拆分。
+    # 现在的到料时刻是 320 min，004 等料后会滑出第一班；这是“单班表 0 延期”的隐藏风险。
+    rolling = build_order_run(base_uph=base_uph, base_cycle_s=base_cycle_s,
+                              capacity=CapacitySpec(shifts=2))
+    write_order_run(rolling, out, stem="order_run_rolling")
+    mes["order_run_rolling"] = rolling
+    # 分批提前到料：1,200 套在 304 min、剩余 300 套仍在 320 min，用来验证跨班修复。
+    split_material = MaterialSpec(receipts=(
+        MaterialReceipt(304, 1200, "RCV-M3-A"),
+        MaterialReceipt(320, 300, "RCV-M3-B"),
+    ))
+    rolling_fast = build_order_run(base_uph=base_uph, base_cycle_s=base_cycle_s,
+                                   capacity=CapacitySpec(shifts=2),
+                                   material=split_material)
+    write_order_run(rolling_fast, out, stem="order_run_rolling_fast")
+    mes["order_run_rolling_fast"] = rolling_fast
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -130,6 +147,16 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
           f"load={ot['load_min']}/{ot['capacity_min']} min  feasible={ot['feasible']}  "
           f"late={ot['late_orders']}  material_wait={ot['material_wait_min']} min  "
           f"OEE={ot['oee_pct']}%")
+    roll_plan = next(p for p in rolling["plans"] if p["name"] == rolling["recommended"])
+    roll_t = roll_plan["totals"]
+    fast_plan = next(p for p in rolling_fast["plans"] if p["name"] == rolling_fast["recommended"])
+    fast_t = fast_plan["totals"]
+    print(f"  ROLLING={rolling['recommended']}  shifts={roll_t['shift_count']}  "
+          f"late={roll_t['late_orders']}/{roll_t['late_min']} min  "
+          f"shift_wait={roll_t['shift_wait_min']} min")
+    print(f"  ROLLING-FAST={rolling_fast['recommended']}  shifts={fast_t['shift_count']}  "
+          f"late={fast_t['late_orders']}/{fast_t['late_min']} min  "
+          f"material_wait={fast_t['material_wait_min']} min")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

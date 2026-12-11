@@ -300,6 +300,46 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">对比：EDD 换型 {cmp.get("edd_setup_min", 0):.0f} min，产能 {edd_capacity_txt}；换型优先可降到 {cmp.get("best_setup_min", 0):.0f} min，但延期 {setup_only_late_txt}；推荐方案换型 {balanced_setup:.0f} min、{t["late_orders"]} 单延期、物料等待 {recommended_wait:.0f} min。有限产能按可用 {capacity_min:.0f} min 判定；物料按整单齐套开工。变体差异是节拍/质量/能耗代理，不是几何或工艺仿真；结果不回写 PLC，也不替代 APS/ERP。</p>
 </section>"""
+    rolling_html = ""
+    rolling = mes.get("order_run_rolling") or {}
+    rolling_fast = mes.get("order_run_rolling_fast") or {}
+    if rolling.get("plans") and rolling_fast.get("plans"):
+        def _pick(doc):
+            return next((p for p in doc["plans"] if p["name"] == doc.get("recommended")),
+                        doc["plans"][0])
+        current = _pick(rolling)
+        fast = _pick(rolling_fast)
+        ct, ft = current["totals"], fast["totals"]
+        edd_current = next((p for p in rolling["plans"] if p["name"] == "edd"), current)
+        edd_fast = next((p for p in rolling_fast["plans"] if p["name"] == "edd"), fast)
+        et, eft = edd_current["totals"], edd_fast["totals"]
+
+        def _row(plan, tag):
+            t = plan["totals"]
+            return (f'<tr><td>{html.escape(tag)}</td><td>{html.escape(plan["label"])}</td>'
+                    f'<td class="num">{t["shift_count"]}</td><td class="num">{t["setup_min"]:.0f}</td>'
+                    f'<td class="num">{t["material_wait_min"]:.0f}</td>'
+                    f'<td class="num">{t["shift_wait_min"]:.0f}</td>'
+                    f'<td class="num">{t["late_orders"]} / {t["late_min"]:.1f}</td>'
+                    f'<td class="num">{max((r["end_min"] for r in plan["rows"]), default=0):.1f}</td>'
+                    f'<td class="num">{t["oee_pct"]:.1f}%</td></tr>')
+        rolling_rows = "".join([
+            _row(edd_current, "当前到料 · EDD"),
+            _row(current, "当前到料 · 推荐"),
+            _row(edd_fast, "分批提前 · EDD"),
+            _row(fast, "分批提前 · 推荐"),
+        ])
+        rolling_html = f"""<section><h2>跨班滚动 · 单班 0 延期不等于可交付</h2>
+<div class="three">
+<div class="layer"><div class="n">CURRENT 到料</div><div class="t">{ct["late_orders"]} 单延期 · {ct["late_min"]:.1f} min</div><div class="sub">{ct["shift_count"]} 班 · 跨班等待 {ct["shift_wait_min"]:.0f} min · 物料等待 {ct["material_wait_min"]:.0f} min</div></div>
+<div class="layer"><div class="n">SPLIT 提前到料</div><div class="t">{ft["late_orders"]} 单延期 · {ft["late_min"]:.1f} min</div><div class="sub">{ft["shift_count"]} 班 · 跨班等待 {ft["shift_wait_min"]:.0f} min · 物料等待 {ft["material_wait_min"]:.0f} min</div></div>
+<div class="layer"><div class="n">SHIFT CALENDAR</div><div class="t">384 + 384 min</div><div class="sub">两个 480 min 班次，各扣 96 min 计划停机；订单不拆分</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>口径</th><th>方案</th><th>班次</th><th>换型 min</th><th>物料等待</th><th>跨班等待</th><th>延期单 / min</th><th>末单结束</th><th>OEE</th></tr>
+{rolling_rows}
+</table>
+<p class="note">单班表按机器负荷判可行，物料等待不进负荷；跨班窗口把等待算进墙钟，004 等料 20 min 后结束会超过 384 min，只能落到第二班。把首批 1,200 套从 320 min 提前到 304 min，004 在 383.7 min 结束，恢复 0 延期。这里只改排产时点，不改 PLC 程序，也不代表供应商已承诺提前。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -341,6 +381,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {mes_html}
 {schedule_html}
 {orun_html}
+{rolling_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

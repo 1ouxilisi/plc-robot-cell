@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>starved</b> · 生成于 2026-12-11 12:58:04</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>starved</b> · 生成于 2026-12-11 13:20:40</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -119,6 +119,17 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <tr><td>1</td><td class="mono">WO-DEMO-002</td><td>PLATE-02</td><td class="num">1800</td><td class="num">0</td><td class="num">0.0</td><td class="num">175.0</td><td class="num">175.0</td><td class="num">5.0</td><td class="num">97.6%</td><td class="num">95.3%</td><td><span class="pill p-warn">TIGHT</span></td></tr><tr><td>2</td><td class="mono">WO-DEMO-005</td><td>PLATE-02</td><td class="num">600</td><td class="num">0</td><td class="num">0.0</td><td class="num">58.3</td><td class="num">233.3</td><td class="num">246.7</td><td class="num">97.7%</td><td class="num">95.3%</td><td><span class="pill p-info">PLANNED</span></td></tr><tr><td>3</td><td class="mono">WO-DEMO-004</td><td>PLATE-03</td><td class="num">1200</td><td class="num">5</td><td class="num">0.0</td><td class="num">102.6</td><td class="num">340.9</td><td class="num">79.1</td><td class="num">98.7%</td><td class="num">91.8%</td><td><span class="pill p-info">PLANNED</span></td></tr><tr><td>4</td><td class="mono">WO-DEMO-003</td><td>PLATE-01</td><td class="num">1500</td><td class="num">6</td><td class="num">0.0</td><td class="num">135.1</td><td class="num">482.0</td><td class="num">-182.0</td><td class="num">98.1%</td><td class="num">91.6%</td><td><span class="pill p-bad">LATE</span></td></tr>
 </table>
 <p class="note">对比：EDD 换型 19 min，产能 超 106.0 min；换型优先可降到 11 min，但延期 182.0 min；推荐方案换型 11 min、1 单延期、物料等待 0 min。有限产能按可用 384 min 判定；物料按整单齐套开工。变体差异是节拍/质量/能耗代理，不是几何或工艺仿真；结果不回写 PLC，也不替代 APS/ERP。</p>
+</section>
+<section><h2>跨班滚动 · 单班 0 延期不等于可交付</h2>
+<div class="three">
+<div class="layer"><div class="n">CURRENT 到料</div><div class="t">1 单延期 · 315.1 min</div><div class="sub">2 班 · 跨班等待 133 min · 物料等待 0 min</div></div>
+<div class="layer"><div class="n">SPLIT 提前到料</div><div class="t">1 单延期 · 315.1 min</div><div class="sub">2 班 · 跨班等待 133 min · 物料等待 0 min</div></div>
+<div class="layer"><div class="n">SHIFT CALENDAR</div><div class="t">384 + 384 min</div><div class="sub">两个 480 min 班次，各扣 96 min 计划停机；订单不拆分</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>口径</th><th>方案</th><th>班次</th><th>换型 min</th><th>物料等待</th><th>跨班等待</th><th>延期单 / min</th><th>末单结束</th><th>OEE</th></tr>
+<tr><td>当前到料 · EDD</td><td>EDD（交期优先）</td><td class="num">2</td><td class="num">19</td><td class="num">0</td><td class="num">156</td><td class="num">3 / 346.6</td><td class="num">645.9</td><td class="num">92.0%</td></tr><tr><td>当前到料 · 推荐</td><td>换型优先</td><td class="num">2</td><td class="num">11</td><td class="num">0</td><td class="num">133</td><td class="num">1 / 315.1</td><td class="num">615.1</td><td class="num">93.5%</td></tr><tr><td>分批提前 · EDD</td><td>EDD（交期优先）</td><td class="num">2</td><td class="num">19</td><td class="num">0</td><td class="num">156</td><td class="num">3 / 346.6</td><td class="num">645.9</td><td class="num">92.0%</td></tr><tr><td>分批提前 · 推荐</td><td>换型优先</td><td class="num">2</td><td class="num">11</td><td class="num">0</td><td class="num">133</td><td class="num">1 / 315.1</td><td class="num">615.1</td><td class="num">93.5%</td></tr>
+</table>
+<p class="note">单班表按机器负荷判可行，物料等待不进负荷；跨班窗口把等待算进墙钟，004 等料 20 min 后结束会超过 384 min，只能落到第二班。把首批 1,200 套从 320 min 提前到 304 min，004 在 383.7 min 结束，恢复 0 延期。这里只改排产时点，不改 PLC 程序，也不代表供应商已承诺提前。</p>
 </section>
 
 <div class="two">

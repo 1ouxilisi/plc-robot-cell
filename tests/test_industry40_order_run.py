@@ -4,8 +4,13 @@ from __future__ import annotations
 import csv
 import json
 
+import pytest
+
 from industry40.order_run import (
+    CapacitySpec,
     ChangeoverMatrix,
+    MaterialReceipt,
+    MaterialSpec,
     build_order_run,
     load_changeover_matrix,
     write_order_run,
@@ -104,3 +109,28 @@ def test_order_run_writer_outputs_consistent_rows(tmp_path):
     for row in rows:
         assert int(row["good"]) + int(row["rework"]) + int(row["scrap"]) == int(row["qty"])
     assert paths["json"].endswith("order_run.json")
+
+
+def test_two_shift_rolling_exposes_material_boundary():
+    doc = build_order_run(capacity=CapacitySpec(shifts=2))
+    assert doc["capacity"]["shifts"] == 2
+    assert doc["capacity"]["available_per_shift"] == 384
+    assert doc["capacity"]["available_min"] == 768
+    selected = next(p for p in doc["plans"] if p["name"] == doc["recommended"])
+    assert selected["totals"]["shift_count"] == 2
+    assert selected["totals"]["late_orders"] == 1
+    assert selected["totals"]["late_min"] == pytest.approx(139.7, abs=0.1)
+    assert selected["totals"]["shift_wait_min"] > 0
+
+
+def test_split_receipt_restores_single_shift_delivery():
+    material = MaterialSpec(receipts=(
+        MaterialReceipt(304, 1200, "RCV-M3-A"),
+        MaterialReceipt(320, 300, "RCV-M3-B"),
+    ))
+    doc = build_order_run(capacity=CapacitySpec(shifts=2), material=material)
+    selected = next(p for p in doc["plans"] if p["name"] == doc["recommended"])
+    assert selected["name"] == "balanced"
+    assert selected["totals"]["shift_count"] == 1
+    assert selected["totals"]["late_orders"] == 0
+    assert selected["totals"]["material_wait_min"] == pytest.approx(4.0, abs=0.1)
