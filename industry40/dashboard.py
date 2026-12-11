@@ -606,6 +606,30 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">{html.escape(sc.get("finding", ""))} 拆批按 10 件粒度、10%–90% 比例寻优；结果不回写 PLC，不代表实际拆批承诺。</p>
 </section>"""
+    overhead_html = ""
+    overhead_doc = mes.get("split_overhead") or {}
+    if overhead_doc.get("comparison"):
+        oc = overhead_doc["comparison"]
+        oh_cards = "".join(
+            f'<div class="layer"><div class="n">{html.escape(x["scope"].upper())} · +4 min/批</div>'
+            f'<div class="t">{x["makespan_min"]:.1f} min / {x["late_orders"]} 单·{x["late_min"]:.1f} min</div>'
+            f'<div class="sub">对固定 {x["default_delta_end"]:+.1f} min / {x["default_delta_late"]:+.1f} min · 判定 {"拆批" if x["verdict"] == "split" else "固定"}</div></div>'
+            for x in oc.get("at_default", []))
+        oh_rows = "".join(
+            f'<tr><td>{html.escape(x["scope_label"])}</td>'
+            f'<td>{x["fixed_makespan"]:.1f} / {x["fixed_late"]:.1f}</td>'
+            f'<td>{x["reserve_makespan"]:.1f} / 0.0</td>'
+            f'<td>{x["split_makespan"]:.1f} / {x["split_late"]:.1f}</td>'
+            f'<td>{x["default_makespan"]:.1f} / {x["default_late"]:.1f}</td>'
+            f'<td>{x["late_headroom"]:.1f}</td><td>{"拆批" if x["verdict"] == "split" else "固定"}</td></tr>'
+            for x in oc.get("headroom", []))
+        overhead_html = f"""<section><h2>拆批固定开销 · 首件、追溯与搬运</h2>
+<div class="three">{oh_cards}</div>
+<table style="margin-top:12px"><tr><th>范围</th><th>固定 末单/延期</th><th>预留 末单/延期</th><th>拆批 h=0</th><th>拆批 h=4</th><th>延期阈值</th><th>默认判定</th></tr>
+{oh_rows}
+</table>
+<p class="note">{html.escape(oc.get("finding", ""))} 默认 4 min/批 = 首件 2 + 追溯 1 + 搬运 1；结果不回写 PLC，不代表实际拆批成本承诺。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -657,6 +681,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {scope_html}
 {matrix_html}
 {split_html}
+{overhead_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 131
+    tests = 135
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -945,6 +945,39 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/split_recovery.json / .csv、split_recovery_sweep.csv；看板“拆批恢复 · 把急单摊到两条资源上”区块；只读 /api/v1/split-recovery。", small))
 
+    oh = mes.get("split_overhead", {}) if mes else {}
+    if oh.get("comparison"):
+        story.append(PageBreak())
+        story.append(Paragraph("拆批固定开销：首件、追溯与搬运", h2))
+        oc = oh["comparison"]
+        story.append(Paragraph(
+            "给每个拆分批加固定开销，默认 4 min/批（首件 2 + 追溯 1 + WIP 搬运 1），"
+            "再对 0–12 min/批做敏感性。", body))
+        rows = [["范围", "固定", "预留", "h=0", "h=4", "h=8", "h=12"]]
+        for x in oc["headroom"]:
+            items = {y["overhead_min"]: y for y in oc["sweep"] if y["scope"] == x["scope"]}
+            def cell(h):
+                y = items[h]
+                return f"{y['makespan_min']:.1f}/{y['late_min']:.1f}"
+            short = {"network": "网络 25", "power": "电源 25+5", "fixture": "夹具 25/P-01"}[x["scope"]]
+            rows.append([short, f"{x['fixed_makespan']:.1f}/{x['fixed_late']:.1f}",
+                         f"{x['reserve_makespan']:.1f}/0.0", cell(0.0), cell(4.0),
+                         cell(8.0), cell(12.0)])
+        story.append(data_table(rows, [34, 26, 26, 23, 23, 23, 23]))
+        story.append(Paragraph(
+            "默认 4 min/批：网络拆批 237.2/延 14.2，仍比固定 245.6/15.6 快 8.4 min、少 1.4 min 延期，"
+            "勉强值得；电源 242.2/24.2 虽快 8.4 min，但延期多 3.6 min，综合不如固定；"
+            "夹具 228.1/0，比固定慢 7.5 min，不要拆。", body))
+        story.append(Paragraph(
+            "阈值：拆批的延期优势在每批开销超过网络 9.4 min、电源 4.4 min 时消失；"
+            "默认 4 min/批 已超过电源阈值。末单优势的阈值两者都是 12.4 min/批。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 开销按“每批固定分钟”处理，不随批量大小变化，也不含学习曲线。", bullet))
+        story.append(Paragraph("• 不含质量逃逸、重复定位失败与追溯系统录入工时；4 min/批是演示假设，真实值要用现场首件/追溯流程标定。", bullet))
+        story.append(Paragraph("• 延期为两个拆分批分别累计的 tardiness；结果不回写 PLC。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/split_overhead.json / .csv；看板“拆批固定开销 · 首件、追溯与搬运”区块；只读 /api/v1/split-overhead。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1106,6 +1139,7 @@ def report_md() -> Path:
         "- 共因范围：网络 25 min 固定 245.6/延 15.6、改派 252.1/延 22.1；电源 25+5 min 固定 250.6/延 20.6；夹具仅 PLATE-01 停 25 min，固定 220.6/0；新增 /api/v1/common-scope。",
         "- 恢复矩阵：资源范围 Pareto 为固定/预留，保交期选预留、保节拍选固定；产品范围固定严格最优，改派在三种范围均不占优；新增 /api/v1/recovery-matrix。",
         "- 拆批恢复：270+180 件拆批把网络/电源末单压到 233.2/238.2 min、延期 6.2/16.2 min，仍不如预留 0 延；夹具固定 220.6/0 最优；新增 /api/v1/split-recovery。",
+        "- 拆批开销：默认 4 min/批后网络 237.2/14.2 勉强优于固定，电源 242.2/24.2 延期反超固定，夹具 228.1/0 不如固定；新增 /api/v1/split-overhead。",
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
         "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
@@ -1115,7 +1149,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：131 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 73、AOI 板级 3）。",
+        "`python -m pytest tests -q`：135 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 77、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

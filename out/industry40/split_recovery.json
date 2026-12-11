@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/split-recovery/1.0",
-  "generated_at": "2026-12-11T17:41:24",
+  "generated_at": "2026-12-11T18:04:29",
   "positioning": "拆批恢复：三种共因范围 × 固定/改派/预告预留/拆批四种动作；拆批按 10 件粒度、10%–90% 比例寻优，目标延期最少、其次末单最早；不是实际拆批或故障恢复承诺。",
   "plans": [
     {
@@ -5595,6 +5595,7 @@
         "cell2_end": 233.2,
         "setup_cell1": 8,
         "setup_cell2": 0,
+        "overhead_min": 0.0,
         "makespan_min": 233.2,
         "late_min": 6.2,
         "scope": "network",
@@ -5611,6 +5612,7 @@
         "cell2_end": 238.2,
         "setup_cell1": 8,
         "setup_cell2": 0,
+        "overhead_min": 0.0,
         "makespan_min": 238.2,
         "late_min": 16.2,
         "scope": "power",
@@ -5627,6 +5629,7 @@
         "cell2_end": 224.1,
         "setup_cell1": 8,
         "setup_cell2": 0,
+        "overhead_min": 0.0,
         "makespan_min": 224.1,
         "late_min": 0.0,
         "scope": "fixture",

@@ -38,7 +38,7 @@
 
 - 飞书在线表用于查看、编辑和协作，单元格回读检查的是内容与显示，不是打印分页。
 - 飞书导出的 xlsx 不保留本地工作簿的打印区域和 fit-to-page 设置；直接转 PDF 会按宽表分页，不能当作打印验收版。
-- 打印、归档使用 `docs/案例说明.pdf`（23 页，含订单换型、部分 WIP、双资源与拆批页截图）或本地 `out/industry40/MES运营分析.xlsx`（已设置打印区域与缩放）。
+- 打印、归档使用 `docs/案例说明.pdf`（24 页，含订单换型、部分 WIP、双资源、拆批与开销页截图）或本地 `out/industry40/MES运营分析.xlsx`（已设置打印区域与缩放）。
 
 ## 4. 快速验收
 
@@ -48,7 +48,7 @@
 4. `MES总览!B17` 显示 `94.6% / 0.712`，`A18:D18` 显示质量门 626 / 527 / 42 / 51 / 6，`A19:D19` 显示 99 条 OPEN。
 5. `AOI模型!A66` 有质量门策略说明，`A66:J66` 已合并。
 6. `python -m ai.aoi_actions` 生成 `quality_actions.csv/json`；当前 99 条，`matches_gate=true`。
-7. `python -m pytest tests -q` 为 **131 passed**；其中 `test_mes_workbook_export` 覆盖 11 表分支，`test_mes_gateway_endpoints` 覆盖 AOI API、质量门与动作清单。
+7. `python -m pytest tests -q` 为 **135 passed**；其中 `test_mes_workbook_export` 覆盖 11 表分支，`test_mes_gateway_endpoints` 覆盖 AOI API、质量门与动作清单。
 
 ## 5. API
 

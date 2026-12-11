@@ -77,7 +77,8 @@ def _split_row(row: dict, rid: str, qty: int, start: float, setup: float,
     return out
 
 
-def _split_rows(base_rows: list[dict], scope: dict, share: float | None = None) -> tuple[list[dict], dict]:
+def _split_rows(base_rows: list[dict], scope: dict, share: float | None = None,
+                overhead_min: float = 0.0) -> tuple[list[dict], dict]:
     """按比例拆急单；share 为 CELL-01 承担的件数比例。"""
     faulted = _scope_rows(base_rows, scope)
     rush_row = next(r for r in faulted if r["order_id"] == RUSH_ORDER["order_id"])
@@ -114,8 +115,8 @@ def _split_rows(base_rows: list[dict], scope: dict, share: float | None = None) 
     actual = q1 / total
     r1 = round(float(rush_row["run_min"]) * q1 / total, 1)
     r2 = round(float(rush_row["run_min"]) - r1, 1)
-    start1 = end1 + setup1
-    start2 = end2 + setup2
+    start1 = end1 + setup1 + float(overhead_min)
+    start2 = end2 + setup2 + float(overhead_min)
     row1 = _split_row(rush_row, "CELL-01", q1, start1, setup1, from1, "A", actual)
     row2 = _split_row(rush_row, "CELL-02", q2, start2, setup2, from2, "B", 1 - actual)
     row1["sequence"] = n1 + 1
@@ -137,6 +138,7 @@ def _split_rows(base_rows: list[dict], scope: dict, share: float | None = None) 
         "cell2_end": round(row2["end_min"], 1),
         "setup_cell1": round(setup1, 1),
         "setup_cell2": round(setup2, 1),
+        "overhead_min": round(float(overhead_min), 1),
         "makespan_min": round(max(row1["end_min"], row2["end_min"]), 1),
         "late_min": round(row1["late_min"] + row2["late_min"], 1),
     }

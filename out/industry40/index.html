@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 17:41:24</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 18:04:29</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -227,6 +227,13 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <tr><td>网络中断 25 min</td><td>固定派工</td><td>245.6</td><td>1 / 15.6</td><td>91.6%</td><td></td></tr><tr><td>网络中断 25 min</td><td>改派 CELL-02</td><td>252.1</td><td>1 / 22.1</td><td>91.6%</td><td></td></tr><tr><td>网络中断 25 min</td><td>预告预留 CELL-02</td><td>287.4</td><td>0 / 0.0</td><td>91.6%</td><td>✓</td></tr><tr><td>网络中断 25 min</td><td>拆批（10 件粒度）</td><td>233.2</td><td>1 / 6.2</td><td>91.6%</td><td>✓</td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>固定派工</td><td>250.6</td><td>1 / 20.6</td><td>91.6%</td><td></td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>改派 CELL-02</td><td>257.1</td><td>1 / 27.1</td><td>91.6%</td><td></td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>预告预留 CELL-02</td><td>292.4</td><td>0 / 0.0</td><td>91.6%</td><td>✓</td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>拆批（10 件粒度）</td><td>238.2</td><td>1 / 16.2</td><td>91.6%</td><td>✓</td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>固定派工</td><td>220.6</td><td>0 / 0.0</td><td>91.6%</td><td>✓</td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>改派 CELL-02</td><td>252.1</td><td>1 / 22.1</td><td>91.6%</td><td></td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>预告预留 CELL-02</td><td>287.4</td><td>0 / 0.0</td><td>91.6%</td><td></td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>拆批（10 件粒度）</td><td>224.1</td><td>0 / 0.0</td><td>91.6%</td><td></td></tr>
 </table>
 <p class="note">拆批把资源范围的最短末单压到网络 233.2 / 电源 238.2 min，但仍有 6.2 / 16.2 min 延期；保交期仍要预告预留（287.4 / 292.4 min，0 延），保节拍才选拆批。产品范围仍是固定派工最优：拆批 224.1 min、0 延，但慢于固定 220.6 min。拆批缩小差距，不能消灭资源范围的交期缺口。 拆批按 10 件粒度、10%–90% 比例寻优；结果不回写 PLC，不代表实际拆批承诺。</p>
+</section>
+<section><h2>拆批固定开销 · 首件、追溯与搬运</h2>
+<div class="three"><div class="layer"><div class="n">NETWORK · +4 min/批</div><div class="t">237.2 min / 1 单·14.2 min</div><div class="sub">对固定 -8.4 min / -1.4 min · 判定 拆批</div></div><div class="layer"><div class="n">POWER · +4 min/批</div><div class="t">242.2 min / 1 单·24.2 min</div><div class="sub">对固定 -8.4 min / +3.6 min · 判定 固定</div></div><div class="layer"><div class="n">FIXTURE · +4 min/批</div><div class="t">228.1 min / 0 单·0.0 min</div><div class="sub">对固定 +7.5 min / +0.0 min · 判定 固定</div></div></div>
+<table style="margin-top:12px"><tr><th>范围</th><th>固定 末单/延期</th><th>预留 末单/延期</th><th>拆批 h=0</th><th>拆批 h=4</th><th>延期阈值</th><th>默认判定</th></tr>
+<tr><td>网络中断 25 min</td><td>245.6 / 15.6</td><td>287.4 / 0.0</td><td>233.2 / 6.2</td><td>237.2 / 14.2</td><td>9.4</td><td>拆批</td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>250.6 / 20.6</td><td>292.4 / 0.0</td><td>238.2 / 16.2</td><td>242.2 / 24.2</td><td>4.4</td><td>固定</td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>220.6 / 0.0</td><td>287.4 / 0.0</td><td>224.1 / 0.0</td><td>228.1 / 0.0</td><td>0.0</td><td>固定</td></tr>
+</table>
+<p class="note">按 4 min/批（首件 2 + 追溯 1 + 搬运 1）计，网络拆批仍快 8.4 min、延期少 1.4 min，勉强值得；电源虽快 8.4 min，但延期多 3.6 min，综合不划算；夹具慢 7.5 min，不要拆。拆批对固定派工的延期优势阈值：网络 9.4 min/批，电源只有 4.4 min/批；默认 4 min/批已超过电源阈值。 默认 4 min/批 = 首件 2 + 追溯 1 + 搬运 1；结果不回写 PLC，不代表实际拆批成本承诺。</p>
 </section>
 
 <div class="two">

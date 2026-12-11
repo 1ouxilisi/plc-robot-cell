@@ -32,6 +32,7 @@ from .rush_disruption import build_rush_disruption, write_rush_disruption
 from .common_cause import build_common_cause, write_common_cause
 from .common_scope import build_common_scope, write_common_scope
 from .recovery_matrix import build_recovery_matrix, write_recovery_matrix
+from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
 from .twin import build_twin
@@ -150,6 +151,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_split_recovery(split, out)
     mes["split_recovery"] = split
 
+    # 拆批固定开销：首件/追溯/搬运 4 min/批，看拆批优势何时消失。
+    overhead = build_split_overhead()
+    write_split_overhead(overhead, out)
+    mes["split_overhead"] = overhead
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -242,6 +248,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     for x in split["comparison"]["split"]:
         print(f"  SPLIT {x['scope']} {x['qty_cell1']}+{x['qty_cell2']} -> "
               f"{x['makespan_min']} min late={x['late_min']}")
+    for x in overhead["comparison"]["headroom"]:
+        print(f"  OVERHEAD {x['scope']} default={x['default_makespan']} late={x['default_late']} "
+              f"verdict={x['verdict']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 
