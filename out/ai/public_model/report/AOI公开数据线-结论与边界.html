@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>AOI 公开数据线：结论与边界</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">@page { size: A4; margin: 11mm 11mm; }
+body { font-family: "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; font-size: 8.3pt; line-height: 1.35; color: #1f2933; }
+h1 { font-size: 17pt; margin: 0 0 4pt; color: #0b3d6b; }
+h2 { font-size: 10.6pt; margin: 8pt 0 3pt; color: #0b3d6b; border-bottom: 1px solid #d5dde7; padding-bottom: 1.5pt; }
+blockquote { background: #eef5ff; border-left: 4px solid #0b3d6b; margin: 4pt 0; padding: 3pt 7pt; color: #183b5c; font-size: 8.2pt; }
+table { border-collapse: collapse; width: 100%; font-size: 7.6pt; margin: 3pt 0 5pt; }
+th, td { border: 1px solid #d5dde7; padding: 2.2pt 3.2pt; text-align: left; vertical-align: top; }
+th { background: #f2f6fb; }
+td, th { text-align: left; }
+p { margin: 3pt 0; }
+ul { margin: 2pt 0 2pt 14pt; padding: 0; }
+li { margin: 1pt 0; }
+#title-block-header { display: none; }
+</style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">AOI 公开数据线：结论与边界</h1>
+</header>
+<h1 id="aoi-公开数据线结论与边界">AOI 公开数据线：结论与边界</h1>
+<blockquote>
+<p>2026-12-11 · 作品集定位：公开数据复现 + 域差分析 +
+目标域适应方法验证</p>
+</blockquote>
+<h2 id="一句话结论">一句话结论</h2>
+<p>公开数据能证明“焊点 ROI
+排序可学、域差真实存在”，不能证明“整板质量门可上线”。这条线的价值在可复现基线、双向域差和把数据边界讲清楚，而不是再调一个更高的
+AUC。</p>
+<h2 id="关键结果">关键结果</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>实验</th>
+<th>数据 / 口径</th>
+<th>结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SJD 公开基线</td>
+<td>3,389 ROI，按源图分组 5 折</td>
+<td>Acc 99.20%、F1 .9794、AUC .9998</td>
+<td>同域强，模型卡 v1</td>
+</tr>
+<tr class="even">
+<td>原炉前 → SJD</td>
+<td>零样本，阈值 .18</td>
+<td>F1 .3207、AUC .6396</td>
+<td>跨域失败</td>
+</tr>
+<tr class="odd">
+<td>公开模型 → 原炉前</td>
+<td>零样本，阈值 .89</td>
+<td>F1 .1717、AUC .6042</td>
+<td>反向也失败，双向域差</td>
+</tr>
+<tr class="even">
+<td>SolDef 纯焊点 160×288</td>
+<td>433 ROI，5 折</td>
+<td>AUC .9052、Spec 73.44%、ECE .1148</td>
+<td>排序改善，概率未校准</td>
+</tr>
+<tr class="odd">
+<td>SolDef 元件位置 160×288</td>
+<td>238 ROI，5 折</td>
+<td>AUC .8220、F1 .7542</td>
+<td>相对 128 的 +.022 不显著</td>
+</tr>
+</tbody>
+</table>
+<h2 id="能写-不能写">能写 / 不能写</h2>
+<p><strong>能写进作品集：</strong> 可复现的公开焊点基线（分组
+CV、ONNX、边缘自检、模型卡）；双向零样本域差；发现 SolDef
+混合两个任务并纠正 <code>.8650</code> 的口径错误；用配对
+bootstrap、McNemar、ECE、板级聚合把“提升”和“边界”分开；CPU-only
+训练与推理链路。</p>
+<p><strong>不能写：</strong> “产线 AOI
+已落地”或“整板直通率/误报率达标”；“160×288 模型可直接当质量门概率”（ECE
+.1148，72.5% 分数在 0/1）；“SolDef 外部验证通过”（焊点子集 195
+张源图全含 NG，没有纯 OK 板，板级特异度不可估）；商用分发（SJD 无显式
+LICENSE，SolDef 为 GPL-3.0）。</p>
+<h2 id="为什么在这里停">为什么在这里停</h2>
+<ul>
+<li>没有现场/板级数据：SolDef 焊点 195 张源图全含 NG，没有纯 OK
+板；元件位置中位 1 ROI/板。</li>
+<li>没有独立校准集：从 433 个 ROI 再切 10%–20% 做温度校准，ECE 降了，但
+AUC 从 .9052 掉到 .8617/.8455，Specificity 从 73.44% 掉到
+50.00%/48.44%。</li>
+<li>继续调分辨率、阈值、温度，都是在这套 433/238 ROI
+上过拟合；再高的数字也不增加可验证性。</li>
+</ul>
+<h2 id="下一步的门槛">下一步的门槛</h2>
+<p>要往“产线质量门”走，现场数据至少满足：同时有纯 OK 板和含 NG
+板，每块板多个
+ROI；按板/批次分组，留独立板/批次做测试；独立校准集，不参与训练和阈值选择；明确数据许可；板级指标覆盖误报率、漏检率、直通率、过杀率。</p>
+<h2 id="交付索引">交付索引</h2>
+<table>
+<thead>
+<tr class="header">
+<th>交付</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>主报告（8 页）</td>
+<td>SJD 基线、分组 CV、尺寸匹配、部署阈值、ONNX/边缘</td>
+</tr>
+<tr class="even">
+<td>模型卡（4 页）</td>
+<td>SJD-SolderJoint-Baseline v1，含 SolDef 口径更正</td>
+</tr>
+<tr class="odd">
+<td>试点报告（7 页）</td>
+<td>子任务拆分、160×288、校准、误差、板级边界</td>
+</tr>
+<tr class="even">
+<td>报告包 v9</td>
+<td>上述 PDF/HTML、metrics、OOF、脚本、图表</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>作品集叙事建议：不是“我做了产线
+AOI”，而是“我能把公开数据做成可复现基线，并用域差、校准和板级口径把边界讲清楚”。后者更经得起追问。</p>
+</blockquote>
+</body>
+</html>
