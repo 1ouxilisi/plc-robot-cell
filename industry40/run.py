@@ -33,6 +33,7 @@ from .common_cause import build_common_cause, write_common_cause
 from .common_scope import build_common_scope, write_common_scope
 from .recovery_matrix import build_recovery_matrix, write_recovery_matrix
 from .config_scan import build_config_scan, write_config_scan
+from .yield_capacity import build_yield_capacity, write_yield_capacity
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -162,6 +163,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_config_scan(config, out)
     mes["config_scan"] = config
 
+    # 良品口径产能：客户承诺的是良品，FPY 与首件废料会把隐藏缺口放大。
+    yield_cap = build_yield_capacity()
+    write_yield_capacity(yield_cap, out)
+    mes["yield_capacity"] = yield_cap
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -260,6 +266,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     cc = config["comparison"]["current"]
     print(f"  CONFIG current single={cc['single_load_min']} min over={cc['single_over_min']} "
           f"verdict={cc['verdict']}")
+    yc = yield_cap["comparison"]["current"]
+    print(f"  YIELD good={yc['demand_good_pcs']} placed={yc['placed_required']} "
+          f"load={yc['load_good_min']} min gap={yc['gap_over_shift_min']} min")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

@@ -141,6 +141,7 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/common-cause", "/api/v1/common-scope",
                      "/api/v1/recovery-matrix", "/api/v1/split-recovery",
                      "/api/v1/split-overhead", "/api/v1/config-scan",
+                     "/api/v1/yield-capacity",
                      "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -236,6 +237,13 @@ def test_mes_gateway_endpoints(artifacts):
             assert cur["verdict"] == "需双台"
             sens = {x["setup_min"]: x for x in config["comparison"]["setup_sensitivity"]}
             assert sens[5.0]["verdict"] == "单台可行"
+        with urllib.request.urlopen(base + "/api/v1/yield-capacity", timeout=5) as resp:
+            yc = json.loads(resp.read().decode("utf-8"))
+            assert yc["schema"] == "plc-scara/yield-capacity/1.0"
+            cur = yc["comparison"]["current"]
+            assert cur["load_good_min"] == 404.9
+            assert cur["hidden_gap_min"] == 8.3
+            assert yc["comparison"]["breakeven"]["setup10"]["good_max"] == 4807
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

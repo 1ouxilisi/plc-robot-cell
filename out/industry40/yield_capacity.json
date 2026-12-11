@@ -1,0 +1,106 @@
+{
+  "schema": "plc-scara/yield-capacity/1.0",
+  "generated_at": "2026-12-11T22:43:07",
+  "positioning": "良品口径产能：把 FPY 与换型首件废料算进单台容量；只做产能/质量口径校正，不做价格/ROI，不是对现场良率的承诺。",
+  "source": {
+    "duration_s": 600.0,
+    "placed": 143,
+    "good": 140,
+    "rework": 3,
+    "scrap": 2,
+    "placed_uph": 858.0,
+    "good_uph": 840.0,
+    "fpy_pct": 97.9,
+    "setup_scrap_pcs": 2,
+    "setup_count": 4,
+    "setup_min": 10.0
+  },
+  "comparison": {
+    "current": {
+      "demand_good_pcs": 5100,
+      "fpy_pct": 97.9,
+      "placed_required": 5218,
+      "extra_placed_pcs": 118,
+      "load_gross_min": 396.6,
+      "load_good_min": 404.9,
+      "hidden_gap_min": 8.3,
+      "gap_over_shift_min": 20.9,
+      "verdict": "单台不可行"
+    },
+    "setup_sensitivity": [
+      {
+        "setup_min": 5.0,
+        "load_min": 384.9,
+        "gap_min": 0.9,
+        "verdict": "单台不可行"
+      },
+      {
+        "setup_min": 10.0,
+        "load_min": 404.9,
+        "gap_min": 20.9,
+        "verdict": "单台不可行"
+      },
+      {
+        "setup_min": 15.0,
+        "load_min": 424.9,
+        "gap_min": 40.9,
+        "verdict": "单台不可行"
+      }
+    ],
+    "yield_sensitivity_at_setup5": [
+      {
+        "fpy_pct": 97.0,
+        "placed_required": 5266,
+        "load_min_at_setup5": 388.3,
+        "gap_min": 4.3,
+        "verdict": "单台不可行"
+      },
+      {
+        "fpy_pct": 97.9,
+        "placed_required": 5218,
+        "load_min_at_setup5": 384.9,
+        "gap_min": 0.9,
+        "verdict": "单台不可行"
+      },
+      {
+        "fpy_pct": 98.5,
+        "placed_required": 5186,
+        "load_min_at_setup5": 382.7,
+        "gap_min": 0.0,
+        "verdict": "单台可行"
+      },
+      {
+        "fpy_pct": 99.0,
+        "placed_required": 5160,
+        "load_min_at_setup5": 380.8,
+        "gap_min": 0.0,
+        "verdict": "单台可行"
+      },
+      {
+        "fpy_pct": 100.0,
+        "placed_required": 5108,
+        "load_min_at_setup5": 377.2,
+        "gap_min": 0.0,
+        "verdict": "单台可行"
+      }
+    ],
+    "breakeven": {
+      "setup10": {
+        "placed_max": 4919,
+        "good_max": 4807
+      },
+      "setup5": {
+        "placed_max": 5205,
+        "good_max": 5087
+      }
+    },
+    "thresholds": {
+      "fpy_needed_at_setup5_pct": 98.13,
+      "setup_needed_at_current_fpy_min": 4.79,
+      "placed_capacity_at_setup5": 5205,
+      "placed_capacity_at_current_setup": 4919
+    },
+    "finding": "按良品承诺 5,100 件/班、FPY 97.9%、4 次换型，需投 5,218 件；单台负荷 404.9 min，比放行口径 396.6 min 多 8.3 min，超 384 min 共 20.9 min。换型压到 5 min 仍有 0.9 min；要么 FPY 提到 98.13%，要么换型压到 4.8 min 以下。换型 10 min 时，即使 FPY=100%，单台也只能做 4,807 件良品，必须动换型或加第二台。"
+  },
+  "recommended_reading": "yield_and_setup_jointly"
+}

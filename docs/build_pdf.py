@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 139
+    tests = 143
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1013,6 +1013,46 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/config_scan.json / .csv；看板“配置拐点 · 先压换型，再买第二台”区块；只读 /api/v1/config-scan。", small))
 
+    yc_doc = mes.get("yield_capacity", {}) if mes else {}
+    if yc_doc.get("comparison"):
+        story.append(PageBreak())
+        story.append(Paragraph("良品口径：5,100 件承诺不是 5,100 件放行", h2))
+        yc = yc_doc["comparison"]
+        cur = yc["current"]
+        story.append(Paragraph(
+            "上一页的配置拐点用 858 UPH 放行件做容量账；但客户签收的是良品。"
+            "baseline 的 FPY 是 97.9%，4 次换型每次还有 2 件首件废料；"
+            "按 5,100 件良品承诺，真实要投 5,218 件。", body))
+        story.append(Paragraph(
+            f"单台负荷从放行口径 {cur['load_gross_min']:.1f} min 升到 {cur['load_good_min']:.1f} min，"
+            f"隐藏缺口 {cur['hidden_gap_min']:.1f} min，超 384 min 共 {cur['gap_over_shift_min']:.1f} min。"
+            f"这不是把数字变保守，而是把“放行”与“可交付”分开。", body))
+        ss = [["换型 min/次", "单台负荷", "缺口", "判定"]]
+        for x in yc["setup_sensitivity"]:
+            ss.append([f"{x['setup_min']:.0f}", f"{x['load_min']:.1f}",
+                       f"{x['gap_min']:.1f}", x["verdict"]])
+        story.append(data_table(ss, [48, 52, 45, 55]))
+        story.append(Paragraph(
+            f"换型压到 5 min，单台仍要 {yc['setup_sensitivity'][0]['load_min']:.1f} min，"
+            f"差 {yc['setup_sensitivity'][0]['gap_min']:.1f} min；"
+            f"按当前 FPY，换型必须压到 {yc['thresholds']['setup_needed_at_current_fpy_min']:.2f} min 以下，"
+            f"或把 FPY 提到 {yc['thresholds']['fpy_needed_at_setup5_pct']:.2f}%。", body))
+        story.append(Paragraph("良率敏感性（换型 5 min，5,100 良品）", h3))
+        ys = [["FPY", "需投料", "单台负荷", "缺口", "判定"]]
+        for x in yc["yield_sensitivity_at_setup5"]:
+            ys.append([f"{x['fpy_pct']:.1f}%", f"{x['placed_required']:,}",
+                       f"{x['load_min_at_setup5']:.1f}", f"{x['gap_min']:.1f}", x["verdict"]])
+        story.append(data_table(ys, [35, 40, 40, 32, 48]))
+        story.append(Paragraph(
+            f"反过来，换型仍为 10 min 时，即使 FPY=100%，单台也只能做 "
+            f"{yc['breakeven']['setup10']['good_max']:,} 件良品，低于 5,100；"
+            "所以换型与良率必须一起动，单靠提良率救不了 10 min 换型。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• FPY 取自 600 s baseline 的 140/143，不是长期良率承诺；换型 2 件首件废料是演示假设。", bullet))
+        story.append(Paragraph("• 只算一次返修前的投料与容量，不含返修二次占用、质量逃逸与客户退换；不做价格/ROI。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/yield_capacity.json / .csv；看板“良品口径 · 5,100 件承诺不是 5,100 件放行”区块；只读 /api/v1/yield-capacity。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1027,7 +1067,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 81、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 85、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1176,6 +1216,7 @@ def report_md() -> Path:
         "- 拆批恢复：270+180 件拆批把网络/电源末单压到 233.2/238.2 min、延期 6.2/16.2 min，仍不如预留 0 延；夹具固定 220.6/0 最优；新增 /api/v1/split-recovery。",
         "- 拆批开销：默认 4 min/批后网络 237.2/14.2 勉强优于固定，电源 242.2/24.2 延期反超固定，夹具 228.1/0 不如固定；新增 /api/v1/split-overhead。",
         "- 配置拐点：当前 5,100 件/4 换型单台 396.6 min、超 12.6 min；换型压到 5 min 后单台 376.6 min 可行；单台/双台拐点 4,910/10,410 件/班；新增 /api/v1/config-scan。",
+        "- 良品口径：5,100 件良品、FPY 97.9%、4 次换型需投 5,218 件，单台 404.9 min、隐藏缺口 8.3 min、超 20.9 min；换型 5 min 仍差 0.9 min；FPY 需 98.13% 或换型 ≤4.8 min；新增 /api/v1/yield-capacity。",
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
         "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
@@ -1185,7 +1226,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：139 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 81、AOI 板级 3）。",
+        "`python -m pytest tests -q`：143 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 85、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

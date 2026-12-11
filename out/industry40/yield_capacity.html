@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>良品口径产能 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 40px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub{color:#8ea5bf;font-size:13px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:20px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin-bottom:14px}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.note{color:#8ea5bf;font-size:12px;margin-top:10px}
+</style></head><body><div class="wrap">
+<h1>良品口径产能 · 5,100 件承诺不是 5,100 件放行</h1>
+<div class="sub">FPY 97.9% · 4 次换型 × 2 件首件废料 · 858 放行 UPH · 384 min/班</div>
+<div class="cards">
+<div class="card"><div class="k">CURRENT · 5,100 良品 / 4 换型</div>
+<div class="v">404.9 min 单台</div>
+<div class="s">放行口径 396.6 · 隐藏缺口 +8.3 · 超 384 共 20.9</div></div>
+<div class="card"><div class="k">IF SETUP 10 → 5 min</div>
+<div class="v">384.9 min 单台</div>
+<div class="s">仍差 0.9 min · FPY 97.9%</div></div>
+<div class="card"><div class="k">SETUP 10 · FPY 100%</div>
+<div class="v">4,807 件良品</div>
+<div class="s">单台上限 · 仍低于 5,100 · 换型必须动</div></div></div>
+<h2>换型时间敏感性（5,100 良品）</h2>
+<table><tr><th>换型 min/次</th><th>单台负荷</th><th>缺口</th><th>判定</th></tr><tr><td>5</td><td>384.9</td><td>0.9</td><td>单台不可行</td></tr><tr><td>10</td><td>404.9</td><td>20.9</td><td>单台不可行</td></tr><tr><td>15</td><td>424.9</td><td>40.9</td><td>单台不可行</td></tr></table>
+<h2>良率敏感性（换型 5 min）</h2>
+<table><tr><th>FPY</th><th>需投料</th><th>单台负荷</th><th>缺口</th><th>判定</th></tr><tr><td>97.0%</td><td>5,266</td><td>388.3</td><td>4.3</td><td>单台不可行</td></tr><tr><td>97.9%</td><td>5,218</td><td>384.9</td><td>0.9</td><td>单台不可行</td></tr><tr><td>98.5%</td><td>5,186</td><td>382.7</td><td>0.0</td><td>单台可行</td></tr><tr><td>99.0%</td><td>5,160</td><td>380.8</td><td>0.0</td><td>单台可行</td></tr><tr><td>100.0%</td><td>5,108</td><td>377.2</td><td>0.0</td><td>单台可行</td></tr></table>
+<p class="note">按良品承诺 5,100 件/班、FPY 97.9%、4 次换型，需投 5,218 件；单台负荷 404.9 min，比放行口径 396.6 min 多 8.3 min，超 384 min 共 20.9 min。换型压到 5 min 仍有 0.9 min；要么 FPY 提到 98.13%，要么换型压到 4.8 min 以下。换型 10 min 时，即使 FPY=100%，单台也只能做 4,807 件良品，必须动换型或加第二台。 只做产能/质量口径校正，不做价格/ROI。</p>
+</div></body></html>

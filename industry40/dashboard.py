@@ -657,6 +657,34 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">{html.escape(cc.get("finding", ""))} 只做 384 min 班次容量，不做设备价格/ROI；结果不回写 PLC。</p>
 </section>"""
+    yield_html = ""
+    yield_doc = mes.get("yield_capacity") or {}
+    if yield_doc.get("comparison"):
+        yc = yield_doc["comparison"]
+        cur = yc["current"]
+        setup5 = next(x for x in yc["setup_sensitivity"] if x["setup_min"] == 5.0)
+        be10 = yc["breakeven"]["setup10"]
+        y_cards = (
+            f'<div class="layer"><div class="n">5,100 良品 · 4 换型</div>'
+            f'<div class="t">{cur["load_good_min"]:.1f} min 单台</div>'
+            f'<div class="sub">放行口径 {cur["load_gross_min"]:.1f} · 隐藏 +{cur["hidden_gap_min"]:.1f} · 超 {cur["gap_over_shift_min"]:.1f}</div></div>'
+            f'<div class="layer"><div class="n">SETUP 10 → 5 min</div>'
+            f'<div class="t">{setup5["load_min"]:.1f} min 单台</div>'
+            f'<div class="sub">仍差 {setup5["gap_min"]:.1f} min · FPY {cur["fpy_pct"]:.1f}%</div></div>'
+            f'<div class="layer"><div class="n">SETUP 10 · FPY 100%</div>'
+            f'<div class="t">{be10["good_max"]:,} 件良品</div>'
+            f'<div class="sub">单台上限 · 仍低于 5,100 · 换型必须动</div></div>')
+        y_rows = "".join(
+            f'<tr><td>{x["setup_min"]:.0f}</td><td>{x["load_min"]:.1f}</td>'
+            f'<td>{x["gap_min"]:.1f}</td><td>{x["verdict"]}</td></tr>'
+            for x in yc["setup_sensitivity"])
+        yield_html = f"""<section><h2>良品口径 · 5,100 件承诺不是 5,100 件放行</h2>
+<div class="three">{y_cards}</div>
+<table style="margin-top:12px"><tr><th>换型 min/次</th><th>单台负荷</th><th>缺口</th><th>判定</th></tr>
+{y_rows}
+</table>
+<p class="note">{html.escape(yc.get("finding", ""))} 只做产能/质量口径校正，不做价格/ROI；结果不回写 PLC。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -710,6 +738,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {split_html}
 {overhead_html}
 {config_html}
+{yield_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

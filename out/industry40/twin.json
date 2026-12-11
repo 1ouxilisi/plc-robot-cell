@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-11T14:36:31+00:00",
+  "generated_at": "2026-12-11T14:43:07+00:00",
   "scenario": "baseline",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-11T14:36:30+00:00",
+    "generated_at": "2026-12-11T14:43:06+00:00",
     "scenario": "baseline",
     "order": {
       "order_id": "WO-DEMO-001",
@@ -476,7 +476,7 @@
     ],
     "order_run": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-11T14:36:30+00:00",
+      "generated_at": "2026-12-11T14:43:06+00:00",
       "positioning": "订单驱动的换型排产演示；单机、1 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -1192,7 +1192,7 @@
     },
     "order_run_rolling": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-11T14:36:30+00:00",
+      "generated_at": "2026-12-11T14:43:06+00:00",
       "positioning": "订单驱动的换型排产演示；单机、2 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -1913,7 +1913,7 @@
     },
     "order_run_rolling_fast": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-11T14:36:30+00:00",
+      "generated_at": "2026-12-11T14:43:06+00:00",
       "positioning": "订单驱动的换型排产演示；单机、2 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -2639,7 +2639,7 @@
     },
     "reschedule": {
       "schema": "plc-scara/reschedule/1.1",
-      "generated_at": "2026-12-11T22:36:30",
+      "generated_at": "2026-12-11T22:43:06",
       "positioning": "合成重大停机事件的事件驱动重排演示；单机、单班 + 加班恢复窗口；包含部分 WIP、三种恢复策略与冻结前缀；不是现场事件回放，不回写 PLC，也不替代 APS/ERP。",
       "event": {
         "freeze_after_order": "WO-DEMO-002",
@@ -3371,7 +3371,7 @@
     },
     "order_run_parallel": {
       "schema": "plc-scara/order-run-parallel/1.0",
-      "generated_at": "2026-12-11T22:36:30",
+      "generated_at": "2026-12-11T22:43:06",
       "positioning": "双资源并行排产 what-if：同一订单池整单分配到两个同构 SCARA 单元；共享物料与换型技师；不是现场设备改造，不回写 PLC。",
       "resources": [
         {
@@ -4461,7 +4461,7 @@
     },
     "staffing": {
       "schema": "plc-scara/staffing/1.0",
-      "generated_at": "2026-12-11T22:36:30",
+      "generated_at": "2026-12-11T22:43:06",
       "positioning": "人员班次与交接黑窗 what-if：480 min 班次内 240 min 做一次 10 min 4 小时轮换交接；交接窗内换型/生产暂停；订单不拆分、预齐套；不是真实排班或考勤模型。",
       "staffing": {
         "shift_min": 480,
@@ -5659,7 +5659,7 @@
     },
     "rush_order": {
       "schema": "plc-scara/rush-order/1.0",
-      "generated_at": "2026-12-11T22:36:30",
+      "generated_at": "2026-12-11T22:43:06",
       "positioning": "班中急单插入 what-if：120 min 释放 450 件 PLATE-01，due 230 min；预齐套物料；已开工订单不抢占；单/双资源枚举插入位置；不是实际插单承诺。",
       "rush_order": {
         "order_id": "WO-RUSH-006",
@@ -6804,7 +6804,7 @@
     },
     "rush_disruption": {
       "schema": "plc-scara/rush-disruption/1.0",
-      "generated_at": "2026-12-11T22:36:30",
+      "generated_at": "2026-12-11T22:43:06",
       "positioning": "急单 + 单台设备故障 what-if：CELL-01 在 150 min 停 25 min；比较固定派工与改派 CELL-02；已开工订单不抢占，预齐套物料；不是实际故障恢复或插单承诺。",
       "fault": {
         "resource_id": "CELL-01",
@@ -8063,7 +8063,7 @@
     },
     "common_cause": {
       "schema": "plc-scara/common-cause/1.0",
-      "generated_at": "2026-12-11T22:36:30",
+      "generated_at": "2026-12-11T22:43:06",
       "positioning": "共因故障 what-if：150 min 起两台 SCARA 同时停 25 min；比较固定派工、改派与预告预留；已开工订单不抢占，预齐套物料；不是实际故障恢复或插单承诺。",
       "common_fault": {
         "start_min": 150.0,
@@ -9741,7 +9741,7 @@
     },
     "common_scope": {
       "schema": "plc-scara/common-scope/1.0",
-      "generated_at": "2026-12-11T22:36:30",
+      "generated_at": "2026-12-11T22:43:06",
       "positioning": "共因范围 what-if：同一 150 min 停机窗，分别建模网络、电源、夹具三种范围；比较固定派工与改派；已开工订单不抢占，预齐套物料；不是实际 FMEA 或故障恢复承诺。",
       "window": {
         "start_min": 150.0
@@ -12636,7 +12636,7 @@
     },
     "recovery_matrix": {
       "schema": "plc-scara/recovery-matrix/1.0",
-      "generated_at": "2026-12-11T22:36:30",
+      "generated_at": "2026-12-11T22:43:06",
       "positioning": "恢复策略矩阵：网络/电源/夹具三种共因范围 × 固定/改派/预告预留三种动作；同时给延期优先与节拍优先的选择；不是实际故障恢复承诺。",
       "plans": [
         {
@@ -16768,7 +16768,7 @@
     },
     "split_recovery": {
       "schema": "plc-scara/split-recovery/1.0",
-      "generated_at": "2026-12-11T22:36:30",
+      "generated_at": "2026-12-11T22:43:06",
       "positioning": "拆批恢复：三种共因范围 × 固定/改派/预告预留/拆批四种动作；拆批按 10 件粒度、10%–90% 比例寻优，目标延期最少、其次末单最早；不是实际拆批或故障恢复承诺。",
       "plans": [
         {
@@ -22710,7 +22710,7 @@
     },
     "split_overhead": {
       "schema": "plc-scara/split-overhead/1.0",
-      "generated_at": "2026-12-11T22:36:30",
+      "generated_at": "2026-12-11T22:43:07",
       "positioning": "拆批固定开销敏感性：每个拆分批增加首件确认、追溯与 WIP 搬运；默认 4 min/批，0–12 min/批扫描；不是实际拆批成本承诺。",
       "plans": [
         {
@@ -35815,7 +35815,7 @@
     },
     "config_scan": {
       "schema": "plc-scara/config-scan/1.0",
-      "generated_at": "2026-12-11T22:36:31",
+      "generated_at": "2026-12-11T22:43:07",
       "positioning": "配置拐点：2,000–10,000 件/班 × 1–6 次换型，比较单台/双台容量；只做产能可行域，不做设备价格与 ROI；不是投资承诺。",
       "comparison": {
         "shift_min": 384.0,
@@ -36410,6 +36410,112 @@
         "finding": "当前 5,100 件/班、4 次换型、10 min/次：单台负荷 396.6 min，超 384 min 共 12.6 min，产能上需要第二台；但把换型压到 5 min/次，单台负荷 376.6 min，单台就能吃下。换型 10 min 时，单台/双台的拐点约 4,910 / 10,410 件/班；第二台不是第一选择，先压换型，再买设备。"
       },
       "recommended_reading": "setup_before_second_cell"
+    },
+    "yield_capacity": {
+      "schema": "plc-scara/yield-capacity/1.0",
+      "generated_at": "2026-12-11T22:43:07",
+      "positioning": "良品口径产能：把 FPY 与换型首件废料算进单台容量；只做产能/质量口径校正，不做价格/ROI，不是对现场良率的承诺。",
+      "source": {
+        "duration_s": 600.0,
+        "placed": 143,
+        "good": 140,
+        "rework": 3,
+        "scrap": 2,
+        "placed_uph": 858.0,
+        "good_uph": 840.0,
+        "fpy_pct": 97.9,
+        "setup_scrap_pcs": 2,
+        "setup_count": 4,
+        "setup_min": 10.0
+      },
+      "comparison": {
+        "current": {
+          "demand_good_pcs": 5100,
+          "fpy_pct": 97.9,
+          "placed_required": 5218,
+          "extra_placed_pcs": 118,
+          "load_gross_min": 396.6,
+          "load_good_min": 404.9,
+          "hidden_gap_min": 8.3,
+          "gap_over_shift_min": 20.9,
+          "verdict": "单台不可行"
+        },
+        "setup_sensitivity": [
+          {
+            "setup_min": 5.0,
+            "load_min": 384.9,
+            "gap_min": 0.9,
+            "verdict": "单台不可行"
+          },
+          {
+            "setup_min": 10.0,
+            "load_min": 404.9,
+            "gap_min": 20.9,
+            "verdict": "单台不可行"
+          },
+          {
+            "setup_min": 15.0,
+            "load_min": 424.9,
+            "gap_min": 40.9,
+            "verdict": "单台不可行"
+          }
+        ],
+        "yield_sensitivity_at_setup5": [
+          {
+            "fpy_pct": 97.0,
+            "placed_required": 5266,
+            "load_min_at_setup5": 388.3,
+            "gap_min": 4.3,
+            "verdict": "单台不可行"
+          },
+          {
+            "fpy_pct": 97.9,
+            "placed_required": 5218,
+            "load_min_at_setup5": 384.9,
+            "gap_min": 0.9,
+            "verdict": "单台不可行"
+          },
+          {
+            "fpy_pct": 98.5,
+            "placed_required": 5186,
+            "load_min_at_setup5": 382.7,
+            "gap_min": 0.0,
+            "verdict": "单台可行"
+          },
+          {
+            "fpy_pct": 99.0,
+            "placed_required": 5160,
+            "load_min_at_setup5": 380.8,
+            "gap_min": 0.0,
+            "verdict": "单台可行"
+          },
+          {
+            "fpy_pct": 100.0,
+            "placed_required": 5108,
+            "load_min_at_setup5": 377.2,
+            "gap_min": 0.0,
+            "verdict": "单台可行"
+          }
+        ],
+        "breakeven": {
+          "setup10": {
+            "placed_max": 4919,
+            "good_max": 4807
+          },
+          "setup5": {
+            "placed_max": 5205,
+            "good_max": 5087
+          }
+        },
+        "thresholds": {
+          "fpy_needed_at_setup5_pct": 98.13,
+          "setup_needed_at_current_fpy_min": 4.79,
+          "placed_capacity_at_setup5": 5205,
+          "placed_capacity_at_current_setup": 4919
+        },
+        "finding": "按良品承诺 5,100 件/班、FPY 97.9%、4 次换型，需投 5,218 件；单台负荷 404.9 min，比放行口径 396.6 min 多 8.3 min，超 384 min 共 20.9 min。换型压到 5 min 仍有 0.9 min；要么 FPY 提到 98.13%，要么换型压到 4.8 min 以下。换型 10 min 时，即使 FPY=100%，单台也只能做 4,807 件良品，必须动换型或加第二台。"
+      },
+      "recommended_reading": "yield_and_setup_jointly"
     },
     "aoi_gate": {
       "schema": "plc-scara/aoi-gate/1.0",
