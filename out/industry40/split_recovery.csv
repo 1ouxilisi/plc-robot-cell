@@ -1,0 +1,13 @@
+﻿scope,scope_type,duration_min,action,makespan_min,late_orders,late_min,oee_pct,pareto,due_first_rank,flow_first_rank
+network,resource,25.0,fixed,245.6,1,15.6,91.6,False,3,2
+network,resource,25.0,reroute,252.1,1,22.1,91.6,False,4,3
+network,resource,25.0,reserve,287.4,0,0.0,91.6,True,1,4
+network,resource,25.0,split,233.2,1,6.2,91.6,True,2,1
+power,resource,30.0,fixed,250.6,1,20.6,91.6,False,3,2
+power,resource,30.0,reroute,257.1,1,27.1,91.6,False,4,3
+power,resource,30.0,reserve,292.4,0,0.0,91.6,True,1,4
+power,resource,30.0,split,238.2,1,16.2,91.6,True,2,1
+fixture,product,25.0,fixed,220.6,0,0.0,91.6,True,1,1
+fixture,product,25.0,reroute,252.1,1,22.1,91.6,False,4,3
+fixture,product,25.0,reserve,287.4,0,0.0,91.6,False,3,4
+fixture,product,25.0,split,224.1,0,0.0,91.6,False,2,2

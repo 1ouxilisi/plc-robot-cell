@@ -295,6 +295,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path == "/api/v1/recovery-matrix":
             self._json(a.twin.get("mes", {}).get("recovery_matrix", {}))
             return
+        if path == "/api/v1/split-recovery":
+            self._json(a.twin.get("mes", {}).get("split_recovery", {}))
+            return
         if path == "/api/v1/reschedule":
             self._json(a.twin.get("mes", {}).get("reschedule", {}))
             return

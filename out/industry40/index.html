@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 17:25:38</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 17:41:24</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -220,6 +220,13 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <tr><td>网络中断 25 min</td><td>固定派工</td><td>245.6</td><td>1 / 15.6</td><td>91.6%</td><td>✓</td></tr><tr><td>网络中断 25 min</td><td>改派 CELL-02</td><td>252.1</td><td>1 / 22.1</td><td>91.6%</td><td></td></tr><tr><td>网络中断 25 min</td><td>预告预留 CELL-02</td><td>287.4</td><td>0 / 0.0</td><td>91.6%</td><td>✓</td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>固定派工</td><td>250.6</td><td>1 / 20.6</td><td>91.6%</td><td>✓</td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>改派 CELL-02</td><td>257.1</td><td>1 / 27.1</td><td>91.6%</td><td></td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>预告预留 CELL-02</td><td>292.4</td><td>0 / 0.0</td><td>91.6%</td><td>✓</td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>固定派工</td><td>220.6</td><td>0 / 0.0</td><td>91.6%</td><td>✓</td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>改派 CELL-02</td><td>252.1</td><td>1 / 22.1</td><td>91.6%</td><td></td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>预告预留 CELL-02</td><td>287.4</td><td>0 / 0.0</td><td>91.6%</td><td></td></tr>
 </table>
 <p class="note">资源范围（网络/电源）：固定派工保节拍但延期，预留 CELL-02 保交期但多 66.8/71.8 min；两者都在 Pareto 集上，选哪个取决于交期罚金与节拍损失。产品范围（夹具）：固定派工 220.6 min/0 延期，严格优于改派与预留。恢复策略不是固定的，先判范围，再选目标。 结果不回写 PLC，不代表实际故障恢复承诺。</p>
+</section>
+<section><h2>拆批恢复 · 把急单摊到两条资源上</h2>
+<div class="three"><div class="layer"><div class="n">NETWORK · 拆批</div><div class="t">233.2 min / 1 单·6.2 min</div><div class="sub">270+180 件 · CELL-01 233.0 · CELL-02 233.2</div></div><div class="layer"><div class="n">POWER · 拆批</div><div class="t">238.2 min / 1 单·16.2 min</div><div class="sub">270+180 件 · CELL-01 238.0 · CELL-02 238.2</div></div><div class="layer"><div class="n">FIXTURE · 拆批</div><div class="t">224.1 min / 0 单·0.0 min</div><div class="sub">400+50 件 · CELL-01 217.1 · CELL-02 224.1</div></div></div>
+<table style="margin-top:12px"><tr><th>范围</th><th>动作</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th><th>Pareto</th></tr>
+<tr><td>网络中断 25 min</td><td>固定派工</td><td>245.6</td><td>1 / 15.6</td><td>91.6%</td><td></td></tr><tr><td>网络中断 25 min</td><td>改派 CELL-02</td><td>252.1</td><td>1 / 22.1</td><td>91.6%</td><td></td></tr><tr><td>网络中断 25 min</td><td>预告预留 CELL-02</td><td>287.4</td><td>0 / 0.0</td><td>91.6%</td><td>✓</td></tr><tr><td>网络中断 25 min</td><td>拆批（10 件粒度）</td><td>233.2</td><td>1 / 6.2</td><td>91.6%</td><td>✓</td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>固定派工</td><td>250.6</td><td>1 / 20.6</td><td>91.6%</td><td></td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>改派 CELL-02</td><td>257.1</td><td>1 / 27.1</td><td>91.6%</td><td></td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>预告预留 CELL-02</td><td>292.4</td><td>0 / 0.0</td><td>91.6%</td><td>✓</td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>拆批（10 件粒度）</td><td>238.2</td><td>1 / 16.2</td><td>91.6%</td><td>✓</td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>固定派工</td><td>220.6</td><td>0 / 0.0</td><td>91.6%</td><td>✓</td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>改派 CELL-02</td><td>252.1</td><td>1 / 22.1</td><td>91.6%</td><td></td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>预告预留 CELL-02</td><td>287.4</td><td>0 / 0.0</td><td>91.6%</td><td></td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>拆批（10 件粒度）</td><td>224.1</td><td>0 / 0.0</td><td>91.6%</td><td></td></tr>
+</table>
+<p class="note">拆批把资源范围的最短末单压到网络 233.2 / 电源 238.2 min，但仍有 6.2 / 16.2 min 延期；保交期仍要预告预留（287.4 / 292.4 min，0 延），保节拍才选拆批。产品范围仍是固定派工最优：拆批 224.1 min、0 延，但慢于固定 220.6 min。拆批缩小差距，不能消灭资源范围的交期缺口。 拆批按 10 件粒度、10%–90% 比例寻优；结果不回写 PLC，不代表实际拆批承诺。</p>
 </section>
 
 <div class="two">

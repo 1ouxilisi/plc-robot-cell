@@ -139,7 +139,8 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/order-run-parallel", "/api/v1/staffing",
                      "/api/v1/rush-order", "/api/v1/rush-disruption",
                      "/api/v1/common-cause", "/api/v1/common-scope",
-                     "/api/v1/recovery-matrix", "/api/v1/reschedule",
+                     "/api/v1/recovery-matrix", "/api/v1/split-recovery",
+                     "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
                 assert resp.status == 200
@@ -210,6 +211,15 @@ def test_mes_gateway_endpoints(artifacts):
             rec = {x["scope"]: x for x in matrix["comparison"]["recommendations"]}
             assert rec["network"]["due_first"] == "reserve"
             assert rec["fixture"]["due_first"] == "fixed"
+        with urllib.request.urlopen(base + "/api/v1/split-recovery", timeout=5) as resp:
+            split = json.loads(resp.read().decode("utf-8"))
+            assert split["schema"] == "plc-scara/split-recovery/1.0"
+            rec = {x["scope"]: x for x in split["comparison"]["recommendations"]}
+            assert rec["network"]["flow_first"] == "split"
+            assert rec["fixture"]["due_first"] == "fixed"
+            by = {x["scope"]: x for x in split["comparison"]["split"]}
+            assert by["network"]["qty_cell1"] == 270
+            assert by["network"]["makespan_min"] == 233.2
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

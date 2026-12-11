@@ -585,6 +585,27 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">{html.escape(mc.get("finding", ""))} 结果不回写 PLC，不代表实际故障恢复承诺。</p>
 </section>"""
+    split_html = ""
+    split_doc = mes.get("split_recovery") or {}
+    if split_doc.get("comparison"):
+        sc = split_doc["comparison"]
+        sp_cards = "".join(
+            f'<div class="layer"><div class="n">{html.escape(x["scope"].upper())} · 拆批</div>'
+            f'<div class="t">{x["makespan_min"]:.1f} min / {x["late_orders"]} 单·{x["late_min"]:.1f} min</div>'
+            f'<div class="sub">{x["qty_cell1"]}+{x["qty_cell2"]} 件 · CELL-01 {x["cell1_end"]:.1f} · CELL-02 {x["cell2_end"]:.1f}</div></div>'
+            for x in sc.get("split", []))
+        sp_rows = "".join(
+            f'<tr><td>{html.escape(x["scope_label"])}</td><td>{html.escape(x["action_label"])}</td>'
+            f'<td>{x["makespan_min"]:.1f}</td><td>{x["late_orders"]} / {x["late_min"]:.1f}</td>'
+            f'<td>{x["oee_pct"]:.1f}%</td><td>{"✓" if x["pareto"] else ""}</td></tr>'
+            for x in sc.get("matrix", []))
+        split_html = f"""<section><h2>拆批恢复 · 把急单摊到两条资源上</h2>
+<div class="three">{sp_cards}</div>
+<table style="margin-top:12px"><tr><th>范围</th><th>动作</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th><th>Pareto</th></tr>
+{sp_rows}
+</table>
+<p class="note">{html.escape(sc.get("finding", ""))} 拆批按 10 件粒度、10%–90% 比例寻优；结果不回写 PLC，不代表实际拆批承诺。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -635,6 +656,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {common_html}
 {scope_html}
 {matrix_html}
+{split_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

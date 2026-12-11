@@ -32,6 +32,7 @@ from .rush_disruption import build_rush_disruption, write_rush_disruption
 from .common_cause import build_common_cause, write_common_cause
 from .common_scope import build_common_scope, write_common_scope
 from .recovery_matrix import build_recovery_matrix, write_recovery_matrix
+from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
 from .twin import build_twin
 from .uns import build_integration_points
@@ -144,6 +145,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_recovery_matrix(matrix, out)
     mes["recovery_matrix"] = matrix
 
+    # 拆批恢复：把急单按 10 件粒度分到两台，比较第四种动作。
+    split = build_split_recovery()
+    write_split_recovery(split, out)
+    mes["split_recovery"] = split
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -233,6 +239,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
               f"reroute={s['reroute_end']} late={s['reroute_late_orders']}/{s['reroute_late_min']}")
     for r in matrix["comparison"]["recommendations"]:
         print(f"  MATRIX {r['scope']} due={r['due_first']} flow={r['flow_first']}")
+    for x in split["comparison"]["split"]:
+        print(f"  SPLIT {x['scope']} {x['qty_cell1']}+{x['qty_cell2']} -> "
+              f"{x['makespan_min']} min late={x['late_min']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

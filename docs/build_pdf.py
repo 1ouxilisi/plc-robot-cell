@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 127
+    tests = 131
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -898,6 +898,53 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/recovery_matrix.json / .csv / .html；看板“恢复策略矩阵 · 先判范围，再选目标”区块；只读 /api/v1/recovery-matrix。", small))
 
+    split = mes.get("split_recovery", {}) if mes else {}
+    if split.get("comparison"):
+        story.append(PageBreak())
+        story.append(Paragraph("拆批恢复：第四种动作的边界", h2))
+        sc = split["comparison"]
+        story.append(Paragraph(
+            "把 450 件急单按 10 件粒度拆到两台，比例限制 10%–90%，先保延期、再保节拍；"
+            "与固定/改派/预留三种动作同表比较。", body))
+        rows = [["范围", "固定", "改派", "预留", "拆批", "Pareto"]]
+        by = {}
+        for x in sc["matrix"]:
+            by.setdefault(x["scope"], {})[x["action"]] = x
+        for name in ("network", "power", "fixture"):
+            g = by[name]
+            label = g["fixed"]["scope_label"]
+            def txt(a):
+                x = g[a]
+                return f"{x['makespan_min']:.1f} / {x['late_min']:.1f}"
+            rows.append([label, txt("fixed"), txt("reroute"), txt("reserve"),
+                         f"{txt('split')}", "、".join(
+                             {"fixed": "固定", "reroute": "改派", "reserve": "预留", "split": "拆批"}[a]
+                             for a in sc["recommendations"][("network", "power", "fixture").index(name)]["pareto"])])
+        story.append(data_table(rows, [42, 27, 27, 27, 27, 30]))
+        story.append(Paragraph(
+            "资源范围：拆批把末单从固定 245.6/250.6 min 拉到 233.2/238.2 min，少 12.4 min；"
+            "延期从 15.6/20.6 min 降到 6.2/16.2 min。但 0 延期仍要预告预留，拆批只能保节拍。", body))
+        story.append(Paragraph(
+            "为什么到不了无故障 220.6 min：网络/电源同时推后了 CELL-01 的 005 和 CELL-02 的 003；"
+            "拆批后两台分别在 214.1/220.6 min（电源 219.1/225.6 min）才空出来，加 8 min 换型和 "
+            "31.5 min 总加工，已没有余量在 due 230 min 前收完。", body))
+        story.append(Paragraph(
+            "产品范围：固定 220.6 min/0 延期仍严格最优；拆批 224.1 min/0 延期，慢 3.5 min，"
+            "因为 50 件分给 CELL-02 要等 003 到 220.6 min。", body))
+        story.append(Paragraph("拆批明细（10 件粒度）", h3))
+        drow = [["范围", "CELL-01/02 件数", "CELL-01 结束", "CELL-02 结束", "末单", "延期"]]
+        for x in sc["split"]:
+            drow.append([x["scope_label"], f"{x['qty_cell1']}+{x['qty_cell2']}",
+                         f"{x['cell1_end']:.1f}", f"{x['cell2_end']:.1f}",
+                         f"{x['makespan_min']:.1f}", f"{x['late_orders']} 单 / {x['late_min']:.1f}"])
+        story.append(data_table(drow, [50, 38, 30, 30, 24, 30]))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 加工时间按件数线性分摊，未建模拆批后的额外换型、首件确认、质量追溯与 WIP 搬运。", bullet))
+        story.append(Paragraph("• 10 件批次粒度与 10%–90% 比例是演示假设；拆批不改变 due，也不回写 PLC。", bullet))
+        story.append(Paragraph("• 结果不是实际拆批承诺；真实产线要先确认批次追溯、夹具重复定位与混批质量风险。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/split_recovery.json / .csv、split_recovery_sweep.csv；看板“拆批恢复 · 把急单摊到两条资源上”区块；只读 /api/v1/split-recovery。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1058,6 +1105,7 @@ def report_md() -> Path:
         "- 共因故障：两台同停 25 min；固定 245.6 min、1 单/15.6 min 延期；改派反而 252.1 min、1 单/22.1 min；预告预留在 287.4 min 实现 0 延期；新增 /api/v1/common-cause。",
         "- 共因范围：网络 25 min 固定 245.6/延 15.6、改派 252.1/延 22.1；电源 25+5 min 固定 250.6/延 20.6；夹具仅 PLATE-01 停 25 min，固定 220.6/0；新增 /api/v1/common-scope。",
         "- 恢复矩阵：资源范围 Pareto 为固定/预留，保交期选预留、保节拍选固定；产品范围固定严格最优，改派在三种范围均不占优；新增 /api/v1/recovery-matrix。",
+        "- 拆批恢复：270+180 件拆批把网络/电源末单压到 233.2/238.2 min、延期 6.2/16.2 min，仍不如预留 0 延；夹具固定 220.6/0 最优；新增 /api/v1/split-recovery。",
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
         "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
@@ -1067,7 +1115,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：127 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 69、AOI 板级 3）。",
+        "`python -m pytest tests -q`：131 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 73、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",
