@@ -564,6 +564,27 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">同样 25 min 窗：网络/电源是资源范围，两台一起停，改派没有健康设备，固定派工反而更少延期；夹具是产品范围，只停 PLATE-01，CELL-01 的 PLATE-02 继续跑，急单等到 189.1 min 夹具已恢复，固定派工 0 延期。决定能不能恢复的不是停机时长，而是故障范围。结果不回写 PLC，不代表实际故障恢复承诺。</p>
 </section>"""
+    matrix_html = ""
+    matrix = mes.get("recovery_matrix") or {}
+    if matrix.get("comparison"):
+        mc = matrix["comparison"]
+        mr_cards = "".join(
+            f'<div class="layer"><div class="n">{html.escape(r["scope"].upper())} · {r["scope_type"]}</div>'
+            f'<div class="t">{r["due_first"]} / {r["flow_first"]}</div>'
+            f'<div class="sub">保交期 {r["due_first"]}（{r["due_first_late"]:.1f} 延） · 保节拍 {r["flow_first"]}（{r["flow_first_end"]:.1f} min）</div></div>'
+            for r in mc.get("recommendations", []))
+        mr_rows = "".join(
+            f'<tr><td>{html.escape(x["scope_label"])}</td><td>{html.escape(x["action_label"])}</td>'
+            f'<td>{x["makespan_min"]:.1f}</td><td>{x["late_orders"]} / {x["late_min"]:.1f}</td>'
+            f'<td>{x["oee_pct"]:.1f}%</td><td>{"✓" if x["pareto"] else ""}</td></tr>'
+            for x in mc.get("matrix", []))
+        matrix_html = f"""<section><h2>恢复策略矩阵 · 先判范围，再选目标</h2>
+<div class="three">{mr_cards}</div>
+<table style="margin-top:12px"><tr><th>范围</th><th>动作</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th><th>Pareto</th></tr>
+{mr_rows}
+</table>
+<p class="note">{html.escape(mc.get("finding", ""))} 结果不回写 PLC，不代表实际故障恢复承诺。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -613,6 +634,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {disruption_html}
 {common_html}
 {scope_html}
+{matrix_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

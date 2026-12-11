@@ -31,6 +31,7 @@ from .rush_order import build_rush_order, write_rush_order
 from .rush_disruption import build_rush_disruption, write_rush_disruption
 from .common_cause import build_common_cause, write_common_cause
 from .common_scope import build_common_scope, write_common_scope
+from .recovery_matrix import build_recovery_matrix, write_recovery_matrix
 from .traceability import build_traceability, export_csv, export_json, summarize
 from .twin import build_twin
 from .uns import build_integration_points
@@ -138,6 +139,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_common_scope(scope, out)
     mes["common_scope"] = scope
 
+    # 恢复策略矩阵：把范围与动作压成一张决策表。
+    matrix = build_recovery_matrix()
+    write_recovery_matrix(matrix, out)
+    mes["recovery_matrix"] = matrix
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -225,6 +231,8 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     for s in scope["scopes"]:
         print(f"  SCOPE {s['name']} fixed={s['fixed_end']} late={s['fixed_late_orders']}/{s['fixed_late_min']}  "
               f"reroute={s['reroute_end']} late={s['reroute_late_orders']}/{s['reroute_late_min']}")
+    for r in matrix["comparison"]["recommendations"]:
+        print(f"  MATRIX {r['scope']} due={r['due_first']} flow={r['flow_first']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

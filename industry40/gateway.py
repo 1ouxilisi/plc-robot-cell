@@ -26,6 +26,7 @@
   GET /api/v1/rush-disruption
   GET /api/v1/common-cause
   GET /api/v1/common-scope
+  GET /api/v1/recovery-matrix
   GET /api/v1/reschedule
   GET /api/v1/losses
   GET /api/v1/inventory
@@ -290,6 +291,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/v1/common-scope":
             self._json(a.twin.get("mes", {}).get("common_scope", {}))
+            return
+        if path == "/api/v1/recovery-matrix":
+            self._json(a.twin.get("mes", {}).get("recovery_matrix", {}))
             return
         if path == "/api/v1/reschedule":
             self._json(a.twin.get("mes", {}).get("reschedule", {}))

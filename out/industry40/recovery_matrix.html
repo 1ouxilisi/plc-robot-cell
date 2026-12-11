@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>恢复策略矩阵 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 40px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub{color:#8ea5bf;font-size:13px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:22px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin-bottom:14px}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.note{color:#8ea5bf;font-size:12px;margin-top:10px}
+</style></head><body><div class="wrap">
+<h1>恢复策略矩阵 · 先判范围，再选目标</h1>
+<div class="sub">网络 25 / 电源 25+5 / 夹具 25（仅 PLATE-01） × 固定 / 改派 / 预告预留 · 急单 450 件 PLATE-01 · due 230 min</div>
+<div class="cards"><div class="card"><div class="k">NETWORK · resource</div><div class="v">reserve / fixed</div><div class="s">保交期 reserve（0.0 延） · 保节拍 fixed（245.6 min）</div></div><div class="card"><div class="k">POWER · resource</div><div class="v">reserve / fixed</div><div class="s">保交期 reserve（0.0 延） · 保节拍 fixed（250.6 min）</div></div><div class="card"><div class="k">FIXTURE · product</div><div class="v">fixed / fixed</div><div class="s">保交期 fixed（0.0 延） · 保节拍 fixed（220.6 min）</div></div></div>
+<table><tr><th>范围</th><th>动作</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th><th>Pareto</th></tr><tr><td>网络中断 25 min</td><td>固定派工</td><td>245.6</td><td>1 / 15.6</td><td>91.6%</td><td>✓</td></tr><tr><td>网络中断 25 min</td><td>改派 CELL-02</td><td>252.1</td><td>1 / 22.1</td><td>91.6%</td><td></td></tr><tr><td>网络中断 25 min</td><td>预告预留 CELL-02</td><td>287.4</td><td>0 / 0.0</td><td>91.6%</td><td>✓</td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>固定派工</td><td>250.6</td><td>1 / 20.6</td><td>91.6%</td><td>✓</td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>改派 CELL-02</td><td>257.1</td><td>1 / 27.1</td><td>91.6%</td><td></td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>预告预留 CELL-02</td><td>292.4</td><td>0 / 0.0</td><td>91.6%</td><td>✓</td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>固定派工</td><td>220.6</td><td>0 / 0.0</td><td>91.6%</td><td>✓</td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>改派 CELL-02</td><td>252.1</td><td>1 / 22.1</td><td>91.6%</td><td></td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>预告预留 CELL-02</td><td>287.4</td><td>0 / 0.0</td><td>91.6%</td><td></td></tr></table>
+<p class="note">资源范围（网络/电源）：固定派工保节拍但延期，预留 CELL-02 保交期但多 66.8/71.8 min；两者都在 Pareto 集上，选哪个取决于交期罚金与节拍损失。产品范围（夹具）：固定派工 220.6 min/0 延期，严格优于改派与预留。恢复策略不是固定的，先判范围，再选目标。 结果不回写 PLC，不代表实际故障恢复承诺。</p>
+</div></body></html>

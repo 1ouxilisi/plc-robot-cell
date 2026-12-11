@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 123
+    tests = 127
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -867,6 +867,37 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/common_scope.json / .csv / .html；看板“共因范围 · 什么决定改派还能不能活”区块；只读 /api/v1/common-scope。", small))
 
+    matrix = mes.get("recovery_matrix", {}) if mes else {}
+    if matrix.get("comparison"):
+        story.append(PageBreak())
+        story.append(Paragraph("恢复策略矩阵：先判范围，再选目标", h2))
+        mc = matrix["comparison"]
+        story.append(Paragraph(
+            "把三种共因范围和三种恢复动作压成一张表；Pareto 标记表示在“延期/末单”两目标下"
+            "没有被其他动作同时占优。", body))
+        rows = [["范围", "动作", "末单", "延期", "Pareto"]]
+        for x in mc["matrix"]:
+            rows.append([x["scope_label"], x["action_label"], f"{x['makespan_min']:.1f}",
+                         f"{x['late_orders']} 单 / {x['late_min']:.1f}",
+                         "是" if x["pareto"] else "—"])
+        story.append(data_table(rows, [50, 34, 26, 38, 18]))
+        story.append(Paragraph(
+            "资源范围（网络/电源）：固定派工保节拍但延期；预告预留保交期，末单比无故障多 "
+            "66.8 / 71.8 min。两者都在 Pareto 集上，选哪个取决于交期罚金与节拍损失。", body))
+        story.append(Paragraph(
+            "产品范围（夹具）：固定派工 220.6 min、0 延期，严格优于改派和预留；Pareto 集只有固定。", body))
+        story.append(Paragraph(
+            "改派在三种范围都不在 Pareto 集上：单点故障时它有效，共因/范围场景下既不能保交期，"
+            "也不能保节拍。恢复动作要跟范围绑定，不能当成通用解。", body))
+        story.append(Paragraph(
+            "决策顺序：先判“资源范围还是产品范围”，再判“保交期还是保节拍”。"
+            "资源范围且保交期才需要预留；产品范围直接固定；改派不是默认动作。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 矩阵只比较固定/改派/预留三种动作，不含加班、拆批、外协、换线等策略。", bullet))
+        story.append(Paragraph("• 预留要求 90 min 前拿到确定急单；Pareto 只按“延期/末单”两目标，不含罚金、加班成本、质量损失和客户关系。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/recovery_matrix.json / .csv / .html；看板“恢复策略矩阵 · 先判范围，再选目标”区块；只读 /api/v1/recovery-matrix。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -881,7 +912,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 65、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 69、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1026,6 +1057,7 @@ def report_md() -> Path:
         "- 急单 + 故障：CELL-01 在 150 min 停 25 min；固定派工 245.6 min、1 单/15.6 min 延期；改派 CELL-02 后 227.1 min、0 延期；新增 /api/v1/rush-disruption。",
         "- 共因故障：两台同停 25 min；固定 245.6 min、1 单/15.6 min 延期；改派反而 252.1 min、1 单/22.1 min；预告预留在 287.4 min 实现 0 延期；新增 /api/v1/common-cause。",
         "- 共因范围：网络 25 min 固定 245.6/延 15.6、改派 252.1/延 22.1；电源 25+5 min 固定 250.6/延 20.6；夹具仅 PLATE-01 停 25 min，固定 220.6/0；新增 /api/v1/common-scope。",
+        "- 恢复矩阵：资源范围 Pareto 为固定/预留，保交期选预留、保节拍选固定；产品范围固定严格最优，改派在三种范围均不占优；新增 /api/v1/recovery-matrix。",
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
         "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
@@ -1035,7 +1067,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：123 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 65、AOI 板级 3）。",
+        "`python -m pytest tests -q`：127 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 69、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

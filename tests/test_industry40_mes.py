@@ -139,7 +139,7 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/order-run-parallel", "/api/v1/staffing",
                      "/api/v1/rush-order", "/api/v1/rush-disruption",
                      "/api/v1/common-cause", "/api/v1/common-scope",
-                     "/api/v1/reschedule",
+                     "/api/v1/recovery-matrix", "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
                 assert resp.status == 200
@@ -204,6 +204,12 @@ def test_mes_gateway_endpoints(artifacts):
             by = {x["name"]: x for x in scope["scopes"]}
             assert by["network"]["fixed_end"] == 245.6
             assert by["fixture"]["fixed_late_orders"] == 0
+        with urllib.request.urlopen(base + "/api/v1/recovery-matrix", timeout=5) as resp:
+            matrix = json.loads(resp.read().decode("utf-8"))
+            assert matrix["schema"] == "plc-scara/recovery-matrix/1.0"
+            rec = {x["scope"]: x for x in matrix["comparison"]["recommendations"]}
+            assert rec["network"]["due_first"] == "reserve"
+            assert rec["fixture"]["due_first"] == "fixed"
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"
