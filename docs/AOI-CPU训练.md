@@ -130,6 +130,10 @@ best-F1 阈值 0.90 时 F1 仍只有 0.4151；把 normal 筛到与缺陷相近�
 
 尺寸匹配的 999 张（345 OK / 654 NG）OOF：Acc 98.30%、F1(NG) 0.9870、AUC 0.9993，说明不是单纯靠“正常图更小”分开。反向跑原炉前 626 张唯一图（阈值 0.89）：F1 0.1717、AUC 0.6042，TP40/TN200/FP369/FN17，双向域差明显。补做 SolDef_AI 671 个元件 ROI 外部验证（阈值 0.89）：Acc 66.77%、Recall(NG) 90.31%、Specificity(OK) 5.38%、F1(NG) 0.7971、AUC 0.5263，接近随机；good 类 score 中位数 1.0，186 个 OK 里 176 个被判 REJECT。产物：`out/ai/public_model/public_solder_joint.onnx`（version `318b4b534ecbbf0f`，阈值 0.89）、`public_policy.json`、`metrics.json`、`oof.csv`、`report.png`；脚本 `ai/aoi_public_model.py`、`ai/aoi_soldef_roi.py`、`ai/aoi_domain_gap.py`。它只是 SJD 同数据集模型，不是通用公开焊点模型，也不是现场精度；完整口径、逐折表和边界见 `docs/公开焊点专用模型.md`。
 
+### 2.8 SolDef 目标域适应试点（方法验证）
+
+收口后另做了一次独立试点，不改 SJD 基线：用 SolDef_AI 671 个 ROI，按源图分组 5 折，从 SJD 模型初始化，冻结 `conv1`–`layer3`，只微调 `layer4` + 分类头。固定 4 epoch、阈值 0.5，不按测试折选阈值。OOF 结果：Acc 78.24%、Precision(NG) 90.26%、Recall(NG) 78.35%、Specificity(OK) 77.96%、F1(NG) 0.8389、AUC 0.8645（95% bootstrap CI 0.8347–0.8922）；零样本对照为 AUC 0.5263、Specificity 5.38%。分类型召回：spike 97.69%、exc_solder 78.57%、poor_solder 77.19%、no_good 56.90%。逐折 F1 0.7308–0.8913，仍不稳定。结论：目标域标注能把排序能力拉回来，但 `no_good` 和跨折阈值稳定性仍是短板，不能当产线模型。详见 `docs/SolDef目标域适应试点.md`，脚本 `ai/aoi_soldef_adapt.py`，产物 `out/ai/public_model/soldef_adapt/`。
+
 
 ## 3. 单次留出（链路示例，非主口径）
 

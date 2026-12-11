@@ -17,6 +17,7 @@
 - 反向探针：`original_smt_eval/field_eval.*`
 - SolDef 外部验证：`soldef_roi_eval/field_eval.*`、`labels.csv`、`meta.json`、`README.md`、`examples.png`
 - SolDef 原模型对照：`soldef_roi_eval_original/field_eval.*`
+- **SolDef 目标域适应试点**：`soldef_adapt/metrics.json`、`oof.csv`、`fold_metrics.csv`、`adapt_report.png`；报告 `report/SolDef目标域适应试点.pdf`（3 页）/ `.html`；源文 `docs/SolDef目标域适应试点.md`；脚本 `../../../ai/aoi_soldef_adapt.py`。按源图分组 5 折，只微调 layer4 + 头；OOF AUC 0.8645、F1 0.8389、Specificity 77.96%，零样本为 AUC 0.5263 / Specificity 5.38%。这是方法验证，不导出 ONNX。
 - 域差图：`domain_gap.png`（历史双向）、`domain_gap_3domain.png`（三域主口径）
 - 脚本：`../../../ai/aoi_public_model.py`、`../../../ai/aoi_soldef_roi.py`、`../../../ai/aoi_domain_gap.py`
 
