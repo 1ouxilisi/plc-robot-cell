@@ -90,8 +90,32 @@ def _load_rows(images: Path, labels: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def _task_map(rows: list[dict[str, Any]]) -> dict[str, str]:
+    """按 source 图的标注类型推断子任务：元件位置 vs 焊点质量。"""
+    by_source: dict[str, set[str]] = defaultdict(set)
+    for row in rows:
+        by_source[row["source"]].add(row["defect_type"])
+    out: dict[str, str] = {}
+    solder = {"exc_solder", "poor_solder", "spike"}
+    for source, types in by_source.items():
+        if types & solder:
+            out[source] = "solder_joint"
+        elif "no_good" in types or types == {"good"}:
+            out[source] = "component_position"
+        else:
+            out[source] = "other"
+    return out
+
+
+def _filter_task(rows: list[dict[str, Any]], task: str) -> list[dict[str, Any]]:
+    if task == "all":
+        return rows
+    mapping = _task_map(rows)
+    return [row for row in rows if mapping.get(row["source"]) == task]
+
+
 def _build_folds(rows: list[dict[str, Any]], k: int) -> list[list[int]]:
-    """按 source 分组做 5 折，尽量让每折 NG 数接近。"""
+    """按 source 分组做 k 折：先按总 ROI 数轮转，再兼顾 NG 数。"""
     y = np.array([1 if row["label"] == "NG" else 0 for row in rows])
     groups: dict[str, list[int]] = defaultdict(list)
     for index, row in enumerate(rows):
@@ -101,7 +125,7 @@ def _build_folds(rows: list[dict[str, Any]], k: int) -> list[list[int]]:
     for idx in ordered:
         target = min(
             range(k),
-            key=lambda j: (int(y[folds[j]].sum()) if folds[j] else 0, len(folds[j])),
+            key=lambda j: (len(folds[j]), int(y[folds[j]].sum()) if folds[j] else 0),
         )
         folds[target].extend(idx)
     return [sorted(fold) for fold in folds]
@@ -232,8 +256,8 @@ def _plot(out: Path, y: np.ndarray, prob: np.ndarray, metrics: dict[str, Any],
 
 
 def run(images: Path, labels: Path, checkpoint: Path, out: Path,
-        epochs: int, folds_n: int, seed: int) -> dict[str, Any]:
-    rows = _load_rows(images, labels)
+        epochs: int, folds_n: int, seed: int, task: str = "all") -> dict[str, Any]:
+    rows = _filter_task(_load_rows(images, labels), task)
     y = np.array([1 if row["label"] == "NG" else 0 for row in rows])
     folds = _build_folds(rows, folds_n)
     print(f"[data] {len(rows)} ROI · {len({r['source'] for r in rows})} source 图 · "
@@ -312,6 +336,7 @@ def run(images: Path, labels: Path, checkpoint: Path, out: Path,
     per_type = _per_type_recall(rows, y, (oof >= 0.5).astype(int))
     payload = {
         "dataset": "SolDef_AI",
+        "task": task,
         "role": "target-domain adaptation pilot, not a production model",
         "source_model": str(checkpoint),
         "source_model_version": "318b4b534ecbbf0f",
@@ -363,8 +388,11 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=4)
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--task", choices=["all", "component_position", "solder_joint"],
+                        default="all", help="按 SolDef 子任务过滤；默认混合")
     args = parser.parse_args()
-    run(args.images, args.labels, args.model, args.out, args.epochs, args.folds, args.seed)
+    run(args.images, args.labels, args.model, args.out, args.epochs, args.folds, args.seed,
+        args.task)
 
 
 if __name__ == "__main__":

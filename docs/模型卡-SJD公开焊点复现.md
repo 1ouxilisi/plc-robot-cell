@@ -8,7 +8,7 @@
 
 ## 1. 一句话定位
 
-这是一个只在 **Solder Joint Dataset（SJD）同数据集**内验证过的二分类基线。它能复现 SJD 上的高分，但换到另一份公开数据 SolDef_AI 后 AUC 0.5263，接近随机；因此不能称为“通用公开焊点模型”，更不能用于产线放行。
+这是一个只在 **Solder Joint Dataset（SJD）同数据集**内验证过的二分类基线。它能复现 SJD 上的高分，但换到另一份公开数据 SolDef_AI 后混合任务 AUC 0.5263；拆开后的纯焊点 433 个 ROI 零样本 AUC 0.4998、Specificity 0%，同样接近随机。因此不能称为“通用公开焊点模型”，更不能用于产线放行。
 
 ## 2. 模型与训练
 
@@ -41,7 +41,7 @@ SJD 来源：`https://github.com/furkanulger/solder-joint-dataset`；论文 F. U
 
 这是同数据集交叉验证，不是现场精度；高分只说明 SJD 这份数据内部可分。
 
-### 3.2 独立外部验证：SolDef_AI 671 个元件 ROI
+### 3.2 独立外部验证：SolDef_AI 671 个混合 ROI
 
 | 指标 | 公开模型 | 原炉前模型（对照） |
 | --- | ---: | ---: |
@@ -54,18 +54,18 @@ SJD 来源：`https://github.com/furkanulger/solder-joint-dataset`；论文 F. U
 | AUC | **0.5263** | 0.6543 |
 | TP/TN/FP/FN | 438/10/176/47 | 458/10/176/27 |
 
-SolDef_AI：428 张 2560×1440 标注图，671 个 polygon ROI（186 OK / 485 NG），按外接框 +18% 边距裁切；未参与训练、分组或选阈。许可 GPL-3.0。论文 DOI `10.3390/jmmp8030117`。
+SolDef_AI：428 张 2560×1440 标注图，671 个 polygon ROI（186 OK / 485 NG），按外接框 +18% 边距裁切；未参与训练、分组或选阈。许可 GPL-3.0。论文 DOI `10.3390/jmmp8030117`。这 671 个 ROI 是**混合任务**：顶视元件位置 238 个（122 OK / 116 `no_good`）和 45° 焊点质量 433 个（64 OK / 369 NG）；纯焊点零样本 AUC 0.4998、Specificity 0%，仍是阴性。`no_good` 是元件偏移，不是焊点缺陷。
 
-公开模型的 good 类 score 中位数是 **1.0**，186 个 OK 里 176 个被判 REJECT；F1 0.80 是 72.3% NG、模型几乎全判 NG 的假象。原炉前模型同样只有 5.38% Specificity。两套模型都不能跨到 SolDef_AI。
+公开模型的 good 类 score 中位数是 **1.0**，混合 186 个 OK 里 176 个被判 REJECT；F1 0.80 是 72.3% NG、模型几乎全判 NG 的假象。原炉前模型同样只有 5.38% Specificity。两套模型都不能跨到 SolDef_AI 的焊点任务。
 
 ### 3.3 域差结论
 
-| 模型 | SJD | SolDef_AI | 原炉前 626 |
+| 模型 | SJD | SolDef_AI（混合 671） | 原炉前 626 |
 | --- | ---: | ---: | ---: |
 | 公开焊点模型 | AUC 0.9998 | AUC 0.5263 | AUC 0.6042 |
 | 原炉前模型 | AUC 0.6396 | AUC 0.6543 | AUC 0.9663 |
 
-只有同域/同数据集格子高；离开自己的数据域后 AUC 掉到 0.53–0.65。域差是双向的，并且对第三份公开数据同样成立。
+只有同域/同数据集格子高；离开自己的数据域后 AUC 掉到 0.53–0.65。域差是双向的，并且对第三份公开数据同样成立。SolDef 的纯焊点子集 433 ROI 零样本 AUC 0.4998，结论同样是阴性；子任务拆分见第 9 节。
 
 ![三域域差矩阵](../out/ai/public_model/domain_gap_3domain.png)
 
@@ -107,7 +107,7 @@ python -m ai.aoi_field_eval \
   --images /tmp/public_eval/soldef_crops/images \
   --labels /tmp/public_eval/soldef_crops/labels.csv \
   --out out/ai/public_model/soldef_roi_eval \
-  --dataset-name "SolDef_AI 671 component ROI (external)" \
+  --dataset-name "SolDef_AI 671 mixed ROI (external)" \
   --model out/ai/public_model/public_solder_joint.onnx \
   --policy out/ai/public_model/public_policy.json
 
@@ -124,3 +124,13 @@ python -m ai.aoi_domain_gap
 - SolDef_AI 只有 428 张标注图、671 个 ROI，ROI 级标签，不是整板级；外部结论只覆盖这套采集域和标注。
 - 没有温度校准、成本矩阵、误报/漏检业务权重；阈值 0.89 不能跨域复用。
 - 模型分数高度饱和，SJD 上的 Brier/ECE 不能外推到其他域。
+
+## 9. 附：SolDef 子任务口径更正（2026-12-11）
+
+后续复核发现 SolDef_AI 同时包含两个标注任务：dataset_1 是顶视元件位置（`good`/`no_good`，238 个 ROI），dataset_2 是 45° 焊点质量（`good`/`exc_solder`/`poor_solder`/`spike`，433 个 ROI）。
+
+- 此前 671 ROI 的 AUC 0.5263、Specificity 5.38% 是**混合任务**口径，不应作为“纯焊点外部验证”的主数字。
+- 纯焊点 433 ROI 零样本 @0.89：AUC **0.4998**、Specificity **0%**、F1 0.9079（369/433 为 NG，F1 是假象）。结论仍是阴性：SJD 模型不能直接迁移到 SolDef 焊点。
+- `no_good` 116 个 ROI 属元件位置任务，不是焊点缺陷；此前把它算进焊点 NG 是口径错误。
+- 混合 671 的数字保留为历史混合口径，不与纯焊点数字混用。
+- 目标域适应试点见 `docs/SolDef目标域适应试点.md`；它不改变本模型卡冻结的模型、阈值 0.89 和“不用于产线”的边界。

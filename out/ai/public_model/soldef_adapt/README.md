@@ -1,22 +1,27 @@
 # SolDef_AI 目标域适应试点
 
-这不是交付模型，只是回答“目标域有标注时，冻结浅层、微调最后一层能不能把零样本失效拉回来”。
+这不是交付模型，只是回答“目标域有标注时，冻结浅层、微调最后一层能不能把零样本失效拉回来”。同时更正一个口径：SolDef 混合了元件位置和焊点质量两个任务，671 个 ROI 不能当成单一焊点外部集。
 
 - 初始化：`../public_solder_joint.pt`（SJD 公开模型，version `318b4b534ecbbf0f`）
-- 数据：SolDef_AI 671 个 ROI（186 OK / 485 NG），按源图 `source` 分组 5 折
+- 数据：SolDef_AI 671 个 ROI；元件位置 238（122 OK/116 NG），焊点质量 433（64 OK/369 NG）
+- 分组：按源图 `source` 分组 5 折；先按总 ROI 轮转，再兼顾 NG 数
 - 微调：`conv1`–`layer3` 冻结，只训练 `layer4` + 分类头；4 epoch；阈值固定 0.5
-- OOF：Acc 78.24%、Precision(NG) 90.26%、Recall(NG) 78.35%、Specificity(OK) 77.96%、F1(NG) 0.8389、AUC 0.8645
-- AUC 95% bootstrap CI：0.8347–0.8922
-- 零样本对照：AUC 0.5263、Specificity 5.38%
-- 分类型召回：spike 97.69%、exc_solder 78.57%、poor_solder 77.19%、no_good 56.90%
-- 逐折 F1：0.7308–0.8913；折间阈值 0.5 不稳定
+- 混合 OOF：Acc 80.77%、Precision(NG) 91.98%、Recall(NG) 80.41%、Specificity(OK) 81.72%、F1(NG) 0.8581、AUC 0.8650
+- AUC 95% bootstrap CI：0.8332–0.8929
+- 纯焊点 433 ROI 零样本：AUC 0.4998、Specificity 0%（外部验证阴性）
+- 纯焊点 433 ROI 适应后：AUC 0.8388、F1 0.9035、Specificity 64.06%
+- 元件位置 238 ROI 适应后：AUC 0.8218、F1 0.6907、Specificity 90.98%
+- 分标签召回（混合模型）：no_good 57.76%、exc_solder 85.71%、poor_solder 71.93%、spike 96.92%
 
 文件：
 
-- `metrics.json`：主指标、逐折、分类型召回、bootstrap 区间
+- `metrics.json`：混合任务主指标、逐折、分标签召回、bootstrap 区间
 - `oof.csv`：每张 ROI 的 OOF 分数
 - `fold_metrics.csv`：逐折指标
-- `adapt_report.png`：分数分布 / ROC / 混淆矩阵 / 分类型召回
+- `adapt_report.png`：混合任务的分数分布 / ROC / 混淆矩阵 / 分类型召回
+- `error_grid.png`：20 个漏检/误报样本拼图（含 `no_good`、`exc_solder`、FP OK）
+- `../soldef_subtasks/`：按元件位置/焊点质量拆分的指标与 ROC 图
+- 逐任务专用头：`../soldef_adapt_component/`、`../soldef_adapt_solder/`
 
 复现：
 

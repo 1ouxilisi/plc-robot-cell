@@ -7,7 +7,7 @@
 - 主口径：交叉拟合 OOF，Acc 99.20%、Recall(NG) 98.32%、Specificity(OK) 99.41%、F1(NG) 0.9794、AUC 0.9998
 - 尺寸匹配 999 张 OOF：Acc 98.30%、F1(NG) 0.9870、AUC 0.9993
 - 反向探针：原炉前 626 张，阈值 0.89，F1 0.1717、AUC 0.6042（双向域差）
-- **SolDef_AI 外部验证（671 个元件 ROI，未参与训练）**：阈值 0.89，Acc 66.77%、Recall(NG) 90.31%、Specificity(OK) 5.38%、F1(NG) 0.7971、AUC 0.5263，接近随机；good 类 score 中位数 1.0，186 个 OK 里 176 个被判 REJECT。原炉前模型对照 AUC 0.6543。结论：只在 SJD 同数据集内有效，不是通用公开焊点模型。
+- **SolDef_AI 外部验证（671 个混合 ROI，未参与训练）**：阈值 0.89，Acc 66.77%、Recall(NG) 90.31%、Specificity(OK) 5.38%、F1(NG) 0.7971、AUC 0.5263，接近随机；good 类 score 中位数 1.0，186 个 OK 里 176 个被判 REJECT。原炉前模型对照 AUC 0.6543。SolDef 实际混合两个任务：顶视元件位置 238 ROI（122 OK/116 no_good）和 45° 焊点质量 433 ROI（64 OK/369 NG）；`no_good` 是元件偏移，不是焊点缺陷。纯焊点 433 ROI 零样本 AUC 0.4998、Specificity 0%，仍是阴性。结论：只在 SJD 同数据集内有效，不是通用公开焊点模型。
 - 模型：`public_solder_joint.onnx`，version `318b4b534ecbbf0f`
 - 策略：`public_policy.json`，阈值 0.89（折内验证中位数）
 - 报告：`report/公开焊点专用模型.pdf`（8 页）、`report/公开焊点专用模型.html`
@@ -17,7 +17,7 @@
 - 反向探针：`original_smt_eval/field_eval.*`
 - SolDef 外部验证：`soldef_roi_eval/field_eval.*`、`labels.csv`、`meta.json`、`README.md`、`examples.png`
 - SolDef 原模型对照：`soldef_roi_eval_original/field_eval.*`
-- **SolDef 目标域适应试点**：`soldef_adapt/metrics.json`、`oof.csv`、`fold_metrics.csv`、`adapt_report.png`；报告 `report/SolDef目标域适应试点.pdf`（3 页）/ `.html`；源文 `docs/SolDef目标域适应试点.md`；脚本 `../../../ai/aoi_soldef_adapt.py`。按源图分组 5 折，只微调 layer4 + 头；OOF AUC 0.8645、F1 0.8389、Specificity 77.96%，零样本为 AUC 0.5263 / Specificity 5.38%。这是方法验证，不导出 ONNX。
+- **SolDef 目标域适应试点**：`soldef_adapt/metrics.json`、`oof.csv`、`fold_metrics.csv`、`adapt_report.png`；报告 `report/SolDef目标域适应试点.pdf`（3 页）/ `.html`；源文 `docs/SolDef目标域适应试点.md`；脚本 `../../../ai/aoi_soldef_adapt.py`。按源图分组 5 折，只微调 layer4 + 头；混合 671 OOF AUC 0.8650、F1 0.8581、Specificity 81.72%。子任务拆分：`soldef_subtasks/`；元件位置 238 ROI 适应后 AUC 0.8218/F1 0.6907，焊点质量 433 ROI 零样本 AUC 0.4998/Specificity 0%、适应后 AUC 0.8388/F1 0.9035。这是方法验证，不导出 ONNX。
 - 域差图：`domain_gap.png`（历史双向）、`domain_gap_3domain.png`（三域主口径）
 - 脚本：`../../../ai/aoi_public_model.py`、`../../../ai/aoi_soldef_roi.py`、`../../../ai/aoi_domain_gap.py`
 

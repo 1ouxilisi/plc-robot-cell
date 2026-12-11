@@ -1,0 +1,152 @@
+{
+  "dataset": "SolDef_AI",
+  "note": "按 source 图拆分；no_good 属于元件位置任务，不是焊点缺陷",
+  "source_task_counts": {
+    "component_position": 233,
+    "solder_joint": 195
+  },
+  "zero": {
+    "component_position": {
+      "n": 238,
+      "ok": 122,
+      "ng": 116,
+      "threshold": 0.89,
+      "metrics": {
+        "n": 238,
+        "accuracy": 0.3697,
+        "precision_ng": 0.4105,
+        "recall_ng": 0.6724,
+        "specificity_ok": 0.082,
+        "f1_ng": 0.5098,
+        "balanced_accuracy": 0.3772,
+        "confusion": {
+          "tp": 78,
+          "tn": 10,
+          "fp": 112,
+          "fn": 38
+        },
+        "roc_auc": 0.3051
+      },
+      "per_defect_recall": {
+        "no_good": {
+          "n": 116,
+          "recall": 0.6724137931034483,
+          "miss": 38
+        }
+      },
+      "score_col": "score_ng"
+    },
+    "solder_joint": {
+      "n": 433,
+      "ok": 64,
+      "ng": 369,
+      "threshold": 0.89,
+      "metrics": {
+        "n": 433,
+        "accuracy": 0.8314,
+        "precision_ng": 0.8491,
+        "recall_ng": 0.9756,
+        "specificity_ok": 0.0,
+        "f1_ng": 0.9079,
+        "balanced_accuracy": 0.4878,
+        "confusion": {
+          "tp": 360,
+          "tn": 0,
+          "fp": 64,
+          "fn": 9
+        },
+        "roc_auc": 0.4998
+      },
+      "per_defect_recall": {
+        "exc_solder": {
+          "n": 182,
+          "recall": 0.9725274725274725,
+          "miss": 5
+        },
+        "poor_solder": {
+          "n": 57,
+          "recall": 0.9649122807017544,
+          "miss": 2
+        },
+        "spike": {
+          "n": 130,
+          "recall": 0.9846153846153847,
+          "miss": 2
+        }
+      },
+      "score_col": "score_ng"
+    }
+  },
+  "adapt": {
+    "component_position": {
+      "n": 238,
+      "ok": 122,
+      "ng": 116,
+      "threshold": 0.5,
+      "metrics": {
+        "n": 238,
+        "accuracy": 0.7479,
+        "precision_ng": 0.859,
+        "recall_ng": 0.5776,
+        "specificity_ok": 0.9098,
+        "f1_ng": 0.6907,
+        "balanced_accuracy": 0.7437,
+        "confusion": {
+          "tp": 67,
+          "tn": 111,
+          "fp": 11,
+          "fn": 49
+        },
+        "roc_auc": 0.8218
+      },
+      "per_defect_recall": {
+        "no_good": {
+          "n": 116,
+          "recall": 0.5775862068965517,
+          "miss": 49
+        }
+      },
+      "score_col": "score"
+    },
+    "solder_joint": {
+      "n": 433,
+      "ok": 64,
+      "ng": 369,
+      "threshold": 0.5,
+      "metrics": {
+        "n": 433,
+        "accuracy": 0.8406,
+        "precision_ng": 0.9335,
+        "recall_ng": 0.8753,
+        "specificity_ok": 0.6406,
+        "f1_ng": 0.9035,
+        "balanced_accuracy": 0.758,
+        "confusion": {
+          "tp": 323,
+          "tn": 41,
+          "fp": 23,
+          "fn": 46
+        },
+        "roc_auc": 0.8388
+      },
+      "per_defect_recall": {
+        "exc_solder": {
+          "n": 182,
+          "recall": 0.8571428571428571,
+          "miss": 26
+        },
+        "poor_solder": {
+          "n": 57,
+          "recall": 0.7192982456140351,
+          "miss": 16
+        },
+        "spike": {
+          "n": 130,
+          "recall": 0.9692307692307692,
+          "miss": 4
+        }
+      },
+      "score_col": "score"
+    }
+  }
+}
