@@ -18,6 +18,7 @@ import csv
 import html
 import itertools
 import json
+import math
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -89,19 +90,20 @@ class ChangeoverMatrix:
     program_min: int = 1
     first_article_min: int = 1
     unknown_min: int = 10
+    scale: float = 1.0
     pair_extra_min: dict[tuple[str, str], int] = field(default_factory=dict)
 
     def _total(self, extra_min: int) -> int:
         raw = (self.base_min + self.fixture_min + self.program_min
                + self.first_article_min + extra_min)
-        return max(1, int(round(raw)))
+        return max(1, int(math.ceil(raw * max(0.0, self.scale) - 1e-9)))
 
     def minutes(self, prev_product: str | None, product: str) -> int:
         if not prev_product or prev_product == product:
             return 0
         key = tuple(sorted((prev_product, product)))
         if key not in self.pair_extra_min:
-            return self.unknown_min
+            return max(1, int(math.ceil(self.unknown_min * max(0.0, self.scale) - 1e-9)))
         return self._total(self.pair_extra_min[key])
 
     def to_dict(self) -> dict:
@@ -121,6 +123,7 @@ class ChangeoverMatrix:
                 "first_article_min": self.first_article_min,
             },
             "unknown_min": self.unknown_min,
+            "scale": self.scale,
             "pairs": pairs,
         }
 
@@ -140,6 +143,7 @@ class ChangeoverMatrix:
             program_min=int(data.get("program_min", 1)),
             first_article_min=int(data.get("first_article_min", 1)),
             unknown_min=int(data.get("unknown_min", 10)),
+            scale=float(data.get("scale", 1.0)),
             pair_extra_min=pairs,
         )
 
@@ -311,10 +315,11 @@ def _sequence_plan(name: str, label: str, sequence: list[dict],
                    performance: float, initial_product: str,
                    matrix: ChangeoverMatrix,
                    capacity: CapacitySpec,
-                   material: MaterialSpec) -> dict:
+                   material: MaterialSpec,
+                   start_at: float = 0.0) -> dict:
     """按给定订单顺序计算换型、物料等待、运行、质量、能耗与订单段 OEE。"""
     rows: list[dict] = []
-    cursor = 0.0
+    cursor = start_at
     prev = initial_product
     state = _MaterialState(material)
     windows = capacity.windows()
@@ -438,6 +443,23 @@ def _sequence_plan(name: str, label: str, sequence: list[dict],
             "energy_kwh": round(energy, 4),
         },
     }
+
+
+def evaluate_sequence(sequence: list[dict], *, name: str = "evaluation",
+                      label: str = "评估", base_uph: float = 858.0,
+                      base_cycle_s: float = 3.55, performance: float = 0.976,
+                      initial_product: str = "PLATE-02",
+                      matrix: ChangeoverMatrix | None = None,
+                      capacity: CapacitySpec | None = None,
+                      material: MaterialSpec | None = None,
+                      start_at: float = 0.0) -> dict:
+    """按指定顺序评估一次排产，供扰动/重排模块复用。"""
+    return _sequence_plan(
+        name, label, sequence, base_uph, base_cycle_s, performance,
+        initial_product, matrix or DEFAULT_CHANGEOVER_MATRIX,
+        capacity or DEFAULT_CAPACITY, material or DEFAULT_MATERIAL,
+        start_at=start_at,
+    )
 
 
 def _score(plan: dict) -> float:

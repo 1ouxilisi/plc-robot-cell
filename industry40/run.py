@@ -24,6 +24,7 @@ except ImportError:  # openpyxl 是可选依赖
 from .observer import Industry40Observer
 from .order_run import (CapacitySpec, MaterialReceipt, MaterialSpec,
                         build_order_run, write_order_run)
+from .reschedule import build_reschedule, write_reschedule
 from .traceability import build_traceability, export_csv, export_json, summarize
 from .twin import build_twin
 from .uns import build_integration_points
@@ -94,6 +95,12 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
                                    material=split_material)
     write_order_run(rolling_fast, out, stem="order_run_rolling_fast")
     mes["order_run_rolling_fast"] = rolling_fast
+
+    # 事件驱动重排：冻结 WO-DEMO-002 之后，模拟 30 min 重大停机，只排剩余订单。
+    # 这是 planning what-if，不是现场事件回放；恢复窗口给 70 min 加班。
+    reschedule = build_reschedule(order_run)
+    write_reschedule(reschedule, out)
+    mes["reschedule"] = reschedule
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -157,6 +164,10 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     print(f"  ROLLING-FAST={rolling_fast['recommended']}  shifts={fast_t['shift_count']}  "
           f"late={fast_t['late_orders']}/{fast_t['late_min']} min  "
           f"material_wait={fast_t['material_wait_min']} min")
+    rc = reschedule["comparison"]
+    print(f"  RESCHEDULE hold={rc['hold_late_orders']}/{rc['hold_late_min']} min  "
+          f"replan={rc['reschedule_late_orders']}/{rc['reschedule_late_min']} min  "
+          f"recommended={reschedule['recommended']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

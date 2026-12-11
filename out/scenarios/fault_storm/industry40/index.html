@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>fault_storm</b> · 生成于 2026-12-11 13:24:56</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>fault_storm</b> · 生成于 2026-12-11 13:54:26</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -130,6 +130,17 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <tr><td>当前到料 · EDD</td><td>EDD（交期优先）</td><td class="num">2</td><td class="num">19</td><td class="num">60</td><td class="num">160</td><td class="num">2 / 274.0</td><td class="num">612.6</td><td class="num">91.1%</td></tr><tr><td>当前到料 · 推荐</td><td>交期 + 换型平衡</td><td class="num">2</td><td class="num">21</td><td class="num">7</td><td class="num">160</td><td class="num">1 / 141.4</td><td class="num">561.4</td><td class="num">90.7%</td></tr><tr><td>分批提前 · EDD</td><td>EDD（交期优先）</td><td class="num">2</td><td class="num">19</td><td class="num">44</td><td class="num">176</td><td class="num">2 / 274.0</td><td class="num">612.6</td><td class="num">91.1%</td></tr><tr><td>分批提前 · 推荐</td><td>交期 + 换型平衡</td><td class="num">2</td><td class="num">21</td><td class="num">0</td><td class="num">167</td><td class="num">1 / 141.4</td><td class="num">561.4</td><td class="num">90.7%</td></tr>
 </table>
 <p class="note">单班表按机器负荷判可行，物料等待不进负荷；跨班窗口把等待算进墙钟，004 等料 20 min 后结束会超过 384 min，只能落到第二班。把首批 1,200 套从 320 min 提前到 304 min，004 在 383.7 min 结束，恢复 0 延期。这里只改排产时点，不改 PLC 程序，也不代表供应商已承诺提前。</p>
+</section>
+<section><h2>事件驱动重排 · 故障后只排剩余订单</h2>
+<div class="three">
+<div class="layer"><div class="n">EVENT</div><div class="t">138.7 min</div><div class="sub">冻结 WO-DEMO-002 · 停机 30 min · 168.7 min 恢复</div></div>
+<div class="layer"><div class="n">HOLD / 原顺序</div><div class="t">1 单延 4.4 min</div><div class="sub">换型 21 min · 结束 424.4 min</div></div>
+<div class="layer"><div class="n">RESCHEDULE / 重排</div><div class="t">0 单延 0.0 min</div><div class="sub">换型 19 min · 结束 452.6 min</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>方案</th><th>剩余顺序</th><th>换型 min</th><th>物料等待</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr>
+<tr><td>沿用原顺序</td><td class="mono">003 → 005 → 004</td><td class="num">21</td><td class="num">0</td><td class="num">424.4</td><td class="num">1 / 4.4</td><td class="num">88.1%</td></tr><tr><td>剩余订单重排</td><td class="mono">003 → 004 → 005</td><td class="num">19</td><td class="num">30</td><td class="num">452.6</td><td class="num">0 / 0.0</td><td class="num">88.6%</td></tr>
+</table>
+<p class="note">事件是合成 planning what-if：冻结 1,800 件，剩余订单从 168.7 min 重排，恢复窗口含 70 min 加班。原顺序 003→004 迟；重排把 003 提前，延期从 4.4 压到 0.0 min，代价是多 -2 min 换型。不回写 PLC，不代表现场处置。</p>
 </section>
 
 <div class="two">

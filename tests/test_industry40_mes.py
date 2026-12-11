@@ -136,7 +136,7 @@ def test_mes_gateway_endpoints(artifacts):
         for path in ["/api/v1/mes", "/api/v1/aoi", "/api/v1/aoi/gate", "/api/v1/orders", "/api/v1/materials",
                      "/api/v1/quality", "/api/v1/shift", "/api/v1/schedule",
                      "/api/v1/order-run", "/api/v1/order-run-rolling",
-                     "/api/v1/losses", "/api/v1/inventory"]:
+                     "/api/v1/reschedule", "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
                 assert resp.status == 200
                 data = json.loads(resp.read().decode("utf-8"))
@@ -168,6 +168,12 @@ def test_mes_gateway_endpoints(artifacts):
             assert cur_plan["totals"]["late_orders"] == 1
             assert fast_plan["totals"]["shift_count"] == 1
             assert fast_plan["totals"]["late_orders"] == 0
+        with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
+            rs = json.loads(resp.read().decode("utf-8"))
+            assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"
+            assert rs["event"]["downtime_min"] == 30.0
+            assert rs["recommended"] == "reschedule"
+            assert rs["comparison"]["reschedule_late_orders"] == 0
         with urllib.request.urlopen(base + "/api/v1/losses", timeout=5) as resp:
             loss = json.loads(resp.read().decode("utf-8"))
             assert loss["check_sum_s"] == 600.0

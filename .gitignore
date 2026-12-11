@@ -29,3 +29,6 @@ out/ai/aoi_cv_mobilenet/
 out/ai/public_model/*.onnx
 out/ai/public_model/*.pt
 out/ai/public_model/features_*.npz
+
+# 运行时 SQLite historian，由启动时生成
+out/**/historian.db

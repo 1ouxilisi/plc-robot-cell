@@ -20,6 +20,7 @@
   GET /api/v1/schedule
   GET /api/v1/order-run
   GET /api/v1/order-run-rolling
+  GET /api/v1/reschedule
   GET /api/v1/losses
   GET /api/v1/inventory
   GET /api/v1/traceability?limit=50
@@ -265,6 +266,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 "current": mes.get("order_run_rolling", {}),
                 "split_receipt": mes.get("order_run_rolling_fast", {}),
             })
+            return
+        if path == "/api/v1/reschedule":
+            self._json(a.twin.get("mes", {}).get("reschedule", {}))
             return
         if path == "/api/v1/losses":
             self._json(a.twin.get("mes", {}).get("losses", {}))

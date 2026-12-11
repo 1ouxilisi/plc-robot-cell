@@ -1,0 +1,7 @@
+﻿plan,sequence,order_id,product,qty,due_min,changeover_from,changeover_min,material_wait_min,start_min,end_min,late_min,shift_index,shift_wait_min,fpy_pct,oee_pct,energy_kwh,status
+hold,1,WO-DEMO-003,PLATE-01,1500,300,PLATE-02,8,0.0,176.7,283.8,0.0,1,0.0,98.1,89.1,2.645,PLANNED
+hold,2,WO-DEMO-005,PLATE-02,600,480,PLATE-01,8,0.0,291.8,338.1,0.0,1,0.0,97.3,81.0,1.28,PLANNED
+hold,3,WO-DEMO-004,PLATE-03,1200,420,PLATE-02,5,0.0,343.1,424.4,4.4,1,0.0,98.7,90.7,1.94,LATE
+reschedule,1,WO-DEMO-003,PLATE-01,1500,300,PLATE-02,8,0.0,176.7,283.8,0.0,1,0.0,98.1,89.1,2.645,PLANNED
+reschedule,2,WO-DEMO-004,PLATE-03,1200,420,PLATE-01,6,30.2,320.0,401.4,0.0,1,0.0,98.7,89.7,1.94,PLANNED
+reschedule,3,WO-DEMO-005,PLATE-02,600,480,PLATE-03,5,0.0,406.4,452.6,0.0,1,0.0,97.3,85.7,1.28,PLANNED

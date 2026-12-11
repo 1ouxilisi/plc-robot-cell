@@ -340,6 +340,32 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">单班表按机器负荷判可行，物料等待不进负荷；跨班窗口把等待算进墙钟，004 等料 20 min 后结束会超过 384 min，只能落到第二班。把首批 1,200 套从 320 min 提前到 304 min，004 在 383.7 min 结束，恢复 0 延期。这里只改排产时点，不改 PLC 程序，也不代表供应商已承诺提前。</p>
 </section>"""
+    reschedule_html = ""
+    rs = mes.get("reschedule") or {}
+    if rs.get("plans"):
+        rc = rs.get("comparison") or {}
+        ev = rs.get("event") or {}
+        rs_rows = []
+        for plan in rs["plans"]:
+            t = plan["totals"]
+            rs_rows.append(
+                f'<tr><td>{html.escape(plan["label"])}</td>'
+                f'<td class="mono">{" → ".join(x.replace("WO-DEMO-", "") for x in plan["sequence"])}</td>'
+                f'<td class="num">{t["setup_min"]:.0f}</td><td class="num">{t["material_wait_min"]:.0f}</td>'
+                f'<td class="num">{t["wall_clock_min"]:.1f}</td>'
+                f'<td class="num">{t["late_orders"]} / {t["late_min"]:.1f}</td>'
+                f'<td class="num">{t["oee_pct"]:.1f}%</td></tr>')
+        reschedule_html = f"""<section><h2>事件驱动重排 · 故障后只排剩余订单</h2>
+<div class="three">
+<div class="layer"><div class="n">EVENT</div><div class="t">{ev.get("event_min", 0):.1f} min</div><div class="sub">冻结 {html.escape(str(ev.get("freeze_after_order", "-")))} · 停机 {ev.get("downtime_min", 0):.0f} min · {ev.get("restart_min", 0):.1f} min 恢复</div></div>
+<div class="layer"><div class="n">HOLD / 原顺序</div><div class="t">{rc.get("hold_late_orders", 0)} 单延 {rc.get("hold_late_min", 0):.1f} min</div><div class="sub">换型 {rc.get("hold_setup_min", 0):.0f} min · 结束 {rc.get("hold_end_min", 0):.1f} min</div></div>
+<div class="layer"><div class="n">RESCHEDULE / 重排</div><div class="t">{rc.get("reschedule_late_orders", 0)} 单延 {rc.get("reschedule_late_min", 0):.1f} min</div><div class="sub">换型 {rc.get("reschedule_setup_min", 0):.0f} min · 结束 {rc.get("reschedule_end_min", 0):.1f} min</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>方案</th><th>剩余顺序</th><th>换型 min</th><th>物料等待</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr>
+{"".join(rs_rows)}
+</table>
+<p class="note">事件是合成 planning what-if：冻结 {ev.get("frozen_qty", 0):,} 件，剩余订单从 {ev.get("restart_min", 0):.1f} min 重排，恢复窗口含 {ev.get("overtime_min", 0):.0f} min 加班。原顺序 003→004 迟；重排把 003 提前，延期从 {rc.get("hold_late_min", 0):.1f} 压到 {rc.get("reschedule_late_min", 0):.1f} min，代价是多 {rc.get("reschedule_setup_min", 0) - rc.get("hold_setup_min", 0):.0f} min 换型。不回写 PLC，不代表现场处置。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -382,6 +408,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {schedule_html}
 {orun_html}
 {rolling_html}
+{reschedule_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>
