@@ -30,8 +30,8 @@
 2. `01` 每块板一行；`02` 每个 ROI 一行。`02` 的 `lot/shift/product` 会按 `board_id` 自动带出。
 3. 先看 `08 数据质检`：有 `FAIL` 先修数据；只剩“待补”样本量时再进入模型评估。
 4. `04` 的公式按 300 板 / 3,000 ROI 预置；超出时复制最后一行公式和格式，不要改表头。
-5. 模型跑完后，把 `field_eval.json` 的指标填进 `05`；`PASS` 只代表可进入影子运行，不是产线验收。
-6. 导出 `labels.csv` 时保留 `02` 的表头；前 6 列即可给 `ai/aoi_field_eval.py` 使用。
+5. 模型跑完后，先用 `ai/aoi_field_board_eval.py` 把 `field_eval.csv` + `labels.csv` + `capture.csv` 聚合成板级指标，再把结果填进 `05`；`PASS` 只代表可进入影子运行，不是产线验收。
+6. 导出 `labels.csv` 时保留 `02` 的表头；前 6 列即可给 `ai/aoi_field_eval.py` 使用；`board_id` 列是板级聚合的关联键。
 
 ## 边界
 
