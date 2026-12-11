@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-11T03:59:24+00:00",
+  "generated_at": "2026-12-11T04:27:04+00:00",
   "scenario": "starved",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-11T03:59:24+00:00",
+    "generated_at": "2026-12-11T04:27:04+00:00",
     "scenario": "starved",
     "order": {
       "order_id": "WO-DEMO-001",
@@ -473,7 +473,341 @@
       "质量放行不替代客户验收、量具 MSA 或第三方认证。",
       "APS-lite 排产是合成工单与交期，单机、无限产能，不回写 PLC。",
       "物料台账是演示账，期初与安全库存为示例值，不是现场盘点或 ERP 过账。"
-    ]
+    ],
+    "order_run": {
+      "schema": "plc-scara/order-run/1.0",
+      "generated_at": "2026-12-11T04:27:04+00:00",
+      "positioning": "订单驱动的换型排产演示；单机、无限产能、合成订单，不是 APS/ERP 交付。",
+      "baseline": {
+        "uph": 666.0,
+        "cycle_p50_s": 3.5500000000000114,
+        "performance": 0.976,
+        "initial_product": "PLATE-02",
+        "initial_product_note": "假设上一班末件为 PLATE-02（与 WO-DEMO-005 同族），用于演示同族连排；不是 baseline 仿真的末件。"
+      },
+      "products": [
+        {
+          "product_id": "PLATE-01",
+          "name": "标准板",
+          "cycle_time_s": 3.55,
+          "defect_rate": 0.018,
+          "rework_share": 0.6,
+          "energy_kwh_per_piece": 0.00175,
+          "setup_scrap_pcs": 2
+        },
+        {
+          "product_id": "PLATE-02",
+          "name": "加厚板",
+          "cycle_time_s": 3.83,
+          "defect_rate": 0.024,
+          "rework_share": 0.55,
+          "energy_kwh_per_piece": 0.0021,
+          "setup_scrap_pcs": 2
+        },
+        {
+          "product_id": "PLATE-03",
+          "name": "薄板",
+          "cycle_time_s": 3.37,
+          "defect_rate": 0.012,
+          "rework_share": 0.65,
+          "energy_kwh_per_piece": 0.0016,
+          "setup_scrap_pcs": 2
+        }
+      ],
+      "orders": [
+        {
+          "order_id": "WO-DEMO-002",
+          "product": "PLATE-02",
+          "qty": 1800,
+          "due_min": 180,
+          "priority": "HIGH"
+        },
+        {
+          "order_id": "WO-DEMO-003",
+          "product": "PLATE-01",
+          "qty": 1500,
+          "due_min": 300,
+          "priority": "NORMAL"
+        },
+        {
+          "order_id": "WO-DEMO-004",
+          "product": "PLATE-03",
+          "qty": 1200,
+          "due_min": 420,
+          "priority": "NORMAL"
+        },
+        {
+          "order_id": "WO-DEMO-005",
+          "product": "PLATE-02",
+          "qty": 600,
+          "due_min": 480,
+          "priority": "LOW"
+        }
+      ],
+      "plans": [
+        {
+          "name": "edd",
+          "label": "EDD（交期优先）",
+          "sequence": [
+            "WO-DEMO-002",
+            "WO-DEMO-003",
+            "WO-DEMO-004",
+            "WO-DEMO-005"
+          ],
+          "rows": [
+            {
+              "sequence": 1,
+              "order_id": "WO-DEMO-002",
+              "product": "PLATE-02",
+              "product_name": "加厚板",
+              "qty": 1800,
+              "due_min": 180,
+              "priority": "HIGH",
+              "changeover_from": "PLATE-02",
+              "changeover_min": 0,
+              "run_min": 175.0,
+              "start_min": 0.0,
+              "end_min": 175.0,
+              "late_min": 0.0,
+              "uph": 617.0,
+              "good": 1757,
+              "rework": 24,
+              "scrap": 19,
+              "fpy_pct": 97.6,
+              "oee_pct": 95.3,
+              "energy_kwh": 3.78,
+              "status": "TIGHT"
+            },
+            {
+              "sequence": 2,
+              "order_id": "WO-DEMO-003",
+              "product": "PLATE-01",
+              "product_name": "标准板",
+              "qty": 1500,
+              "due_min": 300,
+              "priority": "NORMAL",
+              "changeover_from": "PLATE-02",
+              "changeover_min": 8,
+              "run_min": 135.1,
+              "start_min": 183.0,
+              "end_min": 318.1,
+              "late_min": 18.1,
+              "uph": 666.0,
+              "good": 1471,
+              "rework": 16,
+              "scrap": 13,
+              "fpy_pct": 98.1,
+              "oee_pct": 90.4,
+              "energy_kwh": 2.645,
+              "status": "LATE"
+            },
+            {
+              "sequence": 3,
+              "order_id": "WO-DEMO-004",
+              "product": "PLATE-03",
+              "product_name": "薄板",
+              "qty": 1200,
+              "due_min": 420,
+              "priority": "NORMAL",
+              "changeover_from": "PLATE-01",
+              "changeover_min": 6,
+              "run_min": 102.6,
+              "start_min": 324.1,
+              "end_min": 426.7,
+              "late_min": 6.7,
+              "uph": 702.0,
+              "good": 1184,
+              "rework": 9,
+              "scrap": 7,
+              "fpy_pct": 98.7,
+              "oee_pct": 91.0,
+              "energy_kwh": 1.94,
+              "status": "LATE"
+            },
+            {
+              "sequence": 4,
+              "order_id": "WO-DEMO-005",
+              "product": "PLATE-02",
+              "product_name": "加厚板",
+              "qty": 600,
+              "due_min": 480,
+              "priority": "LOW",
+              "changeover_from": "PLATE-03",
+              "changeover_min": 5,
+              "run_min": 58.3,
+              "start_min": 431.7,
+              "end_min": 490.0,
+              "late_min": 10.0,
+              "uph": 617.0,
+              "good": 584,
+              "rework": 8,
+              "scrap": 8,
+              "fpy_pct": 97.3,
+              "oee_pct": 87.5,
+              "energy_kwh": 1.28,
+              "status": "LATE"
+            }
+          ],
+          "totals": {
+            "orders": 4,
+            "qty": 5100,
+            "setup_min": 19,
+            "run_min": 471.0,
+            "load_min": 490.0,
+            "setup_ratio_pct": 3.9,
+            "late_orders": 3,
+            "late_min": 34.8,
+            "good": 4996,
+            "rework": 57,
+            "scrap": 47,
+            "fpy_pct": 98.0,
+            "oee_pct": 92.0,
+            "energy_kwh": 9.645
+          }
+        },
+        {
+          "name": "setup_min",
+          "label": "换型优先",
+          "sequence": [
+            "WO-DEMO-002",
+            "WO-DEMO-005",
+            "WO-DEMO-004",
+            "WO-DEMO-003"
+          ],
+          "rows": [
+            {
+              "sequence": 1,
+              "order_id": "WO-DEMO-002",
+              "product": "PLATE-02",
+              "product_name": "加厚板",
+              "qty": 1800,
+              "due_min": 180,
+              "priority": "HIGH",
+              "changeover_from": "PLATE-02",
+              "changeover_min": 0,
+              "run_min": 175.0,
+              "start_min": 0.0,
+              "end_min": 175.0,
+              "late_min": 0.0,
+              "uph": 617.0,
+              "good": 1757,
+              "rework": 24,
+              "scrap": 19,
+              "fpy_pct": 97.6,
+              "oee_pct": 95.3,
+              "energy_kwh": 3.78,
+              "status": "TIGHT"
+            },
+            {
+              "sequence": 2,
+              "order_id": "WO-DEMO-005",
+              "product": "PLATE-02",
+              "product_name": "加厚板",
+              "qty": 600,
+              "due_min": 480,
+              "priority": "LOW",
+              "changeover_from": "PLATE-02",
+              "changeover_min": 0,
+              "run_min": 58.3,
+              "start_min": 175.0,
+              "end_min": 233.3,
+              "late_min": 0.0,
+              "uph": 617.0,
+              "good": 586,
+              "rework": 8,
+              "scrap": 6,
+              "fpy_pct": 97.7,
+              "oee_pct": 95.3,
+              "energy_kwh": 1.26,
+              "status": "PLANNED"
+            },
+            {
+              "sequence": 3,
+              "order_id": "WO-DEMO-004",
+              "product": "PLATE-03",
+              "product_name": "薄板",
+              "qty": 1200,
+              "due_min": 420,
+              "priority": "NORMAL",
+              "changeover_from": "PLATE-02",
+              "changeover_min": 5,
+              "run_min": 102.6,
+              "start_min": 238.3,
+              "end_min": 340.9,
+              "late_min": 0.0,
+              "uph": 702.0,
+              "good": 1184,
+              "rework": 9,
+              "scrap": 7,
+              "fpy_pct": 98.7,
+              "oee_pct": 91.8,
+              "energy_kwh": 1.94,
+              "status": "PLANNED"
+            },
+            {
+              "sequence": 4,
+              "order_id": "WO-DEMO-003",
+              "product": "PLATE-01",
+              "product_name": "标准板",
+              "qty": 1500,
+              "due_min": 300,
+              "priority": "NORMAL",
+              "changeover_from": "PLATE-03",
+              "changeover_min": 6,
+              "run_min": 135.1,
+              "start_min": 346.9,
+              "end_min": 482.0,
+              "late_min": 182.0,
+              "uph": 666.0,
+              "good": 1471,
+              "rework": 16,
+              "scrap": 13,
+              "fpy_pct": 98.1,
+              "oee_pct": 91.6,
+              "energy_kwh": 2.645,
+              "status": "LATE"
+            }
+          ],
+          "totals": {
+            "orders": 4,
+            "qty": 5100,
+            "setup_min": 11,
+            "run_min": 471.0,
+            "load_min": 482.0,
+            "setup_ratio_pct": 2.3,
+            "late_orders": 1,
+            "late_min": 182.0,
+            "good": 4998,
+            "rework": 57,
+            "scrap": 45,
+            "fpy_pct": 98.0,
+            "oee_pct": 93.5,
+            "energy_kwh": 9.625
+          }
+        }
+      ],
+      "recommended": "setup_min",
+      "comparison": {
+        "recommended": "setup_min",
+        "edd_setup_min": 19,
+        "recommended_setup_min": 11,
+        "recommended_oee_pct": 93.5,
+        "balanced_setup_min": null,
+        "balanced_oee_pct": null,
+        "best_setup_min": 11,
+        "best_oee_pct": 93.5,
+        "setup_only_setup_min": 11,
+        "setup_only_late_min": 182.0,
+        "setup_saving_vs_edd": 8,
+        "setup_only_saving_vs_edd": 8
+      },
+      "boundaries": [
+        "单机、无限产能、单班 480 min；不建模设备并行、物料约束与人员班次。",
+        "产品变体差异是节拍/质量/能耗代理，不是几何、夹具或焊点的物理仿真。",
+        "换型时间是示例矩阵；首件 scrap 按固定件数计，不替代试模/首件检验。",
+        "排产结果不回写 PLC，也不自动下达工单；用于比较序列和展示数字线程。"
+      ]
+    }
   },
   "alarms": [
     {

@@ -18,6 +18,7 @@
   GET /api/v1/quality
   GET /api/v1/shift
   GET /api/v1/schedule
+  GET /api/v1/order-run
   GET /api/v1/losses
   GET /api/v1/inventory
   GET /api/v1/traceability?limit=50
@@ -252,6 +253,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/v1/schedule":
             self._json(a.twin.get("mes", {}).get("schedule", {}))
+            return
+        if path == "/api/v1/order-run":
+            self._json(a.twin.get("mes", {}).get("order_run", {}))
             return
         if path == "/api/v1/losses":
             self._json(a.twin.get("mes", {}).get("losses", {}))

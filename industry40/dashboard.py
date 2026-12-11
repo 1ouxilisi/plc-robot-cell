@@ -118,6 +118,8 @@ def render(twin: dict, shells, integration, trace_summary: dict,
     inv_items = inventory.get("items") or []
     schedule = mes.get("schedule") or {}
     sorders = schedule.get("orders") or []
+    order_run = mes.get("order_run") or {}
+    or_plans = order_run.get("plans") or []
     losses = mes.get("losses") or {}
     loss_items = losses.get("items") or []
     hs = _asset_health(shells)
@@ -251,6 +253,45 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </div>
 <p class="note">合成工单，单机、无限产能；不回写 PLC，也不自动下达工单。红色竖线是交期，黄色块是换型，蓝色条是加工。</p>
 </section>"""
+    orun_html = ""
+    if or_plans:
+        selected = next((p for p in or_plans if p["name"] == order_run.get("recommended")), or_plans[0])
+        t = selected["totals"]
+        cmp = order_run.get("comparison") or {}
+        balanced_setup = cmp.get("balanced_setup_min")
+        if balanced_setup is None:
+            balanced_setup = cmp.get("recommended_setup_min", 0)
+        setup_only_late = cmp.get("setup_only_late_min")
+        setup_only_late_txt = "—" if setup_only_late is None else f"{setup_only_late:.1f} min"
+        plan_cards = "".join(
+            f'<div class="layer"><div class="n">{html.escape(p["label"])}</div>'
+            f'<div class="t">{p["totals"]["setup_min"]:.0f} min 换型</div>'
+            f'<div class="sub">延期 {p["totals"]["late_orders"]} 单 · OEE {p["totals"]["oee_pct"]:.1f}%</div></div>'
+            for p in or_plans)
+        orows = []
+        for r in selected["rows"]:
+            st = str(r.get("status", "PLANNED"))
+            st_kind = {"PLANNED": "info", "TIGHT": "warn", "LATE": "bad"}.get(st, "info")
+            slack = float(r["due_min"]) - float(r["end_min"])
+            orows.append(
+                f'<tr><td>{r["sequence"]}</td><td class="mono">{html.escape(str(r["order_id"]))}</td>'
+                f'<td>{html.escape(str(r["product"]))}</td><td class="num">{r["qty"]}</td>'
+                f'<td class="num">{r["changeover_min"]}</td><td class="num">{r["run_min"]:.1f}</td>'
+                f'<td class="num">{r["end_min"]:.1f}</td><td class="num">{slack:.1f}</td>'
+                f'<td class="num">{r["fpy_pct"]:.1f}%</td><td class="num">{r["oee_pct"]:.1f}%</td>'
+                f'<td>{_pill(st, st_kind)}</td></tr>')
+        orun_html = f"""<section><h2>订单驱动换型 · 客户订单 → 产品变体 → 换型序列</h2>
+<div class="three">
+<div class="layer"><div class="n">CUSTOMER ORDERS</div><div class="t">{t["orders"]} 单 · {t["qty"]:,} 件</div><div class="sub">初始产品 {html.escape(str(order_run.get("baseline", {}).get("initial_product", "-")))} · 单机单班</div></div>
+<div class="layer"><div class="n">RECOMMENDED SEQUENCE</div><div class="t">{html.escape(selected["label"])}</div><div class="sub">换型 {t["setup_min"]:.1f} min · 负荷 {t["load_min"]:.1f} min · 换型占比 {t["setup_ratio_pct"]:.1f}%</div></div>
+<div class="layer"><div class="n">DELIVERY / OEE</div><div class="t">{t["late_orders"]} 单延期 · OEE {t["oee_pct"]:.1f}%</div><div class="sub">FPY {t["fpy_pct"]:.1f}% · 能耗 {t["energy_kwh"]:.3f} kWh</div></div>
+</div>
+<div class="three" style="margin-top:10px">{plan_cards}</div>
+<table style="margin-top:12px"><tr><th>#</th><th>订单</th><th>产品</th><th>数量</th><th>换型 min</th><th>运行 min</th><th>结束 min</th><th>交期余量</th><th>FPY</th><th>OEE</th><th>状态</th></tr>
+{"".join(orows)}
+</table>
+<p class="note">对比：EDD 换型 {cmp.get("edd_setup_min", 0):.0f} min；换型优先可降到 {cmp.get("best_setup_min", 0):.0f} min，但延期 {setup_only_late_txt}；推荐方案换型 {balanced_setup:.0f} min、{t["late_orders"]} 单延期。变体差异是节拍/质量/能耗代理，不是几何或工艺仿真；APS-lite 用统一节拍，订单层用变体节拍，负荷略有差异；结果不回写 PLC。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -291,6 +332,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <section><h2>五层架构 · 从控制单元到信息物理系统</h2><div class="three">{layers}</div></section>
 {mes_html}
 {schedule_html}
+{orun_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

@@ -1,6 +1,6 @@
 {
   "schema": "aas-inspired/1.0",
-  "generated_at": "2026-12-11T03:48:09+00:00",
+  "generated_at": "2026-12-11T04:32:20+00:00",
   "scenario": "estop",
   "disclaimer": "AAS-inspired subset for a simulation case; not an IDTA-certified AAS package.",
   "assetAdministrationShells": [

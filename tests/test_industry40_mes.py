@@ -135,7 +135,7 @@ def test_mes_gateway_endpoints(artifacts):
     try:
         for path in ["/api/v1/mes", "/api/v1/aoi", "/api/v1/aoi/gate", "/api/v1/orders", "/api/v1/materials",
                      "/api/v1/quality", "/api/v1/shift", "/api/v1/schedule",
-                     "/api/v1/losses", "/api/v1/inventory"]:
+                     "/api/v1/order-run", "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
                 assert resp.status == 200
                 data = json.loads(resp.read().decode("utf-8"))
@@ -147,6 +147,10 @@ def test_mes_gateway_endpoints(artifacts):
             plan = json.loads(resp.read().decode("utf-8"))
             assert plan["plan_id"] == "APS-DEMO-01"
             assert plan["totals"]["orders"] == 4
+        with urllib.request.urlopen(base + "/api/v1/order-run", timeout=5) as resp:
+            orun = json.loads(resp.read().decode("utf-8"))
+            assert orun["recommended"] == "balanced"
+            assert orun["comparison"]["balanced_setup_min"] == 14
         with urllib.request.urlopen(base + "/api/v1/losses", timeout=5) as resp:
             loss = json.loads(resp.read().decode("utf-8"))
             assert loss["check_sum_s"] == 600.0

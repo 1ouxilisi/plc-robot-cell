@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 88
+    tests = 91
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -397,7 +397,7 @@ def build() -> Path:
         kp = i40.get("kpi", {})
         rows = [
             ["维度", "结果"],
-            ["资产壳 / 互操作映射点", f"{i40.get('interoperability', {}).get('assets', 7)} / {i40.get('interoperability', {}).get('points', 94)}"],
+            ["资产壳 / 互操作映射点", f"{i40.get('interoperability', {}).get('assets', 7)} / {i40.get('interoperability', {}).get('points', 104)}"],
             ["遥测点 / 事件记录", f"{i40.get('historian', {}).get('telemetry', 0):,} / {i40.get('historian', {}).get('events', 0):,}"],
             ["工件谱系 / 哈希链", f"{tr.get('total', 0)} 条 / {'通过' if tr.get('chain_valid') else '未通过'}"],
             ["良品 / 返修 / 报废 / WIP", f"{tr.get('good', 0)} / {tr.get('rework', 0)} / {tr.get('scrap', 0)} / {tr.get('wip', 0)}"],
@@ -506,6 +506,42 @@ def build() -> Path:
             "作品集讲法：不是“我训了一个 99% 的模型”，而是“我把公开数据做成可复现基线，用双向域差证明它不能直接换域，"
             "再把现场采集、板级指标和试点门槛写成可执行清单”。前者是模型指标，后者是工程判断。", body))
 
+    orun = mes.get("order_run", {}) if mes else {}
+    if orun.get("plans"):
+        story.append(PageBreak())
+        story.append(Paragraph("订单驱动换型：从客户订单到换型序列", h2))
+        story.append(Paragraph(
+            "APS-lite 只回答“4 个工单按 EDD 排下来是什么样”；订单驱动换型再往前一步：客户订单先映射为产品变体"
+            "（节拍、缺陷率、返修/报废、单位能耗代理），再按顺序相关换型矩阵枚举 24 种顺序，比较交期、换型、OEE 与能耗。"
+            "本切片假设上一班末件为 PLATE-02（与 WO-DEMO-005 同族），用于演示同族连排；不是 baseline 仿真的末件。APS-lite 的 27 min 换型按初始 PLATE-01 计算，本切片按 PLATE-02 计算，所以 EDD 为 19 min。", body))
+        plan_rows = [["方案", "顺序（省略 WO-DEMO-）", "换型/min", "负荷/min", "延期", "OEE", "FPY", "能耗/kWh"]]
+        for plan in orun["plans"]:
+            t = plan["totals"]
+            seq = "→".join(x.replace("WO-DEMO-", "") for x in plan["sequence"])
+            plan_rows.append([plan["label"], seq, f"{t['setup_min']:.0f}", f"{t['load_min']:.1f}",
+                              f"{t['late_orders']} 单/{t['late_min']:.1f}", f"{t['oee_pct']:.1f}%",
+                              f"{t['fpy_pct']:.1f}%", f"{t['energy_kwh']:.3f}"])
+        story.append(data_table(plan_rows, [34, 48, 20, 20, 24, 16, 16, 22]))
+        story.append(Paragraph(
+            "换型优先把换型从 19 min 压到 11 min，却让 WO-DEMO-003 延 76.6 min；平衡方案用 14 min 换型保住 0 延期，"
+            "比 EDD 少 5 min 换型、OEE 高 1.2 个百分点。这就是“订单驱动”要回答的取舍。", small))
+        story.append(Spacer(1, 2 * mm))
+        selected = next(p for p in orun["plans"] if p["name"] == orun["recommended"])
+        orows = [["#", "订单", "产品", "数量", "换型", "运行", "结束", "延期", "FPY", "OEE"]]
+        for r in selected["rows"]:
+            orows.append([str(r["sequence"]), r["order_id"].replace("WO-DEMO-", ""), r["product"],
+                          str(r["qty"]), str(r["changeover_min"]), f"{r['run_min']:.1f}",
+                          f"{r['end_min']:.1f}", f"{r['late_min']:.1f}",
+                          f"{r['fpy_pct']:.1f}%", f"{r['oee_pct']:.1f}%"])
+        story.append(Paragraph("推荐方案逐单明细", h3))
+        story.append(data_table(orows, [10, 22, 26, 22, 18, 18, 18, 16, 20, 20]))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 单机、无限产能、单班 480 min；不建模设备并行、物料约束、人员班次与有限产能。", bullet))
+        story.append(Paragraph("• 产品变体差异是节拍/质量/能耗代理，不是几何、夹具、焊点或换型机构的物理仿真；换型时间是示例矩阵。", bullet))
+        story.append(Paragraph("• 首件 scrap 按固定 2 件计；结果不回写 PLC，也不自动下达工单；不能替代 APS/ERP 的有限产能排产。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/order_run.json / order_run.csv / order_run.html；看板“订单驱动换型”区块；只读 /api/v1/order-run。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -520,7 +556,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 30、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 33、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -647,7 +683,7 @@ def report_md() -> Path:
         "## 工业 4.0 数据/信息层",
         "",
         "- 只读观察者挂在 10 ms 仿真循环上，默认不改变控制结果；关闭观察者时原有行为不变。",
-        "- AAS 风格资产壳 7 个、UNS/OPC UA/MQTT 映射点 94 个；AAS 为启发式子集，OPC UA XML 为 starter 子集，均未做认证。",
+        "- AAS 风格资产壳 7 个、UNS/OPC UA/MQTT 映射点 104 个；AAS 为启发式子集，OPC UA XML 为 starter 子集，均未做认证。",
         "- SQLite historian 保存 telemetry / events / kpi / traceability；事件与工件谱系带 SHA-256 哈希链。",
         "- 工件数字线程 161 条：143 已放料 / 140 良品 / 3 返修 / 2 报废 / 17 WIP；1 条放料后故障重叠显式保留。",
         "- 预测性维护：baseline 87.5 低风险、RUL≈149 循环；fault_storm 65.5 高风险、RUL≈61；规则模型，未做寿命标定。",
@@ -656,6 +692,7 @@ def report_md() -> Path:
         "- OPC UA starter server 可启动（需 asyncua）；MQTT 发布器生成 104 条消息（需 paho-mqtt，不内置 broker）。",
         "- MES-lite：工单 WO-DEMO-001（计划 160 / 产出 143 / WIP 17 / 完成 89.4%）、质量放行 LOT-DEMO-001（FPY 97.9%）、班次 KPI 与 ISA-95 L0–L4 映射；新增 /api/v1/mes、/orders、/materials、/quality、/shift。",
         "- APS-lite：下一班 4 单 / 5,100 件，EDD + 顺序相关换型，负荷 79.9%、0 延期；新增 /api/v1/schedule 与看板甘特图。",
+        "- 订单驱动换型：4 单 / 5,100 件，推荐 002→005→003→004，换型 14 min、0 延期、OEE 92.2%；换型优先 11 min 但 1 单延期 76.6 min；新增 /api/v1/order-run 与看板区块。",
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
         "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
@@ -665,7 +702,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：88 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 30、AOI 板级 3）。",
+        "`python -m pytest tests -q`：91 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 33、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

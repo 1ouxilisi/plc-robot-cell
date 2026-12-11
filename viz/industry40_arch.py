@@ -45,7 +45,7 @@ def main():
     ax.set_ylim(0, 1)
     ax.axis("off")
 
-    ax.text(0.02, 0.985, "工业 4.0 数据/信息层：五层架构", fontsize=15.5,
+    ax.text(0.02, 0.985, "工业 4.0 数据/信息与订单层：五层架构", fontsize=15.5,
             fontweight="bold", color=INK, va="top")
     ax.text(0.02, 0.925, "只读采集 · 不改控制逻辑 · 不改变 600 s 验收数字", fontsize=8.6,
             color=MUTED, va="top")
@@ -53,8 +53,8 @@ def main():
     # 左侧五层
     x, w = 0.055, 0.49
     layers = [
-        ("业务层", "KPI 看板 · 维护建议 · 追溯查询 · 只读 REST API", 0.720, GREEN),
-        ("功能层", "数字孪生 · OEE · 能耗 · 预测性维护 · 告警", 0.570, ACCENT),
+        ("业务层", "KPI 看板 · 订单换型 · 维护建议 · 追溯 · 只读 API", 0.720, GREEN),
+        ("功能层", "数字孪生 · OEE · 能耗 · 预测维护 · 订单排产", 0.570, ACCENT),
         ("信息层", "SQLite historian · 事件哈希链 · 工件谱系哈希链", 0.420, ACCENT),
         ("连接层", "UNS topic · MQTT 映射 · OPC UA 子集 · LiveReplay · REST", 0.270, AMBER),
         ("资产层", "Line / Cell / Robot / PLC / Conveyor / Vision / Safety", 0.120, ACCENT),
@@ -70,7 +70,7 @@ def main():
     box(ax, rx, 0.715, rw, 0.125, "AAS 风格资产壳",
         "7 个资产 · 11 类子模型\nIdentification / OperationalData", GREEN, "#eefaf2")
     box(ax, rx, 0.565, rw, 0.125, "数字孪生快照",
-        "KPI · OEE 瀑布 · 能耗 · 维护\n600 帧实时回放 · 告警", ACCENT)
+        "KPI · OEE 瀑布 · 能耗 · 维护\n订单换型 · 600 帧实时回放", ACCENT)
     box(ax, rx, 0.415, rw, 0.125, "互操作契约",
         "104 个映射点（含 11 个动态属性）\nMQTT + OPC UA + LiveReplay", AMBER, "#fff8ec")
     box(ax, rx, 0.265, rw, 0.125, "Historian / 追溯",
@@ -85,7 +85,7 @@ def main():
 
     # 底部说明
     ax.text(0.02, 0.050,
-            "数据源：10 ms 控制仿真 → Industry40Observer（只读）→ historian → twin → dashboard/API → LiveReplay。\n"
+            "数据源：10 ms 控制仿真 → Industry40Observer（只读）→ historian → twin → order_run → dashboard/API → LiveReplay。\n"
             "边界：纯软件仿真；AAS/OPC UA 为工程化子集，未做 IDTA/OPC UA 认证；SQLite 非生产时序库；RUL 未做寿命标定。",
             fontsize=7.2, color=MUTED, va="top", linespacing=1.65)
 

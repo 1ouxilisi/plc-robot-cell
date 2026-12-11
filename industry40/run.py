@@ -22,6 +22,7 @@ try:
 except ImportError:  # openpyxl 是可选依赖
     export_mes_workbook = None
 from .observer import Industry40Observer
+from .order_run import build_order_run, write_order_run
 from .traceability import build_traceability, export_csv, export_json, summarize
 from .twin import build_twin
 from .uns import build_integration_points
@@ -70,6 +71,12 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     )
     maintenance = assess_maintenance(result, baseline=baseline, scenario=scenario)
     mes = build_mes(result, trace_summary, energy, maintenance, scenario)
+    order_run = build_order_run(
+        base_uph=float(result.get("oee", {}).get("uph", 858.0)),
+        base_cycle_s=float(result.get("cycle", {}).get("p50_s", 3.55)),
+    )
+    write_order_run(order_run, out)
+    mes["order_run"] = order_run
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -117,6 +124,10 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     sch = mes["schedule"]["totals"]
     print(f"  APS={sch['orders']} orders  qty={sch['qty']}  load={sch['load_pct']}%  "
           f"late={sch['late_orders']}")
+    orun = next(p for p in order_run["plans"] if p["name"] == order_run["recommended"])
+    ot = orun["totals"]
+    print(f"  ORDER-RUN={order_run['recommended']}  setup={ot['setup_min']} min  "
+          f"load={ot['load_min']} min  late={ot['late_orders']}  OEE={ot['oee_pct']}%")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 
