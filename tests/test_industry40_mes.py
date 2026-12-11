@@ -140,7 +140,8 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/rush-order", "/api/v1/rush-disruption",
                      "/api/v1/common-cause", "/api/v1/common-scope",
                      "/api/v1/recovery-matrix", "/api/v1/split-recovery",
-                     "/api/v1/split-overhead", "/api/v1/reschedule",
+                     "/api/v1/split-overhead", "/api/v1/config-scan",
+                     "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
                 assert resp.status == 200
@@ -227,6 +228,14 @@ def test_mes_gateway_endpoints(artifacts):
             assert hd["network"]["verdict"] == "split"
             assert hd["power"]["verdict"] == "fixed"
             assert hd["power"]["late_headroom"] == 4.4
+        with urllib.request.urlopen(base + "/api/v1/config-scan", timeout=5) as resp:
+            config = json.loads(resp.read().decode("utf-8"))
+            assert config["schema"] == "plc-scara/config-scan/1.0"
+            cur = config["comparison"]["current"]
+            assert cur["single_load_min"] == 396.6
+            assert cur["verdict"] == "需双台"
+            sens = {x["setup_min"]: x for x in config["comparison"]["setup_sensitivity"]}
+            assert sens[5.0]["verdict"] == "单台可行"
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

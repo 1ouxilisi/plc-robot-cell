@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-11T10:04:29+00:00",
+  "generated_at": "2026-12-11T14:36:31+00:00",
   "scenario": "baseline",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-11T10:04:29+00:00",
+    "generated_at": "2026-12-11T14:36:30+00:00",
     "scenario": "baseline",
     "order": {
       "order_id": "WO-DEMO-001",
@@ -476,7 +476,7 @@
     ],
     "order_run": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-11T10:04:29+00:00",
+      "generated_at": "2026-12-11T14:36:30+00:00",
       "positioning": "订单驱动的换型排产演示；单机、1 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -1192,7 +1192,7 @@
     },
     "order_run_rolling": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-11T10:04:29+00:00",
+      "generated_at": "2026-12-11T14:36:30+00:00",
       "positioning": "订单驱动的换型排产演示；单机、2 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -1913,7 +1913,7 @@
     },
     "order_run_rolling_fast": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-11T10:04:29+00:00",
+      "generated_at": "2026-12-11T14:36:30+00:00",
       "positioning": "订单驱动的换型排产演示；单机、2 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -2639,7 +2639,7 @@
     },
     "reschedule": {
       "schema": "plc-scara/reschedule/1.1",
-      "generated_at": "2026-12-11T18:04:29",
+      "generated_at": "2026-12-11T22:36:30",
       "positioning": "合成重大停机事件的事件驱动重排演示；单机、单班 + 加班恢复窗口；包含部分 WIP、三种恢复策略与冻结前缀；不是现场事件回放，不回写 PLC，也不替代 APS/ERP。",
       "event": {
         "freeze_after_order": "WO-DEMO-002",
@@ -3371,7 +3371,7 @@
     },
     "order_run_parallel": {
       "schema": "plc-scara/order-run-parallel/1.0",
-      "generated_at": "2026-12-11T18:04:29",
+      "generated_at": "2026-12-11T22:36:30",
       "positioning": "双资源并行排产 what-if：同一订单池整单分配到两个同构 SCARA 单元；共享物料与换型技师；不是现场设备改造，不回写 PLC。",
       "resources": [
         {
@@ -4461,7 +4461,7 @@
     },
     "staffing": {
       "schema": "plc-scara/staffing/1.0",
-      "generated_at": "2026-12-11T18:04:29",
+      "generated_at": "2026-12-11T22:36:30",
       "positioning": "人员班次与交接黑窗 what-if：480 min 班次内 240 min 做一次 10 min 4 小时轮换交接；交接窗内换型/生产暂停；订单不拆分、预齐套；不是真实排班或考勤模型。",
       "staffing": {
         "shift_min": 480,
@@ -5659,7 +5659,7 @@
     },
     "rush_order": {
       "schema": "plc-scara/rush-order/1.0",
-      "generated_at": "2026-12-11T18:04:29",
+      "generated_at": "2026-12-11T22:36:30",
       "positioning": "班中急单插入 what-if：120 min 释放 450 件 PLATE-01，due 230 min；预齐套物料；已开工订单不抢占；单/双资源枚举插入位置；不是实际插单承诺。",
       "rush_order": {
         "order_id": "WO-RUSH-006",
@@ -6804,7 +6804,7 @@
     },
     "rush_disruption": {
       "schema": "plc-scara/rush-disruption/1.0",
-      "generated_at": "2026-12-11T18:04:29",
+      "generated_at": "2026-12-11T22:36:30",
       "positioning": "急单 + 单台设备故障 what-if：CELL-01 在 150 min 停 25 min；比较固定派工与改派 CELL-02；已开工订单不抢占，预齐套物料；不是实际故障恢复或插单承诺。",
       "fault": {
         "resource_id": "CELL-01",
@@ -8063,7 +8063,7 @@
     },
     "common_cause": {
       "schema": "plc-scara/common-cause/1.0",
-      "generated_at": "2026-12-11T18:04:29",
+      "generated_at": "2026-12-11T22:36:30",
       "positioning": "共因故障 what-if：150 min 起两台 SCARA 同时停 25 min；比较固定派工、改派与预告预留；已开工订单不抢占，预齐套物料；不是实际故障恢复或插单承诺。",
       "common_fault": {
         "start_min": 150.0,
@@ -9741,7 +9741,7 @@
     },
     "common_scope": {
       "schema": "plc-scara/common-scope/1.0",
-      "generated_at": "2026-12-11T18:04:29",
+      "generated_at": "2026-12-11T22:36:30",
       "positioning": "共因范围 what-if：同一 150 min 停机窗，分别建模网络、电源、夹具三种范围；比较固定派工与改派；已开工订单不抢占，预齐套物料；不是实际 FMEA 或故障恢复承诺。",
       "window": {
         "start_min": 150.0
@@ -12636,7 +12636,7 @@
     },
     "recovery_matrix": {
       "schema": "plc-scara/recovery-matrix/1.0",
-      "generated_at": "2026-12-11T18:04:29",
+      "generated_at": "2026-12-11T22:36:30",
       "positioning": "恢复策略矩阵：网络/电源/夹具三种共因范围 × 固定/改派/预告预留三种动作；同时给延期优先与节拍优先的选择；不是实际故障恢复承诺。",
       "plans": [
         {
@@ -16768,7 +16768,7 @@
     },
     "split_recovery": {
       "schema": "plc-scara/split-recovery/1.0",
-      "generated_at": "2026-12-11T18:04:29",
+      "generated_at": "2026-12-11T22:36:30",
       "positioning": "拆批恢复：三种共因范围 × 固定/改派/预告预留/拆批四种动作；拆批按 10 件粒度、10%–90% 比例寻优，目标延期最少、其次末单最早；不是实际拆批或故障恢复承诺。",
       "plans": [
         {
@@ -22710,7 +22710,7 @@
     },
     "split_overhead": {
       "schema": "plc-scara/split-overhead/1.0",
-      "generated_at": "2026-12-11T18:04:29",
+      "generated_at": "2026-12-11T22:36:30",
       "positioning": "拆批固定开销敏感性：每个拆分批增加首件确认、追溯与 WIP 搬运；默认 4 min/批，0–12 min/批扫描；不是实际拆批成本承诺。",
       "plans": [
         {
@@ -35812,6 +35812,604 @@
         "finding": "按 4 min/批（首件 2 + 追溯 1 + 搬运 1）计，网络拆批仍快 8.4 min、延期少 1.4 min，勉强值得；电源虽快 8.4 min，但延期多 3.6 min，综合不划算；夹具慢 7.5 min，不要拆。拆批对固定派工的延期优势阈值：网络 9.4 min/批，电源只有 4.4 min/批；默认 4 min/批已超过电源阈值。"
       },
       "recommended_reading": "overhead_before_split"
+    },
+    "config_scan": {
+      "schema": "plc-scara/config-scan/1.0",
+      "generated_at": "2026-12-11T22:36:31",
+      "positioning": "配置拐点：2,000–10,000 件/班 × 1–6 次换型，比较单台/双台容量；只做产能可行域，不做设备价格与 ROI；不是投资承诺。",
+      "comparison": {
+        "shift_min": 384.0,
+        "uph": 858.0,
+        "setup_min": 10.0,
+        "current": {
+          "demand_pcs": 5100,
+          "changeovers": 4,
+          "setup_min": 10.0,
+          "uph": 858.0,
+          "single_load_min": 396.6,
+          "single_over_min": 12.6,
+          "dual_load_min": 198.3,
+          "dual_slack_min": 371.4,
+          "verdict": "需双台"
+        },
+        "breakeven": [
+          {
+            "changeovers": 1,
+            "single_max": 5340,
+            "dual_max": 10830
+          },
+          {
+            "changeovers": 2,
+            "single_max": 5200,
+            "dual_max": 10690
+          },
+          {
+            "changeovers": 3,
+            "single_max": 5060,
+            "dual_max": 10550
+          },
+          {
+            "changeovers": 4,
+            "single_max": 4910,
+            "dual_max": 10410
+          },
+          {
+            "changeovers": 5,
+            "single_max": 4770,
+            "dual_max": 10260
+          },
+          {
+            "changeovers": 6,
+            "single_max": 4630,
+            "dual_max": 10120
+          }
+        ],
+        "cases": [
+          {
+            "demand_pcs": 2000,
+            "changeovers": 1,
+            "load_min": 149.9,
+            "resources_needed": 1,
+            "single_util_pct": 39.0,
+            "dual_util_pct": 19.5,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 2000,
+            "changeovers": 2,
+            "load_min": 159.9,
+            "resources_needed": 1,
+            "single_util_pct": 41.6,
+            "dual_util_pct": 20.8,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 2000,
+            "changeovers": 3,
+            "load_min": 169.9,
+            "resources_needed": 1,
+            "single_util_pct": 44.2,
+            "dual_util_pct": 22.1,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 2000,
+            "changeovers": 4,
+            "load_min": 179.9,
+            "resources_needed": 1,
+            "single_util_pct": 46.8,
+            "dual_util_pct": 23.4,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 2000,
+            "changeovers": 5,
+            "load_min": 189.9,
+            "resources_needed": 1,
+            "single_util_pct": 49.5,
+            "dual_util_pct": 24.7,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 2000,
+            "changeovers": 6,
+            "load_min": 199.9,
+            "resources_needed": 1,
+            "single_util_pct": 52.1,
+            "dual_util_pct": 26.0,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 3000,
+            "changeovers": 1,
+            "load_min": 219.8,
+            "resources_needed": 1,
+            "single_util_pct": 57.2,
+            "dual_util_pct": 28.6,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 3000,
+            "changeovers": 2,
+            "load_min": 229.8,
+            "resources_needed": 1,
+            "single_util_pct": 59.8,
+            "dual_util_pct": 29.9,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 3000,
+            "changeovers": 3,
+            "load_min": 239.8,
+            "resources_needed": 1,
+            "single_util_pct": 62.4,
+            "dual_util_pct": 31.2,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 3000,
+            "changeovers": 4,
+            "load_min": 249.8,
+            "resources_needed": 1,
+            "single_util_pct": 65.1,
+            "dual_util_pct": 32.5,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 3000,
+            "changeovers": 5,
+            "load_min": 259.8,
+            "resources_needed": 1,
+            "single_util_pct": 67.7,
+            "dual_util_pct": 33.8,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 3000,
+            "changeovers": 6,
+            "load_min": 269.8,
+            "resources_needed": 1,
+            "single_util_pct": 70.3,
+            "dual_util_pct": 35.1,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 4000,
+            "changeovers": 1,
+            "load_min": 289.7,
+            "resources_needed": 1,
+            "single_util_pct": 75.4,
+            "dual_util_pct": 37.7,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 4000,
+            "changeovers": 2,
+            "load_min": 299.7,
+            "resources_needed": 1,
+            "single_util_pct": 78.0,
+            "dual_util_pct": 39.0,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 4000,
+            "changeovers": 3,
+            "load_min": 309.7,
+            "resources_needed": 1,
+            "single_util_pct": 80.7,
+            "dual_util_pct": 40.3,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 4000,
+            "changeovers": 4,
+            "load_min": 319.7,
+            "resources_needed": 1,
+            "single_util_pct": 83.3,
+            "dual_util_pct": 41.6,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 4000,
+            "changeovers": 5,
+            "load_min": 329.7,
+            "resources_needed": 1,
+            "single_util_pct": 85.9,
+            "dual_util_pct": 42.9,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 4000,
+            "changeovers": 6,
+            "load_min": 339.7,
+            "resources_needed": 1,
+            "single_util_pct": 88.5,
+            "dual_util_pct": 44.2,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 5000,
+            "changeovers": 1,
+            "load_min": 359.7,
+            "resources_needed": 1,
+            "single_util_pct": 93.7,
+            "dual_util_pct": 46.8,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 5000,
+            "changeovers": 2,
+            "load_min": 369.7,
+            "resources_needed": 1,
+            "single_util_pct": 96.3,
+            "dual_util_pct": 48.1,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 5000,
+            "changeovers": 3,
+            "load_min": 379.7,
+            "resources_needed": 1,
+            "single_util_pct": 98.9,
+            "dual_util_pct": 49.4,
+            "verdict": "单台可行"
+          },
+          {
+            "demand_pcs": 5000,
+            "changeovers": 4,
+            "load_min": 389.7,
+            "resources_needed": 2,
+            "single_util_pct": 101.5,
+            "dual_util_pct": 50.7,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 5000,
+            "changeovers": 5,
+            "load_min": 399.7,
+            "resources_needed": 2,
+            "single_util_pct": 104.1,
+            "dual_util_pct": 52.0,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 5000,
+            "changeovers": 6,
+            "load_min": 409.7,
+            "resources_needed": 2,
+            "single_util_pct": 106.7,
+            "dual_util_pct": 53.3,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 6000,
+            "changeovers": 1,
+            "load_min": 429.6,
+            "resources_needed": 2,
+            "single_util_pct": 111.9,
+            "dual_util_pct": 55.9,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 6000,
+            "changeovers": 2,
+            "load_min": 439.6,
+            "resources_needed": 2,
+            "single_util_pct": 114.5,
+            "dual_util_pct": 57.2,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 6000,
+            "changeovers": 3,
+            "load_min": 449.6,
+            "resources_needed": 2,
+            "single_util_pct": 117.1,
+            "dual_util_pct": 58.5,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 6000,
+            "changeovers": 4,
+            "load_min": 459.6,
+            "resources_needed": 2,
+            "single_util_pct": 119.7,
+            "dual_util_pct": 59.8,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 6000,
+            "changeovers": 5,
+            "load_min": 469.6,
+            "resources_needed": 2,
+            "single_util_pct": 122.3,
+            "dual_util_pct": 61.1,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 6000,
+            "changeovers": 6,
+            "load_min": 479.6,
+            "resources_needed": 2,
+            "single_util_pct": 124.9,
+            "dual_util_pct": 62.4,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 7000,
+            "changeovers": 1,
+            "load_min": 499.5,
+            "resources_needed": 2,
+            "single_util_pct": 130.1,
+            "dual_util_pct": 65.0,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 7000,
+            "changeovers": 2,
+            "load_min": 509.5,
+            "resources_needed": 2,
+            "single_util_pct": 132.7,
+            "dual_util_pct": 66.3,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 7000,
+            "changeovers": 3,
+            "load_min": 519.5,
+            "resources_needed": 2,
+            "single_util_pct": 135.3,
+            "dual_util_pct": 67.6,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 7000,
+            "changeovers": 4,
+            "load_min": 529.5,
+            "resources_needed": 2,
+            "single_util_pct": 137.9,
+            "dual_util_pct": 68.9,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 7000,
+            "changeovers": 5,
+            "load_min": 539.5,
+            "resources_needed": 2,
+            "single_util_pct": 140.5,
+            "dual_util_pct": 70.2,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 7000,
+            "changeovers": 6,
+            "load_min": 549.5,
+            "resources_needed": 2,
+            "single_util_pct": 143.1,
+            "dual_util_pct": 71.5,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 8000,
+            "changeovers": 1,
+            "load_min": 569.4,
+            "resources_needed": 2,
+            "single_util_pct": 148.3,
+            "dual_util_pct": 74.1,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 8000,
+            "changeovers": 2,
+            "load_min": 579.4,
+            "resources_needed": 2,
+            "single_util_pct": 150.9,
+            "dual_util_pct": 75.4,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 8000,
+            "changeovers": 3,
+            "load_min": 589.4,
+            "resources_needed": 2,
+            "single_util_pct": 153.5,
+            "dual_util_pct": 76.7,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 8000,
+            "changeovers": 4,
+            "load_min": 599.4,
+            "resources_needed": 2,
+            "single_util_pct": 156.1,
+            "dual_util_pct": 78.0,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 8000,
+            "changeovers": 5,
+            "load_min": 609.4,
+            "resources_needed": 2,
+            "single_util_pct": 158.7,
+            "dual_util_pct": 79.3,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 8000,
+            "changeovers": 6,
+            "load_min": 619.4,
+            "resources_needed": 2,
+            "single_util_pct": 161.3,
+            "dual_util_pct": 80.7,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 9000,
+            "changeovers": 1,
+            "load_min": 639.4,
+            "resources_needed": 2,
+            "single_util_pct": 166.5,
+            "dual_util_pct": 83.3,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 9000,
+            "changeovers": 2,
+            "load_min": 649.4,
+            "resources_needed": 2,
+            "single_util_pct": 169.1,
+            "dual_util_pct": 84.6,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 9000,
+            "changeovers": 3,
+            "load_min": 659.4,
+            "resources_needed": 2,
+            "single_util_pct": 171.7,
+            "dual_util_pct": 85.9,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 9000,
+            "changeovers": 4,
+            "load_min": 669.4,
+            "resources_needed": 2,
+            "single_util_pct": 174.3,
+            "dual_util_pct": 87.2,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 9000,
+            "changeovers": 5,
+            "load_min": 679.4,
+            "resources_needed": 2,
+            "single_util_pct": 176.9,
+            "dual_util_pct": 88.5,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 9000,
+            "changeovers": 6,
+            "load_min": 689.4,
+            "resources_needed": 2,
+            "single_util_pct": 179.5,
+            "dual_util_pct": 89.8,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 10000,
+            "changeovers": 1,
+            "load_min": 709.3,
+            "resources_needed": 2,
+            "single_util_pct": 184.7,
+            "dual_util_pct": 92.4,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 10000,
+            "changeovers": 2,
+            "load_min": 719.3,
+            "resources_needed": 2,
+            "single_util_pct": 187.3,
+            "dual_util_pct": 93.7,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 10000,
+            "changeovers": 3,
+            "load_min": 729.3,
+            "resources_needed": 2,
+            "single_util_pct": 189.9,
+            "dual_util_pct": 95.0,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 10000,
+            "changeovers": 4,
+            "load_min": 739.3,
+            "resources_needed": 2,
+            "single_util_pct": 192.5,
+            "dual_util_pct": 96.3,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 10000,
+            "changeovers": 5,
+            "load_min": 749.3,
+            "resources_needed": 2,
+            "single_util_pct": 195.1,
+            "dual_util_pct": 97.6,
+            "verdict": "需双台"
+          },
+          {
+            "demand_pcs": 10000,
+            "changeovers": 6,
+            "load_min": 759.3,
+            "resources_needed": 2,
+            "single_util_pct": 197.7,
+            "dual_util_pct": 98.9,
+            "verdict": "需双台"
+          }
+        ],
+        "setup_sensitivity": [
+          {
+            "setup_min": 5.0,
+            "load_min": 376.6,
+            "verdict": "单台可行"
+          },
+          {
+            "setup_min": 10.0,
+            "load_min": 396.6,
+            "verdict": "需双台"
+          },
+          {
+            "setup_min": 15.0,
+            "load_min": 416.6,
+            "verdict": "需双台"
+          }
+        ],
+        "uph_sensitivity": [
+          {
+            "uph": 600.0,
+            "demand_pcs": 5100,
+            "load_min": 550.0,
+            "verdict": "需双台"
+          },
+          {
+            "uph": 600.0,
+            "demand_pcs": 4000,
+            "load_min": 440.0,
+            "verdict": "需双台"
+          },
+          {
+            "uph": 700.0,
+            "demand_pcs": 5100,
+            "load_min": 477.1,
+            "verdict": "需双台"
+          },
+          {
+            "uph": 700.0,
+            "demand_pcs": 4000,
+            "load_min": 382.9,
+            "verdict": "单台可行"
+          },
+          {
+            "uph": 858.0,
+            "demand_pcs": 5100,
+            "load_min": 396.6,
+            "verdict": "需双台"
+          },
+          {
+            "uph": 858.0,
+            "demand_pcs": 4000,
+            "load_min": 319.7,
+            "verdict": "单台可行"
+          }
+        ],
+        "finding": "当前 5,100 件/班、4 次换型、10 min/次：单台负荷 396.6 min，超 384 min 共 12.6 min，产能上需要第二台；但把换型压到 5 min/次，单台负荷 376.6 min，单台就能吃下。换型 10 min 时，单台/双台的拐点约 4,910 / 10,410 件/班；第二台不是第一选择，先压换型，再买设备。"
+      },
+      "recommended_reading": "setup_before_second_cell"
     },
     "aoi_gate": {
       "schema": "plc-scara/aoi-gate/1.0",

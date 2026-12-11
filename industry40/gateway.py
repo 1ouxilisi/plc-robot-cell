@@ -301,6 +301,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path == "/api/v1/split-overhead":
             self._json(a.twin.get("mes", {}).get("split_overhead", {}))
             return
+        if path == "/api/v1/config-scan":
+            self._json(a.twin.get("mes", {}).get("config_scan", {}))
+            return
         if path == "/api/v1/reschedule":
             self._json(a.twin.get("mes", {}).get("reschedule", {}))
             return

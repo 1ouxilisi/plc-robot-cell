@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>配置拐点 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 40px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub{color:#8ea5bf;font-size:13px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:20px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin-bottom:14px}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.note{color:#8ea5bf;font-size:12px;margin-top:10px}
+</style></head><body><div class="wrap">
+<h1>配置拐点 · 先压换型，再买第二台</h1>
+<div class="sub">384 min/班 · 858 UPH · 10 min/次换型 · 需求 2,000–10,000 件/班 × 1–6 次换型</div>
+<div class="cards">
+<div class="card"><div class="k">CURRENT · 5,100 件 / 4 换型</div>
+<div class="v">396.6 min 单台负荷</div>
+<div class="s">超 384 min 共 12.6 min · 判定 需双台</div></div>
+<div class="card"><div class="k">IF SETUP 10 → 5 min</div>
+<div class="v">376.6 min 单台负荷</div>
+<div class="s">单台余 7.4 min · 判定 单台可行</div></div>
+<div class="card"><div class="k">BREAKEVEN · 4 换型</div>
+<div class="v">4,910 件/班</div>
+<div class="s">单台上限 · 双台上限 10,410 件/班</div></div></div>
+<h2>单台/双台产能拐点</h2>
+<table><tr><th>换型次数/班</th><th>单台上限（件/班）</th><th>双台上限（件/班）</th></tr><tr><td>1</td><td>5,340</td><td>10,830</td></tr><tr><td>2</td><td>5,200</td><td>10,690</td></tr><tr><td>3</td><td>5,060</td><td>10,550</td></tr><tr><td>4</td><td>4,910</td><td>10,410</td></tr><tr><td>5</td><td>4,770</td><td>10,260</td></tr><tr><td>6</td><td>4,630</td><td>10,120</td></tr></table>
+<h2>换型时间敏感性（当前 5,100 件/4 换型）</h2>
+<table><tr><th>换型 min/次</th><th>单台负荷</th><th>判定</th></tr><tr><td>5</td><td>376.6</td><td>单台可行</td></tr><tr><td>10</td><td>396.6</td><td>需双台</td></tr><tr><td>15</td><td>416.6</td><td>需双台</td></tr></table>
+<h2>来料 UPH 敏感性</h2>
+<table><tr><th>UPH</th><th>需求</th><th>单台负荷</th><th>判定</th></tr><tr><td>600</td><td>5,100</td><td>550.0</td><td>需双台</td></tr><tr><td>600</td><td>4,000</td><td>440.0</td><td>需双台</td></tr><tr><td>700</td><td>5,100</td><td>477.1</td><td>需双台</td></tr><tr><td>700</td><td>4,000</td><td>382.9</td><td>单台可行</td></tr><tr><td>858</td><td>5,100</td><td>396.6</td><td>需双台</td></tr><tr><td>858</td><td>4,000</td><td>319.7</td><td>单台可行</td></tr></table>
+<p class="note">当前 5,100 件/班、4 次换型、10 min/次：单台负荷 396.6 min，超 384 min 共 12.6 min，产能上需要第二台；但把换型压到 5 min/次，单台负荷 376.6 min，单台就能吃下。换型 10 min 时，单台/双台的拐点约 4,910 / 10,410 件/班；第二台不是第一选择，先压换型，再买设备。 不做设备价格与 ROI；结果不回写 PLC，不是投资承诺。</p>
+</div></body></html>

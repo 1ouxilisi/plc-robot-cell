@@ -630,6 +630,33 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">{html.escape(oc.get("finding", ""))} 默认 4 min/批 = 首件 2 + 追溯 1 + 搬运 1；结果不回写 PLC，不代表实际拆批成本承诺。</p>
 </section>"""
+    config_html = ""
+    config_doc = mes.get("config_scan") or {}
+    if config_doc.get("comparison"):
+        cc = config_doc["comparison"]
+        cur = cc["current"]
+        setup5 = next(x for x in cc["setup_sensitivity"] if x["setup_min"] == 5.0)
+        be4 = next(x for x in cc["breakeven"] if x["changeovers"] == 4)
+        cfg_cards = (
+            f'<div class="layer"><div class="n">CURRENT · 5,100 件 / 4 换型</div>'
+            f'<div class="t">{cur["single_load_min"]:.1f} min 单台</div>'
+            f'<div class="sub">超 384 min 共 {cur["single_over_min"]:.1f} · {cur["verdict"]}</div></div>'
+            f'<div class="layer"><div class="n">IF SETUP 10 → 5 min</div>'
+            f'<div class="t">{setup5["load_min"]:.1f} min 单台</div>'
+            f'<div class="sub">余 {384 - setup5["load_min"]:.1f} min · {setup5["verdict"]}</div></div>'
+            f'<div class="layer"><div class="n">BREAKEVEN · 4 换型</div>'
+            f'<div class="t">{be4["single_max"]:,} 件/班</div>'
+            f'<div class="sub">单台上限 · 双台 {be4["dual_max"]:,} 件/班</div></div>')
+        cfg_rows = "".join(
+            f'<tr><td>{x["changeovers"]}</td><td>{x["single_max"]:,}</td><td>{x["dual_max"]:,}</td></tr>'
+            for x in cc["breakeven"])
+        config_html = f"""<section><h2>配置拐点 · 先压换型，再买第二台</h2>
+<div class="three">{cfg_cards}</div>
+<table style="margin-top:12px"><tr><th>换型次数/班</th><th>单台上限（件/班）</th><th>双台上限（件/班）</th></tr>
+{cfg_rows}
+</table>
+<p class="note">{html.escape(cc.get("finding", ""))} 只做 384 min 班次容量，不做设备价格/ROI；结果不回写 PLC。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -682,6 +709,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {matrix_html}
 {split_html}
 {overhead_html}
+{config_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>
