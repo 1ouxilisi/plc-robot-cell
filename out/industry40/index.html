@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 23:08:01</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 23:14:40</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -269,6 +269,13 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <tr><td>520</td><td>57.6%</td><td>57.6%</td><td>511.4</td></tr><tr><td>540</td><td>57.6%</td><td>57.6%</td><td>511.4</td></tr><tr><td>560</td><td>57.6%</td><td>57.6%</td><td>511.4</td></tr><tr><td>580</td><td>57.6%</td><td>57.6%</td><td>511.4</td></tr><tr><td>600</td><td>70.6%</td><td>57.6%</td><td>511.4</td></tr><tr><td>610</td><td>97.0%</td><td>57.6%</td><td>511.4</td></tr><tr><td>620</td><td>99.8%</td><td>57.6%</td><td>511.4</td></tr><tr><td>640</td><td>100.0%</td><td>57.6%</td><td>511.4</td></tr>
 </table>
 <p class="note">请求 due 540 min 只有 57.6% 全单准时，不能按 90% 承诺；建议报到 610 min（+70 min）。 新单不插队；物料按齐套；500 次演示分布，不是合同 SLA。</p>
+</section>
+<section><h2>插单代价卡 · 480 min 急单要牺牲谁</h2>
+<div class="three"><div class="layer"><div class="n">due 480 与既有 0 延期</div><div class="t">不能同时成立</div><div class="sub">不插队最早 511.5 min 完工 · 新单晚 31.5</div></div><div class="layer"><div class="n">不插队 · 新单 / 既有准时</div><div class="t">2.8% / 57.6%</div><div class="sub">保既有订单，牺牲新单</div></div><div class="layer"><div class="n">同族插 003 后 · 新单 / 既有准时</div><div class="t">99.8% / 6.0%</div><div class="sub">WO-004 延 139.7 min · 省 6.0 min 换型</div></div></div>
+<table style="margin-top:12px"><tr><th>策略</th><th>新单延期</th><th>既有延期单数</th><th>既有延期分钟</th><th>新单准时</th><th>既有准时</th></tr>
+<tr><td>急单最前</td><td>0.0</td><td>3</td><td>184.4</td><td>100.0%</td><td>0.0%</td></tr><tr><td>002 后</td><td>0.0</td><td>2</td><td>181.1</td><td>100.0%</td><td>0.0%</td></tr><tr><td>005 后</td><td>0.0</td><td>2</td><td>165.1</td><td>100.0%</td><td>4.0%</td></tr><tr><td>003 后（同族）</td><td>0.0</td><td>1</td><td>139.7</td><td>99.8%</td><td>6.0%</td></tr><tr><td>不插队（队尾）</td><td>31.5</td><td>0</td><td>0.0</td><td>2.8%</td><td>57.6%</td></tr>
+</table>
+<p class="note">due 480 与“既有订单 0 延期”不能同时成立：不插队最早 511.5 min 完工，新单晚 31.5 min；同族插在 003 后能保新单（99.8% 准时），但会把 WO-DEMO-004 推晚 139.7 min，既有订单准时率降到 6.0%。 不拆批、不加班；500 次演示分布，不是合同 SLA。</p>
 </section>
 
 <div class="two">

@@ -316,6 +316,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path == "/api/v1/ctp-quote":
             self._json(a.twin.get("mes", {}).get("ctp_quote", {}))
             return
+        if path == "/api/v1/insertion-cost":
+            self._json(a.twin.get("mes", {}).get("insertion_cost", {}))
+            return
         if path == "/api/v1/reschedule":
             self._json(a.twin.get("mes", {}).get("reschedule", {}))
             return

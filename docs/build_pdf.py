@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 155
+    tests = 159
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1165,6 +1165,37 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/ctp_quote.json / .csv；看板“交期承诺卡 · 511 min 完工不等于 540 min 能承诺”区块；只读 /api/v1/ctp-quote。", small))
 
+    insertion = mes.get("insertion_cost", {}) if mes else {}
+    if insertion.get("positions"):
+        story.append(PageBreak())
+        story.append(Paragraph("插单代价卡：480 min 急单要牺牲谁", h2))
+        ic = insertion["comparison"]
+        story.append(Paragraph(
+            "客户把同一张 450 件 PLATE-01 提前到 due 480 min，既有 4 单已经承诺。"
+            "把新单插到推荐平衡序列的 5 个位置，比较确定性延期与 500 次扰动下的服务率。", body))
+        rows = [["策略", "新单延期", "既有延期单数", "既有延期分钟", "新单准时", "既有准时"]]
+        for x in insertion["positions"]:
+            d, r = x["deterministic"], x["robust"]
+            rows.append([x["label"], f"{d['inquiry_late_min']:.1f}", str(d["existing_late_orders"]),
+                         f"{d['existing_late_min']:.1f}", f"{r['inquiry_on_time_pct']:.1f}%",
+                         f"{r['existing_on_time_pct']:.1f}%"])
+        story.append(data_table(rows, [36, 24, 26, 28, 24, 24]))
+        story.append(Paragraph(
+            f"不插队最早 {ic['no_harm_due_min']:.1f} min 完工，due 480 必然晚 "
+            f"{ic['gap_vs_requested_min']:.1f} min，但既有 4 单保持 0 延期；同族插在 003 后"
+            f"能省 {ic['same_family_setup_saving_min']:.1f} min 换型、新单 "
+            f"{ic['same_family']['inquiry_on_time_pct']:.1f}% 准时，代价是 WO-004 延 "
+            f"{ic['same_family']['existing_late_min']:.1f} min、既有订单准时率降到 "
+            f"{ic['same_family']['existing_on_time_pct']:.1f}%。", body))
+        story.append(Paragraph(
+            "结论：Pareto 只有两个选择——保新单（003 后）或保既有订单（队尾）。"
+            "due 480 与“既有 0 延期”不能同时成立；急单要先说牺牲谁。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 新单整单插入，不拆批、不加班、不外协；既有订单不重谈 due。", bullet))
+        story.append(Paragraph("• 3 班连续窗口；500 次演示分布，样本误差约 ±2 个百分点，不是合同 SLA。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/insertion_cost.json / .csv；看板“插单代价卡 · 480 min 急单要牺牲谁”区块；只读 /api/v1/insertion-cost。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1179,7 +1210,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 97、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 101、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1339,7 +1370,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：155 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 97、AOI 板级 3）。",
+        "`python -m pytest tests -q`：159 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 101、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

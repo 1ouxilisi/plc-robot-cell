@@ -37,6 +37,7 @@ from .yield_capacity import build_yield_capacity, write_yield_capacity
 from .schedule_risk import build_schedule_risk, write_schedule_risk
 from .promise_buffer import build_promise_buffer, write_promise_buffer
 from .ctp_quote import build_quote, write_quote
+from .insertion_cost import build_insertion_cost, write_insertion_cost
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -186,6 +187,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_quote(ctp, out)
     mes["ctp_quote"] = ctp
 
+    # 插单代价卡：due 480 急单插在哪里，牺牲哪些既有订单。
+    insertion = build_insertion_cost()
+    write_insertion_cost(insertion, out)
+    mes["insertion_cost"] = insertion
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -299,6 +305,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     cq, cd = ctp["quote"], ctp["deterministic"]
     print(f"  CTP det={cd['inquiry_end_min']} min  due540={ctp['requested_service']['inquiry_on_time_pct']}%  "
           f"p90={ctp['thresholds']['target_90']['due_min']}  recommend={cq['recommended_due_min']} min")
+    ic = insertion["comparison"]
+    print(f"  INSERT no-harm={ic['no_harm_due_min']} min  pareto={insertion['pareto_positions']}  "
+          f"tail={ic['tail']['inquiry_on_time_pct']}%  same-family={ic['same_family']['inquiry_on_time_pct']}%")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

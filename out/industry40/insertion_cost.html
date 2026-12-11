@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>插单代价卡 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:30px 22px 42px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub,.note{color:#8ea5bf;font-size:12px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:22px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin:12px 0}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.verdict{background:#132139;border-left:4px solid #ffb020;padding:12px 14px;margin:16px 0;font-size:14px}
+</style></head><body><div class="wrap">
+<h1>插单代价卡 · 450 件急单要 480 min</h1>
+<div class="sub">既有 4 单已承诺 · 5 个插入位置 · 500 次配对扰动 · 不拆批</div>
+<div class="cards">
+<div class="card"><div class="k">不插队 · 新单</div><div class="v">晚 2.8%</div><div class="s">最早 511.5 min 完工</div></div>
+<div class="card"><div class="k">同族插 003 后 · 新单</div><div class="v">99.8% 准时</div><div class="s">省 6.0 min 换型</div></div>
+<div class="card"><div class="k">同族插 003 后 · 既有订单</div><div class="v">139.7 min 延期</div><div class="s">准时率 6.0%</div></div>
+</div>
+<div class="verdict">due 480 与“既有订单 0 延期”不能同时成立：不插队最早 511.5 min 完工，新单晚 31.5 min；同族插在 003 后能保新单（99.8% 准时），但会把 WO-DEMO-004 推晚 139.7 min，既有订单准时率降到 6.0%。</div>
+<h2>5 个插入位置</h2>
+<table><tr><th>策略</th><th>新单延期</th><th>既有延期单数</th><th>既有延期分钟</th><th>新单准时</th><th>既有准时</th></tr><tr><td>急单最前</td><td>0.0</td><td>3</td><td>184.4</td><td>100.0%</td><td>0.0%</td></tr><tr><td>002 后</td><td>0.0</td><td>2</td><td>181.1</td><td>100.0%</td><td>0.0%</td></tr><tr><td>005 后</td><td>0.0</td><td>2</td><td>165.1</td><td>100.0%</td><td>4.0%</td></tr><tr><td>003 后（同族）</td><td>0.0</td><td>1</td><td>139.7</td><td>99.8%</td><td>6.0%</td></tr><tr><td>不插队（队尾）</td><td>31.5</td><td>0</td><td>0.0</td><td>2.8%</td><td>57.6%</td></tr></table>
+<p class="note">Pareto：[3, 4]；0 位置=急单最前，4=不插队。500 次演示分布，不是合同 SLA。</p>
+</div></body></html>

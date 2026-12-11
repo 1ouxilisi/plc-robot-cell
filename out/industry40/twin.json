@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-11T15:08:01+00:00",
+  "generated_at": "2026-12-11T15:14:39+00:00",
   "scenario": "baseline",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-11T15:07:59+00:00",
+    "generated_at": "2026-12-11T15:14:37+00:00",
     "scenario": "baseline",
     "order": {
       "order_id": "WO-DEMO-001",
@@ -476,7 +476,7 @@
     ],
     "order_run": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-11T15:07:59+00:00",
+      "generated_at": "2026-12-11T15:14:37+00:00",
       "positioning": "订单驱动的换型排产演示；单机、1 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -1192,7 +1192,7 @@
     },
     "order_run_rolling": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-11T15:07:59+00:00",
+      "generated_at": "2026-12-11T15:14:37+00:00",
       "positioning": "订单驱动的换型排产演示；单机、2 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -1913,7 +1913,7 @@
     },
     "order_run_rolling_fast": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-11T15:07:59+00:00",
+      "generated_at": "2026-12-11T15:14:37+00:00",
       "positioning": "订单驱动的换型排产演示；单机、2 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -2639,7 +2639,7 @@
     },
     "reschedule": {
       "schema": "plc-scara/reschedule/1.1",
-      "generated_at": "2026-12-11T23:07:59",
+      "generated_at": "2026-12-11T23:14:37",
       "positioning": "合成重大停机事件的事件驱动重排演示；单机、单班 + 加班恢复窗口；包含部分 WIP、三种恢复策略与冻结前缀；不是现场事件回放，不回写 PLC，也不替代 APS/ERP。",
       "event": {
         "freeze_after_order": "WO-DEMO-002",
@@ -3371,7 +3371,7 @@
     },
     "order_run_parallel": {
       "schema": "plc-scara/order-run-parallel/1.0",
-      "generated_at": "2026-12-11T23:07:59",
+      "generated_at": "2026-12-11T23:14:37",
       "positioning": "双资源并行排产 what-if：同一订单池整单分配到两个同构 SCARA 单元；共享物料与换型技师；不是现场设备改造，不回写 PLC。",
       "resources": [
         {
@@ -4461,7 +4461,7 @@
     },
     "staffing": {
       "schema": "plc-scara/staffing/1.0",
-      "generated_at": "2026-12-11T23:07:59",
+      "generated_at": "2026-12-11T23:14:37",
       "positioning": "人员班次与交接黑窗 what-if：480 min 班次内 240 min 做一次 10 min 4 小时轮换交接；交接窗内换型/生产暂停；订单不拆分、预齐套；不是真实排班或考勤模型。",
       "staffing": {
         "shift_min": 480,
@@ -5659,7 +5659,7 @@
     },
     "rush_order": {
       "schema": "plc-scara/rush-order/1.0",
-      "generated_at": "2026-12-11T23:07:59",
+      "generated_at": "2026-12-11T23:14:37",
       "positioning": "班中急单插入 what-if：120 min 释放 450 件 PLATE-01，due 230 min；预齐套物料；已开工订单不抢占；单/双资源枚举插入位置；不是实际插单承诺。",
       "rush_order": {
         "order_id": "WO-RUSH-006",
@@ -6804,7 +6804,7 @@
     },
     "rush_disruption": {
       "schema": "plc-scara/rush-disruption/1.0",
-      "generated_at": "2026-12-11T23:07:59",
+      "generated_at": "2026-12-11T23:14:38",
       "positioning": "急单 + 单台设备故障 what-if：CELL-01 在 150 min 停 25 min；比较固定派工与改派 CELL-02；已开工订单不抢占，预齐套物料；不是实际故障恢复或插单承诺。",
       "fault": {
         "resource_id": "CELL-01",
@@ -8063,7 +8063,7 @@
     },
     "common_cause": {
       "schema": "plc-scara/common-cause/1.0",
-      "generated_at": "2026-12-11T23:07:59",
+      "generated_at": "2026-12-11T23:14:38",
       "positioning": "共因故障 what-if：150 min 起两台 SCARA 同时停 25 min；比较固定派工、改派与预告预留；已开工订单不抢占，预齐套物料；不是实际故障恢复或插单承诺。",
       "common_fault": {
         "start_min": 150.0,
@@ -9741,7 +9741,7 @@
     },
     "common_scope": {
       "schema": "plc-scara/common-scope/1.0",
-      "generated_at": "2026-12-11T23:07:59",
+      "generated_at": "2026-12-11T23:14:38",
       "positioning": "共因范围 what-if：同一 150 min 停机窗，分别建模网络、电源、夹具三种范围；比较固定派工与改派；已开工订单不抢占，预齐套物料；不是实际 FMEA 或故障恢复承诺。",
       "window": {
         "start_min": 150.0
@@ -12636,7 +12636,7 @@
     },
     "recovery_matrix": {
       "schema": "plc-scara/recovery-matrix/1.0",
-      "generated_at": "2026-12-11T23:07:59",
+      "generated_at": "2026-12-11T23:14:38",
       "positioning": "恢复策略矩阵：网络/电源/夹具三种共因范围 × 固定/改派/预告预留三种动作；同时给延期优先与节拍优先的选择；不是实际故障恢复承诺。",
       "plans": [
         {
@@ -16768,7 +16768,7 @@
     },
     "split_recovery": {
       "schema": "plc-scara/split-recovery/1.0",
-      "generated_at": "2026-12-11T23:07:59",
+      "generated_at": "2026-12-11T23:14:38",
       "positioning": "拆批恢复：三种共因范围 × 固定/改派/预告预留/拆批四种动作；拆批按 10 件粒度、10%–90% 比例寻优，目标延期最少、其次末单最早；不是实际拆批或故障恢复承诺。",
       "plans": [
         {
@@ -22710,7 +22710,7 @@
     },
     "split_overhead": {
       "schema": "plc-scara/split-overhead/1.0",
-      "generated_at": "2026-12-11T23:07:59",
+      "generated_at": "2026-12-11T23:14:38",
       "positioning": "拆批固定开销敏感性：每个拆分批增加首件确认、追溯与 WIP 搬运；默认 4 min/批，0–12 min/批扫描；不是实际拆批成本承诺。",
       "plans": [
         {
@@ -35815,7 +35815,7 @@
     },
     "config_scan": {
       "schema": "plc-scara/config-scan/1.0",
-      "generated_at": "2026-12-11T23:07:59",
+      "generated_at": "2026-12-11T23:14:38",
       "positioning": "配置拐点：2,000–10,000 件/班 × 1–6 次换型，比较单台/双台容量；只做产能可行域，不做设备价格与 ROI；不是投资承诺。",
       "comparison": {
         "shift_min": 384.0,
@@ -36413,7 +36413,7 @@
     },
     "yield_capacity": {
       "schema": "plc-scara/yield-capacity/1.0",
-      "generated_at": "2026-12-11T23:07:59",
+      "generated_at": "2026-12-11T23:14:38",
       "positioning": "良品口径产能：把 FPY 与换型首件废料算进单台容量；只做产能/质量口径校正，不做价格/ROI，不是对现场良率的承诺。",
       "source": {
         "duration_s": 600.0,
@@ -36519,7 +36519,7 @@
     },
     "schedule_risk": {
       "schema": "plc-scara/schedule-risk/1.0",
-      "generated_at": "2026-12-11T23:07:59",
+      "generated_at": "2026-12-11T23:14:38",
       "positioning": "排产鲁棒性：对 EDD、平衡、换型优先三种序列做配对 Monte Carlo；设计期假设分析，不是现场回放或交期保证。",
       "assumptions": {
         "trials": 500,
@@ -36702,7 +36702,7 @@
     },
     "promise_buffer": {
       "schema": "plc-scara/promise-buffer/1.0",
-      "generated_at": "2026-12-11T23:08:00",
+      "generated_at": "2026-12-11T23:14:38",
       "positioning": "把全单准时概率翻成 due 缓冲分钟：同一组扰动下扫 0–60 min，线性插值 90%/95% 服务水平；设计期假设，不是对客户交期的保证。",
       "assumptions": {
         "trials": 500,
@@ -36801,7 +36801,7 @@
     },
     "ctp_quote": {
       "schema": "plc-scara/ctp-quote/1.0",
-      "generated_at": "2026-12-11T23:08:01",
+      "generated_at": "2026-12-11T23:14:39",
       "positioning": "给定新询单，按当前底座计划做 500 次配对扰动的交期承诺卡；设计期 CTP 演示，不是合同报价或现场验收。",
       "policy": {
         "base_sequence": [
@@ -37138,6 +37138,244 @@
         "新单不插队，排在既有 4 单之后；插队/急单要另算对既有订单的挤占。",
         "产能按 3 个连续班次、每班 384 min 可用；没有加班、外协与物料缺料。",
         "UPH/换型扰动是演示假设；500 次样本误差约 ±2 个百分点，不是合同 SLA。"
+      ]
+    },
+    "insertion_cost": {
+      "schema": "plc-scara/insertion-cost/1.0",
+      "generated_at": "2026-12-11T23:14:39",
+      "positioning": "急单插单代价卡：在既有 4 单已承诺的前提下，枚举新单 5 个插入位置，比较确定性延期、500 次扰动服务率与 Pareto；设计期决策演示，不是合同承诺。",
+      "inquiry": {
+        "order_id": "INQ-RUSH-001",
+        "product": "PLATE-01",
+        "qty": 450,
+        "due_min": 480,
+        "priority": "HIGH"
+      },
+      "base": {
+        "sequence_ids": [
+          "WO-DEMO-002",
+          "WO-DEMO-005",
+          "WO-DEMO-003",
+          "WO-DEMO-004"
+        ],
+        "load_min": 379.7,
+        "late_orders": 0
+      },
+      "assumptions": {
+        "trials": 500,
+        "seed": 20261211,
+        "uph_sigma_pct": 5.0,
+        "setup_sigma_pct": 8.0,
+        "capacity": {
+          "shift_min": 480,
+          "downtime_min": 96,
+          "available_per_shift": 384,
+          "shifts": 3,
+          "available_min": 1152,
+          "overtime_allowed_min": 0,
+          "windows": [
+            {
+              "shift": 1,
+              "start_min": 0.0,
+              "end_min": 384.0
+            },
+            {
+              "shift": 2,
+              "start_min": 480.0,
+              "end_min": 864.0
+            },
+            {
+              "shift": 3,
+              "start_min": 960.0,
+              "end_min": 1344.0
+            }
+          ],
+          "downtime_items": [
+            {
+              "key": "startup",
+              "label": "班前点检 / 预热",
+              "minutes": 20
+            },
+            {
+              "key": "maintenance",
+              "label": "计划保养",
+              "minutes": 36
+            },
+            {
+              "key": "break",
+              "label": "班中休息",
+              "minutes": 20
+            },
+            {
+              "key": "handover",
+              "label": "班末清场 / 交接",
+              "minutes": 20
+            }
+          ]
+        },
+        "material": "假设齐套，缺料另算。"
+      },
+      "positions": [
+        {
+          "position": 0,
+          "policy": "rush_first",
+          "label": "急单最前",
+          "sequence_ids": [
+            "INQ-RUSH-001",
+            "WO-DEMO-002",
+            "WO-DEMO-005",
+            "WO-DEMO-003",
+            "WO-DEMO-004"
+          ],
+          "deterministic": {
+            "inquiry_start_min": 8.0,
+            "inquiry_end_min": 39.5,
+            "inquiry_late_min": 0.0,
+            "existing_late_orders": 3,
+            "existing_late_min": 184.4,
+            "total_load_min": 427.2,
+            "oee_pct": 89.1
+          },
+          "robust": {
+            "inquiry_on_time_pct": 100.0,
+            "existing_on_time_pct": 0.0,
+            "both_on_time_pct": 0.0,
+            "p95_existing_late_min": 240.0
+          }
+        },
+        {
+          "position": 1,
+          "policy": "after_002",
+          "label": "002 后",
+          "sequence_ids": [
+            "WO-DEMO-002",
+            "INQ-RUSH-001",
+            "WO-DEMO-005",
+            "WO-DEMO-003",
+            "WO-DEMO-004"
+          ],
+          "deterministic": {
+            "inquiry_start_min": 143.8,
+            "inquiry_end_min": 175.3,
+            "inquiry_late_min": 0.0,
+            "existing_late_orders": 2,
+            "existing_late_min": 181.1,
+            "total_load_min": 427.2,
+            "oee_pct": 89.3
+          },
+          "robust": {
+            "inquiry_on_time_pct": 100.0,
+            "existing_on_time_pct": 0.0,
+            "both_on_time_pct": 0.0,
+            "p95_existing_late_min": 219.7
+          }
+        },
+        {
+          "position": 2,
+          "policy": "after_005",
+          "label": "005 后",
+          "sequence_ids": [
+            "WO-DEMO-002",
+            "WO-DEMO-005",
+            "INQ-RUSH-001",
+            "WO-DEMO-003",
+            "WO-DEMO-004"
+          ],
+          "deterministic": {
+            "inquiry_start_min": 189.1,
+            "inquiry_end_min": 220.5,
+            "inquiry_late_min": 0.0,
+            "existing_late_orders": 2,
+            "existing_late_min": 165.1,
+            "total_load_min": 411.2,
+            "oee_pct": 92.8
+          },
+          "robust": {
+            "inquiry_on_time_pct": 100.0,
+            "existing_on_time_pct": 4.0,
+            "both_on_time_pct": 4.0,
+            "p95_existing_late_min": 202.1
+          }
+        },
+        {
+          "position": 3,
+          "policy": "after_003",
+          "label": "003 后（同族）",
+          "sequence_ids": [
+            "WO-DEMO-002",
+            "WO-DEMO-005",
+            "WO-DEMO-003",
+            "INQ-RUSH-001",
+            "WO-DEMO-004"
+          ],
+          "deterministic": {
+            "inquiry_start_min": 294.0,
+            "inquiry_end_min": 325.4,
+            "inquiry_late_min": 0.0,
+            "existing_late_orders": 1,
+            "existing_late_min": 139.7,
+            "total_load_min": 411.2,
+            "oee_pct": 92.5
+          },
+          "robust": {
+            "inquiry_on_time_pct": 99.8,
+            "existing_on_time_pct": 6.0,
+            "both_on_time_pct": 6.0,
+            "p95_existing_late_min": 167.8
+          }
+        },
+        {
+          "position": 4,
+          "policy": "tail",
+          "label": "不插队（队尾）",
+          "sequence_ids": [
+            "WO-DEMO-002",
+            "WO-DEMO-005",
+            "WO-DEMO-003",
+            "WO-DEMO-004",
+            "INQ-RUSH-001"
+          ],
+          "deterministic": {
+            "inquiry_start_min": 480.0,
+            "inquiry_end_min": 511.5,
+            "inquiry_late_min": 31.5,
+            "existing_late_orders": 0,
+            "existing_late_min": 0.0,
+            "total_load_min": 417.2,
+            "oee_pct": 91.3
+          },
+          "robust": {
+            "inquiry_on_time_pct": 2.8,
+            "existing_on_time_pct": 57.6,
+            "both_on_time_pct": 2.8,
+            "p95_existing_late_min": 167.8
+          }
+        }
+      ],
+      "pareto_positions": [
+        3,
+        4
+      ],
+      "comparison": {
+        "no_harm_due_min": 511.5,
+        "gap_vs_requested_min": 31.5,
+        "same_family_setup_saving_min": 6.0,
+        "tail": {
+          "inquiry_on_time_pct": 2.8,
+          "existing_on_time_pct": 57.6
+        },
+        "same_family": {
+          "inquiry_on_time_pct": 99.8,
+          "existing_on_time_pct": 6.0,
+          "existing_late_min": 139.7
+        },
+        "recommendation": "due 480 与“既有订单 0 延期”不能同时成立：不插队最早 511.5 min 完工，新单晚 31.5 min；同族插在 003 后能保新单（99.8% 准时），但会把 WO-DEMO-004 推晚 139.7 min，既有订单准时率降到 6.0%。"
+      },
+      "boundaries": [
+        "新单整单插入，不拆批、不加班、不外协；物料按齐套处理。",
+        "既有订单不重谈 due；插单造成的延期按原 due 计，不做商业补偿。",
+        "3 个连续班次窗口，每班 384 min 可用；插队只改变顺序，不增加设备。",
+        "500 次扰动是演示假设，样本误差约 ±2 个百分点，不是合同 SLA。"
       ]
     },
     "aoi_gate": {

@@ -768,6 +768,34 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">{html.escape(q.get("verdict", ""))} 新单不插队；物料按齐套；500 次演示分布，不是合同 SLA。</p>
 </section>"""
+    insertion_html = ""
+    ins_doc = mes.get("insertion_cost") or {}
+    if ins_doc.get("positions"):
+        ic = ins_doc["comparison"]
+        ins_cards = (
+            f'<div class="layer"><div class="n">due 480 与既有 0 延期</div>'
+            f'<div class="t">不能同时成立</div>'
+            f'<div class="sub">不插队最早 {ic["no_harm_due_min"]:.1f} min 完工 · 新单晚 {ic["gap_vs_requested_min"]:.1f}</div></div>'
+            f'<div class="layer"><div class="n">不插队 · 新单 / 既有准时</div>'
+            f'<div class="t">{ic["tail"]["inquiry_on_time_pct"]:.1f}% / {ic["tail"]["existing_on_time_pct"]:.1f}%</div>'
+            f'<div class="sub">保既有订单，牺牲新单</div></div>'
+            f'<div class="layer"><div class="n">同族插 003 后 · 新单 / 既有准时</div>'
+            f'<div class="t">{ic["same_family"]["inquiry_on_time_pct"]:.1f}% / {ic["same_family"]["existing_on_time_pct"]:.1f}%</div>'
+            f'<div class="sub">WO-004 延 {ic["same_family"]["existing_late_min"]:.1f} min · 省 {ic["same_family_setup_saving_min"]:.1f} min 换型</div></div>')
+        ins_rows = "".join(
+            f'<tr><td>{x["label"]}</td><td>{x["deterministic"]["inquiry_late_min"]:.1f}</td>'
+            f'<td>{x["deterministic"]["existing_late_orders"]}</td>'
+            f'<td>{x["deterministic"]["existing_late_min"]:.1f}</td>'
+            f'<td>{x["robust"]["inquiry_on_time_pct"]:.1f}%</td>'
+            f'<td>{x["robust"]["existing_on_time_pct"]:.1f}%</td></tr>'
+            for x in ins_doc["positions"])
+        insertion_html = f"""<section><h2>插单代价卡 · 480 min 急单要牺牲谁</h2>
+<div class="three">{ins_cards}</div>
+<table style="margin-top:12px"><tr><th>策略</th><th>新单延期</th><th>既有延期单数</th><th>既有延期分钟</th><th>新单准时</th><th>既有准时</th></tr>
+{ins_rows}
+</table>
+<p class="note">{html.escape(ic.get("recommendation", ""))} 不拆批、不加班；500 次演示分布，不是合同 SLA。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -825,6 +853,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {risk_html}
 {promise_html}
 {ctp_html}
+{insertion_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

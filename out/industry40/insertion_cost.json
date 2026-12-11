@@ -1,0 +1,238 @@
+{
+  "schema": "plc-scara/insertion-cost/1.0",
+  "generated_at": "2026-12-11T23:14:39",
+  "positioning": "急单插单代价卡：在既有 4 单已承诺的前提下，枚举新单 5 个插入位置，比较确定性延期、500 次扰动服务率与 Pareto；设计期决策演示，不是合同承诺。",
+  "inquiry": {
+    "order_id": "INQ-RUSH-001",
+    "product": "PLATE-01",
+    "qty": 450,
+    "due_min": 480,
+    "priority": "HIGH"
+  },
+  "base": {
+    "sequence_ids": [
+      "WO-DEMO-002",
+      "WO-DEMO-005",
+      "WO-DEMO-003",
+      "WO-DEMO-004"
+    ],
+    "load_min": 379.7,
+    "late_orders": 0
+  },
+  "assumptions": {
+    "trials": 500,
+    "seed": 20261211,
+    "uph_sigma_pct": 5.0,
+    "setup_sigma_pct": 8.0,
+    "capacity": {
+      "shift_min": 480,
+      "downtime_min": 96,
+      "available_per_shift": 384,
+      "shifts": 3,
+      "available_min": 1152,
+      "overtime_allowed_min": 0,
+      "windows": [
+        {
+          "shift": 1,
+          "start_min": 0.0,
+          "end_min": 384.0
+        },
+        {
+          "shift": 2,
+          "start_min": 480.0,
+          "end_min": 864.0
+        },
+        {
+          "shift": 3,
+          "start_min": 960.0,
+          "end_min": 1344.0
+        }
+      ],
+      "downtime_items": [
+        {
+          "key": "startup",
+          "label": "班前点检 / 预热",
+          "minutes": 20
+        },
+        {
+          "key": "maintenance",
+          "label": "计划保养",
+          "minutes": 36
+        },
+        {
+          "key": "break",
+          "label": "班中休息",
+          "minutes": 20
+        },
+        {
+          "key": "handover",
+          "label": "班末清场 / 交接",
+          "minutes": 20
+        }
+      ]
+    },
+    "material": "假设齐套，缺料另算。"
+  },
+  "positions": [
+    {
+      "position": 0,
+      "policy": "rush_first",
+      "label": "急单最前",
+      "sequence_ids": [
+        "INQ-RUSH-001",
+        "WO-DEMO-002",
+        "WO-DEMO-005",
+        "WO-DEMO-003",
+        "WO-DEMO-004"
+      ],
+      "deterministic": {
+        "inquiry_start_min": 8.0,
+        "inquiry_end_min": 39.5,
+        "inquiry_late_min": 0.0,
+        "existing_late_orders": 3,
+        "existing_late_min": 184.4,
+        "total_load_min": 427.2,
+        "oee_pct": 89.1
+      },
+      "robust": {
+        "inquiry_on_time_pct": 100.0,
+        "existing_on_time_pct": 0.0,
+        "both_on_time_pct": 0.0,
+        "p95_existing_late_min": 240.0
+      }
+    },
+    {
+      "position": 1,
+      "policy": "after_002",
+      "label": "002 后",
+      "sequence_ids": [
+        "WO-DEMO-002",
+        "INQ-RUSH-001",
+        "WO-DEMO-005",
+        "WO-DEMO-003",
+        "WO-DEMO-004"
+      ],
+      "deterministic": {
+        "inquiry_start_min": 143.8,
+        "inquiry_end_min": 175.3,
+        "inquiry_late_min": 0.0,
+        "existing_late_orders": 2,
+        "existing_late_min": 181.1,
+        "total_load_min": 427.2,
+        "oee_pct": 89.3
+      },
+      "robust": {
+        "inquiry_on_time_pct": 100.0,
+        "existing_on_time_pct": 0.0,
+        "both_on_time_pct": 0.0,
+        "p95_existing_late_min": 219.7
+      }
+    },
+    {
+      "position": 2,
+      "policy": "after_005",
+      "label": "005 后",
+      "sequence_ids": [
+        "WO-DEMO-002",
+        "WO-DEMO-005",
+        "INQ-RUSH-001",
+        "WO-DEMO-003",
+        "WO-DEMO-004"
+      ],
+      "deterministic": {
+        "inquiry_start_min": 189.1,
+        "inquiry_end_min": 220.5,
+        "inquiry_late_min": 0.0,
+        "existing_late_orders": 2,
+        "existing_late_min": 165.1,
+        "total_load_min": 411.2,
+        "oee_pct": 92.8
+      },
+      "robust": {
+        "inquiry_on_time_pct": 100.0,
+        "existing_on_time_pct": 4.0,
+        "both_on_time_pct": 4.0,
+        "p95_existing_late_min": 202.1
+      }
+    },
+    {
+      "position": 3,
+      "policy": "after_003",
+      "label": "003 后（同族）",
+      "sequence_ids": [
+        "WO-DEMO-002",
+        "WO-DEMO-005",
+        "WO-DEMO-003",
+        "INQ-RUSH-001",
+        "WO-DEMO-004"
+      ],
+      "deterministic": {
+        "inquiry_start_min": 294.0,
+        "inquiry_end_min": 325.4,
+        "inquiry_late_min": 0.0,
+        "existing_late_orders": 1,
+        "existing_late_min": 139.7,
+        "total_load_min": 411.2,
+        "oee_pct": 92.5
+      },
+      "robust": {
+        "inquiry_on_time_pct": 99.8,
+        "existing_on_time_pct": 6.0,
+        "both_on_time_pct": 6.0,
+        "p95_existing_late_min": 167.8
+      }
+    },
+    {
+      "position": 4,
+      "policy": "tail",
+      "label": "不插队（队尾）",
+      "sequence_ids": [
+        "WO-DEMO-002",
+        "WO-DEMO-005",
+        "WO-DEMO-003",
+        "WO-DEMO-004",
+        "INQ-RUSH-001"
+      ],
+      "deterministic": {
+        "inquiry_start_min": 480.0,
+        "inquiry_end_min": 511.5,
+        "inquiry_late_min": 31.5,
+        "existing_late_orders": 0,
+        "existing_late_min": 0.0,
+        "total_load_min": 417.2,
+        "oee_pct": 91.3
+      },
+      "robust": {
+        "inquiry_on_time_pct": 2.8,
+        "existing_on_time_pct": 57.6,
+        "both_on_time_pct": 2.8,
+        "p95_existing_late_min": 167.8
+      }
+    }
+  ],
+  "pareto_positions": [
+    3,
+    4
+  ],
+  "comparison": {
+    "no_harm_due_min": 511.5,
+    "gap_vs_requested_min": 31.5,
+    "same_family_setup_saving_min": 6.0,
+    "tail": {
+      "inquiry_on_time_pct": 2.8,
+      "existing_on_time_pct": 57.6
+    },
+    "same_family": {
+      "inquiry_on_time_pct": 99.8,
+      "existing_on_time_pct": 6.0,
+      "existing_late_min": 139.7
+    },
+    "recommendation": "due 480 与“既有订单 0 延期”不能同时成立：不插队最早 511.5 min 完工，新单晚 31.5 min；同族插在 003 后能保新单（99.8% 准时），但会把 WO-DEMO-004 推晚 139.7 min，既有订单准时率降到 6.0%。"
+  },
+  "boundaries": [
+    "新单整单插入，不拆批、不加班、不外协；物料按齐套处理。",
+    "既有订单不重谈 due；插单造成的延期按原 due 计，不做商业补偿。",
+    "3 个连续班次窗口，每班 384 min 可用；插队只改变顺序，不增加设备。",
+    "500 次扰动是演示假设，样本误差约 ±2 个百分点，不是合同 SLA。"
+  ]
+}
