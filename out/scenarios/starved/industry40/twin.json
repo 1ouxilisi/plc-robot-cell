@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-11T04:27:04+00:00",
+  "generated_at": "2026-12-11T04:58:04+00:00",
   "scenario": "starved",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-11T04:27:04+00:00",
+    "generated_at": "2026-12-11T04:58:04+00:00",
     "scenario": "starved",
     "order": {
       "order_id": "WO-DEMO-001",
@@ -475,15 +475,87 @@
       "物料台账是演示账，期初与安全库存为示例值，不是现场盘点或 ERP 过账。"
     ],
     "order_run": {
-      "schema": "plc-scara/order-run/1.0",
-      "generated_at": "2026-12-11T04:27:04+00:00",
-      "positioning": "订单驱动的换型排产演示；单机、无限产能、合成订单，不是 APS/ERP 交付。",
+      "schema": "plc-scara/order-run/1.1",
+      "generated_at": "2026-12-11T04:58:04+00:00",
+      "positioning": "订单驱动的换型排产演示；单机、单班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 666.0,
         "cycle_p50_s": 3.5500000000000114,
         "performance": 0.976,
         "initial_product": "PLATE-02",
         "initial_product_note": "假设上一班末件为 PLATE-02（与 WO-DEMO-005 同族），用于演示同族连排；不是 baseline 仿真的末件。"
+      },
+      "capacity": {
+        "shift_min": 480,
+        "downtime_min": 96,
+        "available_min": 384,
+        "overtime_allowed_min": 0,
+        "downtime_items": [
+          {
+            "key": "startup",
+            "label": "班前点检 / 预热",
+            "minutes": 20
+          },
+          {
+            "key": "maintenance",
+            "label": "计划保养",
+            "minutes": 36
+          },
+          {
+            "key": "break",
+            "label": "班中休息",
+            "minutes": 20
+          },
+          {
+            "key": "handover",
+            "label": "班末清场 / 交接",
+            "minutes": 20
+          }
+        ]
+      },
+      "material": {
+        "material_id": "KIT-M3",
+        "name": "通用 M3 紧固件套件",
+        "uom": "套",
+        "opening_qty": 4100,
+        "safety_stock_qty": 200,
+        "usage_per_piece": 1.0,
+        "receipts": [
+          {
+            "at_min": 320,
+            "qty": 1500,
+            "lot_id": "RCV-M3-001"
+          }
+        ]
+      },
+      "changeover": {
+        "components": {
+          "base_min": 2,
+          "fixture_min": 2,
+          "program_min": 1,
+          "first_article_min": 1
+        },
+        "unknown_min": 10,
+        "pairs": [
+          {
+            "from": "PLATE-01",
+            "to": "PLATE-02",
+            "extra_min": 2,
+            "minutes": 8
+          },
+          {
+            "from": "PLATE-01",
+            "to": "PLATE-03",
+            "extra_min": 0,
+            "minutes": 6
+          },
+          {
+            "from": "PLATE-02",
+            "to": "PLATE-03",
+            "extra_min": -1,
+            "minutes": 5
+          }
+        ]
       },
       "products": [
         {
@@ -566,6 +638,13 @@
               "changeover_from": "PLATE-02",
               "changeover_min": 0,
               "run_min": 175.0,
+              "material_required": 1800,
+              "material_ready_min": 0.0,
+              "material_wait_min": 0.0,
+              "material_shortage_qty": 0,
+              "material_status": "READY",
+              "material_receipts": "",
+              "material_on_hand_after": 2300,
               "start_min": 0.0,
               "end_min": 175.0,
               "late_min": 0.0,
@@ -589,6 +668,13 @@
               "changeover_from": "PLATE-02",
               "changeover_min": 8,
               "run_min": 135.1,
+              "material_required": 1500,
+              "material_ready_min": 183.0,
+              "material_wait_min": 0.0,
+              "material_shortage_qty": 0,
+              "material_status": "READY",
+              "material_receipts": "",
+              "material_on_hand_after": 800,
               "start_min": 183.0,
               "end_min": 318.1,
               "late_min": 18.1,
@@ -612,6 +698,13 @@
               "changeover_from": "PLATE-01",
               "changeover_min": 6,
               "run_min": 102.6,
+              "material_required": 1200,
+              "material_ready_min": 324.1,
+              "material_wait_min": 0.0,
+              "material_shortage_qty": 0,
+              "material_status": "READY",
+              "material_receipts": "RCV-M3-001",
+              "material_on_hand_after": 1100,
               "start_min": 324.1,
               "end_min": 426.7,
               "late_min": 6.7,
@@ -635,6 +728,13 @@
               "changeover_from": "PLATE-03",
               "changeover_min": 5,
               "run_min": 58.3,
+              "material_required": 600,
+              "material_ready_min": 431.7,
+              "material_wait_min": 0.0,
+              "material_shortage_qty": 0,
+              "material_status": "READY",
+              "material_receipts": "",
+              "material_on_hand_after": 500,
               "start_min": 431.7,
               "end_min": 490.0,
               "late_min": 10.0,
@@ -655,6 +755,14 @@
             "run_min": 471.0,
             "load_min": 490.0,
             "setup_ratio_pct": 3.9,
+            "material_wait_min": 0.0,
+            "material_wait_orders": 0,
+            "material_short_orders": 0,
+            "wall_clock_min": 490.0,
+            "capacity_min": 384,
+            "capacity_used_pct": 127.6,
+            "capacity_overload_min": 106.0,
+            "feasible": false,
             "late_orders": 3,
             "late_min": 34.8,
             "good": 4996,
@@ -686,6 +794,13 @@
               "changeover_from": "PLATE-02",
               "changeover_min": 0,
               "run_min": 175.0,
+              "material_required": 1800,
+              "material_ready_min": 0.0,
+              "material_wait_min": 0.0,
+              "material_shortage_qty": 0,
+              "material_status": "READY",
+              "material_receipts": "",
+              "material_on_hand_after": 2300,
               "start_min": 0.0,
               "end_min": 175.0,
               "late_min": 0.0,
@@ -709,6 +824,13 @@
               "changeover_from": "PLATE-02",
               "changeover_min": 0,
               "run_min": 58.3,
+              "material_required": 600,
+              "material_ready_min": 175.0,
+              "material_wait_min": 0.0,
+              "material_shortage_qty": 0,
+              "material_status": "READY",
+              "material_receipts": "",
+              "material_on_hand_after": 1700,
               "start_min": 175.0,
               "end_min": 233.3,
               "late_min": 0.0,
@@ -732,6 +854,13 @@
               "changeover_from": "PLATE-02",
               "changeover_min": 5,
               "run_min": 102.6,
+              "material_required": 1200,
+              "material_ready_min": 238.3,
+              "material_wait_min": 0.0,
+              "material_shortage_qty": 0,
+              "material_status": "READY",
+              "material_receipts": "",
+              "material_on_hand_after": 500,
               "start_min": 238.3,
               "end_min": 340.9,
               "late_min": 0.0,
@@ -755,6 +884,13 @@
               "changeover_from": "PLATE-03",
               "changeover_min": 6,
               "run_min": 135.1,
+              "material_required": 1500,
+              "material_ready_min": 346.9,
+              "material_wait_min": 0.0,
+              "material_shortage_qty": 0,
+              "material_status": "READY",
+              "material_receipts": "RCV-M3-001",
+              "material_on_hand_after": 500,
               "start_min": 346.9,
               "end_min": 482.0,
               "late_min": 182.0,
@@ -775,6 +911,14 @@
             "run_min": 471.0,
             "load_min": 482.0,
             "setup_ratio_pct": 2.3,
+            "material_wait_min": 0.0,
+            "material_wait_orders": 0,
+            "material_short_orders": 0,
+            "wall_clock_min": 482.0,
+            "capacity_min": 384,
+            "capacity_used_pct": 125.5,
+            "capacity_overload_min": 98.0,
+            "feasible": false,
             "late_orders": 1,
             "late_min": 182.0,
             "good": 4998,
@@ -798,13 +942,20 @@
         "best_oee_pct": 93.5,
         "setup_only_setup_min": 11,
         "setup_only_late_min": 182.0,
+        "edd_feasible": false,
+        "recommended_feasible": false,
+        "edd_capacity_overload_min": 106.0,
+        "recommended_capacity_overload_min": 98.0,
+        "edd_material_wait_min": 0.0,
+        "recommended_material_wait_min": 0.0,
         "setup_saving_vs_edd": 8,
         "setup_only_saving_vs_edd": 8
       },
       "boundaries": [
-        "单机、无限产能、单班 480 min；不建模设备并行、物料约束与人员班次。",
+        "单机、单班 480 min，计划停机 96 min，可用产能 384 min；超产能只标记不可行，不自动排到下一班。",
+        "物料约束只用一种通用 M3 紧固件套件演示；整单齐套才开工，没有采购在途、库位、批次成本和替代料。",
+        "换型矩阵是可参数化的示例值；首件 scrap 按固定件数计，不替代试模/首件检验。",
         "产品变体差异是节拍/质量/能耗代理，不是几何、夹具或焊点的物理仿真。",
-        "换型时间是示例矩阵；首件 scrap 按固定件数计，不替代试模/首件检验。",
         "排产结果不回写 PLC，也不自动下达工单；用于比较序列和展示数字线程。"
       ]
     }

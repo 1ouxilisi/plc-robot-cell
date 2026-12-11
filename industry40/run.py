@@ -127,7 +127,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     orun = next(p for p in order_run["plans"] if p["name"] == order_run["recommended"])
     ot = orun["totals"]
     print(f"  ORDER-RUN={order_run['recommended']}  setup={ot['setup_min']} min  "
-          f"load={ot['load_min']} min  late={ot['late_orders']}  OEE={ot['oee_pct']}%")
+          f"load={ot['load_min']}/{ot['capacity_min']} min  feasible={ot['feasible']}  "
+          f"late={ot['late_orders']}  material_wait={ot['material_wait_min']} min  "
+          f"OEE={ot['oee_pct']}%")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

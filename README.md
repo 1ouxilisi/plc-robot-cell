@@ -1,6 +1,6 @@
-# PLC × SCARA 柔性分拣单元（仿真案例 · 工业 4.0 升级版 · 实时数据平面 + 订单驱动换型）
+# PLC × SCARA 柔性分拣单元（仿真案例 · 工业 4.0 升级版 · 实时数据平面 + 有限产能订单换型）
 
-一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，91 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
+一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，94 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
 
 > 定位：个人自研的仿真案例，用于展示 PLC 程序设计与机器人集成能力。不是企业交付项目，不声称任何雇主或产线经历；所有指标由本仓库代码在普通笔记本上复现。
 >
@@ -10,11 +10,11 @@
 
 ```bash
 cd plc-robot-cell
-python -m pytest tests -q                 # 91 项测试（85 + 实时数据平面 3 + 订单换型 3）
+python -m pytest tests -q                 # 94 项测试（85 + 实时数据平面 3 + 订单换型 6）
 python analysis/run_scenarios.py          # 跑 5 个验收场景，约 15 s
 python -m industry40.run --scenario baseline --serve   # 工业 4.0 看板/API：http://127.0.0.1:8770/
 python -m industry40.live_replay --scenario baseline --speed 10 --hold 30  # 实时数据平面：600 s 回放约 60 s
-python -m industry40.order_run --scenario baseline   # 订单驱动换型：4 单/5,100 件，平衡方案 14 min 换型/0 延期
+python -m industry40.order_run --scenario baseline   # 订单驱动换型：4 单/5,100 件，14 min 换型/0 延期/384 min 产能
 python -m industry40.opcua_server --scenario baseline --port 4840   # 静态 OPC UA 快照
 python -m industry40.mqtt_publisher --scenario baseline --dry-run    # 104 条 MQTT 消息
 python viz/diagrams.py                    # 生成架构图/梯形图/时序图/曲线
@@ -78,7 +78,7 @@ python -m ai.aoi_actions                                            # 处置清�
 - **MES-lite / ISA-95 L3**：工单 `WO-DEMO-001`（计划 160 / 产出 143 / WIP 17 / 完成 89.4%）、物料呼叫、质量放行 `LOT-DEMO-001`（FPY 97.9%）、班次 KPI；暴露 `/api/v1/mes`、`/orders`、`/materials`、`/quality`、`/shift`、`/api/v1/aoi` 与 `/api/v1/aoi/gate`。
 - **库存与齐套**：PLATE-01 期初 52 + A 箱交付 108 = 已发 160，期末 0（低于安全库存 36，`REORDER`）；返修料可用 3、MC-004 申请 36、缺口 33（`SHORTAGE`）；`/api/v1/inventory`。
 - **APS-lite 排产**：下一班 4 单 / 5,100 件，EDD + 顺序相关换型，负荷 79.9%、0 延期；`/api/v1/schedule` 与看板甘特图。
-- **订单驱动换型（本次升级）**：`industry40/order_run.py` 把客户订单映射为 PLATE-01/02/03 变体（节拍/缺陷率/能耗代理），枚举 24 种顺序，比较 EDD、换型优先、交期+换型平衡；推荐 002→005→003→004，换型 14 min、0 延期、OEE 92.2%，比 EDD 少 5 min 换型。产物 `order_run.json/csv/html`，看板新增区块，`/api/v1/order-run` 只读返回。
+- **订单驱动换型（本次升级）**：`industry40/order_run.py` 把客户订单映射为 PLATE-01/02/03 变体（节拍/缺陷率/能耗代理），再叠加单班 384 min 可用产能、通用料齐套与参数化换型矩阵，枚举 24 种顺序，比较 EDD、换型优先、交期+换型平衡；推荐 002→005→003→004，换型 14 min、负荷 379.7/384 min、0 延期、物料等待 20 min、OEE 92.2%。EDD 虽 0 延期但超产能 0.7 min，不再被当成可行；产物 `order_run.json/csv/html`，看板新增区块，`/api/v1/order-run` 只读返回。
 - **OEE 损失树**：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；`/api/v1/losses`，时间账闭合。
 - **Excel 导出**：`out/industry40/MES运营分析.xlsx`，11 个工作表（总览/工单/物料/库存齐套/质量/班次/APS/OEE损失/ISA95/校验/AOI模型），派生列用公式，可继续改源值复核。
 
@@ -170,12 +170,13 @@ cell/      输送线/挡停/料箱模型、机器人控制器、10 ms 仿真主�
 safety/    ISO 13849-1 简化安全评估（PL、响应时间、安全距离）
 hmi/       只读 HMI：Modbus 轮询、终端状态行、实时演示服务
 ai/        魔搭客户端、遥测/规则诊断、AOI 评估、HTML 看板、一键启动
-industry40/ AAS 风格资产壳、UNS/OPC UA/MQTT 映射、实时数据平面（historian 回放 → OPC UA/MQTT）、订单驱动换型（订单→变体→换型→KPI）、可启动 OPC UA server/MQTT 发布器、SQLite historian、数字孪生、预测性维护、追溯、能源、MES-lite（工单/物料/库存齐套/质量/班次/APS 排产/OEE 损失）、Excel 导出、只读 API/看板
+industry40/ AAS 风格资产壳、UNS/OPC UA/MQTT 映射、实时数据平面（historian 回放 → OPC UA/MQTT）、订单驱动换型（订单→变体→换型→产能/物料→KPI）、可启动 OPC UA server/MQTT 发布器、SQLite historian、数字孪生、预测性维护、追溯、能源、MES-lite（工单/物料/库存齐套/质量/班次/APS 排产/OEE 损失）、Excel 导出、只读 API/看板
+config/    示例参数：可覆盖的换型矩阵 JSON
 sim/       CoppeliaSim 可选回放：时间线解析、姿态矩阵、场景构建
 coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
-tests/     91 项单元/集成测试（含工业 4.0 33 项、AOI 板级 3 项）
+tests/     94 项单元/集成测试（含工业 4.0 36 项、AOI 板级 3 项）
 docs/      I/O 清单、案例说明（13 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告、MES-AOI 工作簿验收、AOI 质量闭环说明、AOI 现场采集与验收清单、AOI 闭环演示脚本
 out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png、industry40/ 数字孪生看板、API 产物与 MES 运营工作簿
 ```

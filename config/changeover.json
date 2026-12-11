@@ -1,0 +1,12 @@
+{
+  "base_min": 2,
+  "fixture_min": 2,
+  "program_min": 1,
+  "first_article_min": 1,
+  "unknown_min": 10,
+  "pairs": [
+    {"from": "PLATE-01", "to": "PLATE-02", "extra_min": 2},
+    {"from": "PLATE-01", "to": "PLATE-03", "extra_min": 0},
+    {"from": "PLATE-02", "to": "PLATE-03", "extra_min": -1}
+  ]
+}

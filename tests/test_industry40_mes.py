@@ -151,6 +151,11 @@ def test_mes_gateway_endpoints(artifacts):
             orun = json.loads(resp.read().decode("utf-8"))
             assert orun["recommended"] == "balanced"
             assert orun["comparison"]["balanced_setup_min"] == 14
+            assert orun["capacity"]["available_min"] == 384
+            assert orun["material"]["material_id"] == "KIT-M3"
+            selected = next(p for p in orun["plans"] if p["name"] == orun["recommended"])
+            assert selected["totals"]["feasible"] is True
+            assert selected["totals"]["material_wait_min"] == 20.0
         with urllib.request.urlopen(base + "/api/v1/losses", timeout=5) as resp:
             loss = json.loads(resp.read().decode("utf-8"))
             assert loss["check_sum_s"] == 600.0

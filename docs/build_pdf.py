@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 91
+    tests = 94
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -509,36 +509,47 @@ def build() -> Path:
     orun = mes.get("order_run", {}) if mes else {}
     if orun.get("plans"):
         story.append(PageBreak())
-        story.append(Paragraph("订单驱动换型：从客户订单到换型序列", h2))
+        story.append(Paragraph("订单驱动换型：有限产能 + 物料约束 + 参数化矩阵", h2))
         story.append(Paragraph(
             "APS-lite 只回答“4 个工单按 EDD 排下来是什么样”；订单驱动换型再往前一步：客户订单先映射为产品变体"
-            "（节拍、缺陷率、返修/报废、单位能耗代理），再按顺序相关换型矩阵枚举 24 种顺序，比较交期、换型、OEE 与能耗。"
-            "本切片假设上一班末件为 PLATE-02（与 WO-DEMO-005 同族），用于演示同族连排；不是 baseline 仿真的末件。APS-lite 的 27 min 换型按初始 PLATE-01 计算，本切片按 PLATE-02 计算，所以 EDD 为 19 min。", body))
-        plan_rows = [["方案", "顺序（省略 WO-DEMO-）", "换型/min", "负荷/min", "延期", "OEE", "FPY", "能耗/kWh"]]
+            "（节拍、缺陷率、返修/报废、单位能耗代理），再叠加单班 384 min 可用产能、通用料整单齐套与可参数化换型矩阵，"
+            "枚举 24 种顺序，比较交期、换型、产能、物料等待、OEE 与能耗。本切片假设上一班末件为 PLATE-02（与 WO-DEMO-005 同族），"
+            "用于演示同族连排；不是 baseline 仿真的末件。", body))
+        plan_rows = [["方案", "顺序（省略 WO-DEMO-）", "换型/min", "负荷/min", "产能", "物料等待", "延期", "OEE"]]
         for plan in orun["plans"]:
             t = plan["totals"]
             seq = "→".join(x.replace("WO-DEMO-", "") for x in plan["sequence"])
+            cap = "可行" if t.get("feasible") else f"超 {t['capacity_overload_min']:.1f}"
             plan_rows.append([plan["label"], seq, f"{t['setup_min']:.0f}", f"{t['load_min']:.1f}",
-                              f"{t['late_orders']} 单/{t['late_min']:.1f}", f"{t['oee_pct']:.1f}%",
-                              f"{t['fpy_pct']:.1f}%", f"{t['energy_kwh']:.3f}"])
-        story.append(data_table(plan_rows, [34, 48, 20, 20, 24, 16, 16, 22]))
+                              cap, f"{t['material_wait_min']:.1f}", f"{t['late_orders']} 单/{t['late_min']:.1f}",
+                              f"{t['oee_pct']:.1f}%"])
+        story.append(data_table(plan_rows, [36, 46, 18, 20, 18, 20, 26, 16]))
         story.append(Paragraph(
-            "换型优先把换型从 19 min 压到 11 min，却让 WO-DEMO-003 延 76.6 min；平衡方案用 14 min 换型保住 0 延期，"
-            "比 EDD 少 5 min 换型、OEE 高 1.2 个百分点。这就是“订单驱动”要回答的取舍。", small))
+            "EDD 虽然 0 延期，但 384.7 min 超过 384 min 可用产能，不能当成可执行方案；换型优先压到 11 min，"
+            "却让 WO-DEMO-003 延 124.9 min；推荐方案用 14 min 换型、20 min 物料等待，换来 0 延期、98.9% 产能占用和 92.2% OEE。", small))
+        story.append(Paragraph("本次新增的三个约束", h3))
+        param_rows = [
+            ["参数", "默认值", "说明"],
+            ["班次 / 计划停机", "480 / 96 min", "可用产能 384 min；超产能只标不可行，不自动排下一班"],
+            ["通用料 KIT-M3", "期初 4,100 / 安全 200", "320 min 到 1,500 套；整单齐套才开工，等待进入交期判断"],
+            ["换型矩阵", "2 + 2 + 1 + 1 + 额外", "01↔02 8；01↔03 6；02↔03 5；未登记 10 min，可 JSON 覆盖"],
+        ]
+        story.append(data_table(param_rows, [38, 48, 114]))
         story.append(Spacer(1, 2 * mm))
         selected = next(p for p in orun["plans"] if p["name"] == orun["recommended"])
-        orows = [["#", "订单", "产品", "数量", "换型", "运行", "结束", "延期", "FPY", "OEE"]]
+        orows = [["#", "订单", "产品", "数量", "换型", "物料等待", "运行", "结束", "延期", "FPY", "OEE"]]
         for r in selected["rows"]:
             orows.append([str(r["sequence"]), r["order_id"].replace("WO-DEMO-", ""), r["product"],
-                          str(r["qty"]), str(r["changeover_min"]), f"{r['run_min']:.1f}",
-                          f"{r['end_min']:.1f}", f"{r['late_min']:.1f}",
+                          str(r["qty"]), str(r["changeover_min"]), f"{r.get('material_wait_min', 0):.1f}",
+                          f"{r['run_min']:.1f}", f"{r['end_min']:.1f}", f"{r['late_min']:.1f}",
                           f"{r['fpy_pct']:.1f}%", f"{r['oee_pct']:.1f}%"])
         story.append(Paragraph("推荐方案逐单明细", h3))
-        story.append(data_table(orows, [10, 22, 26, 22, 18, 18, 18, 16, 20, 20]))
+        story.append(data_table(orows, [9, 21, 24, 20, 16, 22, 18, 18, 16, 18, 18]))
         story.append(Paragraph("工程边界（必须明说）", h3))
-        story.append(Paragraph("• 单机、无限产能、单班 480 min；不建模设备并行、物料约束、人员班次与有限产能。", bullet))
-        story.append(Paragraph("• 产品变体差异是节拍/质量/能耗代理，不是几何、夹具、焊点或换型机构的物理仿真；换型时间是示例矩阵。", bullet))
-        story.append(Paragraph("• 首件 scrap 按固定 2 件计；结果不回写 PLC，也不自动下达工单；不能替代 APS/ERP 的有限产能排产。", bullet))
+        story.append(Paragraph("• 单机、单班 480 min；计划停机 96 min；可用产能 384 min；超产能只标记不可行，不自动排下一班。", bullet))
+        story.append(Paragraph("• 物料约束用 M3 紧固件套件演示，整单齐套才开工；不建模采购在途、库位、批次成本、替代料与滚动排产。", bullet))
+        story.append(Paragraph("• 产品变体差异是节拍/质量/能耗代理；换型矩阵可参数化但仍是示例参数，不是几何、夹具、焊点或换型机构的物理仿真。", bullet))
+        story.append(Paragraph("• 首件 scrap 按固定 2 件计；结果不回写 PLC，也不自动下达工单；不能替代 APS/ERP。", bullet))
         story.append(Paragraph(
             "产物：out/industry40/order_run.json / order_run.csv / order_run.html；看板“订单驱动换型”区块；只读 /api/v1/order-run。", small))
 
@@ -692,7 +703,7 @@ def report_md() -> Path:
         "- OPC UA starter server 可启动（需 asyncua）；MQTT 发布器生成 104 条消息（需 paho-mqtt，不内置 broker）。",
         "- MES-lite：工单 WO-DEMO-001（计划 160 / 产出 143 / WIP 17 / 完成 89.4%）、质量放行 LOT-DEMO-001（FPY 97.9%）、班次 KPI 与 ISA-95 L0–L4 映射；新增 /api/v1/mes、/orders、/materials、/quality、/shift。",
         "- APS-lite：下一班 4 单 / 5,100 件，EDD + 顺序相关换型，负荷 79.9%、0 延期；新增 /api/v1/schedule 与看板甘特图。",
-        "- 订单驱动换型：4 单 / 5,100 件，推荐 002→005→003→004，换型 14 min、0 延期、OEE 92.2%；换型优先 11 min 但 1 单延期 76.6 min；新增 /api/v1/order-run 与看板区块。",
+        "- 订单驱动换型：4 单 / 5,100 件，推荐 002→005→003→004，换型 14 min、负荷 379.7 / 384 min、物料等待 20 min、0 延期、OEE 92.2%；EDD 超产能 0.7 min；换型优先 11 min 但 1 单延期 124.9 min；新增 /api/v1/order-run 与看板区块。",
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
         "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
@@ -702,7 +713,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：91 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 33、AOI 板级 3）。",
+        "`python -m pytest tests -q`：94 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 36、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

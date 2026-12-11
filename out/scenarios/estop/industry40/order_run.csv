@@ -1,5 +1,5 @@
-﻿sequence,order_id,product,product_name,qty,due_min,priority,changeover_from,changeover_min,run_min,start_min,end_min,late_min,uph,good,rework,scrap,fpy_pct,oee_pct,energy_kwh,status
-1,WO-DEMO-002,PLATE-02,加厚板,1800,180,HIGH,PLATE-02,0,136.8,0.0,136.8,0.0,790.0,1757,24,19,97.6,95.3,3.78,PLANNED
-2,WO-DEMO-005,PLATE-02,加厚板,600,480,LOW,PLATE-02,0,45.6,136.8,182.3,0.0,790.0,586,8,6,97.7,95.3,1.26,PLANNED
-3,WO-DEMO-003,PLATE-01,标准板,1500,300,NORMAL,PLATE-02,8,105.6,190.3,296.0,0.0,852.0,1471,16,13,98.1,89.0,2.645,TIGHT
-4,WO-DEMO-004,PLATE-03,薄板,1200,420,NORMAL,PLATE-01,6,80.2,302.0,382.2,0.0,898.0,1184,9,7,98.7,89.6,1.94,PLANNED
+﻿sequence,order_id,product,product_name,qty,due_min,priority,changeover_from,changeover_min,run_min,material_required,material_ready_min,material_wait_min,material_shortage_qty,material_status,material_receipts,material_on_hand_after,start_min,end_min,late_min,uph,good,rework,scrap,fpy_pct,oee_pct,energy_kwh,status
+1,WO-DEMO-002,PLATE-02,加厚板,1800,180,HIGH,PLATE-02,0,136.8,1800,0.0,0.0,0,READY,,2300,0.0,136.8,0.0,790.0,1757,24,19,97.6,95.3,3.78,PLANNED
+2,WO-DEMO-005,PLATE-02,加厚板,600,480,LOW,PLATE-02,0,45.6,600,136.8,0.0,0,READY,,1700,136.8,182.3,0.0,790.0,586,8,6,97.7,95.3,1.26,PLANNED
+3,WO-DEMO-003,PLATE-01,标准板,1500,300,NORMAL,PLATE-02,8,105.6,1500,190.3,0.0,0,READY,,200,190.3,296.0,0.0,852.0,1471,16,13,98.1,89.0,2.645,TIGHT
+4,WO-DEMO-004,PLATE-03,薄板,1200,420,NORMAL,PLATE-01,6,80.2,1200,320.0,18.0,0,WAIT,RCV-M3-001,500,320.0,400.2,0.0,898.0,1184,9,7,98.7,89.6,1.94,PLANNED

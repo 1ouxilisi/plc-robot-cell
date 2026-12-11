@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>starved</b> · 生成于 2026-12-11 12:27:04</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>starved</b> · 生成于 2026-12-11 12:58:04</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -110,15 +110,15 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 </section>
 <section><h2>订单驱动换型 · 客户订单 → 产品变体 → 换型序列</h2>
 <div class="three">
-<div class="layer"><div class="n">CUSTOMER ORDERS</div><div class="t">4 单 · 5,100 件</div><div class="sub">初始产品 PLATE-02 · 单机单班</div></div>
-<div class="layer"><div class="n">RECOMMENDED SEQUENCE</div><div class="t">换型优先</div><div class="sub">换型 11.0 min · 负荷 482.0 min · 换型占比 2.3%</div></div>
-<div class="layer"><div class="n">DELIVERY / OEE</div><div class="t">1 单延期 · OEE 93.5%</div><div class="sub">FPY 98.0% · 能耗 9.625 kWh</div></div>
+<div class="layer"><div class="n">CUSTOMER ORDERS</div><div class="t">4 单 · 5,100 件</div><div class="sub">初始产品 PLATE-02 · 单班 480 / 可用 384 min</div></div>
+<div class="layer"><div class="n">RECOMMENDED SEQUENCE</div><div class="t">换型优先</div><div class="sub">换型 11.0 min · 负荷 482.0 / 384 min（125.5%） · 换型占比 2.3%</div></div>
+<div class="layer"><div class="n">DELIVERY / OEE</div><div class="t">1 单延期 · OEE 93.5%</div><div class="sub">FPY 98.0% · 物料等待 0 min · 能耗 9.625 kWh</div></div>
 </div>
-<div class="three" style="margin-top:10px"><div class="layer"><div class="n">EDD（交期优先）</div><div class="t">19 min 换型</div><div class="sub">延期 3 单 · OEE 92.0%</div></div><div class="layer"><div class="n">换型优先</div><div class="t">11 min 换型</div><div class="sub">延期 1 单 · OEE 93.5%</div></div></div>
-<table style="margin-top:12px"><tr><th>#</th><th>订单</th><th>产品</th><th>数量</th><th>换型 min</th><th>运行 min</th><th>结束 min</th><th>交期余量</th><th>FPY</th><th>OEE</th><th>状态</th></tr>
-<tr><td>1</td><td class="mono">WO-DEMO-002</td><td>PLATE-02</td><td class="num">1800</td><td class="num">0</td><td class="num">175.0</td><td class="num">175.0</td><td class="num">5.0</td><td class="num">97.6%</td><td class="num">95.3%</td><td><span class="pill p-warn">TIGHT</span></td></tr><tr><td>2</td><td class="mono">WO-DEMO-005</td><td>PLATE-02</td><td class="num">600</td><td class="num">0</td><td class="num">58.3</td><td class="num">233.3</td><td class="num">246.7</td><td class="num">97.7%</td><td class="num">95.3%</td><td><span class="pill p-info">PLANNED</span></td></tr><tr><td>3</td><td class="mono">WO-DEMO-004</td><td>PLATE-03</td><td class="num">1200</td><td class="num">5</td><td class="num">102.6</td><td class="num">340.9</td><td class="num">79.1</td><td class="num">98.7%</td><td class="num">91.8%</td><td><span class="pill p-info">PLANNED</span></td></tr><tr><td>4</td><td class="mono">WO-DEMO-003</td><td>PLATE-01</td><td class="num">1500</td><td class="num">6</td><td class="num">135.1</td><td class="num">482.0</td><td class="num">-182.0</td><td class="num">98.1%</td><td class="num">91.6%</td><td><span class="pill p-bad">LATE</span></td></tr>
+<div class="three" style="margin-top:10px"><div class="layer"><div class="n">EDD（交期优先）</div><div class="t">19 min 换型</div><div class="sub">延期 3 单 · OEE 92.0% · 超产能 · 物料等待 0 min</div></div><div class="layer"><div class="n">换型优先</div><div class="t">11 min 换型</div><div class="sub">延期 1 单 · OEE 93.5% · 超产能 · 物料等待 0 min</div></div></div>
+<table style="margin-top:12px"><tr><th>#</th><th>订单</th><th>产品</th><th>数量</th><th>换型 min</th><th>物料等待</th><th>运行 min</th><th>结束 min</th><th>交期余量</th><th>FPY</th><th>OEE</th><th>状态</th></tr>
+<tr><td>1</td><td class="mono">WO-DEMO-002</td><td>PLATE-02</td><td class="num">1800</td><td class="num">0</td><td class="num">0.0</td><td class="num">175.0</td><td class="num">175.0</td><td class="num">5.0</td><td class="num">97.6%</td><td class="num">95.3%</td><td><span class="pill p-warn">TIGHT</span></td></tr><tr><td>2</td><td class="mono">WO-DEMO-005</td><td>PLATE-02</td><td class="num">600</td><td class="num">0</td><td class="num">0.0</td><td class="num">58.3</td><td class="num">233.3</td><td class="num">246.7</td><td class="num">97.7%</td><td class="num">95.3%</td><td><span class="pill p-info">PLANNED</span></td></tr><tr><td>3</td><td class="mono">WO-DEMO-004</td><td>PLATE-03</td><td class="num">1200</td><td class="num">5</td><td class="num">0.0</td><td class="num">102.6</td><td class="num">340.9</td><td class="num">79.1</td><td class="num">98.7%</td><td class="num">91.8%</td><td><span class="pill p-info">PLANNED</span></td></tr><tr><td>4</td><td class="mono">WO-DEMO-003</td><td>PLATE-01</td><td class="num">1500</td><td class="num">6</td><td class="num">0.0</td><td class="num">135.1</td><td class="num">482.0</td><td class="num">-182.0</td><td class="num">98.1%</td><td class="num">91.6%</td><td><span class="pill p-bad">LATE</span></td></tr>
 </table>
-<p class="note">对比：EDD 换型 19 min；换型优先可降到 11 min，但延期 182.0 min；推荐方案换型 11 min、1 单延期。变体差异是节拍/质量/能耗代理，不是几何或工艺仿真；APS-lite 用统一节拍，订单层用变体节拍，负荷略有差异；结果不回写 PLC。</p>
+<p class="note">对比：EDD 换型 19 min，产能 超 106.0 min；换型优先可降到 11 min，但延期 182.0 min；推荐方案换型 11 min、1 单延期、物料等待 0 min。有限产能按可用 384 min 判定；物料按整单齐套开工。变体差异是节拍/质量/能耗代理，不是几何或工艺仿真；结果不回写 PLC，也不替代 APS/ERP。</p>
 </section>
 
 <div class="two">

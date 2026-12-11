@@ -18,13 +18,14 @@ th{background:#eef4fb;color:#334155;font-weight:600}
 .note{margin-top:14px;color:#6b7785;font-size:12px;line-height:1.7}
 </style></head><body><div class="wrap">
 <h1>订单驱动的换型排产</h1>
-<p class="sub">从客户订单到产品变体、换型矩阵、班次 KPI 的可执行数字线程 · SIMULATION ONLY<br>
-初始产品 PLATE-02（假设上一班末件同族）</p>
-<div class="cards"><div class='card'><div class='k'>EDD（交期优先）</div><div class='v'>19 min</div><div class='m'>换型 · 延期 0 单 · OEE 91.1%</div></div><div class='card'><div class='k'>换型优先</div><div class='v'>11 min</div><div class='m'>换型 · 延期 1 单 · OEE 92.9%</div></div><div class='card active'><div class='k'>交期 + 换型平衡</div><div class='v'>14 min</div><div class='m'>换型 · 延期 0 单 · OEE 92.3%</div></div></div>
-<p class="sub">推荐方案：<b>交期 + 换型平衡</b> · 总换型 14.0 min · 负荷 382.2 min · 延期 0 单 · 加权 OEE 92.3%</p>
+<p class="sub">从客户订单到产品变体、换型矩阵、物料齐套与班次 KPI 的可执行数字线程 · SIMULATION ONLY<br>
+初始产品 PLATE-02（假设上一班末件同族） ·
+可用产能 384 min / 班 · 通用料 通用 M3 紧固件套件</p>
+<div class="cards"><div class='card'><div class='k'>EDD（交期优先）</div><div class='v'>19 min</div><div class='m'>换型 · 延期 0 单 · OEE 91.1%</div><div class='m'>超 3.2 min · 物料等待 64 min</div></div><div class='card'><div class='k'>换型优先</div><div class='v'>11 min</div><div class='m'>换型 · 延期 1 单 · OEE 92.9%</div><div class='m'>可行 · 物料等待 46 min</div></div><div class='card active'><div class='k'>交期 + 换型平衡</div><div class='v'>14 min</div><div class='m'>换型 · 延期 0 单 · OEE 92.3%</div><div class='m'>可行 · 物料等待 18 min</div></div></div>
+<p class="sub">推荐方案：<b>交期 + 换型平衡</b> · 总换型 14.0 min · 负荷 382.2 / 384 min · 延期 0 单 · 加权 OEE 92.3%</p>
 <table><thead><tr><th>#</th><th>订单</th><th>产品</th><th>数量</th><th>换型 min</th>
-<th>运行 min</th><th>结束 min</th><th>延期 min</th><th>FPY</th><th>OEE</th><th>kWh</th><th>状态</th></tr></thead>
-<tbody><tr><td>1</td><td>WO-DEMO-002</td><td>PLATE-02</td><td>1800</td><td>0</td><td>136.8</td><td>136.8</td><td>0.0</td><td>97.6%</td><td>95.3%</td><td>3.780</td><td>PLANNED</td></tr><tr><td>2</td><td>WO-DEMO-005</td><td>PLATE-02</td><td>600</td><td>0</td><td>45.6</td><td>182.3</td><td>0.0</td><td>97.7%</td><td>95.3%</td><td>1.260</td><td>PLANNED</td></tr><tr><td>3</td><td>WO-DEMO-003</td><td>PLATE-01</td><td>1500</td><td>8</td><td>105.6</td><td>296.0</td><td>0.0</td><td>98.1%</td><td>89.0%</td><td>2.645</td><td>TIGHT</td></tr><tr><td>4</td><td>WO-DEMO-004</td><td>PLATE-03</td><td>1200</td><td>6</td><td>80.2</td><td>382.2</td><td>0.0</td><td>98.7%</td><td>89.6%</td><td>1.940</td><td>PLANNED</td></tr></tbody></table>
-<p class="note">边界：单机、无限产能、合成订单；变体差异为节拍/质量/能耗代理，不是几何或工艺仿真；
-换型首件按固定 scrap 计；结果不回写 PLC，也不替代 APS/ERP。</p>
+<th>物料等待</th><th>运行 min</th><th>结束 min</th><th>延期 min</th><th>FPY</th><th>OEE</th><th>kWh</th><th>状态</th></tr></thead>
+<tbody><tr><td>1</td><td>WO-DEMO-002</td><td>PLATE-02</td><td>1800</td><td>0</td><td>0.0</td><td>136.8</td><td>136.8</td><td>0.0</td><td>97.6%</td><td>95.3%</td><td>3.780</td><td>PLANNED</td></tr><tr><td>2</td><td>WO-DEMO-005</td><td>PLATE-02</td><td>600</td><td>0</td><td>0.0</td><td>45.6</td><td>182.3</td><td>0.0</td><td>97.7%</td><td>95.3%</td><td>1.260</td><td>PLANNED</td></tr><tr><td>3</td><td>WO-DEMO-003</td><td>PLATE-01</td><td>1500</td><td>8</td><td>0.0</td><td>105.6</td><td>296.0</td><td>0.0</td><td>98.1%</td><td>89.0%</td><td>2.645</td><td>TIGHT</td></tr><tr><td>4</td><td>WO-DEMO-004</td><td>PLATE-03</td><td>1200</td><td>6</td><td>18.0</td><td>80.2</td><td>400.2</td><td>0.0</td><td>98.7%</td><td>89.6%</td><td>1.940</td><td>PLANNED</td></tr></tbody></table>
+<p class="note">边界：单机、单班、有限产能、合成订单；物料约束只用一种通用料演示，整单齐套才开工；
+换型矩阵可参数化；结果不回写 PLC，也不替代 APS/ERP。</p>
 </div></body></html>

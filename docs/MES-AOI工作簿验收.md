@@ -48,7 +48,7 @@
 4. `MES总览!B17` 显示 `94.6% / 0.712`，`A18:D18` 显示质量门 626 / 527 / 42 / 51 / 6，`A19:D19` 显示 99 条 OPEN。
 5. `AOI模型!A66` 有质量门策略说明，`A66:J66` 已合并。
 6. `python -m ai.aoi_actions` 生成 `quality_actions.csv/json`；当前 99 条，`matches_gate=true`。
-7. `python -m pytest tests -q` 为 **91 passed**；其中 `test_mes_workbook_export` 覆盖 11 表分支，`test_mes_gateway_endpoints` 覆盖 AOI API、质量门与动作清单。
+7. `python -m pytest tests -q` 为 **94 passed**；其中 `test_mes_workbook_export` 覆盖 11 表分支，`test_mes_gateway_endpoints` 覆盖 AOI API、质量门与动作清单。
 
 ## 5. API
 

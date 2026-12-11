@@ -1,12 +1,14 @@
 """订单驱动的换型排产：从客户订单到可执行换型序列。
 
-这是工业 4.0 升级的第二个纵向切片，定位在 ISA-95 L3 的“订单 → 工艺路线 →
+这是工业 4.0 升级的第三个纵向切片，定位在 ISA-95 L3 的“订单 → 工艺路线 →
 换型 → 班次 KPI”之间，不修改 PLC 控制逻辑，也不声称真实产线的几何/工艺仿真。
 
 模型边界：
-- 单机、无限产能、单班 480 min；
+- 单机、单班 480 min，计划停机 96 min，可用产能 384 min；超产能只标记不可行，
+  不自动排到下一班，也不做加班优化；
 - 产品变体差异体现在节拍、缺陷率、返修/报废比例与单位能耗；
-- 换型时间来自顺序相关矩阵，换型首件按固定 scrap 计入质量损失；
+- 换型时间由可参数化的换型矩阵给出（基础清场 + 夹具 + 程序 + 首件 + 对该产品对的额外时间）；
+- 物料约束用通用 M3 紧固件套件演示：期初库存、安全库存、分批到料与整单齐套；
 - 结果用于比较 EDD、换型优先、交期+换型平衡三种序列，不替代 APS/ERP。
 """
 from __future__ import annotations
@@ -16,14 +18,13 @@ import csv
 import html
 import itertools
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 
 from analysis.run_scenarios import SCENARIOS
 
-from .scheduler import CHANGEOVER_MIN, DEFAULT_ORDERS
+from .scheduler import DEFAULT_ORDERS
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / "out" / "industry40"
@@ -74,26 +75,226 @@ PRODUCTS: dict[str, ProductVariant] = {
 }
 
 
-def _changeover_min(prev_product: str | None, product: str) -> int:
-    if not prev_product or prev_product == product:
-        return 0
-    return CHANGEOVER_MIN.get(tuple(sorted((prev_product, product))), 10)
+@dataclass(frozen=True)
+class ChangeoverMatrix:
+    """可参数化的顺序相关换型矩阵。
+
+    总换型 = 基础清场 + 夹具切换 + 程序切换 + 首件确认 + 该产品对的额外时间。
+    额外时间可以为负（同族/薄板更简单），但总时间至少 1 min。
+    未登记的产品对使用 unknown_min，避免悄悄套用同族时间。
+    """
+
+    base_min: int = 2
+    fixture_min: int = 2
+    program_min: int = 1
+    first_article_min: int = 1
+    unknown_min: int = 10
+    pair_extra_min: dict[tuple[str, str], int] = field(default_factory=dict)
+
+    def _total(self, extra_min: int) -> int:
+        raw = (self.base_min + self.fixture_min + self.program_min
+               + self.first_article_min + extra_min)
+        return max(1, int(round(raw)))
+
+    def minutes(self, prev_product: str | None, product: str) -> int:
+        if not prev_product or prev_product == product:
+            return 0
+        key = tuple(sorted((prev_product, product)))
+        if key not in self.pair_extra_min:
+            return self.unknown_min
+        return self._total(self.pair_extra_min[key])
+
+    def to_dict(self) -> dict:
+        pairs = []
+        for (a, b), extra in sorted(self.pair_extra_min.items()):
+            pairs.append({
+                "from": a,
+                "to": b,
+                "extra_min": extra,
+                "minutes": self._total(extra),
+            })
+        return {
+            "components": {
+                "base_min": self.base_min,
+                "fixture_min": self.fixture_min,
+                "program_min": self.program_min,
+                "first_article_min": self.first_article_min,
+            },
+            "unknown_min": self.unknown_min,
+            "pairs": pairs,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "ChangeoverMatrix":
+        """从 JSON 友好的结构加载；pairs 中的 from/to 为产品编号。"""
+        pairs: dict[tuple[str, str], int] = {}
+        for item in data.get("pairs", []):
+            a = str(item.get("from", "")).strip()
+            b = str(item.get("to", "")).strip()
+            if not a or not b or a == b:
+                continue
+            pairs[tuple(sorted((a, b)))] = int(item.get("extra_min", 0))
+        return cls(
+            base_min=int(data.get("base_min", 2)),
+            fixture_min=int(data.get("fixture_min", 2)),
+            program_min=int(data.get("program_min", 1)),
+            first_article_min=int(data.get("first_article_min", 1)),
+            unknown_min=int(data.get("unknown_min", 10)),
+            pair_extra_min=pairs,
+        )
+
+
+DEFAULT_CHANGEOVER_MATRIX = ChangeoverMatrix(pair_extra_min={
+    ("PLATE-01", "PLATE-02"): 2,   # 6 + 2 = 8 min
+    ("PLATE-01", "PLATE-03"): 0,   # 6 + 0 = 6 min
+    ("PLATE-02", "PLATE-03"): -1,  # 6 - 1 = 5 min
+})
+
+
+@dataclass(frozen=True)
+class MaterialReceipt:
+    at_min: int
+    qty: int
+    lot_id: str
+
+    def to_dict(self) -> dict:
+        return {"at_min": self.at_min, "qty": self.qty, "lot_id": self.lot_id}
+
+
+@dataclass(frozen=True)
+class MaterialSpec:
+    """单一种通用料的演示物料约束。"""
+
+    material_id: str = "KIT-M3"
+    name: str = "通用 M3 紧固件套件"
+    uom: str = "套"
+    opening_qty: int = 4100
+    safety_stock_qty: int = 200
+    usage_per_piece: float = 1.0
+    receipts: tuple[MaterialReceipt, ...] = (
+        MaterialReceipt(320, 1500, "RCV-M3-001"),
+    )
+
+    def to_dict(self) -> dict:
+        return {
+            "material_id": self.material_id,
+            "name": self.name,
+            "uom": self.uom,
+            "opening_qty": self.opening_qty,
+            "safety_stock_qty": self.safety_stock_qty,
+            "usage_per_piece": self.usage_per_piece,
+            "receipts": [r.to_dict() for r in self.receipts],
+        }
+
+
+DEFAULT_MATERIAL = MaterialSpec()
+
+
+@dataclass(frozen=True)
+class CapacitySpec:
+    """单班可用产能：班次时长减去计划停机。"""
+
+    shift_min: int = 480
+    downtime_min: int = 96
+    overtime_allowed_min: int = 0
+    downtime_items: tuple[tuple[str, str, int], ...] = (
+        ("startup", "班前点检 / 预热", 20),
+        ("maintenance", "计划保养", 36),
+        ("break", "班中休息", 20),
+        ("handover", "班末清场 / 交接", 20),
+    )
+
+    @property
+    def available_min(self) -> int:
+        return max(0, self.shift_min - self.downtime_min)
+
+    def to_dict(self) -> dict:
+        return {
+            "shift_min": self.shift_min,
+            "downtime_min": self.downtime_min,
+            "available_min": self.available_min,
+            "overtime_allowed_min": self.overtime_allowed_min,
+            "downtime_items": [
+                {"key": k, "label": label, "minutes": minutes}
+                for k, label, minutes in self.downtime_items
+            ],
+        }
+
+
+DEFAULT_CAPACITY = CapacitySpec()
+
+
+class _MaterialState:
+    """按订单顺序消费通用料；整单齐套后才允许开工。"""
+
+    def __init__(self, spec: MaterialSpec):
+        self.spec = spec
+        self.on_hand = int(spec.opening_qty)
+        self.receipts = sorted(spec.receipts, key=lambda x: x.at_min)
+        self.next_receipt = 0
+        self.received_lots: list[str] = []
+
+    @property
+    def available(self) -> int:
+        return self.on_hand - int(self.spec.safety_stock_qty)
+
+    def _receive_until(self, at_min: float) -> list[str]:
+        added: list[str] = []
+        while (self.next_receipt < len(self.receipts)
+               and self.receipts[self.next_receipt].at_min <= at_min):
+            receipt = self.receipts[self.next_receipt]
+            self.on_hand += receipt.qty
+            self.received_lots.append(receipt.lot_id)
+            added.append(receipt.lot_id)
+            self.next_receipt += 1
+        return added
+
+    def ready_time(self, qty: int, earliest: float) -> tuple[float, float, int, list[str]]:
+        """返回齐套时刻、等待分钟、缺口和本次新增的到料批次。"""
+        added = self._receive_until(earliest)
+        if self.available >= qty:
+            return earliest, 0.0, 0, added
+        while self.next_receipt < len(self.receipts):
+            receipt = self.receipts[self.next_receipt]
+            added.extend(self._receive_until(receipt.at_min))
+            if self.available >= qty:
+                ready = max(earliest, float(receipt.at_min))
+                return ready, max(0.0, ready - earliest), 0, added
+        last_at = max((r.at_min for r in self.receipts), default=0)
+        ready = max(earliest, float(last_at))
+        return ready, max(0.0, ready - earliest), max(0, qty - self.available), added
+
+    def consume(self, qty: int) -> None:
+        self.on_hand -= qty
+
+
+def _changeover_min(prev_product: str | None, product: str,
+                    matrix: ChangeoverMatrix | None = None) -> int:
+    return (matrix or DEFAULT_CHANGEOVER_MATRIX).minutes(prev_product, product)
 
 
 def _sequence_plan(name: str, label: str, sequence: list[dict],
                    base_uph: float, base_cycle_s: float,
-                   performance: float, initial_product: str) -> dict:
-    """按给定订单顺序计算换型、运行、质量、能耗与订单段 OEE。"""
+                   performance: float, initial_product: str,
+                   matrix: ChangeoverMatrix,
+                   capacity: CapacitySpec,
+                   material: MaterialSpec) -> dict:
+    """按给定订单顺序计算换型、物料等待、运行、质量、能耗与订单段 OEE。"""
     rows: list[dict] = []
     cursor = 0.0
     prev = initial_product
+    state = _MaterialState(material)
     for idx, order in enumerate(sequence, 1):
         product = PRODUCTS[order["product"]]
-        setup = _changeover_min(prev, product.product_id)
+        setup = matrix.minutes(prev, product.product_id)
         uph = product.uph(base_uph, base_cycle_s)
         run = float(order["qty"]) / uph * 60.0
-        start = cursor + setup
+        earliest = cursor + setup
+        required = int(round(float(order["qty"]) * material.usage_per_piece))
+        ready, wait, shortage, lots = state.ready_time(required, earliest)
+        start = max(earliest, ready)
         end = start + run
+        state.consume(required)
         due = float(order["due_min"])
         late = max(0.0, end - due)
 
@@ -110,6 +311,7 @@ def _sequence_plan(name: str, label: str, sequence: list[dict],
         oee = availability * performance * quality
         energy = (float(order["qty"]) * product.energy_kwh_per_piece
                   + (0.02 if setup else 0.0))
+        material_status = "SHORT" if shortage > 0 else ("WAIT" if wait > 0 else "READY")
         rows.append({
             "sequence": idx,
             "order_id": order["order_id"],
@@ -121,6 +323,13 @@ def _sequence_plan(name: str, label: str, sequence: list[dict],
             "changeover_from": prev,
             "changeover_min": setup,
             "run_min": round(run, 1),
+            "material_required": required,
+            "material_ready_min": round(ready, 1),
+            "material_wait_min": round(wait, 1),
+            "material_shortage_qty": shortage,
+            "material_status": material_status,
+            "material_receipts": ",".join(lots),
+            "material_on_hand_after": state.on_hand,
             "start_min": round(start, 1),
             "end_min": round(end, 1),
             "late_min": round(late, 1),
@@ -142,11 +351,16 @@ def _sequence_plan(name: str, label: str, sequence: list[dict],
     total_scrap = sum(x["scrap"] for x in rows)
     setup_min = sum(x["changeover_min"] for x in rows)
     run_min = sum(x["run_min"] for x in rows)
+    material_wait = sum(x["material_wait_min"] for x in rows)
     late_orders = sum(1 for x in rows if x["late_min"] > 0)
     late_min = sum(x["late_min"] for x in rows)
     energy = sum(x["energy_kwh"] for x in rows)
     weighted_oee = (sum(x["oee_pct"] * x["run_min"] for x in rows) / run_min
                     if run_min else 0.0)
+    load_min = setup_min + run_min
+    available = capacity.available_min + capacity.overtime_allowed_min
+    overload = max(0.0, load_min - available)
+    feasible = overload <= 0.0
     return {
         "name": name,
         "label": label,
@@ -157,9 +371,16 @@ def _sequence_plan(name: str, label: str, sequence: list[dict],
             "qty": total_qty,
             "setup_min": round(setup_min, 1),
             "run_min": round(run_min, 1),
-            "load_min": round(setup_min + run_min, 1),
-            "setup_ratio_pct": round(setup_min / (setup_min + run_min) * 100.0, 1)
-            if (setup_min + run_min) else 0.0,
+            "load_min": round(load_min, 1),
+            "setup_ratio_pct": round(setup_min / load_min * 100.0, 1) if load_min else 0.0,
+            "material_wait_min": round(material_wait, 1),
+            "material_wait_orders": sum(1 for x in rows if x["material_wait_min"] > 0),
+            "material_short_orders": sum(1 for x in rows if x["material_shortage_qty"] > 0),
+            "wall_clock_min": round(cursor, 1),
+            "capacity_min": available,
+            "capacity_used_pct": round(load_min / available * 100.0, 1) if available else 0.0,
+            "capacity_overload_min": round(overload, 1),
+            "feasible": feasible,
             "late_orders": late_orders,
             "late_min": round(late_min, 1),
             "good": total_good,
@@ -173,18 +394,40 @@ def _sequence_plan(name: str, label: str, sequence: list[dict],
 
 
 def _score(plan: dict) -> float:
-    """平衡分：先保交期，再看换型时间，最后看 OEE。"""
+    """平衡分：先保产能可行与交期，再看物料等待、换型，最后看 OEE。"""
     t = plan["totals"]
-    return (t["late_orders"] * 10000.0 + t["late_min"] * 100.0
-            + t["setup_min"] * 2.0 + (100.0 - t["oee_pct"]) * 10.0)
+    return ((0.0 if t["feasible"] else 100000.0)
+            + t["late_orders"] * 10000.0 + t["late_min"] * 100.0
+            + t["material_wait_min"] * 0.5 + t["setup_min"] * 2.0
+            + (100.0 - t["oee_pct"]) * 10.0)
+
+
+def _setup_key(plan: dict) -> tuple:
+    """换型优先：先保证产能可行，再压换型，再看延期。"""
+    t = plan["totals"]
+    return (0 if t["feasible"] else 1, t["setup_min"],
+            t["late_orders"], t["late_min"], t["load_min"])
+
+
+def load_changeover_matrix(path: str | Path) -> ChangeoverMatrix:
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("换型矩阵 JSON 顶层必须是对象")
+    return ChangeoverMatrix.from_dict(data)
 
 
 def build_order_run(base_uph: float = 858.0, base_cycle_s: float = 3.55,
                     performance: float = 0.976,
                     initial_product: str = "PLATE-02",
-                    orders: list[dict] | None = None) -> dict:
+                    orders: list[dict] | None = None,
+                    changeover_matrix: ChangeoverMatrix | None = None,
+                    capacity: CapacitySpec | None = None,
+                    material: MaterialSpec | None = None) -> dict:
     """枚举订单序列，输出 EDD、换型优先、交期+换型平衡三种方案。"""
     pool = [dict(x) for x in (orders or DEFAULT_ORDERS)]
+    matrix = changeover_matrix or DEFAULT_CHANGEOVER_MATRIX
+    capacity = capacity or DEFAULT_CAPACITY
+    material = material or DEFAULT_MATERIAL
     edd_sequence = sorted(
         pool,
         key=lambda x: (x["due_min"], {"HIGH": 0, "NORMAL": 1, "LOW": 2}.get(
@@ -193,17 +436,17 @@ def build_order_run(base_uph: float = 858.0, base_cycle_s: float = 3.55,
 
     plans: list[dict] = [
         _sequence_plan("edd", "EDD（交期优先）", edd_sequence,
-                       base_uph, base_cycle_s, performance, initial_product)
+                       base_uph, base_cycle_s, performance, initial_product,
+                       matrix, capacity, material)
     ]
     candidates = []
     for perm in itertools.permutations(pool):
         plan = _sequence_plan("candidate", "候选", list(perm),
-                              base_uph, base_cycle_s, performance, initial_product)
+                              base_uph, base_cycle_s, performance, initial_product,
+                              matrix, capacity, material)
         candidates.append(plan)
 
-    setup_best = min(candidates, key=lambda p: (
-        p["totals"]["setup_min"], p["totals"]["late_orders"],
-        p["totals"]["late_min"], p["totals"]["load_min"]))
+    setup_best = min(candidates, key=_setup_key)
     balanced_best = min(candidates, key=_score)
     for name, label, src in [
         ("setup_min", "换型优先", setup_best),
@@ -211,7 +454,8 @@ def build_order_run(base_uph: float = 858.0, base_cycle_s: float = 3.55,
     ]:
         plans.append(_sequence_plan(name, label, [
             next(o for o in pool if o["order_id"] == oid) for oid in src["sequence"]
-        ], base_uph, base_cycle_s, performance, initial_product))
+        ], base_uph, base_cycle_s, performance, initial_product,
+            matrix, capacity, material))
 
     # 去重：保留 EDD，再按 name 补另外两个；如果 balanced 与 EDD 相同也不重复。
     unique: list[dict] = []
@@ -224,23 +468,32 @@ def build_order_run(base_uph: float = 858.0, base_cycle_s: float = 3.55,
         unique.append(plan)
     recommended = min(unique, key=_score)["name"]
 
-    best_setup = min(unique, key=lambda p: p["totals"]["setup_min"])
+    best_setup = min(unique, key=lambda p: (p["totals"]["setup_min"], p["name"]))
     best_oee = max(unique, key=lambda p: p["totals"]["oee_pct"])
     edd = next(p for p in unique if p["name"] == "edd")
     recommended_plan = next(p for p in unique if p["name"] == recommended)
     balanced_plan = next((p for p in unique if p["name"] == "balanced"), None)
     setup_only_plan = next((p for p in unique if p["name"] == "setup_min"), None)
     return {
-        "schema": "plc-scara/order-run/1.0",
+        "schema": "plc-scara/order-run/1.1",
         "generated_at": _now(),
-        "positioning": "订单驱动的换型排产演示；单机、无限产能、合成订单，不是 APS/ERP 交付。",
+        "positioning": (
+            "订单驱动的换型排产演示；单机、单班、有限产能、通用料约束、合成订单，"
+            "不是 APS/ERP 交付。"
+        ),
         "baseline": {
             "uph": round(base_uph, 0),
             "cycle_p50_s": base_cycle_s,
             "performance": performance,
             "initial_product": initial_product,
-            "initial_product_note": "假设上一班末件为 PLATE-02（与 WO-DEMO-005 同族），用于演示同族连排；不是 baseline 仿真的末件。",
+            "initial_product_note": (
+                "假设上一班末件为 PLATE-02（与 WO-DEMO-005 同族），用于演示同族连排；"
+                "不是 baseline 仿真的末件。"
+            ),
         },
+        "capacity": capacity.to_dict(),
+        "material": material.to_dict(),
+        "changeover": matrix.to_dict(),
         "products": [p.to_dict() for p in PRODUCTS.values()],
         "orders": pool,
         "plans": unique,
@@ -260,6 +513,12 @@ def build_order_run(base_uph: float = 858.0, base_cycle_s: float = 3.55,
                                      if setup_only_plan else None),
             "setup_only_late_min": (setup_only_plan["totals"]["late_min"]
                                     if setup_only_plan else None),
+            "edd_feasible": edd["totals"]["feasible"],
+            "recommended_feasible": recommended_plan["totals"]["feasible"],
+            "edd_capacity_overload_min": edd["totals"]["capacity_overload_min"],
+            "recommended_capacity_overload_min": recommended_plan["totals"]["capacity_overload_min"],
+            "edd_material_wait_min": edd["totals"]["material_wait_min"],
+            "recommended_material_wait_min": recommended_plan["totals"]["material_wait_min"],
             "setup_saving_vs_edd": round(
                 edd["totals"]["setup_min"] - recommended_plan["totals"]["setup_min"], 1),
             "setup_only_saving_vs_edd": round(
@@ -267,9 +526,10 @@ def build_order_run(base_uph: float = 858.0, base_cycle_s: float = 3.55,
             if setup_only_plan else 0.0,
         },
         "boundaries": [
-            "单机、无限产能、单班 480 min；不建模设备并行、物料约束与人员班次。",
+            "单机、单班 480 min，计划停机 96 min，可用产能 384 min；超产能只标记不可行，不自动排到下一班。",
+            "物料约束只用一种通用 M3 紧固件套件演示；整单齐套才开工，没有采购在途、库位、批次成本和替代料。",
+            "换型矩阵是可参数化的示例值；首件 scrap 按固定件数计，不替代试模/首件检验。",
             "产品变体差异是节拍/质量/能耗代理，不是几何、夹具或焊点的物理仿真。",
-            "换型时间是示例矩阵；首件 scrap 按固定件数计，不替代试模/首件检验。",
             "排产结果不回写 PLC，也不自动下达工单；用于比较序列和展示数字线程。",
         ],
     }
@@ -289,9 +549,11 @@ def write_order_run(doc: dict, out_dir: str | Path = DEFAULT_OUT) -> dict[str, s
 
     selected = _selected_plan(doc)
     fields = ["sequence", "order_id", "product", "product_name", "qty", "due_min",
-              "priority", "changeover_from", "changeover_min", "run_min", "start_min",
-              "end_min", "late_min", "uph", "good", "rework", "scrap", "fpy_pct",
-              "oee_pct", "energy_kwh", "status"]
+              "priority", "changeover_from", "changeover_min", "run_min",
+              "material_required", "material_ready_min", "material_wait_min",
+              "material_shortage_qty", "material_status", "material_receipts",
+              "material_on_hand_after", "start_min", "end_min", "late_min", "uph",
+              "good", "rework", "scrap", "fpy_pct", "oee_pct", "energy_kwh", "status"]
     with csv_path.open("w", newline="", encoding="utf-8-sig") as fh:
         writer = csv.DictWriter(fh, fieldnames=fields)
         writer.writeheader()
@@ -301,10 +563,12 @@ def write_order_run(doc: dict, out_dir: str | Path = DEFAULT_OUT) -> dict[str, s
     for plan in doc["plans"]:
         t = plan["totals"]
         active = " active" if plan["name"] == doc["recommended"] else ""
+        cap = "可行" if t["feasible"] else f"超 {t['capacity_overload_min']:.1f} min"
         cards.append(
             f"<div class='card{active}'><div class='k'>{html.escape(plan['label'])}</div>"
             f"<div class='v'>{t['setup_min']:.0f} min</div>"
-            f"<div class='m'>换型 · 延期 {t['late_orders']} 单 · OEE {t['oee_pct']:.1f}%</div></div>"
+            f"<div class='m'>换型 · 延期 {t['late_orders']} 单 · OEE {t['oee_pct']:.1f}%</div>"
+            f"<div class='m'>{cap} · 物料等待 {t['material_wait_min']:.0f} min</div></div>"
         )
     rows = []
     for r in selected["rows"]:
@@ -312,10 +576,11 @@ def write_order_run(doc: dict, out_dir: str | Path = DEFAULT_OUT) -> dict[str, s
             "<tr>"
             f"<td>{r['sequence']}</td><td>{html.escape(r['order_id'])}</td>"
             f"<td>{html.escape(r['product'])}</td><td>{r['qty']}</td>"
-            f"<td>{r['changeover_min']}</td><td>{r['run_min']:.1f}</td>"
-            f"<td>{r['end_min']:.1f}</td><td>{r['late_min']:.1f}</td>"
-            f"<td>{r['fpy_pct']:.1f}%</td><td>{r['oee_pct']:.1f}%</td>"
-            f"<td>{r['energy_kwh']:.3f}</td><td>{html.escape(r['status'])}</td>"
+            f"<td>{r['changeover_min']}</td><td>{r['material_wait_min']:.1f}</td>"
+            f"<td>{r['run_min']:.1f}</td><td>{r['end_min']:.1f}</td>"
+            f"<td>{r['late_min']:.1f}</td><td>{r['fpy_pct']:.1f}%</td>"
+            f"<td>{r['oee_pct']:.1f}%</td><td>{r['energy_kwh']:.3f}</td>"
+            f"<td>{html.escape(r['status'])}</td>"
             "</tr>"
         )
     t = selected["totals"]
@@ -339,15 +604,16 @@ th{{background:#eef4fb;color:#334155;font-weight:600}}
 .note{{margin-top:14px;color:#6b7785;font-size:12px;line-height:1.7}}
 </style></head><body><div class="wrap">
 <h1>订单驱动的换型排产</h1>
-<p class="sub">从客户订单到产品变体、换型矩阵、班次 KPI 的可执行数字线程 · SIMULATION ONLY<br>
-初始产品 {html.escape(doc['baseline']['initial_product'])}（假设上一班末件同族）</p>
+<p class="sub">从客户订单到产品变体、换型矩阵、物料齐套与班次 KPI 的可执行数字线程 · SIMULATION ONLY<br>
+初始产品 {html.escape(doc['baseline']['initial_product'])}（假设上一班末件同族） ·
+可用产能 {doc['capacity']['available_min']} min / 班 · 通用料 {html.escape(doc['material']['name'])}</p>
 <div class="cards">{''.join(cards)}</div>
-<p class="sub">推荐方案：<b>{html.escape(selected['label'])}</b> · 总换型 {t['setup_min']:.1f} min · 负荷 {t['load_min']:.1f} min · 延期 {t['late_orders']} 单 · 加权 OEE {t['oee_pct']:.1f}%</p>
+<p class="sub">推荐方案：<b>{html.escape(selected['label'])}</b> · 总换型 {t['setup_min']:.1f} min · 负荷 {t['load_min']:.1f} / {t['capacity_min']} min · 延期 {t['late_orders']} 单 · 加权 OEE {t['oee_pct']:.1f}%</p>
 <table><thead><tr><th>#</th><th>订单</th><th>产品</th><th>数量</th><th>换型 min</th>
-<th>运行 min</th><th>结束 min</th><th>延期 min</th><th>FPY</th><th>OEE</th><th>kWh</th><th>状态</th></tr></thead>
+<th>物料等待</th><th>运行 min</th><th>结束 min</th><th>延期 min</th><th>FPY</th><th>OEE</th><th>kWh</th><th>状态</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>
-<p class="note">边界：单机、无限产能、合成订单；变体差异为节拍/质量/能耗代理，不是几何或工艺仿真；
-换型首件按固定 scrap 计；结果不回写 PLC，也不替代 APS/ERP。</p>
+<p class="note">边界：单机、单班、有限产能、合成订单；物料约束只用一种通用料演示，整单齐套才开工；
+换型矩阵可参数化；结果不回写 PLC，也不替代 APS/ERP。</p>
 </div></body></html>"""
     html_path.write_text(page, encoding="utf-8")
     return {"json": str(json_path), "csv": str(csv_path), "html": str(html_path)}
@@ -362,6 +628,15 @@ def main() -> None:
     ap.add_argument("--cycle", type=float, default=3.55)
     ap.add_argument("--initial-product", default="PLATE-02",
                     choices=sorted(PRODUCTS))
+    ap.add_argument("--changeover-matrix", default=None,
+                    help="换型矩阵 JSON；不传则使用内置参数化矩阵")
+    ap.add_argument("--available-min", type=float, default=384.0,
+                    help="单班可用产能，默认 384 min（480 - 96 min 计划停机）")
+    ap.add_argument("--shift-min", type=float, default=480.0)
+    ap.add_argument("--material-opening", type=int, default=4100,
+                    help="通用料期初库存，默认 4100 套")
+    ap.add_argument("--material-safety", type=int, default=200,
+                    help="通用料安全库存，默认 200 套")
     args = ap.parse_args()
     out_dir = Path(args.out) if args.out else (
         DEFAULT_OUT if args.scenario == "baseline"
@@ -376,14 +651,29 @@ def main() -> None:
         base_cycle = float(result.get("cycle", {}).get("p50_s", base_cycle))
     except (OSError, json.JSONDecodeError, TypeError, ValueError):
         pass
+
+    matrix = (load_changeover_matrix(args.changeover_matrix)
+              if args.changeover_matrix else DEFAULT_CHANGEOVER_MATRIX)
+    available = max(0.0, min(float(args.available_min), float(args.shift_min)))
+    capacity = CapacitySpec(
+        shift_min=int(round(args.shift_min)),
+        downtime_min=int(round(float(args.shift_min) - available)),
+    )
+    material = MaterialSpec(
+        opening_qty=args.material_opening,
+        safety_stock_qty=args.material_safety,
+    )
     doc = build_order_run(base_uph=base_uph, base_cycle_s=base_cycle,
-                          initial_product=args.initial_product)
+                          initial_product=args.initial_product,
+                          changeover_matrix=matrix, capacity=capacity,
+                          material=material)
     paths = write_order_run(doc, out_dir)
     selected = _selected_plan(doc)
     t = selected["totals"]
     print(f"[order-run] recommended={doc['recommended']} label={selected['label']}")
     print(f"  orders={t['orders']} qty={t['qty']} setup={t['setup_min']} min "
-          f"load={t['load_min']} min late={t['late_orders']} "
+          f"load={t['load_min']} / {t['capacity_min']} min feasible={t['feasible']} "
+          f"late={t['late_orders']} material_wait={t['material_wait_min']} min "
           f"oee={t['oee_pct']}% fpy={t['fpy_pct']}% energy={t['energy_kwh']} kWh")
     print(f"  json={paths['json']}")
     print(f"  html={paths['html']}")
