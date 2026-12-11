@@ -1,0 +1,76 @@
+{
+  "solder_joint": {
+    "n": 433,
+    "ng": 369,
+    "128": {
+      "auc": 0.8349
+    },
+    "160": {
+      "auc": 0.905
+    },
+    "192": {
+      "auc": 0.8146
+    },
+    "128->160": {
+      "delta_auc": 0.0701,
+      "boot_mean": 0.0705,
+      "boot_ci95": [
+        0.0175,
+        0.1256
+      ],
+      "p_boot_one_sided": 0.0036,
+      "mcnemar_b_old_wrong_new_right": 19,
+      "mcnemar_c_old_right_new_wrong": 26,
+      "mcnemar_p": 0.3713
+    },
+    "160->192": {
+      "delta_auc": -0.0904,
+      "boot_mean": -0.0901,
+      "boot_ci95": [
+        -0.148,
+        -0.0398
+      ],
+      "p_boot_one_sided": 0.9998,
+      "mcnemar_b_old_wrong_new_right": 25,
+      "mcnemar_c_old_right_new_wrong": 43,
+      "mcnemar_p": 0.0385
+    }
+  },
+  "component_position": {
+    "n": 238,
+    "ng": 116,
+    "128": {
+      "auc": 0.7916
+    },
+    "160": {
+      "auc": 0.8138
+    },
+    "192": {
+      "auc": 0.7519
+    },
+    "128->160": {
+      "delta_auc": 0.0222,
+      "boot_mean": 0.0222,
+      "boot_ci95": [
+        -0.0333,
+        0.077
+      ],
+      "p_boot_one_sided": 0.2146,
+      "mcnemar_b_old_wrong_new_right": 27,
+      "mcnemar_c_old_right_new_wrong": 22,
+      "mcnemar_p": 0.5682
+    },
+    "160->192": {
+      "delta_auc": -0.0619,
+      "boot_mean": -0.0618,
+      "boot_ci95": [
+        -0.123,
+        -0.0016
+      ],
+      "p_boot_one_sided": 0.9786,
+      "mcnemar_b_old_wrong_new_right": 26,
+      "mcnemar_c_old_right_new_wrong": 42,
+      "mcnemar_p": 0.0681
+    }
+  }
+}

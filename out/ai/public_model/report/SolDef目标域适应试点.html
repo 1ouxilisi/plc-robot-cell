@@ -125,8 +125,10 @@ h2, h3 { page-break-after: avoid; }
 <strong>0%</strong>，外部验证仍是阴性；目标域微调后焊点任务在 128×224 下
 AUC <strong>0.8388</strong>、F1 <strong>0.9035</strong>，把输入提到
 <strong>160×288</strong> 后 AUC <strong>0.9052</strong>、Specificity
-<strong>73.44%</strong>。元件位置任务同样在 160×288 最好（AUC
-<strong>0.8220</strong>、F1 0.7542），但两个任务都还不能当产线模型。</p>
+<strong>73.44%</strong>。元件位置任务在 160×288 的 AUC
+点估计最高（<strong>0.8220</strong>、F1 0.7542），但相对 128×224 的
++0.022 在 238 个 ROI 上不显著（95% CI
+-0.033–0.077）；两个任务都还不能当产线模型。</p>
 </blockquote>
 <h2 id="为什么要拆任务">1. 为什么要拆任务</h2>
 <p>SolDef_AI 的原始标注来自两个不同任务：</p>
@@ -404,8 +406,8 @@ OK 全判成 NG，Specificity 0%。AUC 0.4998 说明排序接近随机，和之�
 71.31%，焊点从 64.06% 降到
 57.81%。这不是“专用模型更好”，而是操作点从高特异度移向高召回。以当前数据量，混合训练
 + 按任务评估更稳；任务专用头只作为后续有更多目标域 OK 样本时的候选。</p>
-<h3 id="输入分辨率消融两个子任务都在-160288-最好">3.4
-输入分辨率消融：两个子任务都在 160×288 最好</h3>
+<h3 id="输入分辨率消融焊点-160288-显著更好元件位置只是点估计最好">3.4
+输入分辨率消融：焊点 160×288 显著更好，元件位置只是点估计最好</h3>
 <p>先看纯焊点子任务 433 个 ROI，同一套 layer4 微调，只改输入尺寸：</p>
 <table style="width:100%;">
 <colgroup>
@@ -529,20 +531,74 @@ Recall 从 94.85% 降到 90.24%、F1 从 0.9383 降到 0.9263。192×336 的 AUC
 </tr>
 </tbody>
 </table>
-<p>元件位置任务也是 160×288 的 AUC 最高（0.8220，95% CI
-0.7691–0.8699），比 128×224 的 0.7937 高 2.8 个点；192×336 掉到
-0.7625，Recall 只有 55.17%。两个子任务在同一条分辨率曲线上都是“160
-最好、192 回落”，说明这不是焊点任务的偶然，而是当前数据量下 160×288
-附近的共同甜点。</p>
-<p>但元件位置任务本身仍明显弱于焊点：160×288 的 F1 只有
-0.7542，<code>no_good</code> 召回 76.72%（27/116
-漏）。这再次说明它是另一个任务，不能靠焊点模型顺手解决。</p>
+<p>元件位置任务也是 160×288 的 AUC 点估计最高（0.8220），192×336 掉到
+0.7625、Recall 只有 55.17%。但配对 bootstrap
+显示，两个任务的“提升”显著性并不一样：</p>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>任务</th>
+<th>对比</th>
+<th style="text-align: right;">ΔAUC（池化 OOF）</th>
+<th style="text-align: right;">95% CI</th>
+<th style="text-align: right;">McNemar p（0.5 阈值）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>焊点质量</td>
+<td>128×224 → 160×288</td>
+<td style="text-align: right;"><strong>+0.070</strong></td>
+<td style="text-align: right;"><strong>0.018 – 0.126</strong></td>
+<td style="text-align: right;">0.371</td>
+</tr>
+<tr class="even">
+<td>焊点质量</td>
+<td>160×288 → 192×336</td>
+<td style="text-align: right;"><strong>-0.090</strong></td>
+<td style="text-align: right;"><strong>-0.148 – -0.040</strong></td>
+<td style="text-align: right;">0.039</td>
+</tr>
+<tr class="odd">
+<td>元件位置</td>
+<td>128×224 → 160×288</td>
+<td style="text-align: right;">+0.022</td>
+<td style="text-align: right;">-0.033 – 0.077</td>
+<td style="text-align: right;">0.568</td>
+</tr>
+<tr class="even">
+<td>元件位置</td>
+<td>160×288 → 192×336</td>
+<td style="text-align: right;">-0.062</td>
+<td style="text-align: right;">-0.123 – -0.002</td>
+<td style="text-align: right;">0.068</td>
+</tr>
+</tbody>
+</table>
+<p>焊点的 128→160 是<strong>统计上可确认的排序提升</strong>，160→192
+的回落也显著；但固定 0.5 阈值下，128→160 的错误数没有显著差异（McNemar
+p=0.371），因为 160 是用 Recall 换
+Specificity，排序更好不等于这个操作点全面更好。元件位置的 128→160 只有
++0.022，95% CI 跨 0，<strong>不能当成确定改进</strong>；192
+的下降也只是边际显著（CI 下界 -0.123、上界 -0.002）。</p>
 <blockquote>
-<p>这个消融只说明 128×224
-的下采样确实压低了两个子任务的排序能力；160×288
-是当前试点里更合理的输入，不是产线结论。焊点只有 64 个 OK，Specificity
-仍有 26.56% 的误拒；元件位置的 <code>no_good</code> 召回也还不够。</p>
+<p>配对 bootstrap 用同一批 OOF 样本重采样 5,000 次，AUC 按池化 OOF
+计算，和 <code>metrics.json</code> 里逐折平均的 AUC 略有差异（焊点 128
+池化 0.8349 vs 逐折均值 0.8386；160 池化 0.9050 vs 0.9052）。McNemar 用
+0.5 固定阈值下的错/对变化。</p>
 </blockquote>
+<p>所以更准确的表述是：<strong>160×288
+是焊点任务可确认的改进，也是元件位置当前点估计最好的输入，但元件位置的提升还不足以在
+238 个 ROI 上排除随机波动。</strong> 两个任务都还不能当产线模型：焊点
+160×288 的 F1 0.9263、Specificity 73.44%；元件位置 160×288 的 F1 只有
+0.7542，<code>no_good</code> 召回 76.72%（27/116 漏）。</p>
 <h3 id="分标签召回混合模型-128224">3.5 分标签召回（混合模型 <span class="citation" data-cites="128">@128</span>×224）</h3>
 <table>
 <thead>
@@ -604,11 +660,14 @@ no_good 召回低”的误读。</li>
 <li>纯焊点外部验证仍是阴性：433 个 ROI 零样本 AUC 0.4998、Specificity
 0%，SJD 模型不能直接迁移到 SolDef 焊点。</li>
 <li>目标域微调能把纯焊点任务在 128×224 下拉到 AUC 0.8388、F1
-0.9035；把输入提到 160×288 后 AUC 0.9052、Specificity 73.44%，但只有 64
-个 OK，仍不能当产线模型。</li>
-<li>元件位置任务同样在 160×288 最好（AUC 0.8220、F1 0.7542），192×336
-回落到 0.7625；两个子任务共用 160×288
-这个输入尺寸，但元件位置仍需要单独补数据/单独模型，不能靠焊点模型顺手解决。</li>
+0.9035；160×288 的 AUC 提升到 0.9052（配对 bootstrap ΔAUC +0.070，95% CI
+0.018–0.126），但 0.5 阈值下错误数没有显著变化（McNemar
+p=0.371），是排序变好、不是这个操作点全面变好；且只有 64 个
+OK，仍不能当产线模型。</li>
+<li>元件位置任务在 160×288 的 AUC 点估计最高（0.8220、F1
+0.7542），但相对 128×224 的 +0.022 不显著（95% CI
+-0.033–0.077），只能作为默认起点；192×336 回落到
+0.7625，说明它仍需要单独补数据/单独模型，不能靠焊点模型顺手解决。</li>
 </ol>
 <p><strong>不能下的结论：</strong></p>
 <ul>
@@ -620,6 +679,8 @@ no_good 召回低”的误读。</li>
 73.44%，仍有 26.56% 的误拒。</li>
 <li>不能说元件位置任务已经可用；160×288 的 F1 只有
 0.7542，<code>no_good</code> 召回 76.72%，116 个 NG 里漏 27 个。</li>
+<li>不能说元件位置的 160×288 提升已经坐实；+0.022 的 95% CI 跨
+0，样本只有 238 个 ROI。</li>
 <li>不能把任务专用头的 F1 0.9383 当改进；它的 Specificity 只有
 57.81%，是操作点偏移。</li>
 <li>不能把 <code>no_good</code> 57.76%
