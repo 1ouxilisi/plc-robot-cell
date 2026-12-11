@@ -132,7 +132,7 @@ best-F1 阈值 0.90 时 F1 仍只有 0.4151；把 normal 筛到与缺陷相近�
 
 ### 2.8 SolDef 目标域适应试点（方法验证）
 
-收口后另做了一次独立试点，不改 SJD 基线：用 SolDef_AI 671 个 ROI，按源图分组 5 折，从 SJD 模型初始化，冻结 `conv1`–`layer3`，只微调 `layer4` + 分类头。固定 4 epoch、阈值 0.5，不按测试折选阈值。复核发现 SolDef 混合了两个任务：顶视元件位置（`good`/`no_good`，238 ROI）和 45° 焊点质量（`good`/`exc_solder`/`poor_solder`/`spike`，433 ROI）。混合 671 OOF：Acc 80.77%、Precision(NG) 91.98%、Recall(NG) 80.41%、Specificity(OK) 81.72%、F1(NG) 0.8581、AUC 0.8650（95% bootstrap CI 0.8332–0.8929）。拆开后：纯焊点零样本 AUC 0.4998、Specificity 0%（仍是阴性），适应后 AUC 0.8388、F1 0.9035、Specificity 64.06%；元件位置适应后 AUC 0.8218、F1 0.6907、Specificity 90.98%。`no_good` 是元件偏移，不是焊点缺陷；之前把它算进焊点 NG 是口径错误。详见 `docs/SolDef目标域适应试点.md`，脚本 `ai/aoi_soldef_adapt.py`、`ai/aoi_soldef_tasks.py`，产物 `out/ai/public_model/soldef_adapt/` 与 `soldef_subtasks/`。
+收口后另做了一次独立试点，不改 SJD 基线：用 SolDef_AI 671 个 ROI，按源图分组 5 折，从 SJD 模型初始化，冻结 `conv1`–`layer3`，只微调 `layer4` + 分类头。固定 4 epoch、阈值 0.5，不按测试折选阈值。复核发现 SolDef 混合了两个任务：顶视元件位置（`good`/`no_good`，238 ROI）和 45° 焊点质量（`good`/`exc_solder`/`poor_solder`/`spike`，433 ROI）。混合 671 OOF：Acc 80.77%、Precision(NG) 91.98%、Recall(NG) 80.41%、Specificity(OK) 81.72%、F1(NG) 0.8581、AUC 0.8650（95% bootstrap CI 0.8332–0.8929）。拆开后：纯焊点零样本 AUC 0.4998、Specificity 0%（仍是阴性），适应后 128×224 AUC 0.8388/F1 0.9035、160×288 AUC 0.9052/Specificity 73.44%、192×336 AUC 0.8233；元件位置适应后 AUC 0.8218、F1 0.6907、Specificity 90.98%。`no_good` 是元件偏移，不是焊点缺陷；之前把它算进焊点 NG 是口径错误。详见 `docs/SolDef目标域适应试点.md`，脚本 `ai/aoi_soldef_adapt.py`、`ai/aoi_soldef_tasks.py`，产物 `out/ai/public_model/soldef_adapt/`、`soldef_subtasks/` 与分辨率消融目录。
 
 
 ## 3. 单次留出（链路示例，非主口径）

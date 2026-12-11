@@ -45,9 +45,10 @@ STD = [0.229, 0.224, 0.225]
 
 
 class _ROIDataset(Dataset):
-    def __init__(self, rows: list[dict[str, Any]], augment: bool):
+    def __init__(self, rows: list[dict[str, Any]], augment: bool,
+                 size: tuple[int, int] = (128, 224)):
         self.rows = rows
-        ops: list[Any] = [transforms.Resize((128, 224))]
+        ops: list[Any] = [transforms.Resize(size)]
         if augment:
             ops += [
                 transforms.RandomHorizontalFlip(0.5),
@@ -256,7 +257,8 @@ def _plot(out: Path, y: np.ndarray, prob: np.ndarray, metrics: dict[str, Any],
 
 
 def run(images: Path, labels: Path, checkpoint: Path, out: Path,
-        epochs: int, folds_n: int, seed: int, task: str = "all") -> dict[str, Any]:
+        epochs: int, folds_n: int, seed: int, task: str = "all",
+        size: tuple[int, int] = (128, 224)) -> dict[str, Any]:
     rows = _filter_task(_load_rows(images, labels), task)
     y = np.array([1 if row["label"] == "NG" else 0 for row in rows])
     folds = _build_folds(rows, folds_n)
@@ -278,9 +280,9 @@ def run(images: Path, labels: Path, checkpoint: Path, out: Path,
         torch.manual_seed(seed + fold)
         model = _make_model(checkpoint)
         model.train()
-        train_loader = DataLoader(_ROIDataset(train_rows, augment=True),
+        train_loader = DataLoader(_ROIDataset(train_rows, augment=True, size=size),
                                   batch_size=24, shuffle=True, num_workers=0)
-        test_loader = DataLoader(_ROIDataset(test_rows, augment=False),
+        test_loader = DataLoader(_ROIDataset(test_rows, augment=False, size=size),
                                  batch_size=48, shuffle=False, num_workers=0)
         n = len(train_idx)
         n_ok = max(1, int((y[train_idx] == 0).sum()))
@@ -337,6 +339,7 @@ def run(images: Path, labels: Path, checkpoint: Path, out: Path,
     payload = {
         "dataset": "SolDef_AI",
         "task": task,
+        "input_size": list(size),
         "role": "target-domain adaptation pilot, not a production model",
         "source_model": str(checkpoint),
         "source_model_version": "318b4b534ecbbf0f",
@@ -390,9 +393,11 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--task", choices=["all", "component_position", "solder_joint"],
                         default="all", help="按 SolDef 子任务过滤；默认混合")
+    parser.add_argument("--size", nargs=2, type=int, default=[128, 224],
+                        metavar=("HEIGHT", "WIDTH"), help="输入尺寸，默认 128 224")
     args = parser.parse_args()
     run(args.images, args.labels, args.model, args.out, args.epochs, args.folds, args.seed,
-        args.task)
+        args.task, tuple(args.size))
 
 
 if __name__ == "__main__":
