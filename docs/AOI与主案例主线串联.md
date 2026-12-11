@@ -69,7 +69,7 @@
 </table>
 
 
-## 握手约定：仿真里已按这个顺序跑通
+## 握手约定：按主案例链路整理
 
 <table class="handshake">
 <thead>
