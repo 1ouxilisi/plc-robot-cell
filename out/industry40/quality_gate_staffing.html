@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>AOI 质量门人工产能 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:30px 22px 42px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub,.note{color:#8ea5bf;font-size:12px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:22px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin:12px 0}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.verdict{background:#132139;border-left:4px solid #ffb020;padding:12px 14px;margin:16px 0;font-size:14px}
+</style></head><body><div class="wrap">
+<h1>AOI 质量门 · AI 初筛之后还要几个人</h1>
+<div class="sub">626 件 OOF 回放 · REVIEW 42 / REJECT 51 / ESCAPE 6 · 外推 5,100 件 · 单班 384 min</div>
+<div class="cards">
+<div class="card"><div class="k">REVIEW 复判</div><div class="v">343 次</div><div class="s">2 min/件 → 2 人</div></div>
+<div class="card"><div class="k">REJECT 拒收确认</div><div class="v">416 次</div><div class="s">1 min/件</div></div>
+<div class="card"><div class="k">ESCAPE 逃逸追溯</div><div class="v">49 次</div><div class="s">5 min/件</div></div>
+</div>
+<div class="verdict">按 OOF 回放比例外推到 5,100 件：REVIEW 343 次、REJECT 416 次、ESCAPE 49 次。只复判 REVIEW（2 min/件）要 686 min，至少 2 人；加上拒收确认（1 min/件）要 1102 min、3 人；再加逃逸追溯（5 min/件）要 1347 min、4 人。AI 质量门不是无人门：复判与处置能力不配够，REVIEW 会堆在队列里，检测结论变不成放行速度。</div>
+<h2>质量门动作负荷</h2>
+<table><tr><th>口径</th><th>人工 min</th><th>复核员</th><th>利用率</th><th>单人可完成</th></tr><tr><td>只复判 REVIEW</td><td>686.0</td><td>2</td><td>89.3%</td><td>否</td></tr><tr><td>复判 + 拒收确认</td><td>1102.0</td><td>3</td><td>95.7%</td><td>否</td></tr><tr><td>复判 + 拒收 + 逃逸追溯</td><td>1347.0</td><td>4</td><td>87.7%</td><td>否</td></tr></table>
+<h2>复判时长敏感性（含拒收+逃逸）</h2>
+<table><tr><th>复判节拍</th><th>人工 min</th><th>复核员</th><th>利用率</th></tr><tr><td>复判 1 min/件</td><td>1004.0</td><td>3</td><td>87.2%</td></tr><tr><td>复判 2 min/件</td><td>1347.0</td><td>4</td><td>87.7%</td></tr><tr><td>复判 3 min/件</td><td>1690.0</td><td>5</td><td>88.0%</td></tr></table>
+<p class="note">比例来自 626 件 OOF 回放，不是产线抽检；动作时长是扫描参数，不是工时实测。</p>
+</div></body></html>

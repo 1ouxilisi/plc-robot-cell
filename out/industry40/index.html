@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 23:42:24</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 23:58:29</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -332,6 +332,23 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 </div>
 <table style="margin-top:12px"><tr><th>到料套数</th><th>可用总数</th><th>良品缺口</th><th>满足率</th><th>安全库存剩余</th><th>交满</th></tr><tr><td>1,000</td><td>5,100</td><td>116</td><td>97.7%</td><td>0</td><td>否</td></tr><tr><td>1,100</td><td>5,200</td><td>18</td><td>99.6%</td><td>0</td><td>否</td></tr><tr><td>1,118</td><td>5,218</td><td>0</td><td>100.0%</td><td>0</td><td>是</td></tr><tr><td>1,200</td><td>5,300</td><td>0</td><td>100.0%</td><td>82</td><td>是</td></tr><tr><td>1,318</td><td>5,418</td><td>0</td><td>100.0%</td><td>200</td><td>是</td></tr><tr><td>1,500</td><td>5,600</td><td>0</td><td>100.0%</td><td>200</td><td>是</td></tr></table>
 <p class="note">按 BOM 买 1,200 套，账上刚好覆盖 5,100 件订单 + 200 套安全库存；但良品口径要投 5,218 件，1,200 套会让安全库存从 200 降到 82（吃掉 118 套），订单仍能交满。要保住 200 套安全库存，到料须 ≥1,318 套；不保安全库存、只保 5,100 件订单，最低 1,118 套；低于这个数才开始缺交，1,000 套时少交约 116 件、满足率 97.7%。 只算数量账，不做到货时间。</p>
+</section>
+<section><h2>AOI 质量门 · AI 初筛之后还要几个人</h2>
+<div class="three">
+<div class="layer"><div class="n">REVIEW 复判</div>
+<div class="t">343 次</div>
+<div class="sub">2 min/件 → 2 人</div></div>
+<div class="layer"><div class="n">REJECT 拒收确认</div>
+<div class="t">416 次</div>
+<div class="sub">1 min/件</div></div>
+<div class="layer"><div class="n">ESCAPE 逃逸追溯</div>
+<div class="t">49 次</div>
+<div class="sub">5 min/件</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>口径</th><th>人工 min</th><th>复核员</th><th>利用率</th><th>单人可完成</th></tr><tr><td>只复判 REVIEW</td><td>686.0</td><td>2</td><td>89.3%</td><td>否</td></tr><tr><td>复判 + 拒收确认</td><td>1102.0</td><td>3</td><td>95.7%</td><td>否</td></tr><tr><td>复判 + 拒收 + 逃逸追溯</td><td>1347.0</td><td>4</td><td>87.7%</td><td>否</td></tr></table>
+<h3 style="font-size:14px;color:#9fd0ff;margin:14px 0 6px">复判时长敏感性（含拒收+逃逸）</h3>
+<table><tr><th>复判节拍</th><th>人工 min</th><th>复核员</th><th>利用率</th></tr><tr><td>复判 1 min/件</td><td>1004.0</td><td>3</td><td>87.2%</td></tr><tr><td>复判 2 min/件</td><td>1347.0</td><td>4</td><td>87.7%</td></tr><tr><td>复判 3 min/件</td><td>1690.0</td><td>5</td><td>88.0%</td></tr></table>
+<p class="note">按 OOF 回放比例外推到 5,100 件：REVIEW 343 次、REJECT 416 次、ESCAPE 49 次。只复判 REVIEW（2 min/件）要 686 min，至少 2 人；加上拒收确认（1 min/件）要 1102 min、3 人；再加逃逸追溯（5 min/件）要 1347 min、4 人。AI 质量门不是无人门：复判与处置能力不配够，REVIEW 会堆在队列里，检测结论变不成放行速度。 比例来自 626 件 OOF，不是产线抽检。</p>
 </section>
 
 <div class="two">

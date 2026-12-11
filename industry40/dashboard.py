@@ -899,6 +899,36 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>到料套数</th><th>可用总数</th><th>良品缺口</th><th>满足率</th><th>安全库存剩余</th><th>交满</th></tr>{qrows}</table>
 <p class="note">{html.escape(mq_doc.get("finding", ""))} 只算数量账，不做到货时间。</p>
 </section>"""
+    qgate_html = ""
+    qg_doc = mes.get("quality_gate_staffing") or {}
+    if qg_doc.get("cases"):
+        qc = qg_doc["action_counts"]
+        qrows = "".join(
+            f"<tr><td>{html.escape(x['label'])}</td><td>{x['load_min']:.1f}</td>"
+            f"<td>{x['staff_required']}</td><td>{x['utilization_pct']:.1f}%</td>"
+            f"<td>{'是' if x['fits_one_shift'] else '否'}</td></tr>"
+            for x in qg_doc["cases"])
+        srows = "".join(
+            f"<tr><td>{x['label']}</td><td>{x['load_min']:.1f}</td>"
+            f"<td>{x['staff_required']}</td><td>{x['utilization_pct']:.1f}%</td></tr>"
+            for x in qg_doc["sensitivity"])
+        qgate_html = f"""<section><h2>AOI 质量门 · AI 初筛之后还要几个人</h2>
+<div class="three">
+<div class="layer"><div class="n">REVIEW 复判</div>
+<div class="t">{qc['review']} 次</div>
+<div class="sub">2 min/件 → {qg_doc['cases'][0]['staff_required']} 人</div></div>
+<div class="layer"><div class="n">REJECT 拒收确认</div>
+<div class="t">{qc['reject']} 次</div>
+<div class="sub">1 min/件</div></div>
+<div class="layer"><div class="n">ESCAPE 逃逸追溯</div>
+<div class="t">{qc['escape']} 次</div>
+<div class="sub">5 min/件</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>口径</th><th>人工 min</th><th>复核员</th><th>利用率</th><th>单人可完成</th></tr>{qrows}</table>
+<h3 style="font-size:14px;color:#9fd0ff;margin:14px 0 6px">复判时长敏感性（含拒收+逃逸）</h3>
+<table><tr><th>复判节拍</th><th>人工 min</th><th>复核员</th><th>利用率</th></tr>{srows}</table>
+<p class="note">{html.escape(qg_doc.get("finding", ""))} 比例来自 626 件 OOF，不是产线抽检。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -961,6 +991,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {rework_html}
 {maint_html}
 {matq_html}
+{qgate_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

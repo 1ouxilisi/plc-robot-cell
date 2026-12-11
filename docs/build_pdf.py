@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 175
+    tests = 179
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1316,6 +1316,40 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/material_quantity.json / .csv；看板“物料数量门 · 按 BOM 买够，不等于能交够良品”区块；只读 /api/v1/material-quantity。", small))
 
+    qg = mes.get("quality_gate_staffing", {}) if mes else {}
+    if qg.get("cases"):
+        story.append(PageBreak())
+        story.append(Paragraph("AOI 质量门：AI 初筛之后还要几个人", h2))
+        c = qg["action_counts"]
+        story.append(Paragraph(
+            f"质量门回放 626 件：PASS 527、REVIEW {qg['source']['review']}、"
+            f"REJECT {qg['source']['reject']}、ESCAPE {qg['source']['escape']}。"
+            f"把比例外推到 {qg['source']['units']:,} 件：REVIEW {c['review']} 次、"
+            f"REJECT {c['reject']} 次、ESCAPE {c['escape']} 次。", body))
+        rows = [["口径", "人工 min", "复核员", "利用率", "单人可完成"]]
+        for x in qg["cases"]:
+            rows.append([x["label"], f"{x['load_min']:.1f}", str(x["staff_required"]),
+                         f"{x['utilization_pct']:.1f}%", "是" if x["fits_one_shift"] else "否"])
+        story.append(data_table(rows, [78, 38, 30, 30, 32]))
+        rows = [["复判节拍", "人工 min", "复核员", "利用率"]]
+        for x in qg["sensitivity"]:
+            rows.append([x["label"], f"{x['load_min']:.1f}", str(x["staff_required"]),
+                         f"{x['utilization_pct']:.1f}%"])
+        story.append(data_table(rows, [58, 42, 34, 34]))
+        story.append(Paragraph(
+            "只复判 REVIEW（2 min/件）要 686 min、至少 2 人；加上拒收确认（1 min/件）要 "
+            "1,102 min、3 人；再加逃逸追溯（5 min/件）要 1,347 min、4 人。复判 1/2/3 min 时，"
+            "含拒收与逃逸的总负荷为 1,004/1,347/1,690 min，需要 3/4/5 人。", body))
+        story.append(Paragraph(
+            "结论：AI 质量门不是无人门。检测结论要变成放行速度，必须同时配复判、拒收确认与"
+            "逃逸追溯的人工产能；否则 REVIEW 会堆在队列里，AI 的召回率换不来交付。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 5,100 件是与主案例对齐的批量口径，不代表 AOI 线实际产能或实际板数。", bullet))
+        story.append(Paragraph("• 比例来自 626 件 OOF 回放，不是产线抽检；2/1/5 min per pc 是扫描参数，不是工时实测。", bullet))
+        story.append(Paragraph("• 不含批次采样、复判升级、客户沟通与返工；不建模复核员技能差异、交接与疲劳。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/quality_gate_staffing.json / .csv；看板“AOI 质量门 · AI 初筛之后还要几个人”区块；只读 /api/v1/quality-gate-staffing。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1330,7 +1364,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 117、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 121、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1490,7 +1524,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：175 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 117、AOI 板级 3）。",
+        "`python -m pytest tests -q`：179 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 121、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

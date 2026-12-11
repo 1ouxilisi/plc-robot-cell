@@ -142,7 +142,7 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/recovery-matrix", "/api/v1/split-recovery",
                      "/api/v1/split-overhead", "/api/v1/config-scan",
                      "/api/v1/yield-capacity", "/api/v1/schedule-risk",
-                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity",
+                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity", "/api/v1/quality-gate-staffing",
                      "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -301,6 +301,13 @@ def test_mes_gateway_endpoints(artifacts):
             assert mq["thresholds"]["receipt_for_full_safety_qty"] == 1318
             assert mq["thresholds"]["receipt_for_order_only_qty"] == 1118
             assert mq["cases"][0]["fill_rate_pct"] == 97.7
+        with urllib.request.urlopen(base + "/api/v1/quality-gate-staffing", timeout=5) as resp:
+            qg = json.loads(resp.read().decode("utf-8"))
+            assert qg["schema"] == "plc-scara/quality-gate-staffing/1.0"
+            assert qg["action_counts"] == {"review": 343, "reject": 416, "escape": 49}
+            assert qg["cases"][0]["staff_required"] == 2
+            assert qg["cases"][2]["load_min"] == 1347.0
+            assert qg["cases"][2]["staff_required"] == 4
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

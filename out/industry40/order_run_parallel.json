@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/order-run-parallel/1.0",
-  "generated_at": "2026-12-11T23:42:22",
+  "generated_at": "2026-12-11T23:58:26",
   "positioning": "双资源并行排产 what-if：同一订单池整单分配到两个同构 SCARA 单元；共享物料与换型技师；不是现场设备改造，不回写 PLC。",
   "resources": [
     {

@@ -42,6 +42,7 @@ from .material_promise import build_material_promise, write_material_promise
 from .rework_promise import build_rework_promise, write_rework_promise
 from .maintenance_window import build_maintenance_window, write_maintenance_window
 from .material_quantity import build_material_quantity, write_material_quantity
+from .quality_gate_staffing import build_quality_gate_staffing, write_quality_gate_staffing
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -216,6 +217,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_material_quantity(matq, out)
     mes["material_quantity"] = matq
 
+    # AOI 质量门人工产能：REVIEW/REJECT/ESCAPE 的复判工时。
+    qgate = build_quality_gate_staffing()
+    write_quality_gate_staffing(qgate, out)
+    mes["quality_gate_staffing"] = qgate
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -346,6 +352,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     print(f"  MATQTY bom-safety={mtq['thresholds']['safety_at_bom_qty']}  "
           f"full-safety={mtq['thresholds']['receipt_for_full_safety_qty']}  "
           f"order-only={mtq['thresholds']['receipt_for_order_only_qty']}")
+    qg = qgate
+    print(f"  QGATE review={qg['action_counts']['review']}  "
+          f"staff review-only={qg['cases'][0]['staff_required']}  full={qg['cases'][2]['staff_required']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

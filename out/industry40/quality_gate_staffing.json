@@ -1,0 +1,140 @@
+{
+  "schema": "plc-scara/quality-gate-staffing/1.0",
+  "generated_at": "2026-12-11T23:58:29",
+  "positioning": "AOI 质量门人工产能：把 OOF 回放的 REVIEW/REJECT/ESCAPE 比例外推到批量，算复判与处置工时；不是 AOI 精度评估，也不是实际工时定额。",
+  "source": {
+    "n": 626,
+    "pass": 527,
+    "review": 42,
+    "reject": 51,
+    "escape": 6,
+    "units": 5100,
+    "shift_min": 384.0,
+    "review_min_per_pc": 2.0,
+    "reject_min_per_pc": 1.0,
+    "escape_min_per_pc": 5.0
+  },
+  "rates_per_1000": {
+    "review": 67.1,
+    "reject": 81.5,
+    "escape": 9.6
+  },
+  "action_counts": {
+    "review": 343,
+    "reject": 416,
+    "escape": 49
+  },
+  "cases": [
+    {
+      "name": "review_only",
+      "label": "只复判 REVIEW",
+      "counts": {
+        "review": 343
+      },
+      "minutes_per_pc": {
+        "review": 2.0
+      },
+      "load_min": 686.0,
+      "staff_required": 2,
+      "utilization_pct": 89.3,
+      "fits_one_shift": false
+    },
+    {
+      "name": "review_reject",
+      "label": "复判 + 拒收确认",
+      "counts": {
+        "review": 343,
+        "reject": 416
+      },
+      "minutes_per_pc": {
+        "review": 2.0,
+        "reject": 1.0
+      },
+      "load_min": 1102.0,
+      "staff_required": 3,
+      "utilization_pct": 95.7,
+      "fits_one_shift": false
+    },
+    {
+      "name": "full",
+      "label": "复判 + 拒收 + 逃逸追溯",
+      "counts": {
+        "review": 343,
+        "reject": 416,
+        "escape": 49
+      },
+      "minutes_per_pc": {
+        "review": 2.0,
+        "reject": 1.0,
+        "escape": 5.0
+      },
+      "load_min": 1347.0,
+      "staff_required": 4,
+      "utilization_pct": 87.7,
+      "fits_one_shift": false
+    }
+  ],
+  "sensitivity": [
+    {
+      "name": "review_1",
+      "label": "复判 1 min/件",
+      "counts": {
+        "review": 343,
+        "reject": 416,
+        "escape": 49
+      },
+      "minutes_per_pc": {
+        "review": 1.0,
+        "reject": 1.0,
+        "escape": 5.0
+      },
+      "load_min": 1004.0,
+      "staff_required": 3,
+      "utilization_pct": 87.2,
+      "fits_one_shift": false
+    },
+    {
+      "name": "review_2",
+      "label": "复判 2 min/件",
+      "counts": {
+        "review": 343,
+        "reject": 416,
+        "escape": 49
+      },
+      "minutes_per_pc": {
+        "review": 2.0,
+        "reject": 1.0,
+        "escape": 5.0
+      },
+      "load_min": 1347.0,
+      "staff_required": 4,
+      "utilization_pct": 87.7,
+      "fits_one_shift": false
+    },
+    {
+      "name": "review_3",
+      "label": "复判 3 min/件",
+      "counts": {
+        "review": 343,
+        "reject": 416,
+        "escape": 49
+      },
+      "minutes_per_pc": {
+        "review": 3.0,
+        "reject": 1.0,
+        "escape": 5.0
+      },
+      "load_min": 1690.0,
+      "staff_required": 5,
+      "utilization_pct": 88.0,
+      "fits_one_shift": false
+    }
+  ],
+  "finding": "按 OOF 回放比例外推到 5,100 件：REVIEW 343 次、REJECT 416 次、ESCAPE 49 次。只复判 REVIEW（2 min/件）要 686 min，至少 2 人；加上拒收确认（1 min/件）要 1102 min、3 人；再加逃逸追溯（5 min/件）要 1347 min、4 人。AI 质量门不是无人门：复判与处置能力不配够，REVIEW 会堆在队列里，检测结论变不成放行速度。",
+  "boundaries": [
+    "5,100 件是与主案例对齐的批量口径，不代表 AOI 线实际产能或实际板数。",
+    "REVIEW/REJECT/ESCAPE 比例来自 626 件 OOF 回放，不是产线抽检分布；外推会放大样本误差。",
+    "2/1/5 min per pc 是扫描参数，不是工时实测；不含批次采样、复判升级、客户沟通与返工。",
+    "不建模复核员的技能差异、班次交接与疲劳；不回写 MES 或质量系统。"
+  ]
+}

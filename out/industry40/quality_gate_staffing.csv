@@ -1,0 +1,4 @@
+﻿name,label,load_min,staff_required,utilization_pct,fits_one_shift
+review_only,只复判 REVIEW,686.0,2,89.3,False
+review_reject,复判 + 拒收确认,1102.0,3,95.7,False
+full,复判 + 拒收 + 逃逸追溯,1347.0,4,87.7,False
