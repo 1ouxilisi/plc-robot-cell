@@ -41,6 +41,19 @@ def _jsonable(value: Any) -> Any:
     return json.dumps(value, ensure_ascii=False)
 
 
+def _coerce(value: Any, value_type: str | None) -> Any:
+    """把回放值转成 OPC UA 变量声明的类型，避免 Int64/Int32 之类的不匹配。"""
+    if value_type in {"xs:int", "xs:integer"}:
+        return int(value)
+    if value_type in {"xs:double", "xs:float"}:
+        return float(value)
+    if value_type == "xs:boolean":
+        return bool(value)
+    if value_type == "xs:string":
+        return "" if value is None else str(value)
+    return _jsonable(value)
+
+
 async def create_server(artifacts: GatewayArtifacts, host: str = "127.0.0.1",
                         port: int = 4840, endpoint: str | None = None):
     """创建并填充 OPC UA server；调用方负责 start/stop。"""
@@ -57,6 +70,9 @@ async def create_server(artifacts: GatewayArtifacts, host: str = "127.0.0.1",
     idx = await server.register_namespace(NAMESPACE_URI)
     server.scara_ns_index = idx
     server.scara_node_map = {}
+    server.scara_variables = {}
+    server.scara_variable_types = {}
+    server.scara_variant_types = {}
 
     objects = server.nodes.objects
     for shell in artifacts.aas:
@@ -75,8 +91,33 @@ async def create_server(artifacts: GatewayArtifacts, host: str = "127.0.0.1",
                 )
                 await var.set_writable(False)
                 server.scara_node_map[node_id] = f"ns={idx};s={node_id}"
+                server.scara_variables[node_id] = var
+                server.scara_variable_types[node_id] = prop.value_type
+                server.scara_variant_types[node_id] = variant
 
     return server
+
+
+async def apply_live_frame(server, frame) -> int:
+    """把一帧遥测写入 OPC UA 变量节点，返回写入节点数。
+
+    `frame` 只需有 `.values` 字典，键为 (asset, submodel, property)。
+    这是 server 内部写值，不改变节点的只读属性（客户端仍不能写）。
+    """
+    written = 0
+    types = getattr(server, "scara_variable_types", {})
+    variants = getattr(server, "scara_variant_types", {})
+    for key, value in getattr(frame, "values", {}).items():
+        node_id = ".".join(key)
+        var = getattr(server, "scara_variables", {}).get(node_id)
+        if var is None:
+            continue
+        await var.write_value(
+            _coerce(value, types.get(node_id)),
+            varianttype=variants.get(node_id),
+        )
+        written += 1
+    return written
 
 
 async def serve(artifacts: GatewayArtifacts, host: str = "127.0.0.1", port: int = 4840,

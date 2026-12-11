@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 82
+    tests = 88
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -415,7 +415,8 @@ def build() -> Path:
         story.append(Paragraph("图 11  工业 4.0 五层架构：只读观察者、historian、数字孪生、AAS/UNS 与外部消费者。", small))
         story.append(Paragraph(
             "协议层：python -m industry40.opcua_server --scenario baseline --port 4840 可启动只读 OPC UA starter server；"
-            "python -m industry40.mqtt_publisher --scenario baseline --dry-run 生成 94 条 MQTT 消息。", small))
+            "python -m industry40.mqtt_publisher --scenario baseline --dry-run 生成 104 条 MQTT 消息；"
+            "python -m industry40.live_replay --scenario baseline --speed 10 可按时间轴回放遥测并更新 OPC UA/MQTT。", small))
 
     story.append(Paragraph("工程边界（必须明说）", h3))
     story.append(Paragraph("• AAS 是启发式子集，不是 IDTA 认证包；OPC UA XML 是 starter 子集，导入真实服务器前需校验。", bullet))
@@ -519,7 +520,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 27）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 30、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -652,7 +653,7 @@ def report_md() -> Path:
         "- 预测性维护：baseline 87.5 低风险、RUL≈149 循环；fault_storm 65.5 高风险、RUL≈61；规则模型，未做寿命标定。",
         "- 能源估算：1.749 kWh/1000 良品、0.1423 kg CO2e、示例电费 0.16 元；不是电表计量。",
         "- 只读 REST `/api/v1/*` 与自包含看板 `out/industry40/index.html`；无 POST/PUT/DELETE。",
-        "- OPC UA starter server 可启动（需 asyncua）；MQTT 发布器生成 94 条消息（需 paho-mqtt，不内置 broker）。",
+        "- OPC UA starter server 可启动（需 asyncua）；MQTT 发布器生成 104 条消息（需 paho-mqtt，不内置 broker）。",
         "- MES-lite：工单 WO-DEMO-001（计划 160 / 产出 143 / WIP 17 / 完成 89.4%）、质量放行 LOT-DEMO-001（FPY 97.9%）、班次 KPI 与 ISA-95 L0–L4 映射；新增 /api/v1/mes、/orders、/materials、/quality、/shift。",
         "- APS-lite：下一班 4 单 / 5,100 件，EDD + 顺序相关换型，负荷 79.9%、0 延期；新增 /api/v1/schedule 与看板甘特图。",
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
@@ -664,7 +665,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：82 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 27）。",
+        "`python -m pytest tests -q`：88 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 30、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

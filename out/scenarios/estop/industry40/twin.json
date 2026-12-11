@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-10T08:40:12+00:00",
+  "generated_at": "2026-12-11T03:48:09+00:00",
   "scenario": "estop",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -127,6 +127,324 @@
     "first_bad": null,
     "last_hash": "43ffe3281329d98c40aaf1ff89ac60defb8916368489e5641542184070089e2a"
   },
+  "mes": {
+    "schema": "plc-scara/mes-lite/1.0",
+    "generated_at": "2026-12-11T03:48:09+00:00",
+    "scenario": "estop",
+    "order": {
+      "order_id": "WO-DEMO-001",
+      "product": "PLATE-01",
+      "planned_qty": 160,
+      "produced_qty": 71,
+      "good_qty": 71,
+      "rework_qty": 0,
+      "scrap_qty": 1,
+      "wip_qty": 15,
+      "status": "IN_PROGRESS",
+      "completion_pct": 44.4,
+      "first_pass_yield_pct": 100.0,
+      "due_date": "2026-12-11",
+      "priority": "NORMAL",
+      "customer": "DEMO"
+    },
+    "material_calls": [
+      {
+        "call_id": "MC-001",
+        "bin_id": "A",
+        "material": "PLATE-01",
+        "requested_qty": 36,
+        "delivered_qty": 36,
+        "status": "DELIVERED",
+        "reason": "BIN_FULL",
+        "trigger": "BIN_CHANGE"
+      }
+    ],
+    "quality": {
+      "lot_id": "LOT-DEMO-001",
+      "order_id": "WO-DEMO-001",
+      "inspected_qty": 71,
+      "released_qty": 71,
+      "rework_qty": 0,
+      "scrap_qty": 1,
+      "first_pass_yield_pct": 100.0,
+      "disposition": "CONDITIONAL_RELEASE",
+      "note": "仿真质量放行；不是客户验收，也不替代量具/MSA。"
+    },
+    "shift": {
+      "shift_id": "SHIFT-DEMO-01",
+      "duration_s": 300,
+      "oee_pct": 93.9,
+      "uph": 852.0,
+      "good_qty": 71,
+      "scrap_qty": 1,
+      "energy_kwh": 0.122,
+      "kwh_per_1000_good": 1.718,
+      "health_score": 75.4,
+      "health_risk": "medium",
+      "trace_records": 87,
+      "trace_coverage_pct": 100.0
+    },
+    "schedule": {
+      "schema": "plc-scara/aps-lite/1.0",
+      "plan_id": "APS-DEMO-01",
+      "horizon_min": 480,
+      "rule": "EDD（最早交期优先）+ 顺序相关换型；单机、无限产能，不做优化求解",
+      "uph": 852.0,
+      "initial_product": "PLATE-01",
+      "orders": [
+        {
+          "sequence": 1,
+          "order_id": "WO-DEMO-002",
+          "product": "PLATE-02",
+          "qty": 1800,
+          "due_min": 180,
+          "priority": "HIGH",
+          "changeover_min": 8,
+          "run_min": 126.8,
+          "changeover_start_min": 0.0,
+          "start_min": 8.0,
+          "end_min": 134.8,
+          "slack_min": 45.2,
+          "status": "PLANNED",
+          "on_time": true
+        },
+        {
+          "sequence": 2,
+          "order_id": "WO-DEMO-003",
+          "product": "PLATE-01",
+          "qty": 1500,
+          "due_min": 300,
+          "priority": "NORMAL",
+          "changeover_min": 8,
+          "run_min": 105.6,
+          "changeover_start_min": 134.8,
+          "start_min": 142.8,
+          "end_min": 248.4,
+          "slack_min": 51.6,
+          "status": "PLANNED",
+          "on_time": true
+        },
+        {
+          "sequence": 3,
+          "order_id": "WO-DEMO-004",
+          "product": "PLATE-03",
+          "qty": 1200,
+          "due_min": 420,
+          "priority": "NORMAL",
+          "changeover_min": 6,
+          "run_min": 84.5,
+          "changeover_start_min": 248.4,
+          "start_min": 254.4,
+          "end_min": 338.9,
+          "slack_min": 81.1,
+          "status": "PLANNED",
+          "on_time": true
+        },
+        {
+          "sequence": 4,
+          "order_id": "WO-DEMO-005",
+          "product": "PLATE-02",
+          "qty": 600,
+          "due_min": 480,
+          "priority": "LOW",
+          "changeover_min": 5,
+          "run_min": 42.3,
+          "changeover_start_min": 338.9,
+          "start_min": 343.9,
+          "end_min": 386.2,
+          "slack_min": 93.8,
+          "status": "PLANNED",
+          "on_time": true
+        }
+      ],
+      "totals": {
+        "orders": 4,
+        "qty": 5100,
+        "run_min": 359.2,
+        "changeover_min": 27,
+        "load_min": 386.2,
+        "load_pct": 80.4,
+        "late_orders": 0,
+        "on_time_pct": 100.0,
+        "avg_slack_min": 67.9
+      },
+      "boundaries": [
+        "APS-lite 是演示排产，不是 APS/ERP；单机、无限产能、无物料约束。",
+        "工单与交期是合成数据，不来自真实客户订单；换型时间是示例值。",
+        "排产结果不回写 PLC，也不自动下达工单。"
+      ]
+    },
+    "losses": {
+      "schema": "plc-scara/oee-loss/1.0",
+      "calendar_s": 300.0,
+      "planned_stop_s": 12.0,
+      "planned_production_s": 288.0,
+      "items": [
+        {
+          "key": "planned_stop",
+          "label": "计划停机",
+          "category": "planned",
+          "seconds": 12.0,
+          "pct_calendar": 4.0,
+          "note": "1 次换箱 × 12 s；不计入 OEE 损失"
+        },
+        {
+          "key": "availability",
+          "label": "可用率损失",
+          "category": "loss",
+          "seconds": 5.01,
+          "pct_calendar": 1.7,
+          "note": "1 次故障，MTTR 5.01 s"
+        },
+        {
+          "key": "performance",
+          "label": "性能损失",
+          "category": "loss",
+          "seconds": 12.48,
+          "pct_calendar": 4.2,
+          "note": "节拍/微停损失，按理想节拍折算"
+        },
+        {
+          "key": "quality",
+          "label": "质量损失",
+          "category": "loss",
+          "seconds": 0.0,
+          "pct_calendar": 0.0,
+          "note": "0 返修 + 1 报废，按理想节拍折算"
+        }
+      ],
+      "productive_s": 270.51,
+      "productive_pct": 90.2,
+      "oee_loss_s": 17.49,
+      "total_accounted_s": 300.0,
+      "oee_pct": 93.9,
+      "check_sum_s": 300.0,
+      "boundaries": [
+        "损失时间按理想节拍折算，不是财务成本或工时系统。",
+        "计划停机单列，不计入 OEE 可用率损失；OEE 由时间模型反算，和 result.json 对齐。",
+        "这是仿真时间账，不是现场电表/工时/MES 的实际损失。"
+      ]
+    },
+    "inventory": {
+      "schema": "plc-scara/mes-inventory/1.0",
+      "items": [
+        {
+          "material": "PLATE-01",
+          "uom": "件",
+          "opening_qty": 50,
+          "receipt_qty": 36,
+          "issued_qty": 86,
+          "on_hand_qty": 0,
+          "safety_stock_qty": 36,
+          "open_demand_qty": 0,
+          "shortage_qty": 0,
+          "status": "REORDER",
+          "note": "86 = 71 已放料 + 15 WIP；期初 50 为反推值"
+        },
+        {
+          "material": "PLATE-01-REWORK",
+          "uom": "件",
+          "opening_qty": 0,
+          "receipt_qty": 0,
+          "issued_qty": 0,
+          "on_hand_qty": 0,
+          "safety_stock_qty": 5,
+          "open_demand_qty": 0,
+          "shortage_qty": 0,
+          "status": "REORDER",
+          "note": "质量返修 0，MC-004 申请 0，缺口 0"
+        }
+      ],
+      "transactions": [
+        {
+          "material": "PLATE-01",
+          "type": "OPENING",
+          "ref": "DEMO-OPENING",
+          "qty": 50,
+          "balance": 50,
+          "note": "演示期初，按物料平衡反推"
+        },
+        {
+          "material": "PLATE-01",
+          "type": "RECEIPT",
+          "ref": "MC-001..003",
+          "qty": 36,
+          "balance": 86,
+          "note": "3 次 A 箱交付"
+        },
+        {
+          "material": "PLATE-01",
+          "type": "ISSUE",
+          "ref": "WO-DEMO-001",
+          "qty": -86,
+          "balance": 0,
+          "note": "已放料 + WIP 领料"
+        },
+        {
+          "material": "PLATE-01-REWORK",
+          "type": "RECEIPT",
+          "ref": "LOT-DEMO-001",
+          "qty": 0,
+          "balance": 0,
+          "note": "质量返修入库"
+        }
+      ],
+      "kit": {
+        "order_id": "WO-DEMO-001",
+        "material": "PLATE-01",
+        "required_qty": 160,
+        "issued_qty": 86,
+        "wip_qty": 15,
+        "status": "SHORT",
+        "note": "86 = 71 已放料 + 15 WIP"
+      },
+      "totals": {
+        "items": 2,
+        "reorder_items": 2,
+        "shortage_items": 0,
+        "shortage_qty": 0
+      },
+      "boundaries": [
+        "演示物料账，不是 ERP 库存模块；没有采购在途、库位、批次成本和库存过账。",
+        "PLATE-01 期初数与安全库存 36 为演示值，不是现场盘点或主数据；期初由物料平衡反推。",
+        "返修料缺口 33 来自 MC-004 申请 36 与质量返修 3 的真实不平衡，不自动补账。"
+      ]
+    },
+    "isa95": [
+      {
+        "level": "L0",
+        "name": "过程",
+        "implementation": "输送/挡停/机器人物理仿真"
+      },
+      {
+        "level": "L1",
+        "name": "控制",
+        "implementation": "SoftPLC 10 ms + Modbus/HIL-lite"
+      },
+      {
+        "level": "L2",
+        "name": "监控",
+        "implementation": "HMI + observer + historian"
+      },
+      {
+        "level": "L3",
+        "name": "制造执行",
+        "implementation": "MES-lite：工单/物料/质量/班次"
+      },
+      {
+        "level": "L4",
+        "name": "经营",
+        "implementation": "ERP 占位，未接入"
+      }
+    ],
+    "boundaries": [
+      "MES-lite 是仿真语义层，不是 SAP/金蝶/用友等真实 MES/ERP。",
+      "工单数量、物料呼叫与质量放行由一次 600 s 仿真推导，不是现场工单。",
+      "质量放行不替代客户验收、量具 MSA 或第三方认证。",
+      "APS-lite 排产是合成工单与交期，单机、无限产能，不回写 PLC。",
+      "物料台账是演示账，期初与安全库存为示例值，不是现场盘点或 ERP 过账。"
+    ]
+  },
   "alarms": [
     {
       "level": "info",
@@ -154,7 +472,7 @@
     {
       "layer": "连接层",
       "standard": "UNS + OPC UA NodeSet subset + REST",
-      "implementation": "94 个映射点，MQTT topic 与 OPC UA NodeId 双映射",
+      "implementation": "104 个映射点，MQTT topic 与 OPC UA NodeId 双映射",
       "status": "implemented"
     },
     {
@@ -203,10 +521,10 @@
     }
   ],
   "interoperability": {
-    "points": 94,
+    "points": 104,
     "assets": 7,
-    "mqtt_topics": 94,
-    "opcua_nodes": 94,
+    "mqtt_topics": 104,
+    "opcua_nodes": 104,
     "submodels": [
       "Energy",
       "Identification",
@@ -251,6 +569,7 @@
       "submodels": [
         "Identification",
         "Kinematics",
+        "OperationalData",
         "Maintenance"
       ]
     },
@@ -289,7 +608,7 @@
     }
   ],
   "historian": {
-    "telemetry": 660,
+    "telemetry": 3300,
     "events": 167,
     "traceability": 87,
     "kpi": 1

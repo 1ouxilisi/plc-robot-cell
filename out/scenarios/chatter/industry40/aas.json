@@ -1,6 +1,6 @@
 {
   "schema": "aas-inspired/1.0",
-  "generated_at": "2026-12-10T08:39:27+00:00",
+  "generated_at": "2026-12-11T03:55:05+00:00",
   "scenario": "chatter",
   "disclaimer": "AAS-inspired subset for a simulation case; not an IDTA-certified AAS package.",
   "assetAdministrationShells": [
@@ -129,6 +129,29 @@
               "valueType": "xs:int",
               "value": 17,
               "semanticId": "urn:plc-scara:semantic:WIP"
+            },
+            {
+              "modelType": "Property",
+              "idShort": "State",
+              "valueType": "xs:string",
+              "value": "stop",
+              "semanticId": "urn:plc-scara:semantic:State"
+            },
+            {
+              "modelType": "Property",
+              "idShort": "Count",
+              "valueType": "xs:int",
+              "value": 145,
+              "unit": "pcs",
+              "semanticId": "urn:plc-scara:semantic:Count"
+            },
+            {
+              "modelType": "Property",
+              "idShort": "Rework",
+              "valueType": "xs:int",
+              "value": 4,
+              "unit": "pcs",
+              "semanticId": "urn:plc-scara:semantic:Rework"
             }
           ]
         },
@@ -383,6 +406,14 @@
               "valueType": "xs:int",
               "value": 126,
               "semanticId": "urn:plc-scara:semantic:ChatterEvents"
+            },
+            {
+              "modelType": "Property",
+              "idShort": "PartsOnBelt",
+              "valueType": "xs:int",
+              "value": 17,
+              "unit": "pcs",
+              "semanticId": "urn:plc-scara:semantic:PartsOnBelt"
             }
           ]
         },
@@ -562,6 +593,60 @@
               "valueType": "xs:int",
               "value": 1,
               "semanticId": "urn:plc-scara:semantic:TorqueJoint"
+            },
+            {
+              "modelType": "Property",
+              "idShort": "Q1",
+              "valueType": "xs:double",
+              "value": 0.0,
+              "unit": "deg",
+              "semanticId": "urn:plc-scara:semantic:Q1"
+            },
+            {
+              "modelType": "Property",
+              "idShort": "Q2",
+              "valueType": "xs:double",
+              "value": 0.0,
+              "unit": "deg",
+              "semanticId": "urn:plc-scara:semantic:Q2"
+            },
+            {
+              "modelType": "Property",
+              "idShort": "X",
+              "valueType": "xs:double",
+              "value": 0.0,
+              "unit": "mm",
+              "semanticId": "urn:plc-scara:semantic:X"
+            },
+            {
+              "modelType": "Property",
+              "idShort": "Y",
+              "valueType": "xs:double",
+              "value": 0.0,
+              "unit": "mm",
+              "semanticId": "urn:plc-scara:semantic:Y"
+            },
+            {
+              "modelType": "Property",
+              "idShort": "Z",
+              "valueType": "xs:double",
+              "value": 0.0,
+              "unit": "mm",
+              "semanticId": "urn:plc-scara:semantic:Z"
+            }
+          ]
+        },
+        {
+          "modelType": "Submodel",
+          "idShort": "OperationalData",
+          "semanticId": "urn:plc-scara:semantic:Submodel:OperationalData",
+          "submodelElements": [
+            {
+              "modelType": "Property",
+              "idShort": "State",
+              "valueType": "xs:string",
+              "value": "IDLE",
+              "semanticId": "urn:plc-scara:semantic:State"
             }
           ]
         },

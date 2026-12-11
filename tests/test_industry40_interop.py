@@ -21,7 +21,7 @@ def artifacts(tmp_path_factory):
 
 def test_mqtt_messages_match_integration(artifacts):
     msgs = build_messages(artifacts, now="2026-12-10T00:00:00+00:00")
-    assert len(msgs) == len(artifacts.integration) == 94
+    assert len(msgs) == len(artifacts.integration) == 104
     topics = [m.topic for m in msgs]
     assert len(set(topics)) == len(topics)
     assert any(m.retain for m in msgs)
@@ -49,8 +49,8 @@ def test_mqtt_publish_with_fake_client(artifacts):
 
     client = FakeClient()
     n = publish(artifacts, client=client)
-    assert n == 94
-    assert len(client.sent) == 94
+    assert n == 104
+    assert len(client.sent) == 104
     assert client.sent[0][2] == 1
 
 
@@ -70,7 +70,7 @@ async def test_opcua_server_exposes_aas_nodes(artifacts):
     port = _free_port()
     server = await create_server(artifacts, host="127.0.0.1", port=port)
     await server.start()
-    assert len(server.scara_node_map) == 124
+    assert len(server.scara_node_map) == 135
     client = Client(f"opc.tcp://127.0.0.1:{port}/freeopcua/server/")
     try:
         await client.connect()

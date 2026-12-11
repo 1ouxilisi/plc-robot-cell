@@ -42,14 +42,27 @@ def _value_map(artifacts: GatewayArtifacts) -> dict[tuple[str, str, str], Any]:
     return values
 
 
-def build_messages(artifacts: GatewayArtifacts, now: str | None = None) -> list[MqttMessage]:
-    """按 integration 映射生成 MQTT 消息，不依赖 broker。"""
+def build_messages(artifacts: GatewayArtifacts, now: str | None = None,
+                   values: dict[tuple[str, str, str], Any] | None = None,
+                   only: set[tuple[str, str, str]] | None = None,
+                   sim_ts: float | None = None) -> list[MqttMessage]:
+    """按 integration 映射生成 MQTT 消息，不依赖 broker。
+
+    `values` 可覆盖 AAS 快照中的值，供实时回放使用；`only` 限定属性键集合，
+    用于只发布变化量；`sim_ts` 是仿真时间戳（秒），与真实发布时间 `ts` 区分。
+    """
     ts = now or datetime.now(timezone.utc).isoformat(timespec="seconds")
     props = _value_map(artifacts)
     messages: list[MqttMessage] = []
     for point in artifacts.integration:
-        prop = props.get((point.asset_id, point.submodel, point.property))
-        value = getattr(prop, "value", None) if prop else None
+        key = (point.asset_id, point.submodel, point.property)
+        if only is not None and key not in only:
+            continue
+        prop = props.get(key)
+        if values is not None and key in values:
+            value = values[key]
+        else:
+            value = getattr(prop, "value", None)
         payload = {
             "asset": point.asset_id,
             "submodel": point.submodel,
@@ -60,6 +73,8 @@ def build_messages(artifacts: GatewayArtifacts, now: str | None = None) -> list[
             "ts": ts,
             "schema": "plc-scara/uns/1.0",
         }
+        if sim_ts is not None:
+            payload["sim_ts"] = round(float(sim_ts), 3)
         messages.append(MqttMessage(
             topic=point.topic,
             payload=json.dumps(payload, ensure_ascii=False, separators=(",", ":")),

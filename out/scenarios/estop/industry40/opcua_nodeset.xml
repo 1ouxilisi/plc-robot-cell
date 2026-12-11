@@ -84,6 +84,21 @@
     <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
     <Value><uax:Int32>15</uax:Int32></Value>
   </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.OperationalData.State" BrowseName="1:Line-01.OperationalData.State" ParentNodeId="ns=1;s=Line-01" DataType="String" ValueRank="-2">
+    <DisplayName>State</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:String>stop</uax:String></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.OperationalData.Count" BrowseName="1:Line-01.OperationalData.Count" ParentNodeId="ns=1;s=Line-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>Count</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Int32>71</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Line-01.OperationalData.Rework" BrowseName="1:Line-01.OperationalData.Rework" ParentNodeId="ns=1;s=Line-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>Rework</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
+    <Value><uax:Int32>0</uax:Int32></Value>
+  </UAVariable>
   <UAVariable NodeId="ns=1;s=Line-01.ProductionPlan.ShiftDuration" BrowseName="1:Line-01.ProductionPlan.ShiftDuration" ParentNodeId="ns=1;s=Line-01" DataType="Double" ValueRank="-2">
     <DisplayName>ShiftDuration</DisplayName>
     <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Line-01</Reference></References>
@@ -218,6 +233,11 @@
     <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
     <Value><uax:Int32>0</uax:Int32></Value>
   </UAVariable>
+  <UAVariable NodeId="ns=1;s=Cell-01.OperationalData.PartsOnBelt" BrowseName="1:Cell-01.OperationalData.PartsOnBelt" ParentNodeId="ns=1;s=Cell-01" DataType="Int32" ValueRank="-2">
+    <DisplayName>PartsOnBelt</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
+    <Value><uax:Int32>15</uax:Int32></Value>
+  </UAVariable>
   <UAVariable NodeId="ns=1;s=Cell-01.Process.BeltSpeed" BrowseName="1:Cell-01.Process.BeltSpeed" ParentNodeId="ns=1;s=Cell-01" DataType="Double" ValueRank="-2">
     <DisplayName>BeltSpeed</DisplayName>
     <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Cell-01</Reference></References>
@@ -311,6 +331,36 @@
     <DisplayName>TorqueJoint</DisplayName>
     <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
     <Value><uax:Int32>1</uax:Int32></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Kinematics.Q1" BrowseName="1:Robot-01.Kinematics.Q1" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
+    <DisplayName>Q1</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Double>0.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Kinematics.Q2" BrowseName="1:Robot-01.Kinematics.Q2" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
+    <DisplayName>Q2</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Double>0.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Kinematics.X" BrowseName="1:Robot-01.Kinematics.X" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
+    <DisplayName>X</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Double>0.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Kinematics.Y" BrowseName="1:Robot-01.Kinematics.Y" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
+    <DisplayName>Y</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Double>0.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.Kinematics.Z" BrowseName="1:Robot-01.Kinematics.Z" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
+    <DisplayName>Z</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:Double>0.0</uax:Double></Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;s=Robot-01.OperationalData.State" BrowseName="1:Robot-01.OperationalData.State" ParentNodeId="ns=1;s=Robot-01" DataType="String" ValueRank="-2">
+    <DisplayName>State</DisplayName>
+    <References><Reference ReferenceType="HasComponent" IsForward="false">ns=1;s=Robot-01</Reference></References>
+    <Value><uax:String>IDLE</uax:String></Value>
   </UAVariable>
   <UAVariable NodeId="ns=1;s=Robot-01.Maintenance.HealthScore" BrowseName="1:Robot-01.Maintenance.HealthScore" ParentNodeId="ns=1;s=Robot-01" DataType="Double" ValueRank="-2">
     <DisplayName>HealthScore</DisplayName>

@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/integration/1.0",
-  "generated_at": "2026-12-10T16:40:12",
+  "generated_at": "2026-12-11T11:48:09",
   "points": [
     {
       "asset_id": "Line-01",
@@ -168,6 +168,42 @@
       "opcua_node_id": "ns=1;s=Line-01.OperationalData.WIP",
       "opcua_data_type": "Int32",
       "unit": null,
+      "value_type": "xs:int"
+    },
+    {
+      "asset_id": "Line-01",
+      "submodel": "OperationalData",
+      "property": "State",
+      "topic": "enterprise/demo/site/line-01/cell-01/Line-01/OperationalData/State",
+      "mqtt_qos": 1,
+      "mqtt_retain": false,
+      "opcua_node_id": "ns=1;s=Line-01.OperationalData.State",
+      "opcua_data_type": "String",
+      "unit": null,
+      "value_type": "xs:string"
+    },
+    {
+      "asset_id": "Line-01",
+      "submodel": "OperationalData",
+      "property": "Count",
+      "topic": "enterprise/demo/site/line-01/cell-01/Line-01/OperationalData/Count",
+      "mqtt_qos": 1,
+      "mqtt_retain": false,
+      "opcua_node_id": "ns=1;s=Line-01.OperationalData.Count",
+      "opcua_data_type": "Int32",
+      "unit": "pcs",
+      "value_type": "xs:int"
+    },
+    {
+      "asset_id": "Line-01",
+      "submodel": "OperationalData",
+      "property": "Rework",
+      "topic": "enterprise/demo/site/line-01/cell-01/Line-01/OperationalData/Rework",
+      "mqtt_qos": 1,
+      "mqtt_retain": false,
+      "opcua_node_id": "ns=1;s=Line-01.OperationalData.Rework",
+      "opcua_data_type": "Int32",
+      "unit": "pcs",
       "value_type": "xs:int"
     },
     {
@@ -484,6 +520,18 @@
     },
     {
       "asset_id": "Cell-01",
+      "submodel": "OperationalData",
+      "property": "PartsOnBelt",
+      "topic": "enterprise/demo/site/line-01/cell-01/Cell-01/OperationalData/PartsOnBelt",
+      "mqtt_qos": 1,
+      "mqtt_retain": false,
+      "opcua_node_id": "ns=1;s=Cell-01.OperationalData.PartsOnBelt",
+      "opcua_data_type": "Int32",
+      "unit": "pcs",
+      "value_type": "xs:int"
+    },
+    {
+      "asset_id": "Cell-01",
       "submodel": "Process",
       "property": "BeltSpeed",
       "topic": "enterprise/demo/site/line-01/cell-01/Cell-01/Process/BeltSpeed",
@@ -697,6 +745,78 @@
       "opcua_data_type": "Int32",
       "unit": null,
       "value_type": "xs:int"
+    },
+    {
+      "asset_id": "Robot-01",
+      "submodel": "Kinematics",
+      "property": "Q1",
+      "topic": "enterprise/demo/site/line-01/cell-01/Robot-01/Kinematics/Q1",
+      "mqtt_qos": 1,
+      "mqtt_retain": true,
+      "opcua_node_id": "ns=1;s=Robot-01.Kinematics.Q1",
+      "opcua_data_type": "Double",
+      "unit": "deg",
+      "value_type": "xs:double"
+    },
+    {
+      "asset_id": "Robot-01",
+      "submodel": "Kinematics",
+      "property": "Q2",
+      "topic": "enterprise/demo/site/line-01/cell-01/Robot-01/Kinematics/Q2",
+      "mqtt_qos": 1,
+      "mqtt_retain": true,
+      "opcua_node_id": "ns=1;s=Robot-01.Kinematics.Q2",
+      "opcua_data_type": "Double",
+      "unit": "deg",
+      "value_type": "xs:double"
+    },
+    {
+      "asset_id": "Robot-01",
+      "submodel": "Kinematics",
+      "property": "X",
+      "topic": "enterprise/demo/site/line-01/cell-01/Robot-01/Kinematics/X",
+      "mqtt_qos": 1,
+      "mqtt_retain": true,
+      "opcua_node_id": "ns=1;s=Robot-01.Kinematics.X",
+      "opcua_data_type": "Double",
+      "unit": "mm",
+      "value_type": "xs:double"
+    },
+    {
+      "asset_id": "Robot-01",
+      "submodel": "Kinematics",
+      "property": "Y",
+      "topic": "enterprise/demo/site/line-01/cell-01/Robot-01/Kinematics/Y",
+      "mqtt_qos": 1,
+      "mqtt_retain": true,
+      "opcua_node_id": "ns=1;s=Robot-01.Kinematics.Y",
+      "opcua_data_type": "Double",
+      "unit": "mm",
+      "value_type": "xs:double"
+    },
+    {
+      "asset_id": "Robot-01",
+      "submodel": "Kinematics",
+      "property": "Z",
+      "topic": "enterprise/demo/site/line-01/cell-01/Robot-01/Kinematics/Z",
+      "mqtt_qos": 1,
+      "mqtt_retain": true,
+      "opcua_node_id": "ns=1;s=Robot-01.Kinematics.Z",
+      "opcua_data_type": "Double",
+      "unit": "mm",
+      "value_type": "xs:double"
+    },
+    {
+      "asset_id": "Robot-01",
+      "submodel": "OperationalData",
+      "property": "State",
+      "topic": "enterprise/demo/site/line-01/cell-01/Robot-01/OperationalData/State",
+      "mqtt_qos": 1,
+      "mqtt_retain": false,
+      "opcua_node_id": "ns=1;s=Robot-01.OperationalData.State",
+      "opcua_data_type": "String",
+      "unit": null,
+      "value_type": "xs:string"
     },
     {
       "asset_id": "Robot-01",

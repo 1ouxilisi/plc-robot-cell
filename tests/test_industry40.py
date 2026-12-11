@@ -129,7 +129,7 @@ def test_twin_snapshot_matches_result(artifacts, baseline):
     assert twin["kpi"]["oee_pct"] == round(baseline["oee"]["oee"] * 100, 1)
     assert twin["kpi"]["wip"] == artifacts.trace_summary["wip"]
     assert twin["traceability"]["chain_valid"] is True
-    assert twin["interoperability"]["points"] == 94
+    assert twin["interoperability"]["points"] == 104
     assert len(twin["layers"]) == 5
     assert len(twin["design_principles"]) == 6
 

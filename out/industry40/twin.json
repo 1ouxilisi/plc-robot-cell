@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-10T14:34:19+00:00",
+  "generated_at": "2026-12-11T03:37:34+00:00",
   "scenario": "baseline",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-10T14:34:19+00:00",
+    "generated_at": "2026-12-11T03:37:34+00:00",
     "scenario": "baseline",
     "order": {
       "order_id": "WO-DEMO-001",
@@ -143,7 +143,7 @@
       "status": "IN_PROGRESS",
       "completion_pct": 89.4,
       "first_pass_yield_pct": 97.9,
-      "due_date": "2026-12-10",
+      "due_date": "2026-12-11",
       "priority": "NORMAL",
       "customer": "DEMO"
     },
@@ -1912,7 +1912,7 @@
     {
       "layer": "连接层",
       "standard": "UNS + OPC UA NodeSet subset + REST",
-      "implementation": "94 个映射点，MQTT topic 与 OPC UA NodeId 双映射",
+      "implementation": "104 个映射点，MQTT topic 与 OPC UA NodeId 双映射",
       "status": "implemented"
     },
     {
@@ -1961,10 +1961,10 @@
     }
   ],
   "interoperability": {
-    "points": 94,
+    "points": 104,
     "assets": 7,
-    "mqtt_topics": 94,
-    "opcua_nodes": 94,
+    "mqtt_topics": 104,
+    "opcua_nodes": 104,
     "submodels": [
       "Energy",
       "Identification",
@@ -2009,6 +2009,7 @@
       "submodels": [
         "Identification",
         "Kinematics",
+        "OperationalData",
         "Maintenance"
       ]
     },
