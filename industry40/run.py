@@ -43,6 +43,7 @@ from .rework_promise import build_rework_promise, write_rework_promise
 from .maintenance_window import build_maintenance_window, write_maintenance_window
 from .material_quantity import build_material_quantity, write_material_quantity
 from .quality_gate_staffing import build_quality_gate_staffing, write_quality_gate_staffing
+from .teep_capacity import build_teep_capacity, write_teep_capacity
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -222,6 +223,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_quality_gate_staffing(qgate, out)
     mes["quality_gate_staffing"] = qgate
 
+    # TEEP 与计划停机杠杆：OEE 的 384 min 口径扩到整班 480 min。
+    teep = build_teep_capacity()
+    write_teep_capacity(teep, out)
+    mes["teep_capacity"] = teep
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -355,6 +361,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     qg = qgate
     print(f"  QGATE review={qg['action_counts']['review']}  "
           f"staff review-only={qg['cases'][0]['staff_required']}  full={qg['cases'][2]['staff_required']}")
+    tp = teep
+    print(f"  TEEP oee={tp['teep']['oee_pct']}%  teep={tp['teep']['teep_pct']}%  "
+          f"over={tp['single_machine']['over_min']}min  stop-needed={tp['single_machine']['stop_needed_min']}min")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

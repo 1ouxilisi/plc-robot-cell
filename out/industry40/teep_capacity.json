@@ -1,0 +1,139 @@
+{
+  "schema": "plc-scara/teep-capacity/1.0",
+  "generated_at": "2026-12-12T00:06:13",
+  "positioning": "班次日历产能：把 OEE 的可用时间口径扩到整班 480 min，比较 TEEP、计划停机与单台/双台拐点；只算时间账，不做设备价格与 ROI。",
+  "source": {
+    "shift_min": 480.0,
+    "downtime_min": 96.0,
+    "available_min": 384.0,
+    "oee_pct": 94.6,
+    "availability_pct": 98.9,
+    "performance_pct": 97.6,
+    "quality_pct": 97.9,
+    "demand_pcs": 5100,
+    "changeovers": 4,
+    "setup_min": 10.0,
+    "uph": 858.0,
+    "load_min": 396.6
+  },
+  "downtime_items": [
+    {
+      "key": "startup",
+      "label": "班前点检 / 预热",
+      "minutes": 20.0
+    },
+    {
+      "key": "maintenance",
+      "label": "计划保养",
+      "minutes": 36.0
+    },
+    {
+      "key": "break",
+      "label": "班中休息",
+      "minutes": 20.0
+    },
+    {
+      "key": "handover",
+      "label": "班末清场 / 交接",
+      "minutes": 20.0
+    }
+  ],
+  "teep": {
+    "oee_pct": 94.6,
+    "teep_pct": 75.7,
+    "productive_min": 363.2,
+    "planned_stop_min": 96.0,
+    "availability_loss_min": 4.1,
+    "performance_loss_min": 8.9,
+    "quality_loss_min": 7.8,
+    "non_productive_min": 116.8
+  },
+  "single_machine": {
+    "load_min": 396.6,
+    "available_min": 384.0,
+    "over_min": 12.6,
+    "stop_needed_min": 83.4,
+    "stop_saving_min": 12.6,
+    "capacity_at_384_pcs": 4938,
+    "short_at_384_pcs": 162
+  },
+  "scan": [
+    {
+      "planned_stop_min": 96.0,
+      "available_min": 384.0,
+      "single_load_min": 396.6,
+      "over_min": 12.6,
+      "single_feasible": false,
+      "teep_pct": 75.7,
+      "output_capacity_pcs": 4938,
+      "short_pcs": 162
+    },
+    {
+      "planned_stop_min": 90.0,
+      "available_min": 390.0,
+      "single_load_min": 396.6,
+      "over_min": 6.6,
+      "single_feasible": false,
+      "teep_pct": 76.8,
+      "output_capacity_pcs": 5015,
+      "short_pcs": 85
+    },
+    {
+      "planned_stop_min": 85.0,
+      "available_min": 395.0,
+      "single_load_min": 396.6,
+      "over_min": 1.6,
+      "single_feasible": false,
+      "teep_pct": 77.8,
+      "output_capacity_pcs": 5079,
+      "short_pcs": 21
+    },
+    {
+      "planned_stop_min": 83.4,
+      "available_min": 396.6,
+      "single_load_min": 396.6,
+      "over_min": 0.0,
+      "single_feasible": true,
+      "teep_pct": 78.1,
+      "output_capacity_pcs": 5100,
+      "short_pcs": 0
+    },
+    {
+      "planned_stop_min": 80.0,
+      "available_min": 400.0,
+      "single_load_min": 396.6,
+      "over_min": 0.0,
+      "single_feasible": true,
+      "teep_pct": 78.8,
+      "output_capacity_pcs": 5144,
+      "short_pcs": 0
+    },
+    {
+      "planned_stop_min": 70.0,
+      "available_min": 410.0,
+      "single_load_min": 396.6,
+      "over_min": 0.0,
+      "single_feasible": true,
+      "teep_pct": 80.8,
+      "output_capacity_pcs": 5272,
+      "short_pcs": 0
+    },
+    {
+      "planned_stop_min": 60.0,
+      "available_min": 420.0,
+      "single_load_min": 396.6,
+      "over_min": 0.0,
+      "single_feasible": true,
+      "teep_pct": 82.8,
+      "output_capacity_pcs": 5401,
+      "short_pcs": 0
+    }
+  ],
+  "finding": "OEE 94.6% 的分母是可用 384 min；按整班 480 min 算，TEEP 只有 75.7%。单台做 5,100 件要 396.6 min，只差 12.6 min：把计划停机从 96 min 压到 83.4 min，单台就能吃下，不必先买第二台。按当前节拍，384 min 只能做 4,938 件，差 162 件；压到 83.4 min 刚好 5,100 件。",
+  "boundaries": [
+    "TEEP 用 baseline OEE 比例外推；压计划停机后 OEE 是否保持，要用实际班次验证。",
+    "计划停机 96 min 是 20/36/20/20 的演示拆分，不是工时实测；保养压缩受安全与设备条件约束。",
+    "5,100 件按订单件计，未叠加 FPY 与返修二次占用；买第二台的资本账不在本模块。",
+    "不建模多班、加班、人员排班与休息法规；不回写 MES/APS。"
+  ]
+}

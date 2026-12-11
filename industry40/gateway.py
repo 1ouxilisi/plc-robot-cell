@@ -334,6 +334,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path == "/api/v1/quality-gate-staffing":
             self._json(a.twin.get("mes", {}).get("quality_gate_staffing", {}))
             return
+        if path == "/api/v1/teep-capacity":
+            self._json(a.twin.get("mes", {}).get("teep_capacity", {}))
+            return
         if path == "/api/v1/reschedule":
             self._json(a.twin.get("mes", {}).get("reschedule", {}))
             return

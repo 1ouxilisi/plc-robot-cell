@@ -142,7 +142,7 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/recovery-matrix", "/api/v1/split-recovery",
                      "/api/v1/split-overhead", "/api/v1/config-scan",
                      "/api/v1/yield-capacity", "/api/v1/schedule-risk",
-                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity", "/api/v1/quality-gate-staffing",
+                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity", "/api/v1/quality-gate-staffing", "/api/v1/teep-capacity",
                      "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -308,6 +308,13 @@ def test_mes_gateway_endpoints(artifacts):
             assert qg["cases"][0]["staff_required"] == 2
             assert qg["cases"][2]["load_min"] == 1347.0
             assert qg["cases"][2]["staff_required"] == 4
+        with urllib.request.urlopen(base + "/api/v1/teep-capacity", timeout=5) as resp:
+            tp = json.loads(resp.read().decode("utf-8"))
+            assert tp["schema"] == "plc-scara/teep-capacity/1.0"
+            assert tp["teep"]["oee_pct"] == 94.6
+            assert tp["teep"]["teep_pct"] == 75.7
+            assert tp["single_machine"]["over_min"] == 12.6
+            assert tp["single_machine"]["stop_needed_min"] == 83.4
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/ctp-quote/1.0",
-  "generated_at": "2026-12-11T23:58:28",
+  "generated_at": "2026-12-12T00:06:13",
   "positioning": "给定新询单，按当前底座计划做 500 次配对扰动的交期承诺卡；设计期 CTP 演示，不是合同报价或现场验收。",
   "policy": {
     "base_sequence": [

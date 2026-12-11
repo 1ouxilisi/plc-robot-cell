@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 179
+    tests = 183
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1350,6 +1350,43 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/quality_gate_staffing.json / .csv；看板“AOI 质量门 · AI 初筛之后还要几个人”区块；只读 /api/v1/quality-gate-staffing。", small))
 
+    tp = mes.get("teep_capacity", {}) if mes else {}
+    if tp.get("scan"):
+        story.append(PageBreak())
+        story.append(Paragraph("TEEP：OEE 94.6% 之外，24.4% 的班次去哪了", h2))
+        t, sm = tp["teep"], tp["single_machine"]
+        story.append(Paragraph(
+            f"OEE {t['oee_pct']:.1f}% 的分母是可用 384 min；TEEP 的分母是整班 480 min，"
+            f"折算 {t['teep_pct']:.1f}%。单台做 5,100 件要 {sm['load_min']:.1f} min，"
+            f"只差 {sm['over_min']:.1f} min；384 min 只能做 {sm['capacity_at_384_pcs']:,} 件，"
+            f"差 {sm['short_at_384_pcs']} 件。", body))
+        rows = [["项目", "min", "占整班"]]
+        for label, value in (("计划停机", t["planned_stop_min"]),
+                             ("可用率损失", t["availability_loss_min"]),
+                             ("性能损失", t["performance_loss_min"]),
+                             ("质量损失", t["quality_loss_min"]),
+                             ("有效产出", t["productive_min"])):
+            rows.append([label, f"{value:.1f}", f"{value/480*100:.1f}%"])
+        story.append(data_table(rows, [70, 34, 34]))
+        rows = [["计划停机", "可用", "超时", "单台可行", "TEEP", "产出能力", "缺口"]]
+        for x in tp["scan"]:
+            rows.append([f"{x['planned_stop_min']:.1f}", f"{x['available_min']:.1f}",
+                         f"{x['over_min']:.1f}", "是" if x["single_feasible"] else "否",
+                         f"{x['teep_pct']:.1f}%", f"{x['output_capacity_pcs']:,}",
+                         str(x["short_pcs"])])
+        story.append(data_table(rows, [30, 28, 24, 28, 24, 30, 20]))
+        story.append(Paragraph(
+            "结论：单台只差 12.6 min，不必先买第二台。把计划停机从 96 min 压到 83.4 min"
+            "（例如班前点检并行化 10 min + 班中休息有人值守 2.6 min，示例不是承诺），"
+            "单台就能吃下 5,100 件；压到 80 min 还有 44 件余量。OEE 94.6% 不是整班利用率 "
+            "94.6%，TEEP 75.7% 才回答班次日历时间有多少变成良品。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• TEEP 用 baseline OEE 比例外推；压停机后 OEE 是否保持，要用实际班次验证。", bullet))
+        story.append(Paragraph("• 计划停机 96 min 是 20/36/20/20 的演示拆分，不是工时实测；保养压缩受安全与设备条件约束。", bullet))
+        story.append(Paragraph("• 5,100 件按订单件计，未叠加 FPY 与返修；买第二台的资本账不在本模块。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/teep_capacity.json / .csv；看板“TEEP · OEE 94.6% 之外，24.4% 的班次去哪了”区块；只读 /api/v1/teep-capacity。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1364,7 +1401,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 121、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 125、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1524,7 +1561,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：179 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 121、AOI 板级 3）。",
+        "`python -m pytest tests -q`：183 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 125、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

@@ -1,0 +1,8 @@
+﻿planned_stop_min,available_min,over_min,single_feasible,teep_pct,output_capacity_pcs,short_pcs
+96.0,384.0,12.6,False,75.7,4938,162
+90.0,390.0,6.6,False,76.8,5015,85
+85.0,395.0,1.6,False,77.8,5079,21
+83.4,396.6,0.0,True,78.1,5100,0
+80.0,400.0,0.0,True,78.8,5144,0
+70.0,410.0,0.0,True,80.8,5272,0
+60.0,420.0,0.0,True,82.8,5401,0

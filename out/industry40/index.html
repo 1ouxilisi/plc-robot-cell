@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 23:58:29</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 00:06:13</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -349,6 +349,21 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <h3 style="font-size:14px;color:#9fd0ff;margin:14px 0 6px">复判时长敏感性（含拒收+逃逸）</h3>
 <table><tr><th>复判节拍</th><th>人工 min</th><th>复核员</th><th>利用率</th></tr><tr><td>复判 1 min/件</td><td>1004.0</td><td>3</td><td>87.2%</td></tr><tr><td>复判 2 min/件</td><td>1347.0</td><td>4</td><td>87.7%</td></tr><tr><td>复判 3 min/件</td><td>1690.0</td><td>5</td><td>88.0%</td></tr></table>
 <p class="note">按 OOF 回放比例外推到 5,100 件：REVIEW 343 次、REJECT 416 次、ESCAPE 49 次。只复判 REVIEW（2 min/件）要 686 min，至少 2 人；加上拒收确认（1 min/件）要 1102 min、3 人；再加逃逸追溯（5 min/件）要 1347 min、4 人。AI 质量门不是无人门：复判与处置能力不配够，REVIEW 会堆在队列里，检测结论变不成放行速度。 比例来自 626 件 OOF，不是产线抽检。</p>
+</section>
+<section><h2>TEEP · OEE 94.6% 之外，24.4% 的班次去哪了</h2>
+<div class="three">
+<div class="layer"><div class="n">OEE（384 min 口径）</div>
+<div class="t">94.6%</div>
+<div class="sub">可用时间内的效率</div></div>
+<div class="layer"><div class="n">TEEP（480 min 口径）</div>
+<div class="t">75.7%</div>
+<div class="sub">整班日历时间内的效率</div></div>
+<div class="layer"><div class="n">单台差多少</div>
+<div class="t">12.6 min</div>
+<div class="sub">计划停机压到 83.4 min 即可</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>计划停机 min</th><th>可用 min</th><th>超时 min</th><th>单台可行</th><th>TEEP</th><th>产出能力</th><th>缺口</th></tr><tr><td>96.0</td><td>384.0</td><td>12.6</td><td>否</td><td>75.7%</td><td>4,938</td><td>162</td></tr><tr><td>90.0</td><td>390.0</td><td>6.6</td><td>否</td><td>76.8%</td><td>5,015</td><td>85</td></tr><tr><td>85.0</td><td>395.0</td><td>1.6</td><td>否</td><td>77.8%</td><td>5,079</td><td>21</td></tr><tr><td>83.4</td><td>396.6</td><td>0.0</td><td>是</td><td>78.1%</td><td>5,100</td><td>0</td></tr><tr><td>80.0</td><td>400.0</td><td>0.0</td><td>是</td><td>78.8%</td><td>5,144</td><td>0</td></tr><tr><td>70.0</td><td>410.0</td><td>0.0</td><td>是</td><td>80.8%</td><td>5,272</td><td>0</td></tr><tr><td>60.0</td><td>420.0</td><td>0.0</td><td>是</td><td>82.8%</td><td>5,401</td><td>0</td></tr></table>
+<p class="note">OEE 94.6% 的分母是可用 384 min；按整班 480 min 算，TEEP 只有 75.7%。单台做 5,100 件要 396.6 min，只差 12.6 min：把计划停机从 96 min 压到 83.4 min，单台就能吃下，不必先买第二台。按当前节拍，384 min 只能做 4,938 件，差 162 件；压到 83.4 min 刚好 5,100 件。 TEEP 用 baseline OEE 比例外推，压停机后 OEE 是否保持要用实际班次验证。</p>
 </section>
 
 <div class="two">

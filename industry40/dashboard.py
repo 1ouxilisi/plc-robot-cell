@@ -929,6 +929,31 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table><tr><th>复判节拍</th><th>人工 min</th><th>复核员</th><th>利用率</th></tr>{srows}</table>
 <p class="note">{html.escape(qg_doc.get("finding", ""))} 比例来自 626 件 OOF，不是产线抽检。</p>
 </section>"""
+    teep_html = ""
+    tp_doc = mes.get("teep_capacity") or {}
+    if tp_doc.get("scan"):
+        t = tp_doc["teep"]; sm = tp_doc["single_machine"]
+        trows = "".join(
+            f"<tr><td>{x['planned_stop_min']:.1f}</td><td>{x['available_min']:.1f}</td>"
+            f"<td>{x['over_min']:.1f}</td><td>{'是' if x['single_feasible'] else '否'}</td>"
+            f"<td>{x['teep_pct']:.1f}%</td><td>{x['output_capacity_pcs']:,}</td>"
+            f"<td>{x['short_pcs']}</td></tr>"
+            for x in tp_doc["scan"])
+        teep_html = f"""<section><h2>TEEP · OEE 94.6% 之外，24.4% 的班次去哪了</h2>
+<div class="three">
+<div class="layer"><div class="n">OEE（384 min 口径）</div>
+<div class="t">{t['oee_pct']:.1f}%</div>
+<div class="sub">可用时间内的效率</div></div>
+<div class="layer"><div class="n">TEEP（480 min 口径）</div>
+<div class="t">{t['teep_pct']:.1f}%</div>
+<div class="sub">整班日历时间内的效率</div></div>
+<div class="layer"><div class="n">单台差多少</div>
+<div class="t">{sm['over_min']:.1f} min</div>
+<div class="sub">计划停机压到 {sm['stop_needed_min']:.1f} min 即可</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>计划停机 min</th><th>可用 min</th><th>超时 min</th><th>单台可行</th><th>TEEP</th><th>产出能力</th><th>缺口</th></tr>{trows}</table>
+<p class="note">{html.escape(tp_doc.get("finding", ""))} TEEP 用 baseline OEE 比例外推，压停机后 OEE 是否保持要用实际班次验证。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -992,6 +1017,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {maint_html}
 {matq_html}
 {qgate_html}
+{teep_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>
