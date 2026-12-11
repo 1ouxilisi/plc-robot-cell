@@ -12,7 +12,7 @@
 - 纯焊点 433 ROI 适应后：AUC 0.8388、F1 0.9035、Specificity 64.06%
 - 元件位置 238 ROI 适应后：AUC 0.8218、F1 0.6907、Specificity 90.98%
 - 分标签召回（混合模型）：no_good 57.76%、exc_solder 85.71%、poor_solder 71.93%、spike 96.92%
-- **分辨率消融（纯焊点 433 ROI）**：128×224 AUC 0.8386/Spec 57.81%；**160×288 AUC 0.9052/Spec 73.44%**/F1 0.9263；192×336 AUC 0.8233/Spec 54.69%。160×288 是当前试点更合理的输入，但不是产线结论。
+- **分辨率消融（两个子任务）**：焊点 128×224 AUC 0.8386/Spec 57.81% → **160×288 AUC 0.9052/Spec 73.44%**/F1 0.9263 → 192×336 AUC 0.8233/Spec 54.69%；元件位置 128×224 AUC 0.7937 → **160×288 AUC 0.8220/F1 0.7542** → 192×336 AUC 0.7625/F1 0.6337。两个任务都在 160×288 最好，192×336 回落。
 
 文件：
 
@@ -23,7 +23,7 @@
 - `error_grid.png`：20 个漏检/误报样本拼图（含 `no_good`、`exc_solder`、FP OK）
 - `../soldef_subtasks/`：按元件位置/焊点质量拆分的指标与 ROC 图
 - 逐任务专用头：`../soldef_adapt_component/`、`../soldef_adapt_solder/`
-- 分辨率消融：`../soldef_adapt_solder_160/`、`../soldef_adapt_solder_192/`
+- 分辨率消融：`../soldef_adapt_solder_160/`、`../soldef_adapt_solder_192/`、`../soldef_adapt_component_160/`、`../soldef_adapt_component_192/`
 
 复现：
 

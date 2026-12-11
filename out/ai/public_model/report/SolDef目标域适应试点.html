@@ -125,7 +125,8 @@ h2, h3 { page-break-after: avoid; }
 <strong>0%</strong>，外部验证仍是阴性；目标域微调后焊点任务在 128×224 下
 AUC <strong>0.8388</strong>、F1 <strong>0.9035</strong>，把输入提到
 <strong>160×288</strong> 后 AUC <strong>0.9052</strong>、Specificity
-<strong>73.44%</strong>，但 OK 只有 64 个，仍不是产线模型。</p>
+<strong>73.44%</strong>。元件位置任务同样在 160×288 最好（AUC
+<strong>0.8220</strong>、F1 0.7542），但两个任务都还不能当产线模型。</p>
 </blockquote>
 <h2 id="为什么要拆任务">1. 为什么要拆任务</h2>
 <p>SolDef_AI 的原始标注来自两个不同任务：</p>
@@ -403,9 +404,9 @@ OK 全判成 NG，Specificity 0%。AUC 0.4998 说明排序接近随机，和之�
 71.31%，焊点从 64.06% 降到
 57.81%。这不是“专用模型更好”，而是操作点从高特异度移向高召回。以当前数据量，混合训练
 + 按任务评估更稳；任务专用头只作为后续有更多目标域 OK 样本时的候选。</p>
-<h3 id="输入分辨率消融160288-更好192336-反而回落">3.4
-输入分辨率消融：160×288 更好，192×336 反而回落</h3>
-<p>纯焊点子任务 433 个 ROI，同一套 layer4 微调，只改输入尺寸：</p>
+<h3 id="输入分辨率消融两个子任务都在-160288-最好">3.4
+输入分辨率消融：两个子任务都在 160×288 最好</h3>
+<p>先看纯焊点子任务 433 个 ROI，同一套 layer4 微调，只改输入尺寸：</p>
 <table style="width:100%;">
 <colgroup>
 <col style="width: 10%" />
@@ -471,10 +472,76 @@ Recall 从 94.85% 降到 90.24%、F1 从 0.9383 降到 0.9263。192×336 的 AUC
 <p>160×288 的分标签召回：spike 99.23%（1/130 漏）、exc_solder
 85.71%（26/182 漏）、poor_solder 84.21%（9/57 漏）。<code>no_good</code>
 属元件位置任务，不参与这个纯焊点模型。</p>
+<p>把同一消融套到元件位置子任务（238 ROI，116 OK / 122 NG）：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>输入</th>
+<th style="text-align: right;">Acc</th>
+<th style="text-align: right;">Precision(NG)</th>
+<th style="text-align: right;">Recall(NG)</th>
+<th style="text-align: right;">Specificity(OK)</th>
+<th style="text-align: right;">F1(NG)</th>
+<th style="text-align: right;">AUC</th>
+<th>TP/TN/FP/FN</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>128×224</td>
+<td style="text-align: right;">73.53%</td>
+<td style="text-align: right;">71.54%</td>
+<td style="text-align: right;">75.86%</td>
+<td style="text-align: right;">71.31%</td>
+<td style="text-align: right;">0.7364</td>
+<td style="text-align: right;">0.7937</td>
+<td>88/87/35/28</td>
+</tr>
+<tr class="even">
+<td><strong>160×288</strong></td>
+<td style="text-align: right;">75.63%</td>
+<td style="text-align: right;">74.17%</td>
+<td style="text-align: right;">76.72%</td>
+<td style="text-align: right;"><strong>74.59%</strong></td>
+<td style="text-align: right;"><strong>0.7542</strong></td>
+<td style="text-align: right;"><strong>0.8220</strong></td>
+<td>89/91/31/27</td>
+</tr>
+<tr class="odd">
+<td>192×336</td>
+<td style="text-align: right;">68.91%</td>
+<td style="text-align: right;">74.42%</td>
+<td style="text-align: right;">55.17%</td>
+<td style="text-align: right;">81.97%</td>
+<td style="text-align: right;">0.6337</td>
+<td style="text-align: right;">0.7625</td>
+<td>64/100/22/52</td>
+</tr>
+</tbody>
+</table>
+<p>元件位置任务也是 160×288 的 AUC 最高（0.8220，95% CI
+0.7691–0.8699），比 128×224 的 0.7937 高 2.8 个点；192×336 掉到
+0.7625，Recall 只有 55.17%。两个子任务在同一条分辨率曲线上都是“160
+最好、192 回落”，说明这不是焊点任务的偶然，而是当前数据量下 160×288
+附近的共同甜点。</p>
+<p>但元件位置任务本身仍明显弱于焊点：160×288 的 F1 只有
+0.7542，<code>no_good</code> 召回 76.72%（27/116
+漏）。这再次说明它是另一个任务，不能靠焊点模型顺手解决。</p>
 <blockquote>
-<p>这个消融只说明 128×224 的下采样确实压低了焊点排序能力；160×288
-是当前试点里更合理的输入，不是产线结论。只有 64 个 OK，Specificity 仍有
-26.56% 的误拒。</p>
+<p>这个消融只说明 128×224
+的下采样确实压低了两个子任务的排序能力；160×288
+是当前试点里更合理的输入，不是产线结论。焊点只有 64 个 OK，Specificity
+仍有 26.56% 的误拒；元件位置的 <code>no_good</code> 召回也还不够。</p>
 </blockquote>
 <h3 id="分标签召回混合模型-128224">3.5 分标签召回（混合模型 <span class="citation" data-cites="128">@128</span>×224）</h3>
 <table>
@@ -539,7 +606,9 @@ no_good 召回低”的误读。</li>
 <li>目标域微调能把纯焊点任务在 128×224 下拉到 AUC 0.8388、F1
 0.9035；把输入提到 160×288 后 AUC 0.9052、Specificity 73.44%，但只有 64
 个 OK，仍不能当产线模型。</li>
-<li>元件位置和焊点质量应分开建模/分开口径评估；混成一个二分类会让指标和错误分析都失真。</li>
+<li>元件位置任务同样在 160×288 最好（AUC 0.8220、F1 0.7542），192×336
+回落到 0.7625；两个子任务共用 160×288
+这个输入尺寸，但元件位置仍需要单独补数据/单独模型，不能靠焊点模型顺手解决。</li>
 </ol>
 <p><strong>不能下的结论：</strong></p>
 <ul>
@@ -549,6 +618,8 @@ no_good 召回低”的误读。</li>
 是公开采集域，没有板级/批次级元数据，按源图分组只是当前能做到的最严分组。</li>
 <li>不能说 160×288 已经是产线输入；它只有 64 个 OK，Specificity
 73.44%，仍有 26.56% 的误拒。</li>
+<li>不能说元件位置任务已经可用；160×288 的 F1 只有
+0.7542，<code>no_good</code> 召回 76.72%，116 个 NG 里漏 27 个。</li>
 <li>不能把任务专用头的 F1 0.9383 当改进；它的 Specificity 只有
 57.81%，是操作点偏移。</li>
 <li>不能把 <code>no_good</code> 57.76%

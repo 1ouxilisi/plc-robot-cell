@@ -1,0 +1,125 @@
+{
+  "dataset": "SolDef_AI",
+  "task": "component_position",
+  "input_size": [
+    192,
+    336
+  ],
+  "role": "target-domain adaptation pilot, not a production model",
+  "source_model": "out/ai/public_model/public_solder_joint.pt",
+  "source_model_version": "318b4b534ecbbf0f",
+  "protocol": {
+    "group": "source image",
+    "folds": 5,
+    "epochs": 4,
+    "fine_tune": "layer4 + head; conv1-layer3 frozen",
+    "threshold": 0.5,
+    "threshold_tuning": "none; best-F1 is diagnostic only"
+  },
+  "n": 238,
+  "ok": 122,
+  "ng": 116,
+  "source_images": 233,
+  "metrics_at_0_5": {
+    "n": 238,
+    "accuracy": 0.6891,
+    "precision_ng": 0.7442,
+    "recall_ng": 0.5517,
+    "specificity_ok": 0.8197,
+    "f1_ng": 0.6337,
+    "balanced_accuracy": 0.6857,
+    "confusion": {
+      "tp": 64,
+      "tn": 100,
+      "fp": 22,
+      "fn": 52
+    },
+    "roc_auc": 0.7625
+  },
+  "best_f1_diagnostic": {
+    "threshold": 0.05,
+    "n": 238,
+    "accuracy": 0.6849,
+    "precision_ng": 0.7071,
+    "recall_ng": 0.6034,
+    "specificity_ok": 0.7623,
+    "f1_ng": 0.6512,
+    "balanced_accuracy": 0.6829,
+    "confusion": {
+      "tp": 70,
+      "tn": 93,
+      "fp": 29,
+      "fn": 46
+    },
+    "roc_auc": 0.7625
+  },
+  "auc_bootstrap_95": [
+    0.702,
+    0.82
+  ],
+  "per_defect_recall_at_0_5": {
+    "no_good": {
+      "n": 116,
+      "recall": 0.5517241379310345,
+      "miss": 52
+    }
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "n": 47,
+      "ng": 24,
+      "auc": 0.8252,
+      "accuracy": 0.7447,
+      "f1_ng": 0.7273,
+      "specificity_ok": 0.8261,
+      "recall_ng": 0.6667,
+      "seconds": 34.6
+    },
+    {
+      "fold": 1,
+      "n": 48,
+      "ng": 23,
+      "auc": 0.6678,
+      "accuracy": 0.6042,
+      "f1_ng": 0.2963,
+      "specificity_ok": 1.0,
+      "recall_ng": 0.1739,
+      "seconds": 35.8
+    },
+    {
+      "fold": 2,
+      "n": 48,
+      "ng": 23,
+      "auc": 0.72,
+      "accuracy": 0.625,
+      "f1_ng": 0.55,
+      "specificity_ok": 0.76,
+      "recall_ng": 0.4783,
+      "seconds": 35.6
+    },
+    {
+      "fold": 3,
+      "n": 48,
+      "ng": 23,
+      "auc": 0.8313,
+      "accuracy": 0.75,
+      "f1_ng": 0.6667,
+      "specificity_ok": 0.96,
+      "recall_ng": 0.5217,
+      "seconds": 35.7
+    },
+    {
+      "fold": 4,
+      "n": 47,
+      "ng": 23,
+      "auc": 0.8714,
+      "accuracy": 0.7234,
+      "f1_ng": 0.7636,
+      "specificity_ok": 0.5417,
+      "recall_ng": 0.913,
+      "seconds": 37.0
+    }
+  ],
+  "seconds_total": 180.8
+}

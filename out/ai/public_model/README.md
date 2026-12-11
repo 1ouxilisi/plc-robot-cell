@@ -17,7 +17,7 @@
 - 反向探针：`original_smt_eval/field_eval.*`
 - SolDef 外部验证：`soldef_roi_eval/field_eval.*`、`labels.csv`、`meta.json`、`README.md`、`examples.png`
 - SolDef 原模型对照：`soldef_roi_eval_original/field_eval.*`
-- **SolDef 目标域适应试点**：`soldef_adapt/metrics.json`、`oof.csv`、`fold_metrics.csv`、`adapt_report.png`；报告 `report/SolDef目标域适应试点.pdf`（4 页）/ `.html`；源文 `docs/SolDef目标域适应试点.md`；脚本 `../../../ai/aoi_soldef_adapt.py`。按源图分组 5 折，只微调 layer4 + 头；混合 671 OOF AUC 0.8650、F1 0.8581、Specificity 81.72%。子任务拆分：`soldef_subtasks/`；元件位置 238 ROI 适应后 AUC 0.8218/F1 0.6907，焊点质量 433 ROI 零样本 AUC 0.4998/Specificity 0%、适应后 128×224 AUC 0.8388/F1 0.9035、**160×288 AUC 0.9052/Specificity 73.44%**、192×336 AUC 0.8233。这是方法验证，不导出 ONNX。
+- **SolDef 目标域适应试点**：`soldef_adapt/metrics.json`、`oof.csv`、`fold_metrics.csv`、`adapt_report.png`；报告 `report/SolDef目标域适应试点.pdf`（4 页）/ `.html`；源文 `docs/SolDef目标域适应试点.md`；脚本 `../../../ai/aoi_soldef_adapt.py`。按源图分组 5 折，只微调 layer4 + 头；混合 671 OOF AUC 0.8650、F1 0.8581、Specificity 81.72%。子任务拆分：`soldef_subtasks/`；元件位置 238 ROI 混合模型适应后 AUC 0.8218/F1 0.6907、任务专用头 160×288 下 AUC 0.8220/F1 0.7542，焊点质量 433 ROI 零样本 AUC 0.4998/Specificity 0%、适应后 128×224 AUC 0.8388/F1 0.9035、**160×288 AUC 0.9052/Specificity 73.44%**、192×336 AUC 0.8233。这是方法验证，不导出 ONNX。
 - 域差图：`domain_gap.png`（历史双向）、`domain_gap_3domain.png`（三域主口径）
 - 脚本：`../../../ai/aoi_public_model.py`、`../../../ai/aoi_soldef_roi.py`、`../../../ai/aoi_domain_gap.py`
 
