@@ -129,7 +129,8 @@ AUC <strong>0.8388</strong>、F1 <strong>0.9035</strong>，把输入提到
 点估计最高（<strong>0.8220</strong>、F1 0.7542），但相对 128×224 的
 +0.022 在 238 个 ROI 上不显著（95% CI
 -0.033–0.077）；两个任务都还不能当产线模型。且焊点 160×288 的 Brier/ECE
-为 0.1121/0.1148，概率未校准，只能当排序分数。</p>
+为 0.1121/0.1148，概率未校准，只能当排序分数；焊点子集 195 张源图全部含
+NG，没有纯 OK 板，板级特异度不可估。</p>
 </blockquote>
 <h2 id="为什么要拆任务">1. 为什么要拆任务</h2>
 <p>SolDef_AI 的原始标注来自两个不同任务：</p>
@@ -736,6 +737,89 @@ FP）；红框为漏检，橙框为误报。这 10 个样本的分数全部是 0
 <p>因此 160×288
 的输出只能当<strong>排序分数</strong>用，不能当校准概率用。要拿它做质量门，必须在独立校准集上做温度缩放/等渗校准，并按板级/批次级重验；当前没有这个校准集，也没有现场图。</p>
 </blockquote>
+<h3 id="板级聚合焊点子集没有-ok-板板级特异度不可估">3.7
+板级聚合：焊点子集没有 OK 板，板级特异度不可估</h3>
+<p>把每个 <code>source</code> 整图当成一块板：板标签为“任一 ROI 为
+NG”，板分数为“该图所有 ROI 的最大 NG 分数”，阈值仍为 0.5：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>任务</th>
+<th>输入</th>
+<th style="text-align: right;">源图/板</th>
+<th style="text-align: right;">NG 板</th>
+<th style="text-align: right;">OK 板</th>
+<th style="text-align: right;">板级 Recall</th>
+<th style="text-align: right;">板级 Specificity</th>
+<th style="text-align: right;">板级 AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>焊点质量</td>
+<td>128×224</td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100.00%</td>
+<td style="text-align: right;">不可估</td>
+<td style="text-align: right;">不可估</td>
+</tr>
+<tr class="even">
+<td>焊点质量</td>
+<td><strong>160×288</strong></td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">97.95%</td>
+<td style="text-align: right;">不可估</td>
+<td style="text-align: right;">不可估</td>
+</tr>
+<tr class="odd">
+<td>焊点质量</td>
+<td>192×336</td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">96.92%</td>
+<td style="text-align: right;">不可估</td>
+<td style="text-align: right;">不可估</td>
+</tr>
+<tr class="even">
+<td>元件位置</td>
+<td><strong>160×288</strong></td>
+<td style="text-align: right;">233</td>
+<td style="text-align: right;">116</td>
+<td style="text-align: right;">117</td>
+<td style="text-align: right;">76.72%</td>
+<td style="text-align: right;">73.50%</td>
+<td style="text-align: right;">0.8073</td>
+</tr>
+</tbody>
+</table>
+<p>焊点子集 195 张源图<strong>全部至少含一个 NG ROI</strong>，没有一张纯
+OK 源图；所以板级特异度、板级误报率、直通率都不可估。160×288 的板级召回
+97.95%（191/195，4 张 NG
+板漏），但这个数字不能和特异度一起构成质量门指标。</p>
+<p>元件位置子集有 116 张 NG 源图 / 117 张 OK 源图，但每张源图中位只有 1
+个 ROI，板级聚合基本等于 ROI 级；板级 AUC 0.8073，F1
+0.7542，仍不足以当板级质量门。</p>
+<blockquote>
+<p>这条边界比分辨率更重要：<strong>SolDef 的焊点子集是 ROI
+级缺陷数据，不是板级 OK/NG 数据。</strong> 它只能证明“ROI
+排序可以学”，不能证明“整板误报率/直通率达标”。要回答板级问题，现场数据必须同时包含纯
+OK 板、含 NG 板，并且每块板有多个 ROI。</p>
+</blockquote>
 <h2 id="解释与边界">4. 解释与边界</h2>
 <p><strong>能下的结论：</strong></p>
 <ol type="1">
@@ -756,6 +840,10 @@ OK，仍不能当产线模型。</li>
 <li>160×288 的 AUC 提升不等于概率可用：焊点 160 的 Brier 0.1121、ECE
 0.1148，均差于 128×224；72.5% 的分数恰为 0 或 1，0.9–1.0 分箱平均置信度
 0.999、实际准确率 0.957。它现在只能当排序分数，不能当校准概率。</li>
+<li>板级聚合暴露了数据边界：焊点子集 195 张源图全部至少含一个 NG
+ROI，没有纯 OK 板，板级特异度/误报率不可估；元件位置板级 AUC
+0.8073，但中位 1 ROI/板，板级≈ROI 级。公开数据只能证明 ROI
+排序，不能证明整板质量门。</li>
 </ol>
 <p><strong>不能下的结论：</strong></p>
 <ul>
@@ -771,6 +859,8 @@ OK，仍不能当产线模型。</li>
 0，样本只有 238 个 ROI。</li>
 <li>不能说 160×288 的 0.9052 可以直接当概率/质量门用；Brier 0.1121、ECE
 0.1148，72.5% 的分数在 0 或 1，必须先做独立校准。</li>
+<li>不能说 SolDef 焊点子集能验证板级误报率/直通率；195 张源图没有一张纯
+OK 板，板级特异度不可估。</li>
 <li>不能把任务专用头的 F1 0.9383 当改进；它的 Specificity 只有
 57.81%，是操作点偏移。</li>
 <li>不能把 <code>no_good</code> 57.76%
@@ -780,7 +870,8 @@ OK，仍不能当产线模型。</li>
 <ol type="1">
 <li>先分任务标注：元件位置（顶视）和焊点质量（45°
 侧视）不要混成一张标签表。</li>
-<li>按板/批次分组，留独立板/批次做测试；不要按单图随机切。</li>
+<li>按板/批次分组，留独立板/批次做测试；不要按单图随机切。现场数据必须同时有纯
+OK 板和含 NG 板，每块板多个 ROI，否则板级特异度仍然不可估。</li>
 <li>焊点模型用 SJD 初始化，冻结浅层只调 <code>layer4</code> +
 头；输入先从 160×288 起步，不要直接上
 192×336；元件位置任务另起模型或另起头。</li>

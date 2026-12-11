@@ -1,0 +1,96 @@
+{
+  "solder": {
+    "128": {
+      "n_boards": 195,
+      "ng_boards": 195,
+      "ok_boards": 0,
+      "auc": null,
+      "recall": 1.0,
+      "specificity": 0.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "tp": 195,
+      "tn": 0,
+      "fp": 0,
+      "fn": 0,
+      "roi_per_board_median": 2.0
+    },
+    "160": {
+      "n_boards": 195,
+      "ng_boards": 195,
+      "ok_boards": 0,
+      "auc": null,
+      "recall": 0.9795,
+      "specificity": 0.0,
+      "precision": 1.0,
+      "f1": 0.9896,
+      "tp": 191,
+      "tn": 0,
+      "fp": 0,
+      "fn": 4,
+      "roi_per_board_median": 2.0
+    },
+    "192": {
+      "n_boards": 195,
+      "ng_boards": 195,
+      "ok_boards": 0,
+      "auc": null,
+      "recall": 0.9692,
+      "specificity": 0.0,
+      "precision": 1.0,
+      "f1": 0.9844,
+      "tp": 189,
+      "tn": 0,
+      "fp": 0,
+      "fn": 6,
+      "roi_per_board_median": 2.0
+    }
+  },
+  "component": {
+    "128": {
+      "n_boards": 233,
+      "ng_boards": 116,
+      "ok_boards": 117,
+      "auc": 0.784,
+      "recall": 0.7586,
+      "specificity": 0.7009,
+      "precision": 0.7154,
+      "f1": 0.7364,
+      "tp": 88,
+      "tn": 82,
+      "fp": 35,
+      "fn": 28,
+      "roi_per_board_median": 1.0
+    },
+    "160": {
+      "n_boards": 233,
+      "ng_boards": 116,
+      "ok_boards": 117,
+      "auc": 0.8073,
+      "recall": 0.7672,
+      "specificity": 0.735,
+      "precision": 0.7417,
+      "f1": 0.7542,
+      "tp": 89,
+      "tn": 86,
+      "fp": 31,
+      "fn": 27,
+      "roi_per_board_median": 1.0
+    },
+    "192": {
+      "n_boards": 233,
+      "ng_boards": 116,
+      "ok_boards": 117,
+      "auc": 0.745,
+      "recall": 0.5517,
+      "specificity": 0.812,
+      "precision": 0.7442,
+      "f1": 0.6337,
+      "tp": 64,
+      "tn": 95,
+      "fp": 22,
+      "fn": 52,
+      "roi_per_board_median": 1.0
+    }
+  }
+}

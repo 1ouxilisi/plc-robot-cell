@@ -14,6 +14,7 @@
 - 分标签召回（混合模型）：no_good 57.76%、exc_solder 85.71%、poor_solder 71.93%、spike 96.92%
 - **分辨率消融（两个子任务）**：焊点 128×224 AUC 0.8386/Spec 57.81% → **160×288 AUC 0.9052/Spec 73.44%**/F1 0.9263 → 192×336 AUC 0.8233/Spec 54.69%；元件位置 128×224 AUC 0.7937 → **160×288 AUC 0.8220/F1 0.7542** → 192×336 AUC 0.7625/F1 0.6337。焊点 128→160 的配对 bootstrap ΔAUC +0.070（95% CI 0.018–0.126）显著，160→192 回落也显著；元件位置 128→160 只有 +0.022（95% CI -0.033–0.077），不显著。详见 `resolution_stats.json`。
 - **校准（160×288）**：焊点 Brier 0.1121、ECE 0.1148（128×224 为 0.0985/0.0985）；元件位置 0.2293/0.2333（128×224 为 0.2504/0.2509）。焊点 72.5% 的分数恰为 0 或 1，只能当排序分数，不能当概率。详见 `calibration_by_size.json`。
+- **板级聚合**：焊点 195 张源图全部至少含一个 NG ROI，没有纯 OK 板，板级特异度不可估；160×288 板级召回 97.95%（191/195）。元件位置 233 块板（116 NG/117 OK），160 板级 AUC 0.8073、F1 0.7542，但中位 1 ROI/板，板级≈ROI 级。详见 `board_level_metrics.json`。
 
 文件：
 
@@ -24,6 +25,7 @@
 - `error_grid.png`：20 个漏检/误报样本拼图（含 `no_good`、`exc_solder`、FP OK）
 - `resolution_stats.json`：两任务分辨率消融的配对 bootstrap ΔAUC 与 McNemar 检验
 - `calibration_by_size.json`：六组模型的 Brier、ECE 与分箱校准表
+- `board_level_metrics.json`：按 source 整图聚合的板级指标
 - `../soldef_subtasks/`：按元件位置/焊点质量拆分的指标与 ROC 图
 - 逐任务专用头：`../soldef_adapt_component/`、`../soldef_adapt_solder/`
 - 分辨率消融：`../soldef_adapt_solder_160/`、`../soldef_adapt_solder_192/`、`../soldef_adapt_component_160/`、`../soldef_adapt_component_192/`
@@ -44,6 +46,10 @@ python -m ai.aoi_soldef_adapt \
 python ai/aoi_soldef_calibration.py \
   --root out/ai/public_model \
   --out out/ai/public_model/soldef_adapt/calibration_by_size.json
+
+python ai/aoi_soldef_board_level.py \
+  --root out/ai/public_model \
+  --out out/ai/public_model/soldef_adapt/board_level_metrics.json
 ```
 
 边界：SolDef_AI 为 GPL-3.0，仅研究复现；不导出 ONNX，不生成部署策略，不用于产线。SJD 基线仍按 `docs/模型卡-SJD公开焊点复现.md` 收口，这个试点不改变模型卡。
