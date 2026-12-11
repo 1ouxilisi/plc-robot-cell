@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 105
+    tests = 108
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -581,7 +581,7 @@ def build() -> Path:
             "004 在 304 min 开工、383.7 min 结束，回到第一班内，推荐方案恢复 0 延期、单班完成、物料等待 4 min、OEE 92.2%。"
             "EDD 仍有 1 单延期 45.3 min，换型优先仍延 284.9 min：分批提前只解决 004 的班次边界，不会自动修好所有序列。", body))
         story.append(Paragraph("工程边界（必须明说）", h3))
-        story.append(Paragraph("• 两个连续班次窗口，订单不拆分；不建模人员班次、交接排队、加班审批、设备并行与供应商承诺。", bullet))
+        story.append(Paragraph("• 两个连续班次窗口，订单不拆分；人员班次交接见 6.6、双资源并行见 6.5；本节不建模加班审批与供应商承诺。", bullet))
         story.append(Paragraph("• 304 min 是 what-if 时点，不是采购已确认交期；结论只说明“负荷可行 ≠ 班次可交付”。", bullet))
         story.append(Paragraph(
             "产物：out/industry40/order_run_rolling.json / .csv / .html；order_run_rolling_fast.*；看板“跨班滚动”区块；只读 /api/v1/order-run-rolling。", small))
@@ -684,6 +684,41 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/order_run_parallel.json / .csv / .html；看板“双资源并行 · 设备并行不等于交付提前”区块；只读 /api/v1/order-run-parallel。", small))
 
+    st = mes.get("staffing", {}) if mes else {}
+    if st.get("plans"):
+        story.append(PageBreak())
+        story.append(Paragraph("人员班次：10 min 班中交接只打单资源", h2))
+        sc = st["comparison"]
+        story.append(Paragraph(
+            "把“人员班次”从表头字段变成时间窗约束：480 min 班次、384 min 可用；"
+            "在 240 min 做一次 10 min 的 4 小时轮换交接，交接窗内换型/生产暂停；"
+            "订单不拆分，物料用预齐套，隔离“人员交接”这一个变量。", body))
+        rows = [["方案", "资源", "受影响单", "交接暂停", "末单结束", "延期", "OEE"]]
+        for plan in st["plans"]:
+            t = plan["totals"]
+            rows.append([plan["label"], str(plan["resources"]),
+                         str(t.get("handover_affected_orders", 0)),
+                         f"{t.get('handover_pause_min', 0):.1f}",
+                         f"{t['wall_clock_min']:.1f}",
+                         f"{t['late_orders']} 单 / {t['late_min']:.1f}",
+                         f"{t['oee_pct']:.1f}%"])
+        story.append(data_table(rows, [58, 18, 24, 24, 24, 30, 20]))
+        story.append(Paragraph(
+            f"单资源无交接末单 {sc['single_no_end']:.1f} min、0 延期；班中交接后 "
+            f"{sc['single_handover_end']:.1f} min，新增 {sc['single_handover_late']} 延期，"
+            f"并滑出 384 min 可用窗口 {sc['single_handover_end'] - 384:.1f} min。"
+            f"双资源在 {sc['dual_no_end']:.1f} min 已完成，交接窗没有打到它，"
+            f"末单仍是 {sc['dual_handover_end']:.1f} min、0 延期。", body))
+        story.append(Paragraph(
+            "读法：10 min 交接对单资源是“延期 + 窗口溢出”，对双资源是“没影响”。"
+            "这不是说双资源一定更好，而是说班次交接必须和排产窗口一起算；"
+            "只加一个“班次数”字段看不到这 10 min。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 合成 planning what-if，不是真实排班、考勤或劳动法合规模型；只有一个交接窗，不建模技能矩阵、交接排队、多班组交接、请假和工位走动。", bullet))
+        story.append(Paragraph("• 240 min 是 4 小时轮换的演示时点；8 小时班制可改 480 min，结果会不同。结果不回写 PLC，也不替代 APS/ERP。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/staffing.json / .csv / .html；看板“人员班次 · 交接黑窗”区块；只读 /api/v1/staffing。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -698,7 +733,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 47、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 50、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -838,6 +873,7 @@ def report_md() -> Path:
         "- 跨班滚动：两个 384 min 可用窗口下，当前到料推荐方案滑到第二班、1 单延期 139.7 min；首批 1,200 套提前到 304 min 后回到单班、0 延期、物料等待 4 min；新增 /api/v1/order-run-rolling。",
         "- 部分 WIP 事件重排：WO-DEMO-002 执行到 100 min 时 30 min 停机，完成 1,325 件、WIP 475 件；续做 WIP 原顺序 1 单延 24.0 min，重排 002→003→004→005 后 0 延期，代价是多 5 min 换型、末单晚 40.2 min；新增 /api/v1/reschedule。",
         "- 双资源并行：当前物料下双资源末单仍 399.7 min（0 改善，物料等待 125.9 min）；预齐套后双资源 195.6 min，较单资源预齐套省 184.0 min；换型技师 1→2 名末单不变；新增 /api/v1/order-run-parallel。",
+        "- 人员班次：480 min 班次内 240 min 做 10 min 交接；单资源从 379.6 min 推到 389.7 min、新增 1 单/4.0 min 延期并滑出可用窗口 5.7 min；双资源 195.6 min 已完成、0 影响；新增 /api/v1/staffing。",
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
         "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
@@ -847,7 +883,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：105 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 47、AOI 板级 3）。",
+        "`python -m pytest tests -q`：108 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 50、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

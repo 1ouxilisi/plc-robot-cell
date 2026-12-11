@@ -1,0 +1,17 @@
+﻿plan,mode,resource_id,sequence,order_id,product,qty,changeover_min,run_min,material_wait_min,handover_pause_min,handover_wait_min,start_min,end_min,late_min,oee_pct,status
+single_no_handover,single,,1,WO-DEMO-002,PLATE-02,1800,0,138.7,0.0,,,0.0,138.7,0.0,95.3,PLANNED
+single_no_handover,single,,2,WO-DEMO-003,PLATE-01,1500,8,107.1,0.0,,,146.7,253.9,0.0,89.1,PLANNED
+single_no_handover,single,,3,WO-DEMO-004,PLATE-03,1200,6,81.4,0.0,,,259.9,341.2,0.0,89.7,PLANNED
+single_no_handover,single,,4,WO-DEMO-005,PLATE-02,600,5,46.2,0.0,,,346.2,392.5,0.0,85.7,PLANNED
+single_handover,single,CELL-01,1,WO-DEMO-002,PLATE-02,1800,0,138.7,0.0,0.0,0.0,0.0,138.7,0.0,95.3,PLANNED
+single_handover,single,CELL-01,2,WO-DEMO-003,PLATE-01,1500,8,107.1,0.0,10.0,0.0,146.7,263.8,0.0,89.1,PLANNED
+single_handover,single,CELL-01,3,WO-DEMO-004,PLATE-03,1200,6,81.4,0.0,0.0,0.0,269.8,351.2,0.0,89.7,PLANNED
+single_handover,single,CELL-01,4,WO-DEMO-005,PLATE-02,600,5,46.2,0.0,0.0,0.0,356.2,402.4,0.0,85.7,PLANNED
+dual_no_handover,parallel,CELL-01,1,WO-DEMO-002,PLATE-02,1800,0,138.7,0.0,,,0.0,138.7,0.0,95.3,PLANNED
+dual_no_handover,parallel,CELL-01,2,WO-DEMO-005,PLATE-02,600,0,46.2,0.0,,,138.7,184.9,0.0,95.3,PLANNED
+dual_no_handover,parallel,CELL-02,1,WO-DEMO-004,PLATE-03,1200,5,81.4,0.0,,,5.0,86.4,0.0,90.7,PLANNED
+dual_no_handover,parallel,CELL-02,2,WO-DEMO-003,PLATE-01,1500,6,107.1,0.0,,,92.4,199.5,0.0,90.6,PLANNED
+dual_handover,parallel,CELL-01,1,WO-DEMO-002,PLATE-02,1800,0,138.7,0.0,0.0,0.0,0.0,138.7,0.0,95.3,PLANNED
+dual_handover,parallel,CELL-02,1,WO-DEMO-004,PLATE-03,1200,5,81.4,0.0,0.0,0.0,5.0,86.4,0.0,90.7,PLANNED
+dual_handover,parallel,CELL-02,2,WO-DEMO-003,PLATE-01,1500,6,107.1,0.0,0.0,0.0,92.4,199.5,0.0,90.6,PLANNED
+dual_handover,parallel,CELL-01,2,WO-DEMO-005,PLATE-02,600,0,46.2,0.0,0.0,0.0,138.7,184.9,0.0,95.3,PLANNED

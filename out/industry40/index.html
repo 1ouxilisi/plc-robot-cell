@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 15:28:26</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 16:28:29</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -156,6 +156,17 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <tr><td>SCARA 单元 1</td><td class="mono">002 → 005</td><td class="num">181.1</td><td class="num">92.6%</td></tr><tr><td>SCARA 单元 2</td><td class="mono">004 → 003</td><td class="num">195.6</td><td class="num">100.0%</td></tr>
 </table>
 <p class="note">当前物料下，双资源被 320 min 到料门挡住，末单仍约 399.7 min；预齐套后双资源末单约 195.6 min。换型技师从 1 名加到 2 名，末单仍为 195.6 min：当前瓶颈不是换型人力。结果不回写 PLC，也不代表现场增加第二台机器人。</p>
+</section>
+<section><h2>人员班次 · 交接黑窗</h2>
+<div class="three">
+<div class="layer"><div class="n">SINGLE / 无交接</div><div class="t">379.6 min</div><div class="sub">0 延期 · 0 交接暂停</div></div>
+<div class="layer"><div class="n">SINGLE / 班中交接 10 min</div><div class="t">389.7 min</div><div class="sub">延期 1 / 4.0 · 窗口溢出 5.7 min</div></div>
+<div class="layer"><div class="n">DUAL / 班中交接 10 min</div><div class="t">195.6 min</div><div class="sub">0 延期 · 交接前已完成</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>方案</th><th>资源数</th><th>受影响单</th><th>交接暂停</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr>
+<tr><td>单资源 · 无交接</td><td class="num">1</td><td class="num">0</td><td class="num">0.0</td><td class="num">379.6</td><td class="num">0 / 0.0</td><td class="num">92.2%</td></tr><tr><td>单资源 · 班中交接</td><td class="num">1</td><td class="num">1</td><td class="num">10.0</td><td class="num">389.7</td><td class="num">1 / 4.0</td><td class="num">92.2%</td></tr><tr><td>双资源 · 无交接</td><td class="num">2</td><td class="num">0</td><td class="num">0.0</td><td class="num">195.6</td><td class="num">0 / 0.0</td><td class="num">92.9%</td></tr><tr><td>双资源 · 班中交接</td><td class="num">2</td><td class="num">0</td><td class="num">0.0</td><td class="num">195.6</td><td class="num">0 / 0.0</td><td class="num">92.9%</td></tr>
+</table>
+<p class="note">480 min 班次内 240 min 做一次 10 min 4 小时轮换交接。单资源 003 的加工跨过交接窗，末单从 379.6 min 推到 389.7 min，延期由 0 / 0.0 变为 1 / 4.0；双资源在 195.6 min 已完成，交接窗没有打到它。结果不回写 PLC，不代表真实班制或劳动法合规。</p>
 </section>
 
 <div class="two">

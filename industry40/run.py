@@ -26,6 +26,7 @@ from .order_run import (CapacitySpec, MaterialReceipt, MaterialSpec,
                         build_order_run, write_order_run)
 from .reschedule import build_reschedule, write_reschedule
 from .order_run_parallel import build_parallel_order_run, write_parallel_order_run
+from .staffing import build_staffing, write_staffing
 from .traceability import build_traceability, export_csv, export_json, summarize
 from .twin import build_twin
 from .uns import build_integration_points
@@ -108,6 +109,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_parallel_order_run(parallel, out)
     mes["order_run_parallel"] = parallel
 
+    # 人员班次：480 min 班次内 240 min 做 10 min 班中交接；只打单资源。
+    staffing = build_staffing(parallel)
+    write_staffing(staffing, out)
+    mes["staffing"] = staffing
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -180,6 +186,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     pc = parallel["comparison"]
     print(f"  PARALLEL single={pc['single_current_end']} min  dual_current={pc['parallel_current_end']} min  "
           f"dual_kitted={pc['parallel_kitted_end']} min  gain={pc['kitted_gain_min']} min")
+    st = staffing["comparison"]
+    print(f"  STAFFING single_no={st['single_no_end']} min  single_handover={st['single_handover_end']} min  "
+          f"late={st['single_handover_late']}  dual={st['dual_handover_end']} min")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

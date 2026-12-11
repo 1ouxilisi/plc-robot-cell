@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/order-run/1.1",
-  "generated_at": "2026-12-11T07:42:51+00:00",
+  "generated_at": "2026-12-11T08:21:05+00:00",
   "positioning": "订单驱动的换型排产演示；单机、2 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
   "baseline": {
     "uph": 840.0,

@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>人员班次 · 交接黑窗</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 40px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub{color:#8ea5bf;font-size:13px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:22px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.note{color:#8ea5bf;font-size:12px;margin-top:10px}
+</style></head><body><div class="wrap">
+<h1>人员班次 · 交接黑窗</h1>
+<div class="sub">480 min 班次内一次 240 min 的 10 min 轮换交接 · 预齐套 · 合成 planning what-if</div>
+
+<div class="cards">
+<div class="card"><div class="k">SINGLE / 无交接</div><div class="v">392.5 min</div>
+<div class="s">延期 0 / 0.0 · 窗口溢出 True</div></div>
+<div class="card"><div class="k">SINGLE / 班中交接 10 min</div><div class="v">402.4 min</div>
+<div class="s">延期 0 / 0.0 · 窗口溢出 True</div></div>
+<div class="card"><div class="k">DUAL / 班中交接 10 min</div><div class="v">199.5 min</div>
+<div class="s">延期 0 / 0.0 · 交接前已完成</div></div>
+</div>
+<table><tr><th>方案</th><th>资源</th><th>受影响单</th><th>交接暂停</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr><tr><td>单资源 · 无交接</td><td>1</td><td>0</td><td>0.0</td><td>392.5</td><td>0 / 0.0</td><td>91.1%</td></tr><tr><td>单资源 · 班中交接</td><td>1</td><td>1</td><td>10.0</td><td>402.4</td><td>0 / 0.0</td><td>91.1%</td></tr><tr><td>双资源 · 无交接</td><td>2</td><td>0</td><td>0.0</td><td>199.5</td><td>0 / 0.0</td><td>92.9%</td></tr><tr><td>双资源 · 班中交接</td><td>2</td><td>0</td><td>0.0</td><td>199.5</td><td>0 / 0.0</td><td>92.9%</td></tr></table>
+<p class="note">单资源在 240 min 交接窗被 003 的加工跨过，末单从 392.5 min 推到 402.4 min，新增 0 / 0.0 延期；双资源在 199.5 min 已完成，交接窗没有打到它。结果不回写 PLC，不代表真实班制或劳动法合规。</p>
+</div></body></html>

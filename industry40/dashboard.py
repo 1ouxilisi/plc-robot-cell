@@ -423,6 +423,32 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">当前物料下，双资源被 320 min 到料门挡住，末单仍约 {pc.get("parallel_current_end", 0):.1f} min；预齐套后双资源末单约 {pc.get("parallel_kitted_end", 0):.1f} min。换型技师从 1 名加到 2 名，末单仍为 {pc.get("two_technician_kitted_end", 0):.1f} min：当前瓶颈不是换型人力。结果不回写 PLC，也不代表现场增加第二台机器人。</p>
 </section>"""
+    staffing_html = ""
+    st = mes.get("staffing") or {}
+    if st.get("plans"):
+        sc = st.get("comparison") or {}
+        strow = []
+        for plan in st["plans"]:
+            t = plan["totals"]
+            strow.append(
+                f'<tr><td>{html.escape(plan["label"])}</td>'
+                f'<td class="num">{plan["resources"]}</td>'
+                f'<td class="num">{t.get("handover_affected_orders", 0)}</td>'
+                f'<td class="num">{t.get("handover_pause_min", 0):.1f}</td>'
+                f'<td class="num">{t["wall_clock_min"]:.1f}</td>'
+                f'<td class="num">{t["late_orders"]} / {t["late_min"]:.1f}</td>'
+                f'<td class="num">{t["oee_pct"]:.1f}%</td></tr>')
+        staffing_html = f"""<section><h2>人员班次 · 交接黑窗</h2>
+<div class="three">
+<div class="layer"><div class="n">SINGLE / 无交接</div><div class="t">{sc.get("single_no_end", 0):.1f} min</div><div class="sub">0 延期 · 0 交接暂停</div></div>
+<div class="layer"><div class="n">SINGLE / 班中交接 10 min</div><div class="t">{sc.get("single_handover_end", 0):.1f} min</div><div class="sub">延期 {sc.get("single_handover_late", "")} · 窗口溢出 {sc.get("single_handover_end", 0) - 384:.1f} min</div></div>
+<div class="layer"><div class="n">DUAL / 班中交接 10 min</div><div class="t">{sc.get("dual_handover_end", 0):.1f} min</div><div class="sub">0 延期 · 交接前已完成</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>方案</th><th>资源数</th><th>受影响单</th><th>交接暂停</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr>
+{"".join(strow)}
+</table>
+<p class="note">480 min 班次内 240 min 做一次 10 min 4 小时轮换交接。单资源 003 的加工跨过交接窗，末单从 {sc.get("single_no_end", 0):.1f} min 推到 {sc.get("single_handover_end", 0):.1f} min，延期由 {sc.get("single_no_late", "")} 变为 {sc.get("single_handover_late", "")}；双资源在 {sc.get("dual_no_end", 0):.1f} min 已完成，交接窗没有打到它。结果不回写 PLC，不代表真实班制或劳动法合规。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -467,6 +493,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {rolling_html}
 {reschedule_html}
 {parallel_html}
+{staffing_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>
