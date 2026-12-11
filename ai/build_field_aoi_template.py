@@ -172,7 +172,7 @@ def build_instructions(wb: Workbook) -> None:
         ("1", "锁配置", "先填 `07 采集配置`：相机、镜头、光源、工作距离、曝光/增益、触发方式、产品/料号。"),
         ("2", "采板", "每块板在 `01 采集记录` 填一行；板号唯一，图像目录写相对路径。"),
         ("3", "标 ROI", "每个 ROI 在 `02 ROI标注` 填一行；前 6 列 path/label/defect_type/lot/shift/product 就是 labels.csv 的最小字段。"),
-        ("4", "看进度", "`04 进度看板` 自动统计板数、ROI 数、标注完整率、标签和缺陷分布；不用手工汇总。"),
+        ("4", "查质量", "先看 `08 数据质检` 的阻断项；再看 `04 进度看板` 的板数、ROI 数、标注完整率和分布。"),
         ("5", "验门槛", "模型跑完后，把指标填进 `05 验收录入`；门槛判定自动给 PASS/FAIL/待录入。"),
     ]
     r = 7
@@ -238,6 +238,7 @@ def build_instructions(wb: Workbook) -> None:
         "• test 批先锁死，不参与调参、选阈、早停；校准集独立。",
         "• 画面不出现人脸、工牌、客户保密信息；板号如需脱敏，保留受控映射表。",
         "• 模板预置 300 板 / 3,000 ROI；超出时复制最后一行公式和格式，不要改表头。",
+        "• `08 数据质检` 全部 PASS（或只剩“待补”样本量）才进入模型评估；有 FAIL 先修数据。",
     ]
     r = 25
     for text in notes:
@@ -261,18 +262,23 @@ def build_capture(wb: Workbook) -> None:
         "image_dir", "roi_total", "roi_ng", "board_label_auto", "board_label_final",
         "defect_type", "defect_location", "disposition", "label_status",
         "reviewer", "review_time", "data_issue", "dataset_split", "notes",
+        "板号重复", "ROI数<5", "板级标签冲突", "终判缺失",
     ]
-    widths = [13, 11, 10, 10, 8, 20, 10, 10, 9, 10, 12, 26, 9, 9, 12, 14, 20, 14, 10, 10, 10, 20, 10, 10, 28]
+    widths = [13, 11, 10, 10, 8, 20, 10, 10, 9, 10, 12, 26, 9, 9, 12, 14, 20, 14, 10, 10, 10, 20, 10, 10, 28, 9, 9, 14, 10]
     title(ws, "01 采集记录（一块板一行）", len(headers))
     header_row(ws, 2, headers, widths)
     body_style(ws, 3, 302, 1, len(headers),
                input_cols=set(range(1, 13)) | {16, 17, 18, 19, 20, 21, 22, 23, 24, 25},
-               formula_cols={13, 14, 15})
+               formula_cols={13, 14, 15, 26, 27, 28, 29})
     for r in range(3, 303):
         ws.cell(r, 13, f'=IF($A{r}="","",COUNTIF(\'02 ROI标注\'!$G$3:$G$3002,$A{r}))')
         ws.cell(r, 14, f'=IF($A{r}="","",COUNTIFS(\'02 ROI标注\'!$G$3:$G$3002,$A{r},\'02 ROI标注\'!$B$3:$B$3002,"NG"))')
         ws.cell(r, 15, f'=IF($A{r}="","",IF($N{r}>0,"NG","OK"))')
         ws.cell(r, 16, f'=IF($A{r}="","",$O{r})')
+        ws.cell(r, 26, f'=IF($A{r}="","",IF(COUNTIF($A$3:$A$302,$A{r})>1,"重复",""))')
+        ws.cell(r, 27, f'=IF($A{r}="","",IF($M{r}<5,"ROI不足",""))')
+        ws.cell(r, 28, f'=IF($A{r}="","",IF(AND($P{r}="OK",$N{r}>0),"OK但ROI NG",IF(AND($P{r}="NG",$N{r}=0),"NG但ROI全OK","")))')
+        ws.cell(r, 29, f'=IF($A{r}="","",IF($P{r}="","缺终判",""))')
         ws.cell(r, 6).number_format = "@"
         ws.cell(r, 22).number_format = "@"
         ws.cell(r, 8).number_format = "0"
@@ -289,7 +295,11 @@ def build_capture(wb: Workbook) -> None:
     ws.conditional_formatting.add("P3:P302", CellIsRule(operator="equal", formula=['"OK"'], fill=fill(GREEN)))
     ws.conditional_formatting.add("T3:T302", CellIsRule(operator="equal", formula=['"有争议"'], fill=fill(AMBER)))
     ws.conditional_formatting.add("W3:W302", CellIsRule(operator="notEqual", formula=['"无"'], fill=fill(AMBER)))
-    ws.auto_filter.ref = "A2:Y302"
+    ws.conditional_formatting.add("Z3:Z302", CellIsRule(operator="equal", formula=['"重复"'], fill=fill(RED)))
+    ws.conditional_formatting.add("AA3:AA302", CellIsRule(operator="equal", formula=['"ROI不足"'], fill=fill(AMBER)))
+    ws.conditional_formatting.add("AB3:AB302", CellIsRule(operator="notEqual", formula=['""'], fill=fill(RED)))
+    ws.conditional_formatting.add("AC3:AC302", CellIsRule(operator="equal", formula=['"缺终判"'], fill=fill(AMBER)))
+    ws.auto_filter.ref = "A2:AC302"
     ws.freeze_panes = "C3"
     ws.sheet_view.showGridLines = False
 
@@ -301,18 +311,21 @@ def build_roi(wb: Workbook) -> None:
         "path", "label", "defect_type", "lot", "shift", "product",
         "board_id", "roi_id", "severity", "disposition", "labeler", "reviewer",
         "label_ts", "label_status", "image_quality", "is_difficult_negative",
-        "public_type_map", "notes",
+        "public_type_map", "notes", "路径重复", "板号关联", "标签/缺陷冲突",
     ]
-    widths = [30, 8, 22, 11, 8, 10, 13, 8, 9, 11, 10, 10, 21, 10, 10, 12, 18, 28]
+    widths = [30, 8, 22, 11, 8, 10, 13, 8, 9, 11, 10, 10, 21, 10, 10, 12, 18, 28, 9, 14, 18]
     title(ws, "02 ROI标注（一个 ROI 一行，前 6 列兼容 labels.csv）", len(headers))
     header_row(ws, 2, headers, widths)
     body_style(ws, 3, 3002, 1, len(headers),
                input_cols={1, 2, 3, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
-               formula_cols={4, 5, 6})
+               formula_cols={4, 5, 6, 19, 20, 21})
     for r in range(3, 3003):
         ws.cell(r, 4, f'=IFERROR(VLOOKUP($G{r},\'01 采集记录\'!$A:$F,2,FALSE),"")')
         ws.cell(r, 5, f'=IFERROR(VLOOKUP($G{r},\'01 采集记录\'!$A:$F,5,FALSE),"")')
         ws.cell(r, 6, f'=IFERROR(VLOOKUP($G{r},\'01 采集记录\'!$A:$F,3,FALSE),"")')
+        ws.cell(r, 19, f'=IF($A{r}="","",IF(COUNTIF($A$3:$A$3002,$A{r})>1,"重复",""))')
+        ws.cell(r, 20, f'=IF($A{r}="","",IF($G{r}="","缺board_id",IF(COUNTIF(\'01 采集记录\'!$A$3:$A$302,$G{r})=0,"未关联","")))')
+        ws.cell(r, 21, f'=IF($A{r}="","",IF(AND($B{r}="OK",$C{r}<>"good",$C{r}<>""),"OK但缺陷非good",IF(AND($B{r}="NG",$C{r}="good"),"NG但good","")))')
         ws.cell(r, 13).number_format = "@"
     add_board_ref_dv(ws, "G3:G3002")
     add_dv(ws, ["OK", "NG"], "B3:B3002", "ROI 标签")
@@ -326,7 +339,10 @@ def build_roi(wb: Workbook) -> None:
     ws.conditional_formatting.add("B3:B3002", CellIsRule(operator="equal", formula=['"OK"'], fill=fill(GREEN)))
     ws.conditional_formatting.add("N3:N3002", CellIsRule(operator="equal", formula=['"有争议"'], fill=fill(AMBER)))
     ws.conditional_formatting.add("O3:O3002", CellIsRule(operator="notEqual", formula=['"OK"'], fill=fill(AMBER)))
-    ws.auto_filter.ref = "A2:R3002"
+    ws.conditional_formatting.add("S3:S3002", CellIsRule(operator="equal", formula=['"重复"'], fill=fill(RED)))
+    ws.conditional_formatting.add("T3:T3002", CellIsRule(operator="notEqual", formula=['""'], fill=fill(AMBER)))
+    ws.conditional_formatting.add("U3:U3002", CellIsRule(operator="notEqual", formula=['""'], fill=fill(RED)))
+    ws.auto_filter.ref = "A2:U3002"
     ws.freeze_panes = "C3"
     ws.sheet_view.showGridLines = False
 
@@ -368,6 +384,13 @@ def build_dictionary(wb: Workbook) -> None:
         ("image_quality", "02", "枚举", "是", "OK/失焦/过曝/欠曝/遮挡/其他", "坏图不进入训练/测试", "OK"),
         ("is_difficult_negative", "02", "枚举", "是", "是/否", "外观像缺陷但实际 OK", "是"),
         ("public_type_map", "02", "文本", "否", "映射到公开数据集类别", "只用于分析，不改现场标签", "insufficient_solder"),
+        ("板号重复", "01", "公式", "自动", "重复/空", "同一 board_id 出现多次时标红", "重复"),
+        ("ROI数<5", "01", "公式", "自动", "ROI不足/空", "每板 ROI 少于 5 个时提示", "ROI不足"),
+        ("板级标签冲突", "01", "公式", "自动", "OK但ROI NG / NG但ROI全OK", "板级终判与 ROI 汇总不一致", "OK但ROI NG"),
+        ("终判缺失", "01", "公式", "自动", "缺终判/空", "有板号但没有 board_label_final", "缺终判"),
+        ("路径重复", "02", "公式", "自动", "重复/空", "同一 ROI path 出现多次时标红", "重复"),
+        ("板号关联", "02", "公式", "自动", "缺board_id/未关联/空", "ROI 找不到对应板号时提示", "未关联"),
+        ("标签/缺陷冲突", "02", "公式", "自动", "OK但缺陷非good / NG但good", "标签与缺陷类型不一致", "NG但good"),
     ]
     for r, row in enumerate(rows, start=3):
         for c, val in enumerate(row, start=1):
@@ -677,6 +700,106 @@ def build_config(wb: Workbook) -> None:
     ws.sheet_view.showGridLines = False
 
 
+def build_qc(wb: Workbook) -> None:
+    ws = wb.create_sheet("08 数据质检")
+    ws.sheet_properties.tabColor = "EF6C00"
+    ws.sheet_view.showGridLines = False
+    title(ws, "08 数据质检（结构完整性 + 试点样本量）", 5)
+    for col, w in {"A": 28, "B": 14, "C": 22, "D": 10, "E": 40}.items():
+        ws.column_dimensions[col].width = w
+
+    section(ws, 3, "一、结构完整性（FAIL = 阻断，先修数据）", 5)
+    rows = [
+        ("总板数", "=COUNTA('01 采集记录'!$A$3:$A$302)", "≥300（试点）", "=IF(B4>=300,\"PASS\",\"待补\")", "不足则继续采；不是结构错误"),
+        ("总 ROI 数", "=COUNTA('02 ROI标注'!$A$3:$A$3002)", "≥1,500（300×5）", "=IF(B5>=1500,\"PASS\",\"待补\")", "每板至少 5 个 ROI"),
+        ("重复板号", '=COUNTIF(\'01 采集记录\'!$Z$3:$Z$302,"重复")', "=0", "=IF(B6=0,\"PASS\",\"FAIL\")", "板号必须唯一；重复会让 ROI 汇总翻倍"),
+        ("ROI path 重复", '=COUNTIF(\'02 ROI标注\'!$S$3:$S$3002,"重复")', "=0", "=IF(B7=0,\"PASS\",\"FAIL\")", "同一路径只能出现一次"),
+        ("ROI 未关联/缺板号", '=COUNTIF(\'02 ROI标注\'!$T$3:$T$3002,"未关联")+COUNTIF(\'02 ROI标注\'!$T$3:$T$3002,"缺board_id")', "=0", "=IF(B8=0,\"PASS\",\"FAIL\")", "每个 ROI 必须能追到板"),
+        ("板级终判缺失", '=COUNTIF(\'01 采集记录\'!$AC$3:$AC$302,"缺终判")', "=0", "=IF(B9=0,\"PASS\",\"FAIL\")", "有板号但没填 board_label_final"),
+        ("板级标签冲突", '=COUNTIF(\'01 采集记录\'!$AB$3:$AB$302,"OK但ROI NG")+COUNTIF(\'01 采集记录\'!$AB$3:$AB$302,"NG但ROI全OK")', "=0", "=IF(B10=0,\"PASS\",\"FAIL\")", "板级终判与 ROI 汇总不一致；先裁决"),
+        ("每板 ROI<5", '=COUNTIF(\'01 采集记录\'!$AA$3:$AA$302,"ROI不足")', "=0", "=IF(B11=0,\"PASS\",\"FAIL\")", "板级聚合至少要有多个 ROI"),
+        ("数据问题板", '=COUNTIFS(\'01 采集记录\'!$W$3:$W$302,"<>无",\'01 采集记录\'!$W$3:$W$302,"<>")', "=0", "=IF(B12=0,\"PASS\",\"FAIL\")", "缺图/失焦/过曝等先剔除或重拍"),
+        ("未完成 ROI 标注", '=COUNTIFS(\'02 ROI标注\'!$A$3:$A$3002,"<>",\'02 ROI标注\'!$N$3:$N$3002,"")+COUNTIF(\'02 ROI标注\'!$N$3:$N$3002,"未标")', "=0", "=IF(B13=0,\"PASS\",\"FAIL\")", "有 ROI 没填 label/status"),
+    ]
+    for r, (label, formula, rule, status, note) in enumerate(rows, start=4):
+        ws.cell(r, 1, label).font = Font(name=FONT, size=9, bold=True, color=TEXT)
+        ws.cell(r, 1).border = BORDER
+        c = ws.cell(r, 2, formula)
+        c.font = Font(name=FONT, size=9, bold=True, color=NAVY)
+        c.fill = fill(FORMULA)
+        c.border = BORDER
+        c.alignment = Alignment(horizontal="center")
+        ws.cell(r, 3, rule).font = Font(name=FONT, size=9, color=TEXT)
+        ws.cell(r, 3).border = BORDER
+        ws.cell(r, 3).alignment = Alignment(horizontal="center")
+        d = ws.cell(r, 4, status)
+        d.font = Font(name=FONT, size=9, bold=True, color=TEXT)
+        d.border = BORDER
+        d.alignment = Alignment(horizontal="center")
+        ws.cell(r, 5, note).font = Font(name=FONT, size=8.5, color="6B7785")
+        ws.cell(r, 5).border = BORDER
+
+    section(ws, 16, "二、试点样本量（待补 = 还没采够，不是结构错误）", 5)
+    sample_rows = [
+        ("NG 板数", '=COUNTIF(\'01 采集记录\'!$P$3:$P$302,"NG")', "≥80", "=IF(B17>=80,\"PASS\",\"待补\")", "板级终判为 NG"),
+        ("OK 板数", '=COUNTIF(\'01 采集记录\'!$P$3:$P$302,"OK")', "≥220", "=IF(B18>=220,\"PASS\",\"待补\")", "板级终判为 OK"),
+        ("测试批板数", '=COUNTIF(\'01 采集记录\'!$X$3:$X$302,"test")', ">0", "=IF(B19>0,\"PASS\",\"待补\")", "dataset_split=test；先锁死"),
+    ]
+    for r, (label, formula, rule, status, note) in enumerate(sample_rows, start=17):
+        ws.cell(r, 1, label).font = Font(name=FONT, size=9, bold=True, color=TEXT)
+        ws.cell(r, 1).border = BORDER
+        c = ws.cell(r, 2, formula)
+        c.font = Font(name=FONT, size=9, bold=True, color=NAVY)
+        c.fill = fill(FORMULA)
+        c.border = BORDER
+        c.alignment = Alignment(horizontal="center")
+        ws.cell(r, 3, rule).font = Font(name=FONT, size=9, color=TEXT)
+        ws.cell(r, 3).border = BORDER
+        ws.cell(r, 3).alignment = Alignment(horizontal="center")
+        d = ws.cell(r, 4, status)
+        d.font = Font(name=FONT, size=9, bold=True, color=TEXT)
+        d.border = BORDER
+        d.alignment = Alignment(horizontal="center")
+        ws.cell(r, 5, note).font = Font(name=FONT, size=8.5, color="6B7785")
+        ws.cell(r, 5).border = BORDER
+
+    section(ws, 22, "三、阻断项结论", 5)
+    ws.cell(23, 1, "阻断项数（FAIL）").font = Font(name=FONT, size=10, bold=True, color=NAVY)
+    ws.cell(23, 1).border = BORDER
+    c = ws.cell(23, 2, '=COUNTIF($D$4:$D$19,"FAIL")')
+    c.font = Font(name=FONT, size=11, bold=True, color=NAVY)
+    c.fill = fill(FORMULA)
+    c.border = BORDER
+    c.alignment = Alignment(horizontal="center")
+    ws.cell(23, 3, "=0").font = Font(name=FONT, size=9, color=TEXT)
+    ws.cell(23, 3).border = BORDER
+    d = ws.cell(23, 4, '=IF(B23=0,"PASS","FAIL")')
+    d.font = Font(name=FONT, size=10, bold=True, color=TEXT)
+    d.border = BORDER
+    d.alignment = Alignment(horizontal="center")
+    ws.merge_cells("E23:E23")
+    ws.cell(23, 5, "有 FAIL 先修数据，不要跑模型").font = Font(name=FONT, size=8.5, color="6B7785")
+
+    ws.cell(24, 1, "结论").font = Font(name=FONT, size=10, bold=True, color=NAVY)
+    ws.cell(24, 1).border = BORDER
+    ws.merge_cells("B24:E24")
+    c = ws.cell(24, 2, '=IF(B23>0,"存在阻断项：先修数据，不要跑模型","结构通过；样本量不足的项按“待补”继续采集")')
+    c.font = Font(name=FONT, size=10, bold=True, color=NAVY)
+    c.fill = fill(FORMULA)
+    c.border = BORDER
+    c.alignment = Alignment(vertical="center", wrap_text=True, indent=1)
+
+    ws.conditional_formatting.add("D4:D19", CellIsRule(operator="equal", formula=['"PASS"'], fill=fill(GREEN)))
+    ws.conditional_formatting.add("D4:D19", CellIsRule(operator="equal", formula=['"FAIL"'], fill=fill(RED)))
+    ws.conditional_formatting.add("D4:D19", CellIsRule(operator="equal", formula=['"待补"'], fill=fill(AMBER)))
+    ws.conditional_formatting.add("D23", CellIsRule(operator="equal", formula=['"PASS"'], fill=fill(GREEN)))
+    ws.conditional_formatting.add("D23", CellIsRule(operator="equal", formula=['"FAIL"'], fill=fill(RED)))
+    style_notes(ws, 26, 5,
+                "说明：这是结构质检，不替代图像质量复核、标签裁决和模型评估。"
+                "结构通过后，再把 field_eval.json 的指标填到 `05 验收录入`。")
+    ws.freeze_panes = "A3"
+
+
 def write_csvs() -> None:
     TEMPLATES.mkdir(parents=True, exist_ok=True)
     labels_header = [
@@ -709,8 +832,9 @@ def main() -> None:
     build_acceptance(wb)
     build_checklist(wb)
     build_config(wb)
+    build_qc(wb)
 
-    fit_one_page = {"00 使用说明", "04 进度看板", "05 验收录入"}
+    fit_one_page = {"00 使用说明", "04 进度看板", "05 验收录入", "08 数据质检"}
     for ws in wb.worksheets:
         ws.page_setup.orientation = "landscape"
         ws.page_setup.fitToWidth = 1
