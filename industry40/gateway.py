@@ -325,6 +325,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path == "/api/v1/rework-promise":
             self._json(a.twin.get("mes", {}).get("rework_promise", {}))
             return
+        if path == "/api/v1/maintenance-window":
+            self._json(a.twin.get("mes", {}).get("maintenance_window", {}))
+            return
         if path == "/api/v1/reschedule":
             self._json(a.twin.get("mes", {}).get("reschedule", {}))
             return

@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 167
+    tests = 171
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1257,6 +1257,35 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/rework_promise.json / .csv；看板“返修清尾 · 良品口径没算的第二块产能”区块；只读 /api/v1/rework-promise。", small))
 
+    maint = mes.get("maintenance_window", {}) if mes else {}
+    if maint.get("positions"):
+        story.append(PageBreak())
+        story.append(Paragraph("计划维护窗口：30 min 插在哪不伤交期", h2))
+        me, mt, md = maint["early"], maint["tail"], maint["dual_early"]
+        story.append(Paragraph(
+            f"单资源预齐套方案 {maint['base']['single_wall_clock_min']:.1f} min，班内只剩 "
+            f"{maint['base']['single_slack_min']:.1f} min。把 30 min 计划维护插到不同位置，"
+            "比较延期与班后时间；再扫 10–45 min 维护时长。", body))
+        rows = [["维护起点 min", "延期单", "延期 min", "末单 min", "班后 min"]]
+        for x in maint["positions"]:
+            rows.append([f"{x['at_min']:.0f}", str(x["late_orders"]), f"{x['late_min']:.1f}",
+                         f"{x['wall_clock_min']:.1f}", f"{x['overtime_min']:.1f}"])
+        story.append(data_table(rows, [40, 28, 30, 34, 32]))
+        story.append(Paragraph(
+            f"30 min 维护插在 0–240 min，WO-DEMO-003（due 300）被拖晚 {me['late_min']:.0f} min；"
+            f"插到紧单完工后的 {maint['clean_start_min']} min 才 0 延期，但末单 "
+            f"{mt['wall_clock_min']:.1f} min，班后 {mt['overtime_min']:.1f} min。"
+            "45 min 维护即使放尾段也把 WO-DEMO-004 拖晚 4.7 min；"
+            f"双资源同时停 30 min 仍 0 延、末单 {md['wall_clock_min']:.1f} min。", body))
+        story.append(Paragraph(
+            "结论：维护窗口不是随便插。单资源没有 30 min 空档：排在紧单之后吃 25.7 min 班后，"
+            "或用第二台吸收。维护计划必须和班次承诺一起排。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 维护窗内单元完全停机，不并行换型/首件；维护时长是计划值，不含备件等待与维修超时。", bullet))
+        story.append(Paragraph("• 双资源同停是保守口径；不建模维护后的精度恢复、故障率下降与 PdM 收益；不回写 PLC。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/maintenance_window.json / .csv；看板“计划维护窗口 · 30 min 插在哪不伤交期”区块；只读 /api/v1/maintenance-window。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1271,7 +1300,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 109、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 113、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1431,7 +1460,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：167 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 109、AOI 板级 3）。",
+        "`python -m pytest tests -q`：171 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 113、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

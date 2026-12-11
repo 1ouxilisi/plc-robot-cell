@@ -845,6 +845,36 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">{html.escape(rw_doc.get("finding", ""))} 返修节拍是扫描参数，不是设备实测。</p>
 </section>"""
+    maint_html = ""
+    mw_doc = mes.get("maintenance_window") or {}
+    if mw_doc.get("positions"):
+        me = mw_doc["early"]; mt = mw_doc["tail"]; md = mw_doc["dual_early"]
+        mrows = "".join(
+            f"<tr><td>{x['at_min']:.0f}</td><td>{x['late_orders']}</td><td>{x['late_min']:.1f}</td>"
+            f"<td>{x['wall_clock_min']:.1f}</td><td>{x['overtime_min']:.1f}</td></tr>"
+            for x in mw_doc["positions"])
+        drows = "".join(
+            f"<tr><td>{x['duration_min']:.0f}</td><td>{x['early']['late_orders']} / {x['early']['late_min']:.1f}</td>"
+            f"<td>{x['tail']['late_orders']} / {x['tail']['late_min']:.1f}</td>"
+            f"<td>{x['tail']['wall_clock_min']:.1f}</td></tr>"
+            for x in mw_doc["duration_scan"])
+        maint_html = f"""<section><h2>计划维护窗口 · 30 min 插在哪不伤交期</h2>
+<div class="three">
+<div class="layer"><div class="n">班前插入 · 延期</div>
+<div class="t">{me['late_orders']} 单 / {me['late_min']:.0f} min</div>
+<div class="sub">{', '.join(me['late_order_ids']) or '无'}</div></div>
+<div class="layer"><div class="n">最早不伤交期起点</div>
+<div class="t">{mw_doc['clean_start_min']} min</div>
+<div class="sub">末单 {mt['wall_clock_min']:.1f} min</div></div>
+<div class="layer"><div class="n">单资源班后代价</div>
+<div class="t">{mt['overtime_min']:.1f} min</div>
+<div class="sub">双资源同停 {md['wall_clock_min']:.1f} min / 0 延</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>维护起点 min</th><th>延期单</th><th>延期 min</th><th>末单 min</th><th>班后 min</th></tr>{mrows}</table>
+<h3 style="font-size:14px;color:#9fd0ff;margin:14px 0 6px">维护时长边界</h3>
+<table><tr><th>维护 min</th><th>班前：延期单/min</th><th>尾段：延期单/min</th><th>尾段末单</th></tr>{drows}</table>
+<p class="note">{html.escape(mw_doc.get("finding", ""))} 维护窗内完全停机，不回写 PLC。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -905,6 +935,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {insertion_html}
 {material_html}
 {rework_html}
+{maint_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

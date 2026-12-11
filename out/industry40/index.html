@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 23:26:58</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 23:34:57</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -300,6 +300,23 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <tr><td>2</td><td>110</td><td>220.0</td><td>192</td><td>0</td><td>可行</td></tr><tr><td>3</td><td>110</td><td>330.0</td><td>128</td><td>0</td><td>可行</td></tr><tr><td>4</td><td>110</td><td>440.0</td><td>96</td><td>14</td><td>超班 56.0</td></tr><tr><td>6</td><td>110</td><td>660.0</td><td>64</td><td>46</td><td>超班 276.0</td></tr>
 </table>
 <p class="note">承诺 5,100 件良品需投 5,218 件；按 baseline 返修率 2.1% 折算 110 件返修。单工位 4 min/件要 440 min，比 384 min 多 56 min，单班清不完；要把单工位压进班内，返修节拍须 ≤3.49 min/件，或返修率 ≤1.84%，否则至少 2 个返修工位。返修不是免费的：它不占主线的投放，但占第二块产能和交期尾部。 返修节拍是扫描参数，不是设备实测。</p>
+</section>
+<section><h2>计划维护窗口 · 30 min 插在哪不伤交期</h2>
+<div class="three">
+<div class="layer"><div class="n">班前插入 · 延期</div>
+<div class="t">1 单 / 24 min</div>
+<div class="sub">WO-DEMO-003</div></div>
+<div class="layer"><div class="n">最早不伤交期起点</div>
+<div class="t">294 min</div>
+<div class="sub">末单 409.7 min</div></div>
+<div class="layer"><div class="n">单资源班后代价</div>
+<div class="t">25.7 min</div>
+<div class="sub">双资源同停 225.6 min / 0 延</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>维护起点 min</th><th>延期单</th><th>延期 min</th><th>末单 min</th><th>班后 min</th></tr><tr><td>0</td><td>1</td><td>24.0</td><td>409.7</td><td>25.7</td></tr><tr><td>120</td><td>1</td><td>24.0</td><td>409.7</td><td>25.7</td></tr><tr><td>240</td><td>1</td><td>24.0</td><td>409.7</td><td>25.7</td></tr><tr><td>300</td><td>0</td><td>0.0</td><td>409.7</td><td>25.7</td></tr><tr><td>360</td><td>0</td><td>0.0</td><td>409.7</td><td>25.7</td></tr></table>
+<h3 style="font-size:14px;color:#9fd0ff;margin:14px 0 6px">维护时长边界</h3>
+<table><tr><th>维护 min</th><th>班前：延期单/min</th><th>尾段：延期单/min</th><th>尾段末单</th></tr><tr><td>10</td><td>1 / 4.0</td><td>0 / 0.0</td><td>389.7</td></tr><tr><td>15</td><td>1 / 9.0</td><td>0 / 0.0</td><td>394.7</td></tr><tr><td>20</td><td>1 / 14.0</td><td>0 / 0.0</td><td>399.7</td></tr><tr><td>25</td><td>1 / 19.0</td><td>0 / 0.0</td><td>404.7</td></tr><tr><td>30</td><td>1 / 24.0</td><td>0 / 0.0</td><td>409.7</td></tr><tr><td>45</td><td>3 / 44.5</td><td>1 / 4.7</td><td>424.7</td></tr></table>
+<p class="note">单资源预齐套方案 379.6 min，班内只剩 4.4 min。30 min 维护插在 0–240 min，WO-DEMO-003（due 300）被拖晚 24 min；插到紧单完工后的 294 min 才 0 延期，但末单 409.7 min，班后 25.7 min。45 min 维护即使放尾段也把 WO-DEMO-004 拖晚 4.7 min。双资源同时停 30 min 仍 0 延期、末单 225.6 min。维护窗口要排在紧单之后，或者用第二台吸收；单资源没有 30 min 的空档。 维护窗内完全停机，不回写 PLC。</p>
 </section>
 
 <div class="two">

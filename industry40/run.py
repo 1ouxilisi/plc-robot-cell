@@ -40,6 +40,7 @@ from .ctp_quote import build_quote, write_quote
 from .insertion_cost import build_insertion_cost, write_insertion_cost
 from .material_promise import build_material_promise, write_material_promise
 from .rework_promise import build_rework_promise, write_rework_promise
+from .maintenance_window import build_maintenance_window, write_maintenance_window
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -204,6 +205,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_rework_promise(rework, out)
     mes["rework_promise"] = rework
 
+    # 计划维护窗口：30 min 维护插在哪不伤交期、吃多少班后时间。
+    maint = build_maintenance_window()
+    write_maintenance_window(maint, out)
+    mes["maintenance_window"] = maint
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -326,6 +332,10 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     rw = rework["cases"][2]
     print(f"  REWORK units={rework['cases'][0]['rework_units']}  4min={rw['load_min']}min  "
           f"over={rw['over_min']}  max={rework['thresholds']['max_rework_min_per_pc']}min/pc")
+    mw = maint
+    print(f"  MAINT early={mw['early']['late_orders']}/{mw['early']['late_min']}min  "
+          f"clean-start={mw['clean_start_min']}  tail-end={mw['tail']['wall_clock_min']}min  "
+          f"overtime={mw['tail']['overtime_min']}min")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

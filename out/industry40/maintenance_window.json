@@ -1,0 +1,355 @@
+{
+  "schema": "plc-scara/maintenance-window/1.0",
+  "generated_at": "2026-12-11T23:34:57",
+  "positioning": "计划维护窗口：把预测性维护给出的维护动作放进班次，算清“放哪不伤交期、代价多少班后时间”；不是维修工时定额，也不是备件/技师排班。",
+  "base": {
+    "single_wall_clock_min": 379.6,
+    "single_load_min": 379.7,
+    "single_slack_min": 4.4,
+    "dual_wall_clock_min": 195.6,
+    "sequence": [
+      "WO-DEMO-002",
+      "WO-DEMO-005",
+      "WO-DEMO-003",
+      "WO-DEMO-004"
+    ]
+  },
+  "duration_min": 30.0,
+  "positions": [
+    {
+      "label": "维护@0 min",
+      "at_min": 0.0,
+      "duration_min": 30.0,
+      "wall_clock_min": 409.7,
+      "late_orders": 1,
+      "late_min": 24.0,
+      "overtime_min": 25.7,
+      "late_order_ids": [
+        "WO-DEMO-003"
+      ],
+      "late_detail": [
+        {
+          "order_id": "WO-DEMO-003",
+          "late_min": 24.0
+        }
+      ]
+    },
+    {
+      "label": "维护@120 min",
+      "at_min": 120.0,
+      "duration_min": 30.0,
+      "wall_clock_min": 409.7,
+      "late_orders": 1,
+      "late_min": 24.0,
+      "overtime_min": 25.7,
+      "late_order_ids": [
+        "WO-DEMO-003"
+      ],
+      "late_detail": [
+        {
+          "order_id": "WO-DEMO-003",
+          "late_min": 24.0
+        }
+      ]
+    },
+    {
+      "label": "维护@240 min",
+      "at_min": 240.0,
+      "duration_min": 30.0,
+      "wall_clock_min": 409.7,
+      "late_orders": 1,
+      "late_min": 24.0,
+      "overtime_min": 25.7,
+      "late_order_ids": [
+        "WO-DEMO-003"
+      ],
+      "late_detail": [
+        {
+          "order_id": "WO-DEMO-003",
+          "late_min": 24.0
+        }
+      ]
+    },
+    {
+      "label": "维护@300 min",
+      "at_min": 300.0,
+      "duration_min": 30.0,
+      "wall_clock_min": 409.7,
+      "late_orders": 0,
+      "late_min": 0.0,
+      "overtime_min": 25.7,
+      "late_order_ids": [],
+      "late_detail": []
+    },
+    {
+      "label": "维护@360 min",
+      "at_min": 360.0,
+      "duration_min": 30.0,
+      "wall_clock_min": 409.7,
+      "late_orders": 0,
+      "late_min": 0.0,
+      "overtime_min": 25.7,
+      "late_order_ids": [],
+      "late_detail": []
+    }
+  ],
+  "clean_start_min": 294,
+  "early": {
+    "label": "维护@0 min",
+    "at_min": 0.0,
+    "duration_min": 30.0,
+    "wall_clock_min": 409.7,
+    "late_orders": 1,
+    "late_min": 24.0,
+    "overtime_min": 25.7,
+    "late_order_ids": [
+      "WO-DEMO-003"
+    ],
+    "late_detail": [
+      {
+        "order_id": "WO-DEMO-003",
+        "late_min": 24.0
+      }
+    ]
+  },
+  "tail": {
+    "label": "维护@294 min",
+    "at_min": 294.0,
+    "duration_min": 30.0,
+    "wall_clock_min": 409.7,
+    "late_orders": 0,
+    "late_min": 0.0,
+    "overtime_min": 25.7,
+    "late_order_ids": [],
+    "late_detail": []
+  },
+  "dual_early": {
+    "label": "双资源维护@0 min（保守同停）",
+    "at_min": 0.0,
+    "duration_min": 30.0,
+    "wall_clock_min": 225.6,
+    "late_orders": 0,
+    "late_min": 0.0,
+    "overtime_min": 0.0,
+    "late_order_ids": [],
+    "late_detail": []
+  },
+  "duration_scan": [
+    {
+      "duration_min": 10.0,
+      "early": {
+        "label": "班前维护 10 min",
+        "at_min": 0.0,
+        "duration_min": 10.0,
+        "wall_clock_min": 389.7,
+        "late_orders": 1,
+        "late_min": 4.0,
+        "overtime_min": 5.7,
+        "late_order_ids": [
+          "WO-DEMO-003"
+        ],
+        "late_detail": [
+          {
+            "order_id": "WO-DEMO-003",
+            "late_min": 4.0
+          }
+        ]
+      },
+      "tail": {
+        "label": "尾段维护 10 min",
+        "at_min": 294.0,
+        "duration_min": 10.0,
+        "wall_clock_min": 389.7,
+        "late_orders": 0,
+        "late_min": 0.0,
+        "overtime_min": 5.7,
+        "late_order_ids": [],
+        "late_detail": []
+      }
+    },
+    {
+      "duration_min": 15.0,
+      "early": {
+        "label": "班前维护 15 min",
+        "at_min": 0.0,
+        "duration_min": 15.0,
+        "wall_clock_min": 394.7,
+        "late_orders": 1,
+        "late_min": 9.0,
+        "overtime_min": 10.7,
+        "late_order_ids": [
+          "WO-DEMO-003"
+        ],
+        "late_detail": [
+          {
+            "order_id": "WO-DEMO-003",
+            "late_min": 9.0
+          }
+        ]
+      },
+      "tail": {
+        "label": "尾段维护 15 min",
+        "at_min": 294.0,
+        "duration_min": 15.0,
+        "wall_clock_min": 394.7,
+        "late_orders": 0,
+        "late_min": 0.0,
+        "overtime_min": 10.7,
+        "late_order_ids": [],
+        "late_detail": []
+      }
+    },
+    {
+      "duration_min": 20.0,
+      "early": {
+        "label": "班前维护 20 min",
+        "at_min": 0.0,
+        "duration_min": 20.0,
+        "wall_clock_min": 399.7,
+        "late_orders": 1,
+        "late_min": 14.0,
+        "overtime_min": 15.7,
+        "late_order_ids": [
+          "WO-DEMO-003"
+        ],
+        "late_detail": [
+          {
+            "order_id": "WO-DEMO-003",
+            "late_min": 14.0
+          }
+        ]
+      },
+      "tail": {
+        "label": "尾段维护 20 min",
+        "at_min": 294.0,
+        "duration_min": 20.0,
+        "wall_clock_min": 399.7,
+        "late_orders": 0,
+        "late_min": 0.0,
+        "overtime_min": 15.7,
+        "late_order_ids": [],
+        "late_detail": []
+      }
+    },
+    {
+      "duration_min": 25.0,
+      "early": {
+        "label": "班前维护 25 min",
+        "at_min": 0.0,
+        "duration_min": 25.0,
+        "wall_clock_min": 404.7,
+        "late_orders": 1,
+        "late_min": 19.0,
+        "overtime_min": 20.7,
+        "late_order_ids": [
+          "WO-DEMO-003"
+        ],
+        "late_detail": [
+          {
+            "order_id": "WO-DEMO-003",
+            "late_min": 19.0
+          }
+        ]
+      },
+      "tail": {
+        "label": "尾段维护 25 min",
+        "at_min": 294.0,
+        "duration_min": 25.0,
+        "wall_clock_min": 404.7,
+        "late_orders": 0,
+        "late_min": 0.0,
+        "overtime_min": 20.7,
+        "late_order_ids": [],
+        "late_detail": []
+      }
+    },
+    {
+      "duration_min": 30.0,
+      "early": {
+        "label": "班前维护 30 min",
+        "at_min": 0.0,
+        "duration_min": 30.0,
+        "wall_clock_min": 409.7,
+        "late_orders": 1,
+        "late_min": 24.0,
+        "overtime_min": 25.7,
+        "late_order_ids": [
+          "WO-DEMO-003"
+        ],
+        "late_detail": [
+          {
+            "order_id": "WO-DEMO-003",
+            "late_min": 24.0
+          }
+        ]
+      },
+      "tail": {
+        "label": "尾段维护 30 min",
+        "at_min": 294.0,
+        "duration_min": 30.0,
+        "wall_clock_min": 409.7,
+        "late_orders": 0,
+        "late_min": 0.0,
+        "overtime_min": 25.7,
+        "late_order_ids": [],
+        "late_detail": []
+      }
+    },
+    {
+      "duration_min": 45.0,
+      "early": {
+        "label": "班前维护 45 min",
+        "at_min": 0.0,
+        "duration_min": 45.0,
+        "wall_clock_min": 424.7,
+        "late_orders": 3,
+        "late_min": 44.5,
+        "overtime_min": 40.7,
+        "late_order_ids": [
+          "WO-DEMO-002",
+          "WO-DEMO-003",
+          "WO-DEMO-004"
+        ],
+        "late_detail": [
+          {
+            "order_id": "WO-DEMO-002",
+            "late_min": 0.8
+          },
+          {
+            "order_id": "WO-DEMO-003",
+            "late_min": 39.0
+          },
+          {
+            "order_id": "WO-DEMO-004",
+            "late_min": 4.7
+          }
+        ]
+      },
+      "tail": {
+        "label": "尾段维护 45 min",
+        "at_min": 294.0,
+        "duration_min": 45.0,
+        "wall_clock_min": 424.7,
+        "late_orders": 1,
+        "late_min": 4.7,
+        "overtime_min": 40.7,
+        "late_order_ids": [
+          "WO-DEMO-004"
+        ],
+        "late_detail": [
+          {
+            "order_id": "WO-DEMO-004",
+            "late_min": 4.7
+          }
+        ]
+      }
+    }
+  ],
+  "finding": "单资源预齐套方案 379.6 min，班内只剩 4.4 min。30 min 维护插在 0–240 min，WO-DEMO-003（due 300）被拖晚 24 min；插到紧单完工后的 294 min 才 0 延期，但末单 409.7 min，班后 25.7 min。45 min 维护即使放尾段也把 WO-DEMO-004 拖晚 4.7 min。双资源同时停 30 min 仍 0 延期、末单 225.6 min。维护窗口要排在紧单之后，或者用第二台吸收；单资源没有 30 min 的空档。",
+  "boundaries": [
+    "维护窗内单元完全停机，不并行做首件/换型；维护时长是计划值，不含备件等待与维修超时。",
+    "单资源用预齐套方案隔离物料；双资源同停是保守口径，只维护一台时影响更小。",
+    "维护位置按整分钟扫描；不建模维护后的精度恢复、故障率下降与 PdM 收益。",
+    "这是 planning what-if，不是维修排程或停机审批；不回写 PLC。"
+  ]
+}
