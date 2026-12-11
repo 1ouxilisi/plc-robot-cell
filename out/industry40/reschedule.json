@@ -1,18 +1,30 @@
 {
-  "schema": "plc-scara/reschedule/1.0",
-  "generated_at": "2026-12-11T13:47:48",
-  "positioning": "合成重大停机事件的事件驱动重排演示；单机、单班 + 加班恢复窗口；不是现场事件回放，不回写 PLC，也不替代 APS/ERP。",
+  "schema": "plc-scara/reschedule/1.1",
+  "generated_at": "2026-12-11T14:20:10",
+  "positioning": "合成重大停机事件的事件驱动重排演示；单机、单班 + 加班恢复窗口；包含部分 WIP、三种恢复策略与冻结前缀；不是现场事件回放，不回写 PLC，也不替代 APS/ERP。",
   "event": {
     "freeze_after_order": "WO-DEMO-002",
+    "event_order": "WO-DEMO-002",
     "frozen_orders": [
       "WO-DEMO-002"
     ],
-    "frozen_qty": 1800,
-    "event_min": 135.8,
+    "event_at_min": 100.0,
+    "event_min": 100.0,
+    "event_in_order_min": 100.0,
+    "event_order_qty": 1800,
+    "completed_qty": 1325,
+    "wip_qty": 475,
+    "remaining_qty": 475,
+    "prior_frozen_qty": 0,
+    "frozen_qty": 1325,
+    "frozen_good": 1293,
+    "frozen_rework": 17,
+    "frozen_scrap": 15,
     "downtime_min": 30.0,
-    "restart_min": 165.8,
+    "restart_min": 130.0,
     "initial_product": "PLATE-02",
     "material_id": "KIT-M3",
+    "material_issued_qty": 1800,
     "material_on_hand_at_restart": 2300,
     "receipts_before_restart": [],
     "overtime_min": 70.0
@@ -33,10 +45,14 @@
     {
       "order_id": "WO-DEMO-002",
       "product": "PLATE-02",
-      "qty": 1800,
-      "end_min": 135.8,
+      "qty": 1325,
+      "end_min": 100.0,
       "due_min": 180,
-      "late_min": 0.0
+      "late_min": 0.0,
+      "good": 1293,
+      "rework": 17,
+      "scrap": 15,
+      "partial": true
     }
   ],
   "material": {
@@ -91,11 +107,232 @@
       }
     ]
   },
+  "policy": "resume",
+  "policy_label": "续做 WIP",
+  "policies": [
+    {
+      "policy": "resume",
+      "label": "续做 WIP",
+      "start_at": 130.0,
+      "wip_qty": 475,
+      "production_qty": 475,
+      "recovered_qty": 0,
+      "scrap_qty": 0,
+      "rework_min": 0.0,
+      "clear_min": 0.0,
+      "material_extra_qty": 0,
+      "hold": {
+        "sequence": [
+          "WO-DEMO-002",
+          "WO-DEMO-005",
+          "WO-DEMO-003",
+          "WO-DEMO-004"
+        ],
+        "late_orders": 1,
+        "late_min": 24.0,
+        "setup_min": 14,
+        "material_wait_min": 0.0,
+        "load_min": 279.7,
+        "end_min": 409.7,
+        "oee_pct": 91.1,
+        "feasible": true
+      },
+      "reschedule": {
+        "sequence": [
+          "WO-DEMO-002",
+          "WO-DEMO-003",
+          "WO-DEMO-004",
+          "WO-DEMO-005"
+        ],
+        "late_orders": 0,
+        "late_min": 0.0,
+        "setup_min": 19,
+        "material_wait_min": 35.3,
+        "load_min": 284.7,
+        "end_min": 449.9,
+        "oee_pct": 89.4,
+        "feasible": true
+      },
+      "recommended": "reschedule",
+      "comparison": {
+        "hold_sequence": [
+          "WO-DEMO-002",
+          "WO-DEMO-005",
+          "WO-DEMO-003",
+          "WO-DEMO-004"
+        ],
+        "reschedule_sequence": [
+          "WO-DEMO-002",
+          "WO-DEMO-003",
+          "WO-DEMO-004",
+          "WO-DEMO-005"
+        ],
+        "hold_late_orders": 1,
+        "hold_late_min": 24.0,
+        "reschedule_late_orders": 0,
+        "reschedule_late_min": 0.0,
+        "late_reduction_min": 24.0,
+        "late_reduction_pct": 100.0,
+        "hold_setup_min": 14,
+        "reschedule_setup_min": 19,
+        "hold_end_min": 409.7,
+        "reschedule_end_min": 449.9,
+        "recommended": "reschedule",
+        "policy": "resume",
+        "policy_label": "续做 WIP",
+        "wip_qty": 475,
+        "frozen_qty": 1325,
+        "material_issued_qty": 1800,
+        "material_on_hand_at_restart": 2300
+      }
+    },
+    {
+      "policy": "scrap",
+      "label": "清线报废",
+      "start_at": 136.0,
+      "wip_qty": 475,
+      "production_qty": 475,
+      "recovered_qty": 0,
+      "scrap_qty": 475,
+      "rework_min": 0.0,
+      "clear_min": 6.0,
+      "material_extra_qty": 475,
+      "hold": {
+        "sequence": [
+          "WO-DEMO-002",
+          "WO-DEMO-005",
+          "WO-DEMO-003",
+          "WO-DEMO-004"
+        ],
+        "late_orders": 2,
+        "late_min": 215.5,
+        "setup_min": 14,
+        "material_wait_min": 94.9,
+        "load_min": 279.7,
+        "end_min": 510.6,
+        "oee_pct": 91.1,
+        "feasible": true
+      },
+      "reschedule": {
+        "sequence": [
+          "WO-DEMO-002",
+          "WO-DEMO-003",
+          "WO-DEMO-004",
+          "WO-DEMO-005"
+        ],
+        "late_orders": 0,
+        "late_min": 0.0,
+        "setup_min": 19,
+        "material_wait_min": 29.3,
+        "load_min": 284.7,
+        "end_min": 449.9,
+        "oee_pct": 89.4,
+        "feasible": true
+      },
+      "recommended": "reschedule",
+      "comparison": {
+        "hold_sequence": [
+          "WO-DEMO-002",
+          "WO-DEMO-005",
+          "WO-DEMO-003",
+          "WO-DEMO-004"
+        ],
+        "reschedule_sequence": [
+          "WO-DEMO-002",
+          "WO-DEMO-003",
+          "WO-DEMO-004",
+          "WO-DEMO-005"
+        ],
+        "hold_late_orders": 2,
+        "hold_late_min": 215.5,
+        "reschedule_late_orders": 0,
+        "reschedule_late_min": 0.0,
+        "late_reduction_min": 215.5,
+        "late_reduction_pct": 100.0,
+        "hold_setup_min": 14,
+        "reschedule_setup_min": 19,
+        "hold_end_min": 510.6,
+        "reschedule_end_min": 449.9,
+        "recommended": "reschedule"
+      }
+    },
+    {
+      "policy": "rework",
+      "label": "离线返修后续做",
+      "start_at": 149.0,
+      "wip_qty": 475,
+      "production_qty": 214,
+      "recovered_qty": 261,
+      "scrap_qty": 214,
+      "rework_min": 19.0,
+      "clear_min": 0.0,
+      "material_extra_qty": 214,
+      "hold": {
+        "sequence": [
+          "WO-DEMO-002",
+          "WO-DEMO-005",
+          "WO-DEMO-003",
+          "WO-DEMO-004"
+        ],
+        "late_orders": 2,
+        "late_min": 215.5,
+        "setup_min": 14,
+        "material_wait_min": 101.6,
+        "load_min": 260.0,
+        "end_min": 510.6,
+        "oee_pct": 90.7,
+        "feasible": true
+      },
+      "reschedule": {
+        "sequence": [
+          "WO-DEMO-002",
+          "WO-DEMO-003",
+          "WO-DEMO-004",
+          "WO-DEMO-005"
+        ],
+        "late_orders": 0,
+        "late_min": 0.0,
+        "setup_min": 19,
+        "material_wait_min": 36.0,
+        "load_min": 265.0,
+        "end_min": 449.9,
+        "oee_pct": 88.9,
+        "feasible": true
+      },
+      "recommended": "reschedule",
+      "comparison": {
+        "hold_sequence": [
+          "WO-DEMO-002",
+          "WO-DEMO-005",
+          "WO-DEMO-003",
+          "WO-DEMO-004"
+        ],
+        "reschedule_sequence": [
+          "WO-DEMO-002",
+          "WO-DEMO-003",
+          "WO-DEMO-004",
+          "WO-DEMO-005"
+        ],
+        "hold_late_orders": 2,
+        "hold_late_min": 215.5,
+        "reschedule_late_orders": 0,
+        "reschedule_late_min": 0.0,
+        "late_reduction_min": 215.5,
+        "late_reduction_pct": 100.0,
+        "hold_setup_min": 14,
+        "reschedule_setup_min": 19,
+        "hold_end_min": 510.6,
+        "reschedule_end_min": 449.9,
+        "recommended": "reschedule"
+      }
+    }
+  ],
   "plans": [
     {
       "name": "hold",
       "label": "沿用原顺序",
       "sequence": [
+        "WO-DEMO-002",
         "WO-DEMO-005",
         "WO-DEMO-003",
         "WO-DEMO-004"
@@ -103,6 +340,42 @@
       "rows": [
         {
           "sequence": 1,
+          "order_id": "WO-DEMO-002",
+          "product": "PLATE-02",
+          "product_name": "加厚板",
+          "qty": 475,
+          "due_min": 180,
+          "priority": "HIGH",
+          "changeover_from": "PLATE-02",
+          "changeover_min": 0,
+          "run_min": 35.8,
+          "material_required": 0,
+          "material_preissued_pieces": 475,
+          "material_preissued_qty": 475,
+          "material_ready_min": 130.0,
+          "material_wait_min": 0.0,
+          "material_shortage_qty": 0,
+          "material_status": "READY",
+          "material_receipts": "",
+          "material_on_hand_after": 2300,
+          "shift_index": 1,
+          "shift_wait_min": 0.0,
+          "start_min": 130.0,
+          "end_min": 165.8,
+          "late_min": 0.0,
+          "uph": 795.0,
+          "good": 464,
+          "rework": 6,
+          "scrap": 5,
+          "fpy_pct": 97.7,
+          "oee_pct": 95.3,
+          "energy_kwh": 0.9975,
+          "status": "TIGHT",
+          "from_restart_min": 0.0,
+          "policy": "resume"
+        },
+        {
+          "sequence": 2,
           "order_id": "WO-DEMO-005",
           "product": "PLATE-02",
           "product_name": "加厚板",
@@ -113,6 +386,8 @@
           "changeover_min": 0,
           "run_min": 45.3,
           "material_required": 600,
+          "material_preissued_pieces": 0,
+          "material_preissued_qty": 0,
           "material_ready_min": 165.8,
           "material_wait_min": 0.0,
           "material_shortage_qty": 0,
@@ -132,10 +407,11 @@
           "oee_pct": 95.3,
           "energy_kwh": 1.26,
           "status": "PLANNED",
-          "from_restart_min": 0.0
+          "from_restart_min": 35.8,
+          "policy": "resume"
         },
         {
-          "sequence": 2,
+          "sequence": 3,
           "order_id": "WO-DEMO-003",
           "product": "PLATE-01",
           "product_name": "标准板",
@@ -146,6 +422,8 @@
           "changeover_min": 8,
           "run_min": 104.9,
           "material_required": 1500,
+          "material_preissued_pieces": 0,
+          "material_preissued_qty": 0,
           "material_ready_min": 219.1,
           "material_wait_min": 0.0,
           "material_shortage_qty": 0,
@@ -165,10 +443,11 @@
           "oee_pct": 88.9,
           "energy_kwh": 2.645,
           "status": "LATE",
-          "from_restart_min": 53.3
+          "from_restart_min": 89.1,
+          "policy": "resume"
         },
         {
-          "sequence": 3,
+          "sequence": 4,
           "order_id": "WO-DEMO-004",
           "product": "PLATE-03",
           "product_name": "薄板",
@@ -179,6 +458,8 @@
           "changeover_min": 6,
           "run_min": 79.7,
           "material_required": 1200,
+          "material_preissued_pieces": 0,
+          "material_preissued_qty": 0,
           "material_ready_min": 330.0,
           "material_wait_min": 0.0,
           "material_shortage_qty": 0,
@@ -188,7 +469,7 @@
           "shift_index": 1,
           "shift_wait_min": 0.0,
           "start_min": 330.0,
-          "end_min": 409.6,
+          "end_min": 409.7,
           "late_min": 0.0,
           "uph": 904.0,
           "good": 1184,
@@ -198,16 +479,17 @@
           "oee_pct": 89.6,
           "energy_kwh": 1.94,
           "status": "TIGHT",
-          "from_restart_min": 164.2
+          "from_restart_min": 200.0,
+          "policy": "resume"
         }
       ],
       "totals": {
-        "orders": 3,
-        "qty": 3300,
+        "orders": 4,
+        "qty": 3775,
         "setup_min": 14,
-        "run_min": 229.9,
-        "load_min": 243.9,
-        "setup_ratio_pct": 5.7,
+        "run_min": 265.7,
+        "load_min": 279.7,
+        "setup_ratio_pct": 5.0,
         "material_wait_min": 0.0,
         "material_wait_orders": 0,
         "material_short_orders": 0,
@@ -215,25 +497,26 @@
         "shift_wait_orders": 0,
         "shift_count": 1,
         "calendar_overflow": false,
-        "wall_clock_min": 409.6,
+        "wall_clock_min": 409.7,
         "capacity_min": 454.0,
-        "capacity_used_pct": 53.7,
+        "capacity_used_pct": 61.6,
         "capacity_overload_min": 0.0,
         "feasible": true,
         "late_orders": 1,
         "late_min": 24.0,
-        "good": 3241,
-        "rework": 33,
-        "scrap": 26,
-        "fpy_pct": 98.2,
-        "oee_pct": 90.4,
-        "energy_kwh": 5.845
+        "good": 3705,
+        "rework": 39,
+        "scrap": 31,
+        "fpy_pct": 98.1,
+        "oee_pct": 91.1,
+        "energy_kwh": 6.8425
       }
     },
     {
       "name": "reschedule",
       "label": "剩余订单重排",
       "sequence": [
+        "WO-DEMO-002",
         "WO-DEMO-003",
         "WO-DEMO-004",
         "WO-DEMO-005"
@@ -241,6 +524,42 @@
       "rows": [
         {
           "sequence": 1,
+          "order_id": "WO-DEMO-002",
+          "product": "PLATE-02",
+          "product_name": "加厚板",
+          "qty": 475,
+          "due_min": 180,
+          "priority": "HIGH",
+          "changeover_from": "PLATE-02",
+          "changeover_min": 0,
+          "run_min": 35.8,
+          "material_required": 0,
+          "material_preissued_pieces": 475,
+          "material_preissued_qty": 475,
+          "material_ready_min": 130.0,
+          "material_wait_min": 0.0,
+          "material_shortage_qty": 0,
+          "material_status": "READY",
+          "material_receipts": "",
+          "material_on_hand_after": 2300,
+          "shift_index": 1,
+          "shift_wait_min": 0.0,
+          "start_min": 130.0,
+          "end_min": 165.8,
+          "late_min": 0.0,
+          "uph": 795.0,
+          "good": 464,
+          "rework": 6,
+          "scrap": 5,
+          "fpy_pct": 97.7,
+          "oee_pct": 95.3,
+          "energy_kwh": 0.9975,
+          "status": "TIGHT",
+          "from_restart_min": 0.0,
+          "policy": "resume"
+        },
+        {
+          "sequence": 2,
           "order_id": "WO-DEMO-003",
           "product": "PLATE-01",
           "product_name": "标准板",
@@ -251,6 +570,8 @@
           "changeover_min": 8,
           "run_min": 104.9,
           "material_required": 1500,
+          "material_preissued_pieces": 0,
+          "material_preissued_qty": 0,
           "material_ready_min": 173.8,
           "material_wait_min": 0.0,
           "material_shortage_qty": 0,
@@ -270,10 +591,11 @@
           "oee_pct": 88.9,
           "energy_kwh": 2.645,
           "status": "PLANNED",
-          "from_restart_min": 8.0
+          "from_restart_min": 43.8,
+          "policy": "resume"
         },
         {
-          "sequence": 2,
+          "sequence": 3,
           "order_id": "WO-DEMO-004",
           "product": "PLATE-03",
           "product_name": "薄板",
@@ -284,6 +606,8 @@
           "changeover_min": 6,
           "run_min": 79.7,
           "material_required": 1200,
+          "material_preissued_pieces": 0,
+          "material_preissued_qty": 0,
           "material_ready_min": 320.0,
           "material_wait_min": 35.3,
           "material_shortage_qty": 0,
@@ -303,10 +627,11 @@
           "oee_pct": 89.6,
           "energy_kwh": 1.94,
           "status": "PLANNED",
-          "from_restart_min": 154.2
+          "from_restart_min": 190.0,
+          "policy": "resume"
         },
         {
-          "sequence": 3,
+          "sequence": 4,
           "order_id": "WO-DEMO-005",
           "product": "PLATE-02",
           "product_name": "加厚板",
@@ -317,6 +642,8 @@
           "changeover_min": 5,
           "run_min": 45.3,
           "material_required": 600,
+          "material_preissued_pieces": 0,
+          "material_preissued_qty": 0,
           "material_ready_min": 404.7,
           "material_wait_min": 0.0,
           "material_shortage_qty": 0,
@@ -336,16 +663,17 @@
           "oee_pct": 85.5,
           "energy_kwh": 1.28,
           "status": "PLANNED",
-          "from_restart_min": 238.9
+          "from_restart_min": 274.7,
+          "policy": "resume"
         }
       ],
       "totals": {
-        "orders": 3,
-        "qty": 3300,
+        "orders": 4,
+        "qty": 3775,
         "setup_min": 19,
-        "run_min": 229.9,
-        "load_min": 248.9,
-        "setup_ratio_pct": 7.6,
+        "run_min": 265.7,
+        "load_min": 284.7,
+        "setup_ratio_pct": 6.7,
         "material_wait_min": 35.3,
         "material_wait_orders": 1,
         "material_short_orders": 0,
@@ -355,28 +683,30 @@
         "calendar_overflow": false,
         "wall_clock_min": 449.9,
         "capacity_min": 454.0,
-        "capacity_used_pct": 54.8,
+        "capacity_used_pct": 62.7,
         "capacity_overload_min": 0.0,
         "feasible": true,
         "late_orders": 0,
         "late_min": 0.0,
-        "good": 3239,
-        "rework": 33,
-        "scrap": 28,
-        "fpy_pct": 98.2,
-        "oee_pct": 88.5,
-        "energy_kwh": 5.865
+        "good": 3703,
+        "rework": 39,
+        "scrap": 33,
+        "fpy_pct": 98.1,
+        "oee_pct": 89.4,
+        "energy_kwh": 6.8625
       }
     }
   ],
   "recommended": "reschedule",
   "comparison": {
     "hold_sequence": [
+      "WO-DEMO-002",
       "WO-DEMO-005",
       "WO-DEMO-003",
       "WO-DEMO-004"
     ],
     "reschedule_sequence": [
+      "WO-DEMO-002",
       "WO-DEMO-003",
       "WO-DEMO-004",
       "WO-DEMO-005"
@@ -389,8 +719,14 @@
     "late_reduction_pct": 100.0,
     "hold_setup_min": 14,
     "reschedule_setup_min": 19,
-    "hold_end_min": 409.6,
+    "hold_end_min": 409.7,
     "reschedule_end_min": 449.9,
-    "recommended": "reschedule"
+    "recommended": "reschedule",
+    "policy": "resume",
+    "policy_label": "续做 WIP",
+    "wip_qty": 475,
+    "frozen_qty": 1325,
+    "material_issued_qty": 1800,
+    "material_on_hand_at_restart": 2300
   }
 }

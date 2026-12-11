@@ -355,16 +355,35 @@ def render(twin: dict, shells, integration, trace_summary: dict,
                 f'<td class="num">{t["wall_clock_min"]:.1f}</td>'
                 f'<td class="num">{t["late_orders"]} / {t["late_min"]:.1f}</td>'
                 f'<td class="num">{t["oee_pct"]:.1f}%</td></tr>')
-        reschedule_html = f"""<section><h2>事件驱动重排 · 故障后只排剩余订单</h2>
+        policy_rows = []
+        for p in rs.get("policies", []):
+            b = p.get("reschedule", {})
+            policy_rows.append(
+                f'<tr><td>{html.escape(str(p.get("label", p.get("policy", ""))))}</td>'
+                f'<td class="num">{p.get("wip_qty", 0):,}</td>'
+                f'<td class="num">{p.get("production_qty", 0):,}</td>'
+                f'<td class="num">{p.get("recovered_qty", 0):,}</td>'
+                f'<td class="num">{p.get("scrap_qty", 0):,}</td>'
+                f'<td class="mono">{" → ".join(x.replace("WO-DEMO-", "") for x in b.get("sequence", []))}</td>'
+                f'<td class="num">{b.get("late_orders", 0)} / {b.get("late_min", 0):.1f}</td>'
+                f'<td class="num">{b.get("end_min", 0):.1f}</td></tr>')
+        policy_table = ""
+        if policy_rows:
+            policy_table = (
+                '<table style="margin-top:12px"><tr><th>恢复策略</th><th>WIP</th><th>本次生产</th>'
+                '<th>返修回收</th><th>报废</th><th>最佳剩余顺序</th><th>延期单 / min</th><th>末单结束</th></tr>'
+                + "".join(policy_rows) + "</table>")
+        reschedule_html = f"""<section><h2>事件驱动重排 · 部分 WIP 与恢复策略</h2>
 <div class="three">
-<div class="layer"><div class="n">EVENT</div><div class="t">{ev.get("event_min", 0):.1f} min</div><div class="sub">冻结 {html.escape(str(ev.get("freeze_after_order", "-")))} · 停机 {ev.get("downtime_min", 0):.0f} min · {ev.get("restart_min", 0):.1f} min 恢复</div></div>
-<div class="layer"><div class="n">HOLD / 原顺序</div><div class="t">{rc.get("hold_late_orders", 0)} 单延 {rc.get("hold_late_min", 0):.1f} min</div><div class="sub">换型 {rc.get("hold_setup_min", 0):.0f} min · 结束 {rc.get("hold_end_min", 0):.1f} min</div></div>
+<div class="layer"><div class="n">EVENT / 部分 WIP</div><div class="t">{ev.get("event_min", 0):.1f} min</div><div class="sub">事件落在 {html.escape(str(ev.get("event_order", "-")))} 执行中 · 完成 {ev.get("completed_qty", 0):,} · WIP {ev.get("wip_qty", 0):,} · 停机 {ev.get("downtime_min", 0):.0f} min</div></div>
+<div class="layer"><div class="n">HOLD / 原顺序</div><div class="t">{rc.get("hold_late_orders", 0)} 单延 {rc.get("hold_late_min", 0):.1f} min</div><div class="sub">策略 {html.escape(str(rs.get("policy_label", "-")))} · 换型 {rc.get("hold_setup_min", 0):.0f} min · 结束 {rc.get("hold_end_min", 0):.1f} min</div></div>
 <div class="layer"><div class="n">RESCHEDULE / 重排</div><div class="t">{rc.get("reschedule_late_orders", 0)} 单延 {rc.get("reschedule_late_min", 0):.1f} min</div><div class="sub">换型 {rc.get("reschedule_setup_min", 0):.0f} min · 结束 {rc.get("reschedule_end_min", 0):.1f} min</div></div>
 </div>
 <table style="margin-top:12px"><tr><th>方案</th><th>剩余顺序</th><th>换型 min</th><th>物料等待</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr>
 {"".join(rs_rows)}
 </table>
-<p class="note">事件是合成 planning what-if：冻结 {ev.get("frozen_qty", 0):,} 件，剩余订单从 {ev.get("restart_min", 0):.1f} min 重排，恢复窗口含 {ev.get("overtime_min", 0):.0f} min 加班。原顺序 003→004 迟；重排把 003 提前，延期从 {rc.get("hold_late_min", 0):.1f} 压到 {rc.get("reschedule_late_min", 0):.1f} min，代价是多 {rc.get("reschedule_setup_min", 0) - rc.get("hold_setup_min", 0):.0f} min 换型。不回写 PLC，不代表现场处置。</p>
+{policy_table}
+<p class="note">事件是合成 planning what-if：冻结 {ev.get("frozen_qty", 0):,} 件（完成 {ev.get("completed_qty", 0):,} + WIP {ev.get("wip_qty", 0):,}），恢复时物料 {ev.get("material_on_hand_at_restart", 0):,} 套。默认续做 WIP；清线报废和离线返修只做策略对比。重排把延期从 {rc.get("hold_late_min", 0):.1f} 压到 {rc.get("reschedule_late_min", 0):.1f} min，代价是多 {rc.get("reschedule_setup_min", 0) - rc.get("hold_setup_min", 0):.0f} min 换型。不回写 PLC，不代表现场处置。</p>
 </section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}

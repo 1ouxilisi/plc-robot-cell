@@ -1,7 +1,9 @@
-﻿plan,sequence,order_id,product,qty,due_min,changeover_from,changeover_min,material_wait_min,start_min,end_min,late_min,shift_index,shift_wait_min,fpy_pct,oee_pct,energy_kwh,status
-hold,1,WO-DEMO-005,PLATE-02,600,480,PLATE-02,0,0.0,166.8,212.4,0.0,1,0.0,97.7,95.3,1.26,PLANNED
-hold,2,WO-DEMO-003,PLATE-01,1500,300,PLATE-02,8,0.0,220.4,326.0,26.0,1,0.0,98.1,89.0,2.645,LATE
-hold,3,WO-DEMO-004,PLATE-03,1200,420,PLATE-01,6,0.0,332.0,412.2,0.0,1,0.0,98.7,89.6,1.94,TIGHT
-reschedule,1,WO-DEMO-003,PLATE-01,1500,300,PLATE-02,8,0.0,174.8,280.4,0.0,1,0.0,98.1,89.0,2.645,PLANNED
-reschedule,2,WO-DEMO-004,PLATE-03,1200,420,PLATE-01,6,33.6,320.0,400.2,0.0,1,0.0,98.7,89.6,1.94,PLANNED
-reschedule,3,WO-DEMO-005,PLATE-02,600,480,PLATE-03,5,0.0,405.2,450.8,0.0,1,0.0,97.3,85.6,1.28,PLANNED
+﻿plan,policy,sequence,order_id,product,qty,order_qty_original,completed_qty,wip_qty,material_preissued_pieces,material_preissued_qty,due_min,changeover_from,changeover_min,material_wait_min,start_min,end_min,late_min,shift_index,shift_wait_min,fpy_pct,oee_pct,energy_kwh,status
+hold,resume,1,WO-DEMO-002,PLATE-02,485,,,,485,485,180,PLATE-02,0,0.0,130.0,166.8,0.0,1,0.0,97.5,95.2,1.0185,TIGHT
+hold,resume,2,WO-DEMO-005,PLATE-02,600,,,,0,0,480,PLATE-02,0,0.0,166.8,212.4,0.0,1,0.0,97.7,95.3,1.26,PLANNED
+hold,resume,3,WO-DEMO-003,PLATE-01,1500,,,,0,0,300,PLATE-02,8,0.0,220.4,326.1,26.1,1,0.0,98.1,89.0,2.645,LATE
+hold,resume,4,WO-DEMO-004,PLATE-03,1200,,,,0,0,420,PLATE-01,6,0.0,332.1,412.3,0.0,1,0.0,98.7,89.6,1.94,TIGHT
+reschedule,resume,1,WO-DEMO-002,PLATE-02,485,,,,485,485,180,PLATE-02,0,0.0,130.0,166.8,0.0,1,0.0,97.5,95.2,1.0185,TIGHT
+reschedule,resume,2,WO-DEMO-003,PLATE-01,1500,,,,0,0,300,PLATE-02,8,0.0,174.8,280.5,0.0,1,0.0,98.1,89.0,2.645,PLANNED
+reschedule,resume,3,WO-DEMO-004,PLATE-03,1200,,,,0,0,420,PLATE-01,6,33.5,320.0,400.2,0.0,1,0.0,98.7,89.6,1.94,PLANNED
+reschedule,resume,4,WO-DEMO-005,PLATE-02,600,,,,0,0,480,PLATE-03,5,0.0,405.2,450.8,0.0,1,0.0,97.3,85.6,1.28,PLANNED

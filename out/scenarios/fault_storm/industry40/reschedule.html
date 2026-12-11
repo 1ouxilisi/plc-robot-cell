@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>事件驱动重排 · PLC × SCARA</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>事件驱动重排 · 部分 WIP · PLC × SCARA</title>
 <style>
 body{background:#0b1220;color:#dbe7f5;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 40px}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 22px 40px}
 h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
 .sub{color:#8ea5bf;font-size:13px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
 .card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
@@ -12,18 +12,20 @@ th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:
 th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
 .note{color:#8ea5bf;font-size:12px;margin-top:10px} .bad{color:#ff6b6b} .ok{color:#39d98a}
 </style></head><body><div class="wrap">
-<h1>事件驱动重排 · 故障后只重排剩余订单</h1>
-<div class="sub">冻结前缀 + 30 min 重大停机 + 70 min 加班恢复窗口 · 合成 planning what-if，不是现场事件</div>
+<h1>事件驱动重排 · 部分 WIP 与恢复策略</h1>
+<div class="sub">事件落在 WO-DEMO-002 执行中 · 冻结 1,297 件 · WIP 503 件 · 停机 30 min · 合成 planning what-if</div>
 
 <div class="cards">
-<div class="card"><div class="k">EVENT</div><div class="v">138.7 min</div>
-<div class="s">冻结 WO-DEMO-002 · 停机 30 min · 168.7 min 恢复</div></div>
-<div class="card"><div class="k">HOLD / 原顺序</div><div class="v">1 单延 4.4 min</div>
-<div class="s">换型 21 min · 结束 424.4 min</div></div>
+<div class="card"><div class="k">EVENT / 部分 WIP</div><div class="v">100.0 min</div>
+<div class="s">冻结 1,297 件 · 完成 1,297 · WIP 503 · 停机 30 min</div></div>
+<div class="card"><div class="k">HOLD / 原顺序</div><div class="v">1 单延 4.5 min</div>
+<div class="s">换型 21 min · 结束 424.5 min · 策略 续做 WIP</div></div>
 <div class="card"><div class="k">RESCHEDULE / 重排</div><div class="v">0 单延 0.0 min</div>
 <div class="s">换型 19 min · 结束 452.6 min</div></div>
 </div>
-<div class="note">事件后恢复：先冻结 1,800 件；剩余订单从 168.7 min 重新排。物料期初 2,300 套，恢复时点前到料 0 批。</div>
-<h2>沿用原顺序 · 003 → 005 → 004</h2><table><tr><th>#</th><th>订单</th><th>产品</th><th>数量</th><th>换型</th><th>物料等待</th><th>开始</th><th>结束</th><th>延期</th><th>状态</th></tr><tr><td>1</td><td>WO-DEMO-003</td><td>PLATE-01</td><td>1500</td><td>8</td><td>0.0</td><td>176.7</td><td>283.8</td><td>0.0</td><td>PLANNED</td></tr><tr><td>2</td><td>WO-DEMO-005</td><td>PLATE-02</td><td>600</td><td>8</td><td>0.0</td><td>291.8</td><td>338.1</td><td>0.0</td><td>PLANNED</td></tr><tr><td>3</td><td>WO-DEMO-004</td><td>PLATE-03</td><td>1200</td><td>5</td><td>0.0</td><td>343.1</td><td>424.4</td><td>4.4</td><td>LATE</td></tr></table><h2>剩余订单重排 · 003 → 004 → 005</h2><table><tr><th>#</th><th>订单</th><th>产品</th><th>数量</th><th>换型</th><th>物料等待</th><th>开始</th><th>结束</th><th>延期</th><th>状态</th></tr><tr><td>1</td><td>WO-DEMO-003</td><td>PLATE-01</td><td>1500</td><td>8</td><td>0.0</td><td>176.7</td><td>283.8</td><td>0.0</td><td>PLANNED</td></tr><tr><td>2</td><td>WO-DEMO-004</td><td>PLATE-03</td><td>1200</td><td>6</td><td>30.2</td><td>320.0</td><td>401.4</td><td>0.0</td><td>PLANNED</td></tr><tr><td>3</td><td>WO-DEMO-005</td><td>PLATE-02</td><td>600</td><td>5</td><td>0.0</td><td>406.4</td><td>452.6</td><td>0.0</td><td>PLANNED</td></tr></table>
-<p class="note">读数：原顺序首个延期单 WO-DEMO-004 在 424.4 min 结束、延 4.4 min；重排后首个延期单 WO-DEMO-003 在 176.7 min 开工、延 0.0 min。重排多花 -2 min 换型，换回 4.4 min 延期。结果不回写 PLC，也不代表现场处置。</p>
+<div class="note">事件前已完成 0 件；当前订单 WO-DEMO-002 原单 1,800 件，事件时完成 1,297 件、WIP 503 件。恢复时点物料可用 2,300 套（已扣除已完成与 WIP 领料）。</div>
+<h2>恢复策略对比（每种策略取最好剩余顺序）</h2>
+<table><tr><th>策略</th><th>WIP</th><th>本次生产</th><th>返修回收</th><th>报废</th><th>恢复开工</th><th>延期单 / min</th><th>末单结束</th></tr><tr><td>续做 WIP</td><td>503</td><td>503</td><td>0</td><td>0</td><td>130.0</td><td>0 / 0.0</td><td>452.6</td></tr><tr><td>清线报废</td><td>503</td><td>503</td><td>0</td><td>503</td><td>136.0</td><td>0 / 0.0</td><td>452.6</td></tr><tr><td>离线返修后续做</td><td>503</td><td>227</td><td>276</td><td>227</td><td>151.0</td><td>0 / 0.0</td><td>452.6</td></tr></table>
+<h2>沿用原顺序 · 002 → 003 → 005 → 004</h2><table><tr><th>#</th><th>订单</th><th>产品</th><th>本次生产</th><th>原单量</th><th>完成</th><th>WIP</th><th>换型</th><th>物料等待</th><th>开始</th><th>结束</th><th>延期</th><th>状态</th></tr><tr><td>1</td><td>WO-DEMO-002</td><td>PLATE-02</td><td>503</td><td>503</td><td>0</td><td>0</td><td>0</td><td>0.0</td><td>130.0</td><td>168.8</td><td>0.0</td><td>TIGHT</td></tr><tr><td>2</td><td>WO-DEMO-003</td><td>PLATE-01</td><td>1500</td><td>1500</td><td>0</td><td>0</td><td>8</td><td>0.0</td><td>176.8</td><td>283.9</td><td>0.0</td><td>PLANNED</td></tr><tr><td>3</td><td>WO-DEMO-005</td><td>PLATE-02</td><td>600</td><td>600</td><td>0</td><td>0</td><td>8</td><td>0.0</td><td>291.9</td><td>338.1</td><td>0.0</td><td>PLANNED</td></tr><tr><td>4</td><td>WO-DEMO-004</td><td>PLATE-03</td><td>1200</td><td>1200</td><td>0</td><td>0</td><td>5</td><td>0.0</td><td>343.1</td><td>424.5</td><td>4.5</td><td>LATE</td></tr></table><h2>剩余订单重排 · 002 → 003 → 004 → 005</h2><table><tr><th>#</th><th>订单</th><th>产品</th><th>本次生产</th><th>原单量</th><th>完成</th><th>WIP</th><th>换型</th><th>物料等待</th><th>开始</th><th>结束</th><th>延期</th><th>状态</th></tr><tr><td>1</td><td>WO-DEMO-002</td><td>PLATE-02</td><td>503</td><td>503</td><td>0</td><td>0</td><td>0</td><td>0.0</td><td>130.0</td><td>168.8</td><td>0.0</td><td>TIGHT</td></tr><tr><td>2</td><td>WO-DEMO-003</td><td>PLATE-01</td><td>1500</td><td>1500</td><td>0</td><td>0</td><td>8</td><td>0.0</td><td>176.8</td><td>283.9</td><td>0.0</td><td>PLANNED</td></tr><tr><td>3</td><td>WO-DEMO-004</td><td>PLATE-03</td><td>1200</td><td>1200</td><td>0</td><td>0</td><td>6</td><td>30.1</td><td>320.0</td><td>401.4</td><td>0.0</td><td>PLANNED</td></tr><tr><td>4</td><td>WO-DEMO-005</td><td>PLATE-02</td><td>600</td><td>600</td><td>0</td><td>0</td><td>5</td><td>0.0</td><td>406.4</td><td>452.6</td><td>0.0</td><td>PLANNED</td></tr></table>
+<p class="note">读数：原顺序首个延期单 WO-DEMO-004 在 424.5 min 结束、延 4.5 min；重排后 0 单延期；首单 WO-DEMO-002 在 130.0–168.8 min。重排多花 -2 min 换型，换回 4.5 min 延期。结果不回写 PLC，也不代表现场处置。</p>
 </div></body></html>

@@ -292,6 +292,23 @@ class _MaterialState:
         self.on_hand -= qty
 
 
+def quality_breakdown(qty: int, product: ProductVariant, setup_min: int = 0) -> dict:
+    """把一批产出拆成良品/返修/报废，保持整数账闭合。
+
+    公式与单序排产一致：不良 = 数量 × 缺陷率；返修 = 不良 × 返修占比；
+    报废 = 其余不良 + 首件/换型废料。部分 WIP 冻结和完整订单共用这一函数。
+    """
+    qty = max(0, int(qty))
+    ng = float(qty) * product.defect_rate
+    base_good = float(qty) - ng
+    rework = int(round(ng * product.rework_share))
+    scrap = int(round(ng - rework)) + (product.setup_scrap_pcs if setup_min else 0)
+    good = max(0, int(round(base_good)) - (product.setup_scrap_pcs if setup_min else 0))
+    if good + rework + scrap != qty:
+        good = qty - rework - scrap
+    return {"good": good, "rework": rework, "scrap": scrap}
+
+
 def _changeover_min(prev_product: str | None, product: str,
                     matrix: ChangeoverMatrix | None = None) -> int:
     return (matrix or DEFAULT_CHANGEOVER_MATRIX).minutes(prev_product, product)
@@ -329,7 +346,11 @@ def _sequence_plan(name: str, label: str, sequence: list[dict],
         uph = product.uph(base_uph, base_cycle_s)
         run = float(order["qty"]) / uph * 60.0
         earliest = cursor + setup
-        required = int(round(float(order["qty"]) * material.usage_per_piece))
+        gross_required = int(round(float(order["qty"]) * material.usage_per_piece))
+        preissued_pieces = int(order.get("material_preissued_qty", 0) or 0)
+        material_preissued = min(gross_required,
+                                 int(round(preissued_pieces * material.usage_per_piece)))
+        required = gross_required - material_preissued
         ready, wait, shortage, lots = state.ready_time(required, earliest)
         after_material = max(earliest, ready)
         if capacity.shifts > 1:
@@ -341,14 +362,10 @@ def _sequence_plan(name: str, label: str, sequence: list[dict],
         due = float(order["due_min"])
         late = max(0.0, end - due)
 
-        ng = float(order["qty"]) * product.defect_rate
-        base_good = float(order["qty"]) - ng
-        rework = int(round(ng * product.rework_share))
-        scrap = int(round(ng - rework)) + (product.setup_scrap_pcs if setup else 0)
-        good = max(0, int(round(base_good)) - (product.setup_scrap_pcs if setup else 0))
-        if good + rework + scrap != int(order["qty"]):
-            # 只做整数舍入校正，保持“产出 = 良品 + 返修 + 报废”。
-            good = int(order["qty"]) - rework - scrap
+        quality_parts = quality_breakdown(int(order["qty"]), product, setup)
+        good = quality_parts["good"]
+        rework = quality_parts["rework"]
+        scrap = quality_parts["scrap"]
         quality = good / float(order["qty"]) if order["qty"] else 0.0
         availability = run / (run + setup) if (run + setup) else 0.0
         oee = availability * performance * quality
@@ -367,6 +384,8 @@ def _sequence_plan(name: str, label: str, sequence: list[dict],
             "changeover_min": setup,
             "run_min": round(run, 1),
             "material_required": required,
+            "material_preissued_pieces": preissued_pieces,
+            "material_preissued_qty": material_preissued,
             "material_ready_min": round(ready, 1),
             "material_wait_min": round(wait, 1),
             "material_shortage_qty": shortage,
@@ -626,7 +645,8 @@ def write_order_run(doc: dict, out_dir: str | Path = DEFAULT_OUT,
     selected = _selected_plan(doc)
     fields = ["sequence", "order_id", "product", "product_name", "qty", "due_min",
               "priority", "changeover_from", "changeover_min", "run_min",
-              "material_required", "material_ready_min", "material_wait_min",
+              "material_required", "material_preissued_pieces", "material_preissued_qty",
+              "material_ready_min", "material_wait_min",
               "material_shortage_qty", "material_status", "material_receipts",
               "material_on_hand_after", "shift_index", "shift_wait_min",
               "start_min", "end_min", "late_min", "uph",

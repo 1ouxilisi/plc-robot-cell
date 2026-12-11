@@ -165,7 +165,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
           f"late={fast_t['late_orders']}/{fast_t['late_min']} min  "
           f"material_wait={fast_t['material_wait_min']} min")
     rc = reschedule["comparison"]
-    print(f"  RESCHEDULE hold={rc['hold_late_orders']}/{rc['hold_late_min']} min  "
+    ev = reschedule["event"]
+    print(f"  RESCHEDULE event={ev['event_min']} min frozen={ev['frozen_qty']} "
+          f"wip={ev['wip_qty']}  hold={rc['hold_late_orders']}/{rc['hold_late_min']} min  "
           f"replan={rc['reschedule_late_orders']}/{rc['reschedule_late_min']} min  "
           f"recommended={reschedule['recommended']}")
     if xlsx_path:

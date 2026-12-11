@@ -1,5 +1,5 @@
-﻿sequence,order_id,product,product_name,qty,due_min,priority,changeover_from,changeover_min,run_min,material_required,material_ready_min,material_wait_min,material_shortage_qty,material_status,material_receipts,material_on_hand_after,shift_index,shift_wait_min,start_min,end_min,late_min,uph,good,rework,scrap,fpy_pct,oee_pct,energy_kwh,status
-1,WO-DEMO-002,PLATE-02,加厚板,1800,180,HIGH,PLATE-02,0,138.7,1800,0.0,0.0,0,READY,,2300,1,0.0,0.0,138.7,0.0,779.0,1757,24,19,97.6,95.3,3.78,PLANNED
-2,WO-DEMO-003,PLATE-01,标准板,1500,300,NORMAL,PLATE-02,8,107.1,1500,146.7,0.0,0,READY,,800,1,0.0,146.7,253.9,0.0,840.0,1471,16,13,98.1,89.1,2.645,PLANNED
-3,WO-DEMO-005,PLATE-02,加厚板,600,480,LOW,PLATE-01,8,46.2,600,261.9,0.0,0,READY,,200,1,0.0,261.9,308.1,0.0,779.0,584,8,8,97.3,81.0,1.28,PLANNED
-4,WO-DEMO-004,PLATE-03,薄板,1200,420,NORMAL,PLATE-02,5,81.4,1200,320.0,6.9,0,WAIT,RCV-M3-001,500,2,160.0,480.0,561.4,141.4,885.0,1184,9,7,98.7,90.7,1.94,LATE
+﻿sequence,order_id,product,product_name,qty,due_min,priority,changeover_from,changeover_min,run_min,material_required,material_preissued_pieces,material_preissued_qty,material_ready_min,material_wait_min,material_shortage_qty,material_status,material_receipts,material_on_hand_after,shift_index,shift_wait_min,start_min,end_min,late_min,uph,good,rework,scrap,fpy_pct,oee_pct,energy_kwh,status
+1,WO-DEMO-002,PLATE-02,加厚板,1800,180,HIGH,PLATE-02,0,138.7,1800,0,0,0.0,0.0,0,READY,,2300,1,0.0,0.0,138.7,0.0,779.0,1757,24,19,97.6,95.3,3.78,PLANNED
+2,WO-DEMO-003,PLATE-01,标准板,1500,300,NORMAL,PLATE-02,8,107.1,1500,0,0,146.7,0.0,0,READY,,800,1,0.0,146.7,253.9,0.0,840.0,1471,16,13,98.1,89.1,2.645,PLANNED
+3,WO-DEMO-005,PLATE-02,加厚板,600,480,LOW,PLATE-01,8,46.2,600,0,0,261.9,0.0,0,READY,,200,1,0.0,261.9,308.1,0.0,779.0,584,8,8,97.3,81.0,1.28,PLANNED
+4,WO-DEMO-004,PLATE-03,薄板,1200,420,NORMAL,PLATE-02,5,81.4,1200,0,0,320.0,6.9,0,WAIT,RCV-M3-001,500,2,160.0,480.0,561.4,141.4,885.0,1184,9,7,98.7,90.7,1.94,LATE

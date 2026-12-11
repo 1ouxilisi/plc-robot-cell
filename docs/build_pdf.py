@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 99
+    tests = 101
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -589,10 +589,20 @@ def build() -> Path:
     rs = mes.get("reschedule", {}) if mes else {}
     if rs.get("plans"):
         story.append(PageBreak())
-        story.append(Paragraph("事件驱动重排：故障后只排剩余订单", h2))
+        story.append(Paragraph("事件驱动重排：部分 WIP 与恢复策略", h2))
+        ev = rs["event"]
         story.append(Paragraph(
-            "事件是合成的 planning what-if：WO-DEMO-002 完成后发生 30 min 重大停机，冻结其 1,800 件，"
-            "剩余订单从 165.8 min 恢复；恢复窗口给 70 min 加班，物料按恢复时点重算为 2,300 套。", body))
+            f"事件是合成的 planning what-if：{ev['event_order']} 执行到 {ev['event_min']:.1f} min 时发生 "
+            f"{ev['downtime_min']:.0f} min 重大停机。当时已完成 {ev['completed_qty']:,} 件，"
+            f"剩余 {ev['wip_qty']:,} 件为 WIP；从 {ev['restart_min']:.1f} min 恢复，"
+            f"恢复窗口给 {ev['overtime_min']:.0f} min 加班，物料按已领用重算为 "
+            f"{ev['material_on_hand_at_restart']:,} 套。", body))
+        story.append(data_table([
+            ["事件时点", "当前订单", "原单 / 完成 / WIP", "已领料 / 恢复可用"],
+            [f"{ev['event_min']:.1f} min", ev['event_order'],
+             f"{ev['event_order_qty']:,} / {ev['completed_qty']:,} / {ev['wip_qty']:,} 件",
+             f"{ev['material_issued_qty']:,} / {ev['material_on_hand_at_restart']:,} 套"],
+        ], [32, 40, 62, 46]))
         rows = [["方案", "剩余顺序（省略 WO-DEMO-）", "换型", "物料等待", "末单结束", "延期", "OEE"]]
         for plan in rs["plans"]:
             t = plan["totals"]
@@ -603,17 +613,42 @@ def build() -> Path:
                          f"{t['oee_pct']:.1f}%"])
         story.append(data_table(rows, [40, 46, 14, 20, 20, 28, 16]))
         c = rs["comparison"]
+        hold_row = next((r for r in rs["plans"][0]["rows"] if r["late_min"] > 0), None)
+        resched_row = next((r for r in rs["plans"][1]["rows"] if r["late_min"] > 0), None)
+        if hold_row:
+            hold_text = (f"原顺序首个延期单 {hold_row['order_id']} 在 {hold_row['end_min']:.1f} min 结束、"
+                         f"延 {hold_row['late_min']:.1f} min")
+        else:
+            hold_text = "原顺序 0 单延期"
+        if resched_row:
+            resched_text = (f"重排后首个延期单 {resched_row['order_id']} 在 {resched_row['start_min']:.1f} min "
+                            f"开工、延 {resched_row['late_min']:.1f} min")
+        else:
+            first = rs["plans"][1]["rows"][0]
+            resched_text = (f"重排后 0 单延期；首单 {first['order_id']} 在 "
+                            f"{first['start_min']:.1f}–{first['end_min']:.1f} min")
         story.append(Paragraph(
-            f"原顺序 005→003→004 的 003 在 {rs['plans'][0]['rows'][1]['end_min']:.1f} min 结束、延 "
-            f"{rs['plans'][0]['rows'][1]['late_min']:.1f} min；重排 003→004→005 把 003 提前到 "
-            f"{rs['plans'][1]['rows'][0]['start_min']:.1f} min 开工，延期压到 "
-            f"{rs['plans'][1]['rows'][0]['late_min']:.1f} min。重排多花 5 min 换型、末单晚 40.3 min，"
-            "但把延期从 1 单 / 24.0 min 压到 0；OEE 88.5% 低于原顺序 90.4%，因为多出的换型没有产出。", body))
+            f"续做 WIP 时，{hold_text}；{resched_text}。"
+            f"重排多花 {c['reschedule_setup_min'] - c['hold_setup_min']:.0f} min 换型、末单晚 "
+            f"{c['reschedule_end_min'] - c['hold_end_min']:.1f} min，但把延期从 "
+            f"{c['hold_late_orders']} 单 / {c['hold_late_min']:.1f} min 压到 "
+            f"{c['reschedule_late_orders']} 单 / {c['reschedule_late_min']:.1f} min；"
+            f"OEE {rs['plans'][1]['totals']['oee_pct']:.1f}% 低于原顺序 "
+            f"{rs['plans'][0]['totals']['oee_pct']:.1f}%，因为多出的换型没有产出。", body))
+        policy_rows = [["恢复策略", "WIP", "本次生产", "返修回收", "报废", "开工", "延期", "末单结束"]]
+        for p in rs.get("policies", []):
+            b = p["reschedule"]
+            policy_rows.append([p["label"], f"{p['wip_qty']:,}", f"{p['production_qty']:,}",
+                                f"{p['recovered_qty']:,}", f"{p['scrap_qty']:,}",
+                                f"{p['start_at']:.1f}", f"{b['late_orders']} / {b['late_min']:.1f}",
+                                f"{b['end_min']:.1f}"])
+        story.append(Paragraph("恢复策略对比（每种策略取最好剩余顺序）", h3))
+        story.append(data_table(policy_rows, [34, 14, 18, 18, 14, 14, 26, 20]))
         story.append(Paragraph("工程边界（必须明说）", h3))
-        story.append(Paragraph("• 合成事件，不是 historian 真实故障；只冻结整单完成的前缀，不建模部分 WIP、在制品转运、人员到位与备件等待。", bullet))
-        story.append(Paragraph("• 70 min 加班是恢复窗口假设，不是排班承诺；结果不回写 PLC，也不替代 APS/ERP。", bullet))
+        story.append(Paragraph("• 合成事件，不是 historian 真实故障；WIP 按“事件时已领料、尚未产出”简化，不建模在制品转运、分批流转、返修工艺路线、人员到位与备件等待。", bullet))
+        story.append(Paragraph("• 70 min 加班是恢复窗口假设，不是排班承诺；清线报废/离线返修是策略 what-if，不代表现场处置；结果不回写 PLC，也不替代 APS/ERP。", bullet))
         story.append(Paragraph(
-            "产物：out/industry40/reschedule.json / .csv / .html；看板“事件驱动重排”区块；只读 /api/v1/reschedule。", small))
+            "产物：out/industry40/reschedule.json / .csv / .html；看板“事件驱动重排 · 部分 WIP 与恢复策略”区块；只读 /api/v1/reschedule。", small))
 
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
@@ -629,7 +664,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 41、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 43、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -767,7 +802,7 @@ def report_md() -> Path:
         "- APS-lite：下一班 4 单 / 5,100 件，EDD + 顺序相关换型，负荷 79.9%、0 延期；新增 /api/v1/schedule 与看板甘特图。",
         "- 订单驱动换型：4 单 / 5,100 件，推荐 002→005→003→004，换型 14 min、负荷 379.7 / 384 min、物料等待 20 min、0 延期、OEE 92.2%；EDD 超产能 0.7 min；换型优先 11 min 但 1 单延期 124.9 min；新增 /api/v1/order-run 与看板区块。",
         "- 跨班滚动：两个 384 min 可用窗口下，当前到料推荐方案滑到第二班、1 单延期 139.7 min；首批 1,200 套提前到 304 min 后回到单班、0 延期、物料等待 4 min；新增 /api/v1/order-run-rolling。",
-        "- 事件驱动重排：WO-DEMO-002 后 30 min 停机，原顺序 1 单延 24.0 min；剩余订单重排 003→004→005 后 0 延期，代价是多 5 min 换型、末单晚 40.3 min；新增 /api/v1/reschedule。",
+        "- 部分 WIP 事件重排：WO-DEMO-002 执行到 100 min 时 30 min 停机，完成 1,325 件、WIP 475 件；续做 WIP 原顺序 1 单延 24.0 min，重排 002→003→004→005 后 0 延期，代价是多 5 min 换型、末单晚 40.2 min；新增 /api/v1/reschedule。",
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
         "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
@@ -777,7 +812,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：99 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 41、AOI 板级 3）。",
+        "`python -m pytest tests -q`：101 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 43、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",
