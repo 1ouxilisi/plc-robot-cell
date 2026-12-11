@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>AOI线-C方案收口</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">@page {
+size: A4;
+margin: 12mm 14mm 11mm 14mm;
+}
+html {
+font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", "Source Han Sans SC", sans-serif;
+font-size: 8.3pt;
+line-height: 1.38;
+color: #1f2933;
+}
+body { margin: 0; }
+h1 {
+font-size: 18pt;
+line-height: 1.15;
+margin: 0 0 1.5mm 0;
+color: #0b3d6b;
+letter-spacing: .2pt;
+}
+h1 + p {
+font-size: 10.2pt;
+color: #0b6bcb;
+font-weight: 600;
+margin: 0 0 .6mm 0;
+}
+h1 + p + p {
+font-size: 7.8pt;
+color: #6b7785;
+margin: 0 0 2.6mm 0;
+}
+h2 {
+font-size: 9.6pt;
+color: #0b6bcb;
+margin: 3.2mm 0 1.2mm 0;
+padding-left: 2.2mm;
+border-left: 2.2pt solid #0b6bcb;
+}
+p { margin: 0 0 1.2mm 0; }
+table {
+width: 100%;
+table-layout: fixed;
+border-collapse: collapse;
+margin: 0 0 1.6mm 0;
+font-size: 7.3pt;
+line-height: 1.3;
+}
+th, td {
+border: .45pt solid #d5dde7;
+padding: 1.25mm 1.5mm;
+vertical-align: top;
+text-align: left;
+}
+th {
+background: #e8eef6;
+color: #1f2933;
+font-weight: 600;
+}
+td:first-child { font-weight: 600; color: #0b3d6b; }
+th:nth-child(1), td:nth-child(1) { width: 18%; }
+th:nth-child(2), td:nth-child(2) { width: 54%; }
+th:nth-child(3), td:nth-child(3) { width: 28%; }
+blockquote {
+margin: 1.2mm 0 1.8mm 0;
+padding: 1.6mm 2.4mm;
+background: #fff8e6;
+border-left: 2.4pt solid #f9a825;
+color: #5b4a1f;
+font-size: 7.4pt;
+}
+blockquote p { margin: 0; }
+ul, ol { margin: .4mm 0 1.4mm 0; padding-left: 4.2mm; }
+li { margin: 0 0 .55mm 0; }
+code {
+font-family: "DejaVu Sans Mono", monospace;
+font-size: 7pt;
+background: #f2f6fb;
+padding: 0 .6mm;
+border-radius: .8mm;
+}
+hr { border: none; border-top: .45pt solid #d5dde7; margin: 2mm 0; }
+a { color: #0b6bcb; text-decoration: none; }
+</style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<h1 id="aoi-线c-方案收口页">AOI 线：C 方案收口页</h1>
+<p><strong>公开数据复现 + 域差分析 + 现场采集协议</strong><br />
+作品集收口页 · 2026-12-11 · 不声称产线 AOI 落地</p>
+<h2 id="一句话">一句话</h2>
+<p>公开数据能证明“焊点 ROI
+排序可学、域差真实存在”，不能证明“整板质量门可上线”。C
+方案把这条线收口为<strong>可复现基线 + 域差证据 +
+现场采集协议</strong>，不再继续在 433 个公开 ROI 上刷 AUC。</p>
+<h2 id="已经证明-没有证明">已经证明 / 没有证明</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>已证明</th>
+<th>证据</th>
+<th>没有证明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>同域焊点 ROI 可学</td>
+<td>SJD 3,389 ROI，分组 5 折：Acc 99.20%、F1=0.9794、AUC=0.9998</td>
+<td>换到现场相机/光源仍成立</td>
+</tr>
+<tr class="even">
+<td>域差真实存在</td>
+<td>原炉前→SJD F1=0.3207；公开模型→原炉前 F1=0.1717</td>
+<td>哪个域差因子占主导</td>
+</tr>
+<tr class="odd">
+<td>目标域适应可改善排序</td>
+<td>SolDef 焊点 160×288：AUC=0.9052、Spec=73.44%</td>
+<td>概率可校准、整板可放行</td>
+</tr>
+<tr class="even">
+<td>板级聚合可计算</td>
+<td>元件 233 板：AUC=0.8073、F1=0.7542；焊点 195 板全 NG</td>
+<td>焊点板级特异性/直通率</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>关键限制：SolDef 焊点 195 张源图全部至少含一个 NG ROI，没有纯 OK
+板；元件位置中位 1 ROI/板，板级≈ROI
+级。板级指标只能证明“聚合链路可跑”，不能证明“整板误报率达标”。</p>
+</blockquote>
+<h2 id="四个交付物">四个交付物</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>交付</th>
+<th>内容</th>
+<th>边界</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>公开焊点基线</td>
+<td>SJD 3,389 ROI 分组 CV、ONNX、边缘自检、模型卡</td>
+<td>同数据集复现，不是通用模型</td>
+</tr>
+<tr class="even">
+<td>域差与适应试点</td>
+<td>双向零样本、SolDef 671 ROI、160×288 消融、校准/误差/板级分析</td>
+<td>方法验证，不是现场精度</td>
+</tr>
+<tr class="odd">
+<td>现场采集协议</td>
+<td>300 板 / ≥80 NG / ≥220 OK、每板 ≥5 ROI、3 批次×3 班次、板级门槛</td>
+<td>清单与模板，尚未执行</td>
+</tr>
+<tr class="even">
+<td>现场工具链</td>
+<td>9-sheet
+采集工作簿、<code>aoi_field_eval.py</code>、<code>aoi_field_board_eval.py</code></td>
+<td>工具就绪，等真实数据</td>
+</tr>
+</tbody>
+</table>
+<h2 id="作品集口径可直接用">作品集口径（可直接用）</h2>
+<p><strong>标题</strong>：AOI
+质量门：公开数据复现、域差分析与现场采集协议</p>
+<p><strong>30
+秒版</strong>：我没有现场图，所以不做产线精度承诺。我做了三件事：把公开焊点数据做成可复现基线；用双向零样本和
+SolDef 适应试点把域差量化；把现场采集、标注、板级验收落成 300
+板试点清单、9-sheet 模板和板级评估脚本。</p>
+<p><strong>追问“有现场验证吗？”</strong>：没有。这正是我不写“产线落地”的原因。公开数据只能证明方法可学、域差存在；要证明整板质量门，必须按清单采
+300 块板、80 块 NG，按板/批分组重验。</p>
+<h2 id="停止条件">停止条件</h2>
+<ul>
+<li>不再调 SJD 阈值、不再在 433 个 SolDef 焊点 ROI
+上刷分辨率或温度。</li>
+<li>不再把 SolDef 焊点板级特异性当成可估指标；195 块板全 NG，没有纯 OK
+板。</li>
+<li>不再用公开数据 AUC=0.9998 暗示现场精度；对外只写“同域复现”。</li>
+<li>没有现场图之前，不写“直通率/误报率达标”，也不把公开模型接产线。</li>
+</ul>
+<h2 id="只有拿到现场数据才继续">只有拿到现场数据才继续</h2>
+<ol type="1">
+<li>先拍 20 块代理板（10 OK / 10 NG），跑 <code>field_eval</code> →
+<code>board_eval</code> →
+<code>05 验收录入</code>，验证光路、标签、板级聚合。</li>
+<li>代理板可控后，再按清单扩到 300 板 / ≥80 NG；最后一批做独立
+test。</li>
+<li>若两周内拿不到任何真实板图，C 方案冻结，不再等现场图。</li>
+</ol>
+<h2 id="复现入口">复现入口</h2>
+<ul>
+<li>测试：<code>python -m pytest tests -q</code> → 85 passed</li>
+<li>板级干跑：<code>out/ai/field_board_eval/</code></li>
+<li>现场清单：<code>docs/AOI现场数据采集与验收清单.md</code></li>
+<li>现场模板：<code>out/ai/field_aoi/AOI现场采集与标注模板-2026-12-11.xlsx</code></li>
+<li>公开模型：<code>out/ai/public_model/public_solder_joint.onnx</code></li>
+<li>主报告：<code>docs/公开焊点专用模型.md</code>；模型卡：<code>docs/模型卡-SJD公开焊点复现.md</code></li>
+</ul>
+</body>
+</html>

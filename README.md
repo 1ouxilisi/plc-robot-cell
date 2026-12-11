@@ -1,14 +1,16 @@
 # PLC × SCARA 柔性分拣单元（仿真案例 · 工业 4.0 升级版）
 
-一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，82 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
+一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，85 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
 
 > 定位：个人自研的仿真案例，用于展示 PLC 程序设计与机器人集成能力。不是企业交付项目，不声称任何雇主或产线经历；所有指标由本仓库代码在普通笔记本上复现。
+>
+> AOI 线采用 **C 方案**：公开数据复现 + 域差分析 + 现场采集协议；不声称产线 AOI 落地。作品集口径见 `docs/AOI线-C方案收口.md`。
 
 ## 快速开始
 
 ```bash
 cd plc-robot-cell
-python -m pytest tests -q                 # 82 项测试（原 53 + 工业 4.0 27 + AOI CV 2）
+python -m pytest tests -q                 # 85 项测试（原 82 + 板级评估 3）
 python analysis/run_scenarios.py          # 跑 5 个验收场景，约 15 s
 python -m industry40.run --scenario baseline --serve   # 工业 4.0 看板/API：http://127.0.0.1:8770/
 python -m industry40.opcua_server --scenario baseline --port 4840   # 可启动 OPC UA server
@@ -103,7 +105,8 @@ python -m pytest tests/test_industry40.py tests/test_industry40_interop.py tests
 - **域外评估工具（公开数据/现场图通用）**：`python -m ai.aoi_field_eval --images ./data/... --labels ./data/.../labels.csv --out out/ai/field_eval/...` 输出 CSV/JSON/HTML，不训练、不改模型；现场图路线已停止，当前用公开 SMT 焊点数据替代，详见 `docs/公开数据集域外评估.md`。
 - **现场板级评估工具**：`python -m ai.aoi_field_board_eval --roi-scores out/ai/field_eval/field_eval.csv --roi-labels data/field/labels.csv --boards data/field/capture.csv --threshold 0.5 --aggregate max --out out/ai/field_board_eval`，把 ROI 分数按板聚合为板级指标，输出 `board_eval.json/csv/html`；板级标签优先读 `capture.csv` 的 `board_label_final`，缺省按任一 ROI NG 推断。公开数据干跑见 `out/ai/field_board_eval/`。
 - **跨域边界**：独立公开 SMT 焊点数据集 3,389 张，固定阈值 0.18 时特异度 0.04%、F1(NG) 0.3207；另做 SolDef_AI 671 个混合 ROI 外部验证，公开模型 AUC 0.5263、Specificity 5.38%；拆开纯焊点 433 ROI 后零样本 AUC 0.4998、Specificity 0%，同样阴性。模型不能直接迁移到近距离焊点，公开数据不能替代现场验收。详见 `docs/公开数据集域外评估.md` 与 `docs/公开焊点专用模型.md`。
-- **AOI 公开数据线收口一页纸**：`docs/AOI公开数据线-结论与边界.md`（`out/ai/public_model/report/AOI公开数据线-结论与边界.pdf`，1 页）；用一页说清能写进作品集的结论、不能写的边界、为什么停在这、以及现场数据门槛。
+- **AOI 线 C 方案收口页**：`docs/AOI线-C方案收口.md`（`out/ai/public_model/report/AOI线-C方案收口.pdf`，1 页）；把公开数据复现、域差分析、现场采集协议和“不声称产线落地”的作品集口径收在一页，含 30 秒话术与追问应答。
+- **AOI 公开数据线结论页（支撑材料）**：`docs/AOI公开数据线-结论与边界.md`（`out/ai/public_model/report/AOI公开数据线-结论与边界.pdf`，1 页）；保留关键结果、不能写的边界和现场数据门槛。
 - **公开焊点专用模型（SJD 同数据集，不是通用模型）**：ImageNet ResNet18 冻结特征 + 线性头，按精确哈希 + dHash 近重复簇分组做 5 折 OOF。Solder Joint 3,389 张：Acc 99.20%、Recall(NG) 98.32%、Specificity(OK) 99.41%、F1(NG) 0.9794、AUC 0.9998；尺寸匹配 999 张：F1 0.9870、AUC 0.9993。反向跑原炉前 626 张：F1 0.1717、AUC 0.6042。补做 **SolDef_AI 671 个混合 ROI** 独立外部验证：F1 0.7971、AUC 0.5263、Specificity 5.38%，接近随机；纯焊点 433 ROI 零样本 AUC 0.4998、Specificity 0%。说明它只在 SJD 同数据集内有效，不是“通用公开焊点模型”。ONNX `out/ai/public_model/public_solder_joint.onnx`（version `318b4b534ecbbf0f`，阈值 0.89）；不是现场精度，定版边界见 `docs/模型卡-SJD公开焊点复现.md`，完整口径见 `docs/公开焊点专用模型.md`。
 - **SolDef 目标域适应试点（方法验证，不是新交付模型）**：SolDef 实际混合两个任务——顶视元件位置（238 ROI，good/no_good）和 45° 焊点质量（433 ROI，good/exc/poor/spike）。按源图分组 5 折，从 SJD 模型初始化，只微调 layer4 + 头；混合 671 OOF AUC 0.8650、F1 0.8581、Specificity 81.72%。拆开后：焊点任务零样本 AUC 0.4998、Specificity 0%（仍是阴性），适应后 128×224 AUC 0.8388/F1 0.9035、**160×288 AUC 0.9052/Specificity 73.44%**、192×336 AUC 0.8233；160 相对 128 的配对 bootstrap ΔAUC +0.070（95% CI 0.018–0.126），但 0.5 阈值下 McNemar p=0.371。元件位置任务 160×288 的 AUC 点估计最高（0.8220、F1 0.7542），但相对 128×224 的 +0.022 不显著（95% CI -0.033–0.077），192×336 回落到 0.7625。焊点 160 的 Brier 0.1121、ECE 0.1148，差于 128×224 的 0.0985/0.0985；72.5% 的分数在 0 或 1，概率未校准，只能当排序分数。板级聚合：焊点 195 张源图全部至少含一个 NG ROI，没有纯 OK 板，板级特异度不可估；元件位置板级 AUC 0.8073、F1 0.7542，但中位 1 ROI/板，板级≈ROI 级。嵌套温度校准（10%/20% 训练源图）把 ECE 降到 0.0963/0.1037，但 AUC 掉到 0.8617/0.8455、Specificity 50.00%/48.44%，数据成本大于收益，不纳入试点模型。`no_good` 是元件偏移，不是焊点缺陷。详见 `docs/SolDef目标域适应试点.md`，脚本 `ai/aoi_soldef_adapt.py`、`ai/aoi_soldef_tasks.py`、`ai/aoi_soldef_calibration.py`、`ai/aoi_soldef_board_level.py`，产物 `out/ai/public_model/soldef_adapt/`、`soldef_subtasks/` 与分辨率消融目录。
 - **AOI 质量门回放**：626 条 OOF 预测 → PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6；质量成本阈值 0.18（成本比 10:1，Recall 89.47%；全局扫描样本内成本 102 vs 122，但交叉拟合成本 142，不支持普适降本）；`/api/v1/aoi/gate`、`/api/v1/mes` 与工作簿 `MES总览!A18:D18` 可查。它是离线回放，不并入原工单 143 件，详见 `docs/AOI质量闭环说明.md`。
@@ -165,7 +168,7 @@ sim/       CoppeliaSim 可选回放：时间线解析、姿态矩阵、场景构
 coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
-tests/     82 项单元/集成测试（含工业 4.0 27 项）
+tests/     85 项单元/集成测试（含工业 4.0 27 项、AOI 板级 3 项）
 docs/      I/O 清单、案例说明（12 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告、MES-AOI 工作簿验收、AOI 质量闭环说明、AOI 现场采集与验收清单、AOI 闭环演示脚本
 out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png、industry40/ 数字孪生看板、API 产物与 MES 运营工作簿
 ```
