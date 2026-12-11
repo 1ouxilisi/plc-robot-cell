@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 119
+    tests = 123
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -837,6 +837,36 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/common_cause.json / .csv / .html；看板“共因故障 · 改派路径为什么会失效”区块；只读 /api/v1/common-cause。", small))
 
+    scope = mes.get("common_scope", {}) if mes else {}
+    if scope.get("scopes"):
+        story.append(PageBreak())
+        story.append(Paragraph("共因范围：不是所有 25 min 都打掉改派路径", h2))
+        story.append(Paragraph(
+            "固定同一个 150 min 起始窗，把共因范围拆成网络、电源、夹具三种；"
+            "每个范围都比较固定派工和改派 CELL-02。", body))
+        rows = [["范围", "停机", "固定末单", "固定延期", "改派末单", "改派延期"]]
+        for x in scope["scopes"]:
+            rows.append([x["label"], f"{x['duration_min']:.0f} min",
+                         f"{x['fixed_end']:.1f}",
+                         f"{x['fixed_late_orders']} 单 / {x['fixed_late_min']:.1f}",
+                         f"{x['reroute_end']:.1f}",
+                         f"{x['reroute_late_orders']} 单 / {x['reroute_late_min']:.1f}"])
+        story.append(data_table(rows, [44, 18, 23, 32, 23, 32]))
+        story.append(Paragraph(
+            "网络/电源：资源范围，两台同时不可用；改派没有健康设备，固定派工反而更少延期。"
+            "电源多 5 min 回零/重启，固定派工再差 5 min。", body))
+        story.append(Paragraph(
+            "夹具：产品范围，只停 PLATE-01；CELL-01 的 005 是 PLATE-02，继续跑到 181.1 min；"
+            "003 被顺延到 220.6 min；急单 189.1 min 才开工，此时夹具已恢复，仍 189.1–220.6 min、0 延期。", body))
+        story.append(Paragraph(
+            "同样 25 min，网络延期 15.6 min，夹具 0 延期：决定能不能恢复的不是停机时长，"
+            "而是故障范围——它是否同时打掉两台设备，以及是否打掉急单所需的产品族。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 网络中断被简化为两台都停；真实产线可能本地继续运动、只断调度/遥测。", bullet))
+        story.append(Paragraph("• 电源重启固定 5 min，未建模 UPS、回零失败；夹具只建模 PLATE-01 夹紧回路，故障窗在急单开工前结束。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/common_scope.json / .csv / .html；看板“共因范围 · 什么决定改派还能不能活”区块；只读 /api/v1/common-scope。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -851,7 +881,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 61、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 65、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -995,6 +1025,7 @@ def report_md() -> Path:
         "- 班中急单：WO-RUSH-006 在 120 min 释放、450 件、due 230 min；单资源末单 411.2 min、1 单/25.5 min 延期；双资源 220.6 min、0 延期；新增 /api/v1/rush-order。",
         "- 急单 + 故障：CELL-01 在 150 min 停 25 min；固定派工 245.6 min、1 单/15.6 min 延期；改派 CELL-02 后 227.1 min、0 延期；新增 /api/v1/rush-disruption。",
         "- 共因故障：两台同停 25 min；固定 245.6 min、1 单/15.6 min 延期；改派反而 252.1 min、1 单/22.1 min；预告预留在 287.4 min 实现 0 延期；新增 /api/v1/common-cause。",
+        "- 共因范围：网络 25 min 固定 245.6/延 15.6、改派 252.1/延 22.1；电源 25+5 min 固定 250.6/延 20.6；夹具仅 PLATE-01 停 25 min，固定 220.6/0；新增 /api/v1/common-scope。",
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
         "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
@@ -1004,7 +1035,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：119 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 61、AOI 板级 3）。",
+        "`python -m pytest tests -q`：123 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 65、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

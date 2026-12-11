@@ -543,6 +543,27 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">两台同时停 25 min 后，固定派工急单 {cc.get("fixed_rush_row", {}).get("start", 0):.1f}–{cc.get("fixed_rush_row", {}).get("end", 0):.1f} min、延 {cc.get("fixed_rush_row", {}).get("late", 0):.1f} min；改派 CELL-02 反而 {cc.get("reroute_rush_row", {}).get("start", 0):.1f}–{cc.get("reroute_rush_row", {}).get("end", 0):.1f} min、延 {cc.get("reroute_rush_row", {}).get("late", 0):.1f} min，因为 003 也被同一故障顺延。只有 90 min 预告并预留 CELL-02 才能 0 延期，代价是末单 {cc.get("reserve_end", 0):.1f} min，比无故障多 {cc.get("reserve_premium_vs_no_fault", 0):.1f} min。结果不回写 PLC，不代表实际故障恢复承诺。</p>
 </section>"""
+    scope_html = ""
+    scope = mes.get("common_scope") or {}
+    if scope.get("scopes"):
+        sc_cards = "".join(
+            f'<div class="layer"><div class="n">{html.escape(x["name"].upper())} · {x["duration_min"]:.0f} min</div>'
+            f'<div class="t">{x["fixed_end"]:.1f} / {x["reroute_end"]:.1f} min</div>'
+            f'<div class="sub">固定 {x["fixed_late_orders"]}/{x["fixed_late_min"]:.1f} · 改派 {x["reroute_late_orders"]}/{x["reroute_late_min"]:.1f}</div></div>'
+            for x in scope["scopes"])
+        sc_rows = "".join(
+            f'<tr><td>{html.escape(x["label"])}</td><td>{x["duration_min"]:.0f}</td>'
+            f'<td>{x["fixed_end"]:.1f}</td><td>{x["fixed_late_orders"]} / {x["fixed_late_min"]:.1f}</td>'
+            f'<td>{x["reroute_end"]:.1f}</td><td>{x["reroute_late_orders"]} / {x["reroute_late_min"]:.1f}</td>'
+            f'<td>{x["best"]}</td></tr>'
+            for x in scope["scopes"])
+        scope_html = f"""<section><h2>共因范围 · 什么决定改派还能不能活</h2>
+<div class="three">{sc_cards}</div>
+<table style="margin-top:12px"><tr><th>范围</th><th>停机</th><th>固定 末单</th><th>固定 延期</th><th>改派 末单</th><th>改派 延期</th><th>较优</th></tr>
+{sc_rows}
+</table>
+<p class="note">同样 25 min 窗：网络/电源是资源范围，两台一起停，改派没有健康设备，固定派工反而更少延期；夹具是产品范围，只停 PLATE-01，CELL-01 的 PLATE-02 继续跑，急单等到 189.1 min 夹具已恢复，固定派工 0 延期。决定能不能恢复的不是停机时长，而是故障范围。结果不回写 PLC，不代表实际故障恢复承诺。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -591,6 +612,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {rush_html}
 {disruption_html}
 {common_html}
+{scope_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

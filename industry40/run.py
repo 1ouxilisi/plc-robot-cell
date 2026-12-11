@@ -30,6 +30,7 @@ from .staffing import build_staffing, write_staffing
 from .rush_order import build_rush_order, write_rush_order
 from .rush_disruption import build_rush_disruption, write_rush_disruption
 from .common_cause import build_common_cause, write_common_cause
+from .common_scope import build_common_scope, write_common_scope
 from .traceability import build_traceability, export_csv, export_json, summarize
 from .twin import build_twin
 from .uns import build_integration_points
@@ -132,6 +133,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_common_cause(common, out)
     mes["common_cause"] = common
 
+    # 共因范围：同一停机窗分别打网络、电源、夹具，判断改派路径何时失效。
+    scope = build_common_scope()
+    write_common_scope(scope, out)
+    mes["common_scope"] = scope
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -216,6 +222,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     cc = common["comparison"]
     print(f"  COMMON fixed={cc['fixed_end']} late={cc['fixed_late']}  "
           f"reroute={cc['reroute_end']} late={cc['reroute_late']}  reserve={cc['reserve_end']} late={cc['reserve_late']}")
+    for s in scope["scopes"]:
+        print(f"  SCOPE {s['name']} fixed={s['fixed_end']} late={s['fixed_late_orders']}/{s['fixed_late_min']}  "
+              f"reroute={s['reroute_end']} late={s['reroute_late_orders']}/{s['reroute_late_min']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

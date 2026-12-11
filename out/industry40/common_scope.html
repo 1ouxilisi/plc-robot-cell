@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>共因范围 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 40px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub{color:#8ea5bf;font-size:13px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:22px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin-bottom:14px}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.note{color:#8ea5bf;font-size:12px;margin-top:10px}
+</style></head><body><div class="wrap">
+<h1>共因范围 · 什么决定改派还能不能活</h1>
+<div class="sub">150 min 起同一停机窗 · 网络 25 / 电源 25+5 / 夹具 25（仅 PLATE-01）· 急单 450 件 PLATE-01 · due 230 min</div>
+<div class="cards"><div class="card"><div class="k">NETWORK · 25 min</div><div class="v">245.6 / 252.1 min</div><div class="s">固定 1/15.6 · 改派 1/22.1</div></div><div class="card"><div class="k">POWER · 30 min</div><div class="v">250.6 / 257.1 min</div><div class="s">固定 1/20.6 · 改派 1/27.1</div></div><div class="card"><div class="k">FIXTURE · 25 min</div><div class="v">220.6 / 252.1 min</div><div class="s">固定 0/0.0 · 改派 1/22.1</div></div></div>
+<table><tr><th>范围</th><th>停机 min</th><th>固定 末单</th><th>固定 延期</th><th>改派 末单</th><th>改派 延期</th><th>较优</th></tr><tr><td>网络中断 25 min</td><td>25</td><td>245.6</td><td>1 / 15.6</td><td>252.1</td><td>1 / 22.1</td><td>fixed</td></tr><tr><td>电源中断 25 min + 重启 5 min</td><td>30</td><td>250.6</td><td>1 / 20.6</td><td>257.1</td><td>1 / 27.1</td><td>fixed</td></tr><tr><td>夹具故障 25 min（仅 PLATE-01）</td><td>25</td><td>220.6</td><td>0 / 0.0</td><td>252.1</td><td>1 / 22.1</td><td>fixed</td></tr></table>
+<h2>逐方案</h2>
+<table><tr><th>方案</th><th>换型 min</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr><tr><td>双资源 · 无故障</td><td>19</td><td>220.6</td><td>0 / 0.0</td><td>91.6%</td></tr><tr><td>网络中断 25 min · 固定派工</td><td>19</td><td>245.6</td><td>1 / 15.6</td><td>91.6%</td></tr><tr><td>网络中断 25 min · 改派 CELL-02</td><td>11</td><td>252.1</td><td>1 / 22.1</td><td>91.6%</td></tr><tr><td>电源中断 25 min + 重启 5 min · 固定派工</td><td>19</td><td>250.6</td><td>1 / 20.6</td><td>91.6%</td></tr><tr><td>电源中断 25 min + 重启 5 min · 改派 CELL-02</td><td>11</td><td>257.1</td><td>1 / 27.1</td><td>91.6%</td></tr><tr><td>夹具故障 25 min（仅 PLATE-01） · 固定派工</td><td>19</td><td>220.6</td><td>0 / 0.0</td><td>91.6%</td></tr><tr><td>夹具故障 25 min（仅 PLATE-01） · 改派 CELL-02</td><td>11</td><td>252.1</td><td>1 / 22.1</td><td>91.6%</td></tr></table>
+<p class="note">同样 25 min 窗，网络/电源是资源范围，两台一起停，改派没有健康设备，固定派工反而更少延期；夹具是产品范围，只停 PLATE-01，CELL-01 的 PLATE-02 继续跑，急单等到 189.1 min 夹具已恢复，固定派工 0 延期。决定能不能恢复的不是停机时长，而是故障范围。 结果不回写 PLC，不代表实际故障恢复承诺。</p>
+</div></body></html>
