@@ -11,6 +11,7 @@
 - 模型：`public_solder_joint.onnx`，version `318b4b534ecbbf0f`
 - 策略：`public_policy.json`，阈值 0.89（折内验证中位数）
 - 报告：`report/公开焊点专用模型.pdf`（8 页）、`report/公开焊点专用模型.html`
+- 模型卡：`docs/模型卡-SJD公开焊点复现.md`；`report/SJD公开焊点复现-模型卡.pdf`
 - 图表：`report.png`、`examples.png`、`soldef_examples.png`、`domain_gap_3domain.png`
 - 明细：`metrics.json`、`oof.csv`、`groups.csv`、`size_matched_oof_metrics.json`、`calibration.json`、`edge_self_test.json`
 - 反向探针：`original_smt_eval/field_eval.*`
