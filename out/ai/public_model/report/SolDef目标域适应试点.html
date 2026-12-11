@@ -820,6 +820,75 @@ OK 源图；所以板级特异度、板级误报率、直通率都不可估。16
 排序可以学”，不能证明“整板误报率/直通率达标”。要回答板级问题，现场数据必须同时包含纯
 OK 板、含 NG 板，并且每块板有多个 ROI。</p>
 </blockquote>
+<h3 id="嵌套温度校准ece-降了但排序和特异度掉得更多">3.8
+嵌套温度校准：ECE 降了，但排序和特异度掉得更多</h3>
+<p>既然概率饱和，最直接的办法是温度缩放。为了避免在测试折上调温度，改成“每个训练折内再留出一部分
+source 分组做校准集”，测试折完全不参与：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>方案</th>
+<th>校准集</th>
+<th>训练数据</th>
+<th style="text-align: right;">AUC</th>
+<th style="text-align: right;">ECE(10)</th>
+<th style="text-align: right;">Brier</th>
+<th style="text-align: right;">Specificity</th>
+<th style="text-align: right;">F1(NG)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>160×288 基线</td>
+<td>无</td>
+<td>4/5 源图</td>
+<td style="text-align: right;"><strong>0.9052</strong></td>
+<td style="text-align: right;">0.1148</td>
+<td style="text-align: right;">0.1121</td>
+<td style="text-align: right;"><strong>73.44%</strong></td>
+<td style="text-align: right;"><strong>0.9263</strong></td>
+</tr>
+<tr class="even">
+<td>嵌套温度，10%</td>
+<td>34–36 ROI/折</td>
+<td>约 90% 训练源图</td>
+<td style="text-align: right;">0.8617</td>
+<td style="text-align: right;"><strong>0.0963</strong></td>
+<td style="text-align: right;">0.1072</td>
+<td style="text-align: right;">50.00%</td>
+<td style="text-align: right;">0.9206</td>
+</tr>
+<tr class="odd">
+<td>嵌套温度，20%</td>
+<td>66–74 ROI/折</td>
+<td>约 80% 训练源图</td>
+<td style="text-align: right;">0.8455</td>
+<td style="text-align: right;">0.1037</td>
+<td style="text-align: right;">0.1199</td>
+<td style="text-align: right;">48.44%</td>
+<td style="text-align: right;">0.9016</td>
+</tr>
+</tbody>
+</table>
+<p>温度在所有折都顶到搜索上界 5.0，说明原始 logits
+的过度自信远超一个温和的温度能修正的范围。ECE 确实从 0.1148 降到
+0.0963，但 AUC 从 0.9052 掉到 0.8617，Specificity 从 73.44% 掉到
+50.00%。在 433 个 ROI 上，留出 10%–20%
+的训练源图做校准，数据损失比校准收益更大。</p>
+<blockquote>
+<p>所以不把温度缩放加进试点模型。不是“温度缩放没用”，而是<strong>当前目标域数据量不足以同时支撑训练和校准</strong>；要校准，需要一个真正独立、足够大的校准集，而不是从
+433 个 ROI 里再切。</p>
+</blockquote>
 <h2 id="解释与边界">4. 解释与边界</h2>
 <p><strong>能下的结论：</strong></p>
 <ol type="1">
@@ -844,6 +913,9 @@ OK，仍不能当产线模型。</li>
 ROI，没有纯 OK 板，板级特异度/误报率不可估；元件位置板级 AUC
 0.8073，但中位 1 ROI/板，板级≈ROI 级。公开数据只能证明 ROI
 排序，不能证明整板质量门。</li>
+<li>嵌套温度校准能把 ECE 从 0.1148 降到 0.0963，但 AUC 从 0.9052 掉到
+0.8617、Specificity 从 73.44% 掉到 50.00%；在 433 个 ROI
+上数据成本大于校准收益，不纳入试点模型。</li>
 </ol>
 <p><strong>不能下的结论：</strong></p>
 <ul>

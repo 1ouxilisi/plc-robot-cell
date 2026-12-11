@@ -1,0 +1,193 @@
+{
+  "dataset": "SolDef_AI",
+  "task": "solder_joint",
+  "input_size": [
+    160,
+    288
+  ],
+  "role": "target-domain adaptation pilot, not a production model",
+  "source_model": "out/ai/public_model/public_solder_joint.pt",
+  "source_model_version": "318b4b534ecbbf0f",
+  "protocol": {
+    "group": "source image",
+    "folds": 5,
+    "epochs": 4,
+    "fine_tune": "layer4 + head; conv1-layer3 frozen",
+    "threshold": 0.5,
+    "threshold_tuning": "none; best-F1 is diagnostic only",
+    "calibration": "source-group calibration holdout; temperature grid 0.5-5.0",
+    "calib_frac": 0.2
+  },
+  "n": 433,
+  "ok": 64,
+  "ng": 369,
+  "source_images": 195,
+  "metrics_at_0_5": {
+    "n": 433,
+    "accuracy": 0.8337,
+    "precision_ng": 0.9091,
+    "recall_ng": 0.8943,
+    "specificity_ok": 0.4844,
+    "f1_ng": 0.9016,
+    "balanced_accuracy": 0.6893,
+    "confusion": {
+      "tp": 330,
+      "tn": 31,
+      "fp": 33,
+      "fn": 39
+    },
+    "roc_auc": 0.8455
+  },
+  "raw_metrics_at_0_5": {
+    "n": 433,
+    "accuracy": 0.8337,
+    "precision_ng": 0.9091,
+    "recall_ng": 0.8943,
+    "specificity_ok": 0.4844,
+    "f1_ng": 0.9016,
+    "balanced_accuracy": 0.6893,
+    "confusion": {
+      "tp": 330,
+      "tn": 31,
+      "fp": 33,
+      "fn": 39
+    },
+    "roc_auc": 0.8193
+  },
+  "calibration": {
+    "method": "temperature scaling",
+    "fit": "held-out source groups inside each training fold",
+    "temperatures": [
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0
+    ],
+    "calib_n": [
+      71,
+      69,
+      66,
+      69,
+      74
+    ],
+    "calib_ng": [
+      61,
+      59,
+      56,
+      59,
+      64
+    ]
+  },
+  "best_f1_diagnostic": {
+    "threshold": 0.05,
+    "n": 433,
+    "accuracy": 0.8776,
+    "precision_ng": 0.8892,
+    "recall_ng": 0.9783,
+    "specificity_ok": 0.2969,
+    "f1_ng": 0.9316,
+    "balanced_accuracy": 0.6376,
+    "confusion": {
+      "tp": 361,
+      "tn": 19,
+      "fp": 45,
+      "fn": 8
+    },
+    "roc_auc": 0.8455
+  },
+  "auc_bootstrap_95": [
+    0.7992,
+    0.891
+  ],
+  "per_defect_recall_at_0_5": {
+    "exc_solder": {
+      "n": 182,
+      "recall": 0.8791208791208791,
+      "miss": 22
+    },
+    "poor_solder": {
+      "n": 57,
+      "recall": 0.7017543859649122,
+      "miss": 17
+    },
+    "spike": {
+      "n": 130,
+      "recall": 1.0,
+      "miss": 0
+    }
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "n": 88,
+      "ng": 73,
+      "auc": 0.8219,
+      "accuracy": 0.8068,
+      "f1_ng": 0.8794,
+      "specificity_ok": 0.6,
+      "recall_ng": 0.8493,
+      "temperature": 5.0,
+      "calib_n": 71,
+      "calib_ng": 61,
+      "seconds": 33.9
+    },
+    {
+      "fold": 1,
+      "n": 87,
+      "ng": 74,
+      "auc": 0.8326,
+      "accuracy": 0.7931,
+      "f1_ng": 0.8767,
+      "specificity_ok": 0.3846,
+      "recall_ng": 0.8649,
+      "temperature": 5.0,
+      "calib_n": 69,
+      "calib_ng": 59,
+      "seconds": 33.6
+    },
+    {
+      "fold": 2,
+      "n": 86,
+      "ng": 74,
+      "auc": 0.8176,
+      "accuracy": 0.8256,
+      "f1_ng": 0.898,
+      "specificity_ok": 0.4167,
+      "recall_ng": 0.8919,
+      "temperature": 5.0,
+      "calib_n": 66,
+      "calib_ng": 56,
+      "seconds": 34.9
+    },
+    {
+      "fold": 3,
+      "n": 86,
+      "ng": 74,
+      "auc": 0.83,
+      "accuracy": 0.8721,
+      "f1_ng": 0.929,
+      "specificity_ok": 0.25,
+      "recall_ng": 0.973,
+      "temperature": 5.0,
+      "calib_n": 69,
+      "calib_ng": 59,
+      "seconds": 33.5
+    },
+    {
+      "fold": 4,
+      "n": 86,
+      "ng": 74,
+      "auc": 0.9291,
+      "accuracy": 0.8721,
+      "f1_ng": 0.9231,
+      "specificity_ok": 0.75,
+      "recall_ng": 0.8919,
+      "temperature": 5.0,
+      "calib_n": 74,
+      "calib_ng": 64,
+      "seconds": 32.1
+    }
+  ],
+  "seconds_total": 170.6
+}

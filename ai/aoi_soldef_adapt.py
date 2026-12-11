@@ -164,6 +164,76 @@ def _predict(model: nn.Module, loader: DataLoader) -> tuple[np.ndarray, np.ndarr
     return np.concatenate(probabilities), np.concatenate(labels)
 
 
+def _predict_logits(model: nn.Module, loader: DataLoader) -> tuple[np.ndarray, np.ndarray]:
+    model.eval()
+    logits: list[np.ndarray] = []
+    labels: list[np.ndarray] = []
+    with torch.no_grad():
+        for x, y in loader:
+            logits.append(model(x).numpy())
+            labels.append(y.numpy())
+    return np.concatenate(logits), np.concatenate(labels)
+
+
+def _split_calibration(rows: list[dict[str, Any]], train_idx: np.ndarray,
+                       frac: float, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    """Hold out whole source images for temperature fitting.
+
+    Sources are stratified into mixed (OK+NG), only-OK and only-NG so the
+    calibration split keeps both classes. A fold's test sources never enter
+    this split because train_idx already excludes them.
+    """
+    groups: dict[str, list[int]] = defaultdict(list)
+    for index in train_idx.tolist():
+        groups[rows[index]["source"]].append(index)
+    strata: dict[str, list[list[int]]] = {"mixed": [], "ok": [], "ng": []}
+    for idx in groups.values():
+        labels = {rows[i]["label"] for i in idx}
+        if labels == {"OK", "NG"}:
+            strata["mixed"].append(idx)
+        elif labels == {"OK"}:
+            strata["ok"].append(idx)
+        elif labels == {"NG"}:
+            strata["ng"].append(idx)
+
+    calib: list[int] = []
+    for name, items in strata.items():
+        if len(items) <= 1:
+            continue
+        take = max(1, int(round(len(items) * frac)))
+        take = min(take, len(items) - 1)
+        chosen = rng.choice(len(items), size=take, replace=False)
+        for j in chosen:
+            calib.extend(items[int(j)])
+    calib_set = set(calib)
+    fit = np.array([i for i in train_idx.tolist() if i not in calib_set], dtype=np.int64)
+    calib_arr = np.array(sorted(calib_set), dtype=np.int64)
+    if len(calib_arr) == 0 or len({rows[i]["label"] for i in calib_arr}) < 2:
+        raise SystemExit("校准集为空或只有单一类别；检查 --calib-frac")
+    if len(fit) == 0 or len({rows[i]["label"] for i in fit}) < 2:
+        raise SystemExit("去掉校准集后训练集为空或只有单一类别")
+    return fit, calib_arr
+
+
+def _fit_temperature(logits: np.ndarray, y: np.ndarray) -> float:
+    """Grid-search one temperature on a held-out calibration split."""
+    logits_t = torch.tensor(logits, dtype=torch.float32)
+    y_t = torch.tensor(y, dtype=torch.long)
+    best_t, best_nll = 1.0, float("inf")
+    for t in np.arange(0.5, 5.01, 0.05):
+        probs = torch.softmax(logits_t / float(t), dim=1)[:, 1].clamp(1e-7, 1 - 1e-7)
+        nll = float(-torch.log(torch.where(y_t == 1, probs, 1 - probs)).mean())
+        if nll < best_nll:
+            best_t, best_nll = float(t), nll
+    return best_t
+
+
+def _apply_temperature(logits: np.ndarray, temperature: float) -> np.ndarray:
+    return torch.softmax(torch.tensor(logits, dtype=torch.float32) / temperature,
+                         dim=1)[:, 1].numpy()
+
+
+
 def _per_type_recall(rows: list[dict[str, Any]], y: np.ndarray,
                      pred: np.ndarray) -> dict[str, dict[str, float | int]]:
     out: dict[str, dict[str, float | int]] = {}
@@ -258,7 +328,8 @@ def _plot(out: Path, y: np.ndarray, prob: np.ndarray, metrics: dict[str, Any],
 
 def run(images: Path, labels: Path, checkpoint: Path, out: Path,
         epochs: int, folds_n: int, seed: int, task: str = "all",
-        size: tuple[int, int] = (128, 224)) -> dict[str, Any]:
+        size: tuple[int, int] = (128, 224),
+        calibrate: bool = False, calib_frac: float = 0.2) -> dict[str, Any]:
     rows = _filter_task(_load_rows(images, labels), task)
     y = np.array([1 if row["label"] == "NG" else 0 for row in rows])
     folds = _build_folds(rows, folds_n)
@@ -268,6 +339,7 @@ def run(images: Path, labels: Path, checkpoint: Path, out: Path,
 
     rng = np.random.default_rng(seed)
     oof = np.zeros(len(rows), dtype=np.float64)
+    oof_raw = np.zeros(len(rows), dtype=np.float64)
     fold_rows: list[dict[str, Any]] = []
     started = time.time()
     for fold, test_idx in enumerate(folds):
@@ -277,16 +349,25 @@ def run(images: Path, labels: Path, checkpoint: Path, out: Path,
         train_rows = [rows[i] for i in train_idx]
         test_rows = [rows[i] for i in test_idx]
 
+        if calibrate:
+            fit_idx, calib_idx = _split_calibration(rows, train_idx, calib_frac, rng)
+        else:
+            fit_idx, calib_idx = train_idx, np.array([], dtype=np.int64)
+        fit_rows = [rows[i] for i in fit_idx]
+        calib_rows = [rows[i] for i in calib_idx]
+
         torch.manual_seed(seed + fold)
         model = _make_model(checkpoint)
         model.train()
-        train_loader = DataLoader(_ROIDataset(train_rows, augment=True, size=size),
+        train_loader = DataLoader(_ROIDataset(fit_rows, augment=True, size=size),
                                   batch_size=24, shuffle=True, num_workers=0)
         test_loader = DataLoader(_ROIDataset(test_rows, augment=False, size=size),
                                  batch_size=48, shuffle=False, num_workers=0)
-        n = len(train_idx)
-        n_ok = max(1, int((y[train_idx] == 0).sum()))
-        n_ng = max(1, int((y[train_idx] == 1).sum()))
+        calib_loader = DataLoader(_ROIDataset(calib_rows, augment=False, size=size),
+                                  batch_size=48, shuffle=False, num_workers=0) if calibrate else None
+        n = len(fit_idx)
+        n_ok = max(1, int((y[fit_idx] == 0).sum()))
+        n_ng = max(1, int((y[fit_idx] == 1).sum()))
         loss_fn = nn.CrossEntropyLoss(weight=torch.tensor(
             [n / (2 * n_ok), n / (2 * n_ng)], dtype=torch.float32))
         optimizer = torch.optim.AdamW([
@@ -308,8 +389,21 @@ def run(images: Path, labels: Path, checkpoint: Path, out: Path,
                 print(f"[fold {fold}] epoch {epoch}/{epochs} loss={total / len(train_loader):.4f}",
                       flush=True)
 
-        prob, test_y = _predict(model, test_loader)
+        if calibrate:
+            test_logits, test_y = _predict_logits(model, test_loader)
+            calib_logits, calib_y = _predict_logits(model, calib_loader)
+            temperature = _fit_temperature(calib_logits, calib_y)
+            prob = _apply_temperature(test_logits, temperature)
+            raw_prob = _apply_temperature(test_logits, 1.0)
+            calib_n = int(len(calib_idx))
+            calib_ng = int((y[calib_idx] == 1).sum())
+        else:
+            prob, test_y = _predict(model, test_loader)
+            raw_prob = prob
+            temperature = 1.0
+            calib_n = calib_ng = 0
         oof[test_idx] = prob
+        oof_raw[test_idx] = raw_prob
         metrics = _binary_metrics(test_y.tolist(), (prob >= 0.5).astype(int).tolist(),
                                   prob.tolist())
         fold_rows.append({
@@ -321,11 +415,14 @@ def run(images: Path, labels: Path, checkpoint: Path, out: Path,
             "f1_ng": metrics["f1_ng"],
             "specificity_ok": metrics["specificity_ok"],
             "recall_ng": metrics["recall_ng"],
+            "temperature": round(float(temperature), 3),
+            "calib_n": calib_n,
+            "calib_ng": calib_ng,
             "seconds": round(time.time() - fold_started, 1),
         })
         print(f"[fold {fold}] auc={metrics['roc_auc']:.4f} f1={metrics['f1_ng']:.4f} "
               f"spec={metrics['specificity_ok']:.4f} rec={metrics['recall_ng']:.4f} "
-              f"({time.time() - fold_started:.1f}s)", flush=True)
+              f"T={temperature:.2f} ({time.time() - fold_started:.1f}s)", flush=True)
 
     main = _binary_metrics(y.tolist(), (oof >= 0.5).astype(int).tolist(), oof.tolist())
     best_threshold, best = 0.5, None
@@ -350,12 +447,25 @@ def run(images: Path, labels: Path, checkpoint: Path, out: Path,
             "fine_tune": "layer4 + head; conv1-layer3 frozen",
             "threshold": 0.5,
             "threshold_tuning": "none; best-F1 is diagnostic only",
+            "calibration": ("source-group calibration holdout; temperature grid 0.5-5.0"
+                            if calibrate else "none"),
+            "calib_frac": calib_frac if calibrate else None,
         },
         "n": len(rows),
         "ok": int((y == 0).sum()),
         "ng": int(y.sum()),
         "source_images": len({row["source"] for row in rows}),
         "metrics_at_0_5": main,
+        "raw_metrics_at_0_5": _binary_metrics(
+            y.tolist(), (oof_raw >= 0.5).astype(int).tolist(), oof_raw.tolist()
+        ) if calibrate else main,
+        "calibration": {
+            "method": "temperature scaling",
+            "fit": "held-out source groups inside each training fold",
+            "temperatures": [row["temperature"] for row in fold_rows],
+            "calib_n": [row["calib_n"] for row in fold_rows],
+            "calib_ng": [row["calib_ng"] for row in fold_rows],
+        } if calibrate else None,
         "best_f1_diagnostic": {"threshold": best_threshold, **best},
         "auc_bootstrap_95": _bootstrap_auc(y, oof),
         "per_defect_recall_at_0_5": per_type,
@@ -367,10 +477,10 @@ def run(images: Path, labels: Path, checkpoint: Path, out: Path,
                                       encoding="utf-8")
     with (out / "oof.csv").open("w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh)
-        writer.writerow(["path", "source", "label", "defect_type", "score", "pred_0_5"])
-        for row, score in zip(rows, oof):
+        writer.writerow(["path", "source", "label", "defect_type", "score", "raw_score", "pred_0_5"])
+        for row, score, raw in zip(rows, oof, oof_raw):
             writer.writerow([row["path"], row["source"], row["label"], row["defect_type"],
-                             f"{score:.6f}", int(score >= 0.5)])
+                             f"{score:.6f}", f"{raw:.6f}", int(score >= 0.5)])
     with (out / "fold_metrics.csv").open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(fold_rows[0]))
         writer.writeheader()
@@ -395,9 +505,13 @@ def main() -> None:
                         default="all", help="按 SolDef 子任务过滤；默认混合")
     parser.add_argument("--size", nargs=2, type=int, default=[128, 224],
                         metavar=("HEIGHT", "WIDTH"), help="输入尺寸，默认 128 224")
+    parser.add_argument("--calibrate", action="store_true",
+                        help="每个训练折内留出 source 分组做温度缩放；默认关闭")
+    parser.add_argument("--calib-frac", type=float, default=0.2,
+                        help="校准集占训练 source 分组的比例，默认 0.2")
     args = parser.parse_args()
     run(args.images, args.labels, args.model, args.out, args.epochs, args.folds, args.seed,
-        args.task, tuple(args.size))
+        args.task, tuple(args.size), args.calibrate, args.calib_frac)
 
 
 if __name__ == "__main__":

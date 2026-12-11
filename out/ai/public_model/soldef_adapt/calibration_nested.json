@@ -1,0 +1,34 @@
+{
+  "task": "solder_joint",
+  "input_size": [160, 288],
+  "note": "Nested temperature scaling: calibration source groups are held out inside each training fold; test folds untouched. ECE is computed from exported OOF scores (10 equal-width bins).",
+  "baseline_no_calibration": {
+    "train_data": "4/5 source groups",
+    "auc": 0.9052,
+    "ece10": 0.1148,
+    "brier": 0.1121,
+    "specificity_ok": 0.7344,
+    "f1_ng": 0.9263
+  },
+  "nested_temperature_10pct": {
+    "calib_frac": 0.1,
+    "calib_n": [36, 35, 34, 34, 35],
+    "temperatures": [5.0, 5.0, 5.0, 5.0, 5.0],
+    "auc": 0.8617,
+    "ece10": 0.0963,
+    "brier": 0.1072,
+    "specificity_ok": 0.5,
+    "f1_ng": 0.9206
+  },
+  "nested_temperature_20pct": {
+    "calib_frac": 0.2,
+    "calib_n": [71, 69, 66, 69, 74],
+    "temperatures": [5.0, 5.0, 5.0, 5.0, 5.0],
+    "auc": 0.8455,
+    "ece10": 0.1037,
+    "brier": 0.1199,
+    "specificity_ok": 0.4844,
+    "f1_ng": 0.9016
+  },
+  "conclusion": "ECE improves modestly, but AUC and specificity fall more; at 433 ROI the data cost of a nested calibration split is too high. T hits the 5.0 grid ceiling in every fold. Do not add this calibration to the pilot model."
+}

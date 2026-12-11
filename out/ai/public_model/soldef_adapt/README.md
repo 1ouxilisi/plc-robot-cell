@@ -14,6 +14,7 @@
 - 分标签召回（混合模型）：no_good 57.76%、exc_solder 85.71%、poor_solder 71.93%、spike 96.92%
 - **分辨率消融（两个子任务）**：焊点 128×224 AUC 0.8386/Spec 57.81% → **160×288 AUC 0.9052/Spec 73.44%**/F1 0.9263 → 192×336 AUC 0.8233/Spec 54.69%；元件位置 128×224 AUC 0.7937 → **160×288 AUC 0.8220/F1 0.7542** → 192×336 AUC 0.7625/F1 0.6337。焊点 128→160 的配对 bootstrap ΔAUC +0.070（95% CI 0.018–0.126）显著，160→192 回落也显著；元件位置 128→160 只有 +0.022（95% CI -0.033–0.077），不显著。详见 `resolution_stats.json`。
 - **校准（160×288）**：焊点 Brier 0.1121、ECE 0.1148（128×224 为 0.0985/0.0985）；元件位置 0.2293/0.2333（128×224 为 0.2504/0.2509）。焊点 72.5% 的分数恰为 0 或 1，只能当排序分数，不能当概率。详见 `calibration_by_size.json`。
+- **嵌套温度校准（负结果）**：10%/20% 训练源图做校准集，ECE 降到 0.0963/0.1037，但 AUC 掉到 0.8617/0.8455、Specificity 50.00%/48.44%，低于 160×288 基线；温度全部顶到搜索上界 5.0。数据成本大于校准收益，不纳入试点模型。详见 `calibration_nested.json`。
 - **板级聚合**：焊点 195 张源图全部至少含一个 NG ROI，没有纯 OK 板，板级特异度不可估；160×288 板级召回 97.95%（191/195）。元件位置 233 块板（116 NG/117 OK），160 板级 AUC 0.8073、F1 0.7542，但中位 1 ROI/板，板级≈ROI 级。详见 `board_level_metrics.json`。
 
 文件：
@@ -25,6 +26,7 @@
 - `error_grid.png`：20 个漏检/误报样本拼图（含 `no_good`、`exc_solder`、FP OK）
 - `resolution_stats.json`：两任务分辨率消融的配对 bootstrap ΔAUC 与 McNemar 检验
 - `calibration_by_size.json`：六组模型的 Brier、ECE 与分箱校准表
+- `calibration_nested.json`：嵌套温度缩放（10%/20%）的负结果
 - `board_level_metrics.json`：按 source 整图聚合的板级指标
 - `../soldef_subtasks/`：按元件位置/焊点质量拆分的指标与 ROC 图
 - 逐任务专用头：`../soldef_adapt_component/`、`../soldef_adapt_solder/`
@@ -42,6 +44,14 @@ python -m ai.aoi_soldef_adapt \
   --labels ../soldef_roi_eval/labels.csv \
   --model ../public_solder_joint.pt \
   --out .
+
+python -m ai.aoi_soldef_adapt \
+  --images /tmp/public_eval/soldef_crops/images \
+  --labels ../soldef_roi_eval/labels.csv \
+  --model ../public_solder_joint.pt \
+  --task solder_joint --size 160 288 \
+  --calibrate --calib-frac 0.1 \
+  --out ../soldef_adapt_solder_160_cal10
 
 python ai/aoi_soldef_calibration.py \
   --root out/ai/public_model \
