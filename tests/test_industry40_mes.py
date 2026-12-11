@@ -137,7 +137,8 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/quality", "/api/v1/shift", "/api/v1/schedule",
                      "/api/v1/order-run", "/api/v1/order-run-rolling",
                      "/api/v1/order-run-parallel", "/api/v1/staffing",
-                     "/api/v1/reschedule", "/api/v1/losses", "/api/v1/inventory"]:
+                     "/api/v1/rush-order", "/api/v1/reschedule",
+                     "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
                 assert resp.status == 200
                 data = json.loads(resp.read().decode("utf-8"))
@@ -179,6 +180,11 @@ def test_mes_gateway_endpoints(artifacts):
             assert staff["schema"] == "plc-scara/staffing/1.0"
             assert staff["comparison"]["single_handover_end"] == 389.7
             assert staff["comparison"]["dual_handover_end"] == 195.6
+        with urllib.request.urlopen(base + "/api/v1/rush-order", timeout=5) as resp:
+            rush = json.loads(resp.read().decode("utf-8"))
+            assert rush["schema"] == "plc-scara/rush-order/1.0"
+            assert rush["comparison"]["single_rush_end"] == 411.2
+            assert rush["comparison"]["dual_rush_end"] == 220.6
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

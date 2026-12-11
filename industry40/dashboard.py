@@ -449,6 +449,31 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">480 min 班次内 240 min 做一次 10 min 4 小时轮换交接。单资源 003 的加工跨过交接窗，末单从 {sc.get("single_no_end", 0):.1f} min 推到 {sc.get("single_handover_end", 0):.1f} min，延期由 {sc.get("single_no_late", "")} 变为 {sc.get("single_handover_late", "")}；双资源在 {sc.get("dual_no_end", 0):.1f} min 已完成，交接窗没有打到它。结果不回写 PLC，不代表真实班制或劳动法合规。</p>
 </section>"""
+    rush_html = ""
+    rush = mes.get("rush_order") or {}
+    if rush.get("plans"):
+        rc = rush.get("comparison") or {}
+        rr = []
+        for plan in rush["plans"]:
+            t = plan["totals"]
+            rr.append(
+                f'<tr><td>{html.escape(plan["label"])}</td>'
+                f'<td class="num">{plan["resources"]}</td>'
+                f'<td class="num">{t["setup_min"]:.0f}</td>'
+                f'<td class="num">{t["wall_clock_min"]:.1f}</td>'
+                f'<td class="num">{t["late_orders"]} / {t["late_min"]:.1f}</td>'
+                f'<td class="num">{t["oee_pct"]:.1f}%</td></tr>')
+        rush_html = f"""<section><h2>急单插入 · 单/双资源吸收能力</h2>
+<div class="three">
+<div class="layer"><div class="n">SINGLE / 无急单</div><div class="t">{rc.get("single_no_end", 0):.1f} min</div><div class="sub">0 延期 · 预齐套</div></div>
+<div class="layer"><div class="n">SINGLE / 急单插入</div><div class="t">{rc.get("single_rush_end", 0):.1f} min</div><div class="sub">延期 {rc.get("single_rush_late", "")} · 急单 {rc.get("single_rush_row", {}).get("start", 0):.1f}–{rc.get("single_rush_row", {}).get("end", 0):.1f}</div></div>
+<div class="layer"><div class="n">DUAL / 急单插入</div><div class="t">{rc.get("dual_rush_end", 0):.1f} min</div><div class="sub">0 延期 · 急单 {rc.get("dual_rush_row", {}).get("start", 0):.1f}–{rc.get("dual_rush_row", {}).get("end", 0):.1f}</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>方案</th><th>资源数</th><th>换型</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr>
+{"".join(rr)}
+</table>
+<p class="note">WO-RUSH-006 在 120 min 释放、450 件 PLATE-01、due 230 min。双资源在 {rc.get("dual_rush_row", {}).get("end", 0):.1f} min 完成，0 延期；单资源急单也在 {rc.get("single_rush_row", {}).get("start", 0):.1f}–{rc.get("single_rush_row", {}).get("end", 0):.1f} min 完成，但把既有订单推到 {rc.get("single_rush_late", "")} 延期。结果不回写 PLC，不代表实际插单承诺。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -494,6 +519,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {reschedule_html}
 {parallel_html}
 {staffing_html}
+{rush_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

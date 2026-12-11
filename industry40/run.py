@@ -27,6 +27,7 @@ from .order_run import (CapacitySpec, MaterialReceipt, MaterialSpec,
 from .reschedule import build_reschedule, write_reschedule
 from .order_run_parallel import build_parallel_order_run, write_parallel_order_run
 from .staffing import build_staffing, write_staffing
+from .rush_order import build_rush_order, write_rush_order
 from .traceability import build_traceability, export_csv, export_json, summarize
 from .twin import build_twin
 from .uns import build_integration_points
@@ -114,6 +115,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_staffing(staffing, out)
     mes["staffing"] = staffing
 
+    # 班中急单：120 min 释放 450 件 PLATE-01，看单/双资源吸收能力。
+    rush = build_rush_order(parallel, base_uph=base_uph, base_cycle_s=base_cycle_s)
+    write_rush_order(rush, out)
+    mes["rush_order"] = rush
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -189,6 +195,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     st = staffing["comparison"]
     print(f"  STAFFING single_no={st['single_no_end']} min  single_handover={st['single_handover_end']} min  "
           f"late={st['single_handover_late']}  dual={st['dual_handover_end']} min")
+    rg = rush["comparison"]
+    print(f"  RUSH single={rg['single_rush_end']} min late={rg['single_rush_late']}  "
+          f"dual={rg['dual_rush_end']} min late={rg['dual_rush_late']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 
