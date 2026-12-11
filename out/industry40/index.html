@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 23:34:57</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 23:42:24</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -317,6 +317,21 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <h3 style="font-size:14px;color:#9fd0ff;margin:14px 0 6px">维护时长边界</h3>
 <table><tr><th>维护 min</th><th>班前：延期单/min</th><th>尾段：延期单/min</th><th>尾段末单</th></tr><tr><td>10</td><td>1 / 4.0</td><td>0 / 0.0</td><td>389.7</td></tr><tr><td>15</td><td>1 / 9.0</td><td>0 / 0.0</td><td>394.7</td></tr><tr><td>20</td><td>1 / 14.0</td><td>0 / 0.0</td><td>399.7</td></tr><tr><td>25</td><td>1 / 19.0</td><td>0 / 0.0</td><td>404.7</td></tr><tr><td>30</td><td>1 / 24.0</td><td>0 / 0.0</td><td>409.7</td></tr><tr><td>45</td><td>3 / 44.5</td><td>1 / 4.7</td><td>424.7</td></tr></table>
 <p class="note">单资源预齐套方案 379.6 min，班内只剩 4.4 min。30 min 维护插在 0–240 min，WO-DEMO-003（due 300）被拖晚 24 min；插到紧单完工后的 294 min 才 0 延期，但末单 409.7 min，班后 25.7 min。45 min 维护即使放尾段也把 WO-DEMO-004 拖晚 4.7 min。双资源同时停 30 min 仍 0 延期、末单 225.6 min。维护窗口要排在紧单之后，或者用第二台吸收；单资源没有 30 min 的空档。 维护窗内完全停机，不回写 PLC。</p>
+</section>
+<section><h2>物料数量门 · 按 BOM 买够，不等于能交够良品</h2>
+<div class="three">
+<div class="layer"><div class="n">按 BOM 到料</div>
+<div class="t">1,200 套</div>
+<div class="sub">安全库存只剩 82 套</div></div>
+<div class="layer"><div class="n">保住 200 套安全库存</div>
+<div class="t">≥1,318 套</div>
+<div class="sub">良品口径要含质量损耗</div></div>
+<div class="layer"><div class="n">只保订单最低到料</div>
+<div class="t">1,118 套</div>
+<div class="sub">低于此开始缺交</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>到料套数</th><th>可用总数</th><th>良品缺口</th><th>满足率</th><th>安全库存剩余</th><th>交满</th></tr><tr><td>1,000</td><td>5,100</td><td>116</td><td>97.7%</td><td>0</td><td>否</td></tr><tr><td>1,100</td><td>5,200</td><td>18</td><td>99.6%</td><td>0</td><td>否</td></tr><tr><td>1,118</td><td>5,218</td><td>0</td><td>100.0%</td><td>0</td><td>是</td></tr><tr><td>1,200</td><td>5,300</td><td>0</td><td>100.0%</td><td>82</td><td>是</td></tr><tr><td>1,318</td><td>5,418</td><td>0</td><td>100.0%</td><td>200</td><td>是</td></tr><tr><td>1,500</td><td>5,600</td><td>0</td><td>100.0%</td><td>200</td><td>是</td></tr></table>
+<p class="note">按 BOM 买 1,200 套，账上刚好覆盖 5,100 件订单 + 200 套安全库存；但良品口径要投 5,218 件，1,200 套会让安全库存从 200 降到 82（吃掉 118 套），订单仍能交满。要保住 200 套安全库存，到料须 ≥1,318 套；不保安全库存、只保 5,100 件订单，最低 1,118 套；低于这个数才开始缺交，1,000 套时少交约 116 件、满足率 97.7%。 只算数量账，不做到货时间。</p>
 </section>
 
 <div class="two">

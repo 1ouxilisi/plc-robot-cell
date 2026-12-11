@@ -1,0 +1,103 @@
+{
+  "schema": "plc-scara/material-quantity/1.0",
+  "generated_at": "2026-12-11T23:42:24",
+  "positioning": "物料数量门：把‘按 BOM 买够’与‘按良品口径买够’分开算；只做数量账，不做到货时间、供应商考核或采购价格。",
+  "source": {
+    "opening_qty": 4100,
+    "safety_qty": 200,
+    "demand_good": 5100,
+    "placed_required": 5218,
+    "fpy_pct": 97.9,
+    "bom_receipt": 1200
+  },
+  "cases": [
+    {
+      "receipt_qty": 1000,
+      "available_qty": 5100,
+      "placed_required": 5218,
+      "short_placed_qty": 118,
+      "short_good_qty": 116,
+      "fill_rate_pct": 97.7,
+      "safety_remaining_qty": 0,
+      "safety_used_qty": 200,
+      "meets_good_demand": false,
+      "bom_qty": false
+    },
+    {
+      "receipt_qty": 1100,
+      "available_qty": 5200,
+      "placed_required": 5218,
+      "short_placed_qty": 18,
+      "short_good_qty": 18,
+      "fill_rate_pct": 99.6,
+      "safety_remaining_qty": 0,
+      "safety_used_qty": 200,
+      "meets_good_demand": false,
+      "bom_qty": false
+    },
+    {
+      "receipt_qty": 1118,
+      "available_qty": 5218,
+      "placed_required": 5218,
+      "short_placed_qty": 0,
+      "short_good_qty": 0,
+      "fill_rate_pct": 100.0,
+      "safety_remaining_qty": 0,
+      "safety_used_qty": 200,
+      "meets_good_demand": true,
+      "bom_qty": false
+    },
+    {
+      "receipt_qty": 1200,
+      "available_qty": 5300,
+      "placed_required": 5218,
+      "short_placed_qty": 0,
+      "short_good_qty": 0,
+      "fill_rate_pct": 100.0,
+      "safety_remaining_qty": 82,
+      "safety_used_qty": 118,
+      "meets_good_demand": true,
+      "bom_qty": true
+    },
+    {
+      "receipt_qty": 1318,
+      "available_qty": 5418,
+      "placed_required": 5218,
+      "short_placed_qty": 0,
+      "short_good_qty": 0,
+      "fill_rate_pct": 100.0,
+      "safety_remaining_qty": 200,
+      "safety_used_qty": 0,
+      "meets_good_demand": true,
+      "bom_qty": true
+    },
+    {
+      "receipt_qty": 1500,
+      "available_qty": 5600,
+      "placed_required": 5218,
+      "short_placed_qty": 0,
+      "short_good_qty": 0,
+      "fill_rate_pct": 100.0,
+      "safety_remaining_qty": 200,
+      "safety_used_qty": 0,
+      "meets_good_demand": true,
+      "bom_qty": true
+    }
+  ],
+  "thresholds": {
+    "bom_receipt_qty": 1200,
+    "safety_at_bom_qty": 82,
+    "safety_used_at_bom_qty": 118,
+    "receipt_for_full_safety_qty": 1318,
+    "receipt_for_order_only_qty": 1118,
+    "receipt_at_full_safety_qty": 1318,
+    "receipt_at_zero_safety_qty": 1118
+  },
+  "finding": "按 BOM 买 1,200 套，账上刚好覆盖 5,100 件订单 + 200 套安全库存；但良品口径要投 5,218 件，1,200 套会让安全库存从 200 降到 82（吃掉 118 套），订单仍能交满。要保住 200 套安全库存，到料须 ≥1,318 套；不保安全库存、只保 5,100 件订单，最低 1,118 套；低于这个数才开始缺交，1,000 套时少交约 116 件、满足率 97.7%。",
+  "boundaries": [
+    "只算数量账，不做到货时间；到货晚到的影响另见 material_promise。",
+    "假设来料全部可用，不建模来料不良、批次拒收、替代料与安全库存补货提前期。",
+    "缺交按 FPY 线性折算为良品缺口；实际缺交还受排产顺序、拆批与客户协商影响。",
+    "安全库存是策略参数，不是财务库存价值；不回写 ERP 或采购系统。"
+  ]
+}

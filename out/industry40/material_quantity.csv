@@ -1,0 +1,7 @@
+﻿receipt_qty,available_qty,short_placed_qty,short_good_qty,fill_rate_pct,safety_remaining_qty,safety_used_qty,meets_good_demand
+1000,5100,118,116,97.7,0,200,False
+1100,5200,18,18,99.6,0,200,False
+1118,5218,0,0,100.0,0,200,True
+1200,5300,0,0,100.0,82,118,True
+1318,5418,0,0,100.0,200,0,True
+1500,5600,0,0,100.0,200,0,True

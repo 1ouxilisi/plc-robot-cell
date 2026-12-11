@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 171
+    tests = 175
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1286,6 +1286,36 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/maintenance_window.json / .csv；看板“计划维护窗口 · 30 min 插在哪不伤交期”区块；只读 /api/v1/maintenance-window。", small))
 
+    matq = mes.get("material_quantity", {}) if mes else {}
+    if matq.get("cases"):
+        story.append(PageBreak())
+        story.append(Paragraph("物料数量门：按 BOM 买够，不等于能交够良品", h2))
+        th = matq["thresholds"]
+        story.append(Paragraph(
+            f"采购按“订单 5,100 + 安全库存 200 − 期初 4,100 = {th['bom_receipt_qty']:,} 套”下单；"
+            f"但良品口径要投 {matq['source']['placed_required']:,} 件。扫描到料数量，"
+            "看订单满足率与安全库存余量。", body))
+        rows = [["到料套数", "可用总数", "良品缺口", "满足率", "安全库存剩余", "交满"]]
+        for x in matq["cases"]:
+            rows.append([f"{x['receipt_qty']:,}", f"{x['available_qty']:,}",
+                         str(x["short_good_qty"]), f"{x['fill_rate_pct']:.1f}%",
+                         str(x["safety_remaining_qty"]), "是" if x["meets_good_demand"] else "否"])
+        story.append(data_table(rows, [34, 34, 30, 28, 34, 20]))
+        story.append(Paragraph(
+            f"按 BOM 买 {th['bom_receipt_qty']:,} 套，订单能交满，但安全库存从 200 降到 "
+            f"{th['safety_at_bom_qty']}，吃掉 {th['safety_used_at_bom_qty']} 套。"
+            f"要保住 200 套安全库存，到料须 ≥{th['receipt_for_full_safety_qty']:,} 套；"
+            f"不保安全库存、只保订单，最低 {th['receipt_for_order_only_qty']:,} 套；"
+            f"低于这个数才开始缺交，1,000 套时少交约 116 件、满足率 97.7%。", body))
+        story.append(Paragraph(
+            "结论：按 BOM 买够≠按良品口径买够。采购数量要把 FPY 与换型首件废料算进去；"
+            "1,200 套是数量账刚好，不是安全库存不动的可承诺量。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 只算数量账，不做到货时间；到货晚到另见来料承诺窗口。", bullet))
+        story.append(Paragraph("• 假设来料全部可用，不建模来料不良、批次拒收、替代料与补货提前期；缺交按 FPY 线性折算；不回写 ERP。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/material_quantity.json / .csv；看板“物料数量门 · 按 BOM 买够，不等于能交够良品”区块；只读 /api/v1/material-quantity。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1300,7 +1330,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 113、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 117、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1460,7 +1490,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：171 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 113、AOI 板级 3）。",
+        "`python -m pytest tests -q`：175 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 117、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

@@ -142,7 +142,7 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/recovery-matrix", "/api/v1/split-recovery",
                      "/api/v1/split-overhead", "/api/v1/config-scan",
                      "/api/v1/yield-capacity", "/api/v1/schedule-risk",
-                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window",
+                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity",
                      "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -294,6 +294,13 @@ def test_mes_gateway_endpoints(artifacts):
             assert mw["early"]["late_min"] == 24.0
             assert mw["tail"]["late_orders"] == 0
             assert mw["dual_early"]["wall_clock_min"] == 225.6
+        with urllib.request.urlopen(base + "/api/v1/material-quantity", timeout=5) as resp:
+            mq = json.loads(resp.read().decode("utf-8"))
+            assert mq["schema"] == "plc-scara/material-quantity/1.0"
+            assert mq["thresholds"]["safety_at_bom_qty"] == 82
+            assert mq["thresholds"]["receipt_for_full_safety_qty"] == 1318
+            assert mq["thresholds"]["receipt_for_order_only_qty"] == 1118
+            assert mq["cases"][0]["fill_rate_pct"] == 97.7
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

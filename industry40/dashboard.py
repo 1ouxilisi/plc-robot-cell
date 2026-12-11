@@ -875,6 +875,30 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table><tr><th>维护 min</th><th>班前：延期单/min</th><th>尾段：延期单/min</th><th>尾段末单</th></tr>{drows}</table>
 <p class="note">{html.escape(mw_doc.get("finding", ""))} 维护窗内完全停机，不回写 PLC。</p>
 </section>"""
+    matq_html = ""
+    mq_doc = mes.get("material_quantity") or {}
+    if mq_doc.get("cases"):
+        th = mq_doc["thresholds"]
+        qrows = "".join(
+            f"<tr><td>{x['receipt_qty']:,}</td><td>{x['available_qty']:,}</td>"
+            f"<td>{x['short_good_qty']}</td><td>{x['fill_rate_pct']:.1f}%</td>"
+            f"<td>{x['safety_remaining_qty']}</td><td>{'是' if x['meets_good_demand'] else '否'}</td></tr>"
+            for x in mq_doc["cases"])
+        matq_html = f"""<section><h2>物料数量门 · 按 BOM 买够，不等于能交够良品</h2>
+<div class="three">
+<div class="layer"><div class="n">按 BOM 到料</div>
+<div class="t">{th['bom_receipt_qty']:,} 套</div>
+<div class="sub">安全库存只剩 {th['safety_at_bom_qty']} 套</div></div>
+<div class="layer"><div class="n">保住 200 套安全库存</div>
+<div class="t">≥{th['receipt_for_full_safety_qty']:,} 套</div>
+<div class="sub">良品口径要含质量损耗</div></div>
+<div class="layer"><div class="n">只保订单最低到料</div>
+<div class="t">{th['receipt_for_order_only_qty']:,} 套</div>
+<div class="sub">低于此开始缺交</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>到料套数</th><th>可用总数</th><th>良品缺口</th><th>满足率</th><th>安全库存剩余</th><th>交满</th></tr>{qrows}</table>
+<p class="note">{html.escape(mq_doc.get("finding", ""))} 只算数量账，不做到货时间。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -936,6 +960,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {material_html}
 {rework_html}
 {maint_html}
+{matq_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

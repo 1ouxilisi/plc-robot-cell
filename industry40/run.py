@@ -41,6 +41,7 @@ from .insertion_cost import build_insertion_cost, write_insertion_cost
 from .material_promise import build_material_promise, write_material_promise
 from .rework_promise import build_rework_promise, write_rework_promise
 from .maintenance_window import build_maintenance_window, write_maintenance_window
+from .material_quantity import build_material_quantity, write_material_quantity
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -210,6 +211,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_maintenance_window(maint, out)
     mes["maintenance_window"] = maint
 
+    # 物料数量门：按 BOM 买够不等于能交够良品。
+    matq = build_material_quantity()
+    write_material_quantity(matq, out)
+    mes["material_quantity"] = matq
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -336,6 +342,10 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     print(f"  MAINT early={mw['early']['late_orders']}/{mw['early']['late_min']}min  "
           f"clean-start={mw['clean_start_min']}  tail-end={mw['tail']['wall_clock_min']}min  "
           f"overtime={mw['tail']['overtime_min']}min")
+    mtq = matq
+    print(f"  MATQTY bom-safety={mtq['thresholds']['safety_at_bom_qty']}  "
+          f"full-safety={mtq['thresholds']['receipt_for_full_safety_qty']}  "
+          f"order-only={mtq['thresholds']['receipt_for_order_only_qty']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 
