@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 16:53:48</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 17:04:20</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -189,9 +189,23 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <tr><td>双资源 · 无故障</td><td class="num">2</td><td class="num">19</td><td class="num">220.6</td><td class="num">0 / 0.0</td><td class="num">91.6%</td></tr><tr><td>故障后 · 急单留 CELL-01</td><td class="num">2</td><td class="num">19</td><td class="num">245.6</td><td class="num">1 / 15.6</td><td class="num">91.6%</td></tr><tr><td>故障后 · 急单改派 CELL-02</td><td class="num">2</td><td class="num">11</td><td class="num">227.1</td><td class="num">0 / 0.0</td><td class="num">91.6%</td></tr>
 </table>
 <table style="margin-top:12px"><tr><th>CELL-01 停机 min</th><th>固定派工 延期</th><th>固定派工 末单</th><th>改派 延期</th><th>改派 末单</th></tr>
-<tr><td>10</td><td>1 / 0.6</td><td>230.6</td><td>0 / 0.0</td><td>227.1</td></tr><tr><td>25</td><td>1 / 15.6</td><td>245.6</td><td>0 / 0.0</td><td>227.1</td></tr><tr><td>40</td><td>1 / 21.7</td><td>251.7</td><td>0 / 0.0</td><td>227.1</td></tr>
+<tr><td>10</td><td>1 / 0.6</td><td>230.6</td><td>0 / 0.0</td><td>227.1</td></tr><tr><td>25</td><td>1 / 15.6</td><td>245.6</td><td>0 / 0.0</td><td>227.1</td></tr><tr><td>40</td><td>1 / 30.6</td><td>260.6</td><td>0 / 0.0</td><td>227.1</td></tr>
 </table>
 <p class="note">CELL-01 在 150 min 停 25 min。固定派工下 005 被推到 206.1 min，急单顺延到 245.6 min、延 15.6 min；改派 CELL-02 时 003 已加工到 195.6 min，急单同属 PLATE-01，零换型接续到 227.1 min，0 延期，末单只晚 6.5 min。结果不回写 PLC，不代表实际故障恢复承诺。</p>
+</section>
+<section><h2>共因故障 · 改派路径为什么会失效</h2>
+<div class="three">
+<div class="layer"><div class="n">NO FAULT</div><div class="t">220.6 min</div><div class="sub">0 延期 · 急单 CELL-01</div></div>
+<div class="layer"><div class="n">COMMON 25 min / 固定派工</div><div class="t">245.6 min</div><div class="sub">延期 1 / 15.6 · 急单 214.1–245.6</div></div>
+<div class="layer"><div class="n">COMMON 25 min / 改派 CELL-02</div><div class="t">252.1 min</div><div class="sub">延期 1 / 22.1 · 急单 220.6–252.1</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>方案</th><th>资源数</th><th>换型</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr>
+<tr><td>双资源 · 无故障</td><td class="num">2</td><td class="num">19</td><td class="num">220.6</td><td class="num">0 / 0.0</td><td class="num">91.6%</td></tr><tr><td>共因 25 min · 固定派工</td><td class="num">2</td><td class="num">19</td><td class="num">245.6</td><td class="num">1 / 15.6</td><td class="num">91.6%</td></tr><tr><td>共因 25 min · 改派 CELL-02</td><td class="num">2</td><td class="num">11</td><td class="num">252.1</td><td class="num">1 / 22.1</td><td class="num">91.6%</td></tr><tr><td>共因 25 min · 预告预留 CELL-02</td><td class="num">2</td><td class="num">11</td><td class="num">287.4</td><td class="num">0 / 0.0</td><td class="num">91.6%</td></tr>
+</table>
+<table style="margin-top:12px"><tr><th>共因停机 min</th><th>固定 延期</th><th>固定 末单</th><th>改派 延期</th><th>改派 末单</th><th>预留 延期</th><th>预留 末单</th></tr>
+<tr><td>10</td><td>1 / 0.6</td><td>230.6</td><td>1 / 7.1</td><td>237.1</td><td>0 / 0.0</td><td>272.4</td></tr><tr><td>25</td><td>1 / 15.6</td><td>245.6</td><td>1 / 22.1</td><td>252.1</td><td>0 / 0.0</td><td>287.4</td></tr><tr><td>40</td><td>1 / 30.6</td><td>260.6</td><td>1 / 37.1</td><td>267.1</td><td>1 / 2.4</td><td>302.4</td></tr>
+</table>
+<p class="note">两台同时停 25 min 后，固定派工急单 214.1–245.6 min、延 15.6 min；改派 CELL-02 反而 220.6–252.1 min、延 22.1 min，因为 003 也被同一故障顺延。只有 90 min 预告并预留 CELL-02 才能 0 延期，代价是末单 287.4 min，比无故障多 66.8 min。结果不回写 PLC，不代表实际故障恢复承诺。</p>
 </section>
 
 <div class="two">

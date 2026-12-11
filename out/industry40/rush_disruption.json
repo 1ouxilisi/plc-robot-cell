@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/rush-disruption/1.0",
-  "generated_at": "2026-12-11T16:53:48",
+  "generated_at": "2026-12-11T17:04:20",
   "positioning": "急单 + 单台设备故障 what-if：CELL-01 在 150 min 停 25 min；比较固定派工与改派 CELL-02；已开工订单不抢占，预齐套物料；不是实际故障恢复或插单承诺。",
   "fault": {
     "resource_id": "CELL-01",
@@ -1222,8 +1222,8 @@
     {
       "duration_min": 40.0,
       "fixed_late_orders": 1,
-      "fixed_late_min": 21.7,
-      "fixed_makespan_min": 251.7,
+      "fixed_late_min": 30.6,
+      "fixed_makespan_min": 260.6,
       "reroute_late_orders": 0,
       "reroute_late_min": 0,
       "reroute_makespan_min": 227.1

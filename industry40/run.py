@@ -29,6 +29,7 @@ from .order_run_parallel import build_parallel_order_run, write_parallel_order_r
 from .staffing import build_staffing, write_staffing
 from .rush_order import build_rush_order, write_rush_order
 from .rush_disruption import build_rush_disruption, write_rush_disruption
+from .common_cause import build_common_cause, write_common_cause
 from .traceability import build_traceability, export_csv, export_json, summarize
 from .twin import build_twin
 from .uns import build_integration_points
@@ -126,6 +127,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_rush_disruption(disruption, out)
     mes["rush_disruption"] = disruption
 
+    # 共因故障：同一停机窗同时打掉两个单元，验证改派恢复是否失效。
+    common = build_common_cause()
+    write_common_cause(common, out)
+    mes["common_cause"] = common
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -207,6 +213,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     rd = disruption["comparison"]
     print(f"  RUSH+FAULT fixed={rd['fixed_end']} min late={rd['fixed_late']}  "
           f"reroute={rd['reroute_end']} min late={rd['reroute_late']}")
+    cc = common["comparison"]
+    print(f"  COMMON fixed={cc['fixed_end']} late={cc['fixed_late']}  "
+          f"reroute={cc['reroute_end']} late={cc['reroute_late']}  reserve={cc['reserve_end']} late={cc['reserve_late']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

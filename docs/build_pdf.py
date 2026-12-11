@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 115
+    tests = 119
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -794,6 +794,49 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/rush_disruption.json / .csv / .html；看板“急单 + 设备故障 · 双资源还能不能吸收”区块；只读 /api/v1/rush-disruption。", small))
 
+    common = mes.get("common_cause", {}) if mes else {}
+    if common.get("plans"):
+        story.append(PageBreak())
+        story.append(Paragraph("共因故障：上一节的改派恢复会失效", h2))
+        cc = common["comparison"]
+        story.append(Paragraph(
+            "CELL-01/CELL-02 在 150 min 同时停 25 min，模拟同一电源/网络/夹具的共因；"
+            "两台同时顺延，改派没有健康设备可去。", body))
+        rows = [["方案", "资源", "换型", "末单结束", "延期", "OEE"]]
+        for plan in common["plans"]:
+            t = plan["totals"]
+            rows.append([plan["label"], str(plan["resources"]), f"{t['setup_min']:.0f}",
+                         f"{t['wall_clock_min']:.1f}",
+                         f"{t['late_orders']} 单 / {t['late_min']:.1f}",
+                         f"{t['oee_pct']:.1f}%"])
+        story.append(data_table(rows, [80, 18, 18, 24, 30, 20]))
+        story.append(Paragraph(
+            f"固定派工：005 顺延到 206.1 min，急单 {cc['fixed_rush_row']['start']:.1f}–"
+            f"{cc['fixed_rush_row']['end']:.1f} min 完成，延 {cc['fixed_rush_row']['late']:.1f} min。", body))
+        story.append(Paragraph(
+            f"改派 CELL-02：003 也被同一故障顺延到 220.6 min；急单虽同属 PLATE-01、零换型，"
+            f"仍要到 {cc['reroute_rush_row']['end']:.1f} min，比固定派工还晚 "
+            f"{cc['reroute_premium_vs_fixed']:.1f} min。上一节有效的改派动作，在共因下反而变差。", body))
+        story.append(Paragraph(
+            f"预告预留：90 min 预告、CELL-02 预留窗口先做急单，急单 "
+            f"{cc['reserve_rush_row']['start']:.1f}–{cc['reserve_rush_row']['end']:.1f} min，0 延期；"
+            f"003 顺延到 {cc['reserve_end']:.1f} min（due 300 仍满足），末单比无故障多 "
+            f"{cc['reserve_premium_vs_no_fault']:.1f} min。", body))
+        story.append(Paragraph(
+            "敏感性：共因停 10 / 25 / 40 min，固定派工延期 "
+            + " / ".join(f"{x['fixed_late_min']:.1f}" for x in common["sensitivity"])
+            + " min，改派 " + " / ".join(f"{x['reroute_late_min']:.1f}" for x in common["sensitivity"])
+            + " min，预留 " + " / ".join(f"{x['reserve_late_min']:.1f}" for x in common["sensitivity"])
+            + " min——预留窗口只覆盖约 25 min 的共因，40 min 仍破防。", body))
+        story.append(Paragraph(
+            "读法：单点故障下“改派到另一台”是有效启发式；共因下这个启发式失效，甚至比原地恢复更差。"
+            "冗余设备不等于可恢复能力，相关故障会把冗余一起打掉；要保交期只能提前预留产能或接受延期。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 只建模一个同时停机窗，不是真实 FMEA/故障树；不含共因范围差异、维修排队、备件、降级运行和恢复后精度漂移。", bullet))
+        story.append(Paragraph("• 预告预留是反事实对照，要求 90 min 前拿到确定急单；实际销售/客户未必给得出。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/common_cause.json / .csv / .html；看板“共因故障 · 改派路径为什么会失效”区块；只读 /api/v1/common-cause。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -808,7 +851,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 57、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 61、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -951,6 +994,7 @@ def report_md() -> Path:
         "- 人员班次：480 min 班次内 240 min 做 10 min 交接；单资源从 379.6 min 推到 389.7 min、新增 1 单/4.0 min 延期并滑出可用窗口 5.7 min；双资源 195.6 min 已完成、0 影响；新增 /api/v1/staffing。",
         "- 班中急单：WO-RUSH-006 在 120 min 释放、450 件、due 230 min；单资源末单 411.2 min、1 单/25.5 min 延期；双资源 220.6 min、0 延期；新增 /api/v1/rush-order。",
         "- 急单 + 故障：CELL-01 在 150 min 停 25 min；固定派工 245.6 min、1 单/15.6 min 延期；改派 CELL-02 后 227.1 min、0 延期；新增 /api/v1/rush-disruption。",
+        "- 共因故障：两台同停 25 min；固定 245.6 min、1 单/15.6 min 延期；改派反而 252.1 min、1 单/22.1 min；预告预留在 287.4 min 实现 0 延期；新增 /api/v1/common-cause。",
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
         "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
@@ -960,7 +1004,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：115 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 57、AOI 板级 3）。",
+        "`python -m pytest tests -q`：119 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 61、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

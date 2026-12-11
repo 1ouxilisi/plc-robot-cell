@@ -59,10 +59,11 @@ def _apply_fault(rows: list[dict], fault: dict = FAULT) -> list[dict]:
     for row in own:
         start = row["start_min"] + delay
         end = row["end_min"] + delay
-        overlap = max(0.0, min(end, f1) - max(start, f0))
-        if overlap > 0:
-            end += overlap
-            delay += overlap
+        # 全停窗内损失的是“从进入故障到恢复”的整段时间，不是与工序的交集。
+        if start < f1 and end > f0:
+            pause = min(float(fault["duration_min"]), f1 - max(start, f0))
+            end += pause
+            delay += pause
         out.append(_retime(row, start, end))
     return sorted(out + others, key=lambda r: (r["resource_id"], r["start_min"]))
 

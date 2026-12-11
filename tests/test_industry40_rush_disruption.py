@@ -51,7 +51,7 @@ def test_fault_duration_sensitivity():
     sweep = {s["duration_min"]: s for s in doc["sensitivity"]}
     assert sweep[10.0]["fixed_late_min"] == pytest.approx(0.6, abs=0.1)
     assert sweep[25.0]["fixed_late_min"] == pytest.approx(15.6, abs=0.1)
-    assert sweep[40.0]["fixed_late_min"] == pytest.approx(21.7, abs=0.1)
+    assert sweep[40.0]["fixed_late_min"] == pytest.approx(30.6, abs=0.1)
     for s in sweep.values():
         assert s["reroute_late_orders"] == 0
         assert s["reroute_makespan_min"] == pytest.approx(227.1, abs=0.1)
