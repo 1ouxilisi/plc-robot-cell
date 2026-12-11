@@ -1,6 +1,6 @@
 # PLC × SCARA 柔性分拣单元（仿真案例 · 工业 4.0 升级版 · 实时数据平面 + 有限产能订单换型 + 跨班滚动 + 部分 WIP 事件重排 + 双资源并行 + 人员班次交接 + 班中急单 + 急单故障恢复 + 共因故障 + 共因范围 + 恢复矩阵 + 拆批恢复 + 拆批开销 + 配置拐点）
 
-一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，159 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
+一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，163 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
 
 > 定位：个人自研的仿真案例，用于展示 PLC 程序设计与机器人集成能力。不是企业交付项目，不声称任何雇主或产线经历；所有指标由本仓库代码在普通笔记本上复现。
 >
@@ -10,7 +10,7 @@
 
 ```bash
 cd plc-robot-cell
-python -m pytest tests -q                 # 159 项测试（85 + 实时数据平面 3 + 订单换型 8 + 事件重排 5 + 双资源并行 4 + 人员班次 3 + 急单插入 3 + 急单故障 4 + 共因故障 4 + 共因范围 4 + 恢复矩阵 4 + 拆批恢复 4 + 拆批开销 4 + 配置拐点 4 + 良品口径 4 + 排产鲁棒性 4 + 交期缓冲 4 + 交期承诺卡 4 + 插单代价卡 4）
+python -m pytest tests -q                 # 163 项测试（85 + 实时数据平面 3 + 订单换型 8 + 事件重排 5 + 双资源并行 4 + 人员班次 3 + 急单插入 3 + 急单故障 4 + 共因故障 4 + 共因范围 4 + 恢复矩阵 4 + 拆批恢复 4 + 拆批开销 4 + 配置拐点 4 + 良品口径 4 + 排产鲁棒性 4 + 交期缓冲 4 + 交期承诺卡 4 + 插单代价卡 4 + 来料承诺 4）
 python analysis/run_scenarios.py          # 跑 5 个验收场景，约 15 s
 python -m industry40.run --scenario baseline --serve   # 工业 4.0 看板/API：http://127.0.0.1:8770/
 python -m industry40.live_replay --scenario baseline --speed 10 --hold 30  # 实时数据平面：600 s 回放约 60 s
@@ -25,13 +25,16 @@ python -m industry40.common_scope                             # 同一停机窗�
 python -m industry40.recovery_matrix                          # 范围×动作矩阵：资源范围预留保交期/固定保节拍，夹具固定最优
 python -m industry40.split_recovery                           # 第四动作拆批：资源范围末单 233.2/238.2 min，保交期仍要预留
 python -m industry40.split_overhead                           # 拆批开销：默认4min/批后网络勉强、电源不划算、夹具不要拆
+python -m industry40.ctp_quote --qty 450 --due 540             # 交期承诺：540只有57.6%，90%要报610
+python -m industry40.insertion_cost                            # 插单代价：due480保新单或保既有，二选一
+python -m industry40.material_promise                          # 来料承诺：提前到220min准时仅68.4%，仍<90%
 python -m industry40.config_scan                              # 配置拐点：当前5,100件单台396.6min，换型压到5min即单台可行
 python -m industry40.reschedule --freeze-after WO-DEMO-002 --event-at 100 --downtime 30 --overtime 70  # 部分 WIP 故障后重排
 python -m industry40.opcua_server --scenario baseline --port 4840   # 静态 OPC UA 快照
 python -m industry40.mqtt_publisher --scenario baseline --dry-run    # 104 条 MQTT 消息
 python viz/diagrams.py                    # 生成架构图/梯形图/时序图/曲线
 python viz/animate.py                     # 渲染 36 s 演示视频（约 1 min）
-python docs/build_pdf.py                  # 生成 30 页案例说明 PDF
+python docs/build_pdf.py                  # 生成 31 页案例说明 PDF
 python docs/build_one_pager.py            # 生成英文一页案例卡
 python safety/assessment.py               # 安全功能评估（PL/响应时间）
 
@@ -97,6 +100,7 @@ python -m ai.aoi_actions                                            # 处置清�
 - **产能与交期决策层**：配置拐点（5,100 件单台 396.6 min、超 12.6）、良品口径（需投 5,218 件、404.9 min）、排产鲁棒性（5% 波动下 EDD 80.8% vs 平衡 57.2%）、交期缓冲（90% 全单准时 EDD 10.4 / 平衡 18.7 min）；对应 `/api/v1/config-scan`、`/yield-capacity`、`/schedule-risk`、`/promise-buffer`。
 - **交期承诺卡（CTP）**：新询单 PLATE-01 / 450 件 / due 540；确定性 511.5 min 完工、看似余量 28.5 min，但 5% 波动下仅 57.6% 全单准时；90% / 95% 服务需 605.3 / 608.6 min，按 5 min 档建议报 610 min（+70 min，实测 97.0%）；`/api/v1/ctp-quote`。
 - **插单代价卡**：同一张 450 件急单提前到 due 480；不插队最早 511.5 min、新单晚 31.5 min，但既有 4 单 0 延；同族插 003 后新单 99.8% 准时、省 6.0 min 换型，代价是 WO-004 延 139.7 min、既有准时 6.0%；Pareto 只有“保新单/保既有”两选；`/api/v1/insertion-cost`。
+- **来料承诺窗口**：标称320min到料确定性0延、物料等待20min，扰动下全单准时57.2%；提前到220min最多68.4%（+11.2pp）仍<90%；确定性0延最晚到料340min，只比标称多20min；来料提前是必要条件不是充分条件；`/api/v1/material-promise`。
 - **Excel 导出**：`out/industry40/MES运营分析.xlsx`，11 个工作表（总览/工单/物料/库存齐套/质量/班次/APS/OEE损失/ISA95/校验/AOI模型），派生列用公式，可继续改源值复核。
 
 ```bash
@@ -193,8 +197,8 @@ sim/       CoppeliaSim 可选回放：时间线解析、姿态矩阵、场景构
 coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
-tests/     159 项单元/集成测试（含工业 4.0 101 项、AOI 板级 3 项）
-docs/      I/O 清单、案例说明（30 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告、MES-AOI 工作簿验收、AOI 质量闭环说明、AOI 现场采集与验收清单、AOI 闭环演示脚本
+tests/     163 项单元/集成测试（含工业 4.0 105 项、AOI 板级 3 项）
+docs/      I/O 清单、案例说明（31 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告、MES-AOI 工作簿验收、AOI 质量闭环说明、AOI 现场采集与验收清单、AOI 闭环演示脚本
 out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png、industry40/ 数字孪生看板、API 产物与 MES 运营工作簿
 ```
 

@@ -1,0 +1,151 @@
+{
+  "schema": "plc-scara/material-promise/1.0",
+  "generated_at": "2026-12-11T23:20:30",
+  "positioning": "来料承诺窗口：把供应商到料中心从 220 扫到 340 min，量化来料提前对交期准时率的边际贡献；设计期仿真，不是供应商考核或合同 SLA。",
+  "base": {
+    "sequence_ids": [
+      "WO-DEMO-002",
+      "WO-DEMO-005",
+      "WO-DEMO-003",
+      "WO-DEMO-004"
+    ],
+    "load_min": 379.7,
+    "late_orders": 0,
+    "capacity": {
+      "shift_min": 480,
+      "downtime_min": 96,
+      "available_per_shift": 384,
+      "shifts": 1,
+      "available_min": 384,
+      "overtime_allowed_min": 0,
+      "windows": [
+        {
+          "shift": 1,
+          "start_min": 0.0,
+          "end_min": 384.0
+        }
+      ],
+      "downtime_items": [
+        {
+          "key": "startup",
+          "label": "班前点检 / 预热",
+          "minutes": 20
+        },
+        {
+          "key": "maintenance",
+          "label": "计划保养",
+          "minutes": 36
+        },
+        {
+          "key": "break",
+          "label": "班中休息",
+          "minutes": 20
+        },
+        {
+          "key": "handover",
+          "label": "班末清场 / 交接",
+          "minutes": 20
+        }
+      ]
+    }
+  },
+  "material": {
+    "opening_qty": 4100,
+    "receipt_qty": 1500,
+    "safety_stock_qty": 200,
+    "receipt_lot": "RCV-M3-001",
+    "nominal_center_min": 320,
+    "arrival_sigma_min": 25.0
+  },
+  "assumptions": {
+    "trials": 500,
+    "seed": 20261211,
+    "uph_sigma_pct": 5.0,
+    "setup_sigma_pct": 8.0,
+    "centers_min": [
+      220,
+      240,
+      260,
+      280,
+      300,
+      320,
+      340
+    ]
+  },
+  "curve": [
+    {
+      "center_min": 220.0,
+      "on_time_pct": 68.4,
+      "avg_wait_min": 0.0,
+      "p95_wait_min": 0.0,
+      "p95_late_min": 18.8
+    },
+    {
+      "center_min": 240.0,
+      "on_time_pct": 68.4,
+      "avg_wait_min": 0.1,
+      "p95_wait_min": 0.0,
+      "p95_late_min": 18.8
+    },
+    {
+      "center_min": 260.0,
+      "on_time_pct": 68.4,
+      "avg_wait_min": 0.7,
+      "p95_wait_min": 2.4,
+      "p95_late_min": 18.8
+    },
+    {
+      "center_min": 280.0,
+      "on_time_pct": 68.2,
+      "avg_wait_min": 3.3,
+      "p95_wait_min": 22.4,
+      "p95_late_min": 19.0
+    },
+    {
+      "center_min": 300.0,
+      "on_time_pct": 65.6,
+      "avg_wait_min": 9.6,
+      "p95_wait_min": 42.4,
+      "p95_late_min": 19.7
+    },
+    {
+      "center_min": 320.0,
+      "on_time_pct": 57.2,
+      "avg_wait_min": 20.9,
+      "p95_wait_min": 62.4,
+      "p95_late_min": 29.8
+    },
+    {
+      "center_min": 340.0,
+      "on_time_pct": 40.0,
+      "avg_wait_min": 37.2,
+      "p95_wait_min": 82.4,
+      "p95_late_min": 47.1
+    }
+  ],
+  "deterministic": {
+    "nominal": {
+      "receipt_at_min": 320.0,
+      "late_orders": 0,
+      "late_min": 0.0,
+      "material_wait_min": 20.0,
+      "feasible": true
+    },
+    "latest_zero_late_receipt_min": 340,
+    "buffer_vs_nominal_min": 20
+  },
+  "comparison": {
+    "nominal_on_time_pct": 57.2,
+    "best_center_min": 220.0,
+    "best_on_time_pct": 68.4,
+    "delta_best_vs_nominal_pct": 11.2,
+    "still_below_90": true,
+    "finding": "标称 320 min 到料时，确定性 0 延期但物料等待 20 min；叠加 5% 节拍与 ±25 min 到料扰动后，全单准时只有 57.2%。把到料中心提前到 220 min，准时率最多到 68.4%（+11.2 个百分点），仍不到 90%。确定性 0 延期最晚到料是 340 min，只比标称多 20 min；这段物料缓冲不足以买来 90% 服务。"
+  },
+  "boundaries": [
+    "单班 384 min 可用窗口；不排第二班、不加班、不外协，物料只影响本班承诺。",
+    "只模拟一种通用料，期初 4,100 + 1,500 到料；缺料、分批多供应商与替代料未建模。",
+    "到料中心±25 min 是演示假设，不是供应商实测分布；换真实数据要重跑。",
+    "500 次配对扰动，样本误差约 ±2 个百分点；不是供应商考核或合同 SLA。"
+  ]
+}

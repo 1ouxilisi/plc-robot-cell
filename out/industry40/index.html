@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 23:14:40</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 23:20:30</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -276,6 +276,13 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <tr><td>急单最前</td><td>0.0</td><td>3</td><td>184.4</td><td>100.0%</td><td>0.0%</td></tr><tr><td>002 后</td><td>0.0</td><td>2</td><td>181.1</td><td>100.0%</td><td>0.0%</td></tr><tr><td>005 后</td><td>0.0</td><td>2</td><td>165.1</td><td>100.0%</td><td>4.0%</td></tr><tr><td>003 后（同族）</td><td>0.0</td><td>1</td><td>139.7</td><td>99.8%</td><td>6.0%</td></tr><tr><td>不插队（队尾）</td><td>31.5</td><td>0</td><td>0.0</td><td>2.8%</td><td>57.6%</td></tr>
 </table>
 <p class="note">due 480 与“既有订单 0 延期”不能同时成立：不插队最早 511.5 min 完工，新单晚 31.5 min；同族插在 003 后能保新单（99.8% 准时），但会把 WO-DEMO-004 推晚 139.7 min，既有订单准时率降到 6.0%。 不拆批、不加班；500 次演示分布，不是合同 SLA。</p>
+</section>
+<section><h2>来料承诺窗口 · 提前到料也买不到 90%</h2>
+<div class="three"><div class="layer"><div class="n">标称 320 min 到料 · 全单准时</div><div class="t">57.2%</div><div class="sub">确定性 0 延 · 物料等待 20 min</div></div><div class="layer"><div class="n">提前到料 · 最好准时</div><div class="t">68.4%</div><div class="sub">到料中心 220 min · 仍不到 90%</div></div><div class="layer"><div class="n">确定性 0 延期最晚到料</div><div class="t">340 min</div><div class="sub">只比标称多 20 min</div></div></div>
+<table style="margin-top:12px"><tr><th>到料中心 min</th><th>全单准时</th><th>平均等待</th><th>P95 等待</th><th>P95 延期</th></tr>
+<tr><td>220</td><td>68.4%</td><td>0.0</td><td>0.0</td><td>18.8</td></tr><tr><td>240</td><td>68.4%</td><td>0.1</td><td>0.0</td><td>18.8</td></tr><tr><td>260</td><td>68.4%</td><td>0.7</td><td>2.4</td><td>18.8</td></tr><tr><td>280</td><td>68.2%</td><td>3.3</td><td>22.4</td><td>19.0</td></tr><tr><td>300</td><td>65.6%</td><td>9.6</td><td>42.4</td><td>19.7</td></tr><tr><td>320</td><td>57.2%</td><td>20.9</td><td>62.4</td><td>29.8</td></tr><tr><td>340</td><td>40.0%</td><td>37.2</td><td>82.4</td><td>47.1</td></tr>
+</table>
+<p class="note">标称 320 min 到料时，确定性 0 延期但物料等待 20 min；叠加 5% 节拍与 ±25 min 到料扰动后，全单准时只有 57.2%。把到料中心提前到 220 min，准时率最多到 68.4%（+11.2 个百分点），仍不到 90%。确定性 0 延期最晚到料是 340 min，只比标称多 20 min；这段物料缓冲不足以买来 90% 服务。 单班承诺，不排第二班；500 次演示分布，不是供应商考核。</p>
 </section>
 
 <div class="two">

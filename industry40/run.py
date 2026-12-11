@@ -38,6 +38,7 @@ from .schedule_risk import build_schedule_risk, write_schedule_risk
 from .promise_buffer import build_promise_buffer, write_promise_buffer
 from .ctp_quote import build_quote, write_quote
 from .insertion_cost import build_insertion_cost, write_insertion_cost
+from .material_promise import build_material_promise, write_material_promise
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -192,6 +193,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_insertion_cost(insertion, out)
     mes["insertion_cost"] = insertion
 
+    # 来料承诺窗口：供应商提前到料能买来多少交期服务。
+    material = build_material_promise()
+    write_material_promise(material, out)
+    mes["material_promise"] = material
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -308,6 +314,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     ic = insertion["comparison"]
     print(f"  INSERT no-harm={ic['no_harm_due_min']} min  pareto={insertion['pareto_positions']}  "
           f"tail={ic['tail']['inquiry_on_time_pct']}%  same-family={ic['same_family']['inquiry_on_time_pct']}%")
+    mc = material["comparison"]
+    print(f"  MATERIAL nominal={mc['nominal_on_time_pct']}%  best={mc['best_on_time_pct']}%  "
+          f"latest-zero={material['deterministic']['latest_zero_late_receipt_min']} min")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

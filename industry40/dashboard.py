@@ -796,6 +796,33 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">{html.escape(ic.get("recommendation", ""))} 不拆批、不加班；500 次演示分布，不是合同 SLA。</p>
 </section>"""
+    material_html = ""
+    mat_doc = mes.get("material_promise") or {}
+    if mat_doc.get("curve"):
+        mc = mat_doc["comparison"]
+        md = mat_doc["deterministic"]
+        mat_cards = (
+            f'<div class="layer"><div class="n">标称 320 min 到料 · 全单准时</div>'
+            f'<div class="t">{mc["nominal_on_time_pct"]:.1f}%</div>'
+            f'<div class="sub">确定性 0 延 · 物料等待 {md["nominal"]["material_wait_min"]:.0f} min</div></div>'
+            f'<div class="layer"><div class="n">提前到料 · 最好准时</div>'
+            f'<div class="t">{mc["best_on_time_pct"]:.1f}%</div>'
+            f'<div class="sub">到料中心 {mc["best_center_min"]:.0f} min · 仍不到 90%</div></div>'
+            f'<div class="layer"><div class="n">确定性 0 延期最晚到料</div>'
+            f'<div class="t">{md["latest_zero_late_receipt_min"]} min</div>'
+            f'<div class="sub">只比标称多 {md["buffer_vs_nominal_min"]} min</div></div>')
+        mat_rows = "".join(
+            f'<tr><td>{x["center_min"]:.0f}</td><td>{x["on_time_pct"]:.1f}%</td>'
+            f'<td>{x["avg_wait_min"]:.1f}</td><td>{x["p95_wait_min"]:.1f}</td>'
+            f'<td>{x["p95_late_min"]:.1f}</td></tr>'
+            for x in mat_doc["curve"])
+        material_html = f"""<section><h2>来料承诺窗口 · 提前到料也买不到 90%</h2>
+<div class="three">{mat_cards}</div>
+<table style="margin-top:12px"><tr><th>到料中心 min</th><th>全单准时</th><th>平均等待</th><th>P95 等待</th><th>P95 延期</th></tr>
+{mat_rows}
+</table>
+<p class="note">{html.escape(mc.get("finding", ""))} 单班承诺，不排第二班；500 次演示分布，不是供应商考核。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -854,6 +881,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {promise_html}
 {ctp_html}
 {insertion_html}
+{material_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>
