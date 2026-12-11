@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>双资源并行 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 40px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub{color:#8ea5bf;font-size:13px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:22px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.note{color:#8ea5bf;font-size:12px;margin-top:10px}
+</style></head><body><div class="wrap">
+<h1>双资源并行 · 设备并行不等于交付提前</h1>
+<div class="sub">两个同构 SCARA 单元 · 订单整单分配 · 共享物料与换型技师 · 合成 planning what-if</div>
+
+<div class="cards">
+<div class="card"><div class="k">SINGLE / 单资源当前物料</div><div class="v">399.7 min</div>
+<div class="s">物料等待 20.0 min · 0 延期 · 1 台</div></div>
+<div class="card"><div class="k">DUAL / 双资源当前物料</div><div class="v">399.7 min</div>
+<div class="s">物料等待 125.9 min · 改善 0.0 min · 2 台</div></div>
+<div class="card"><div class="k">DUAL / 双资源预齐套</div><div class="v">195.6 min</div>
+<div class="s">改善 184.0 min · 换型 11 min</div></div>
+</div>
+<table><tr><th>方案</th><th>资源数</th><th>换型 min</th><th>物料等待</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr><tr><td>单资源 · 当前物料</td><td>1</td><td>14</td><td>20.0</td><td>399.7</td><td>0 / 0.0</td><td>92.2%</td></tr><tr><td>双资源 · 当前物料</td><td>2</td><td>13</td><td>125.9</td><td>399.7</td><td>0 / 0.0</td><td>92.4%</td></tr><tr><td>单资源 · 预齐套</td><td>1</td><td>14</td><td>0.0</td><td>379.6</td><td>0 / 0.0</td><td>92.2%</td></tr><tr><td>双资源 · 预齐套</td><td>2</td><td>11</td><td>0.0</td><td>195.6</td><td>0 / 0.0</td><td>92.9%</td></tr></table>
+<h2>双资源内部分配</h2>
+<table><tr><th>方案</th><th>资源</th><th>订单顺序</th><th>资源结束</th><th>忙碌占比</th></tr><tr><td>双资源 · 当前物料</td><td>SCARA 单元 1 · CELL-01</td><td>003</td><td>112.9</td><td>28.2%</td></tr><tr><td>双资源 · 当前物料</td><td>SCARA 单元 2 · CELL-02</td><td>002 → 005 → 004</td><td>399.7</td><td>66.5%</td></tr><tr><td>双资源 · 预齐套</td><td>SCARA 单元 1 · CELL-01</td><td>002 → 005</td><td>181.1</td><td>92.6%</td></tr><tr><td>双资源 · 预齐套</td><td>SCARA 单元 2 · CELL-02</td><td>004 → 003</td><td>195.6</td><td>100.0%</td></tr></table>
+<p class="note">读数：当前物料下，双资源被 320 min 到料门挡住，末单仍约 399.7 min；预齐套后双资源末单约 195.6 min，较单资源预齐套节省 184.0 min。换型技师从 1 名加到 2 名，预齐套末单仍为 195.6 min，当前瓶颈不是换型人力。结果不回写 PLC，也不代表现场增加第二台机器人。</p>
+</div></body></html>

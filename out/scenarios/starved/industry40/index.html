@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>starved</b> · 生成于 2026-12-11 14:23:14</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>starved</b> · 生成于 2026-12-11 15:33:09</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -142,6 +142,20 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 </table>
 <table style="margin-top:12px"><tr><th>恢复策略</th><th>WIP</th><th>本次生产</th><th>返修回收</th><th>报废</th><th>最佳剩余顺序</th><th>延期单 / min</th><th>末单结束</th></tr><tr><td>续做 WIP</td><td class="num">772</td><td class="num">772</td><td class="num">0</td><td class="num">0</td><td class="mono">002 → 005 → 004 → 003</td><td class="num">2 / 237.1</td><td class="num">512.1</td></tr><tr><td>清线报废</td><td class="num">772</td><td class="num">772</td><td class="num">0</td><td class="num">772</td><td class="mono">002 → 004 → 005 → 003</td><td class="num">2 / 256.1</td><td class="num">525.1</td></tr><tr><td>离线返修后续做</td><td class="num">772</td><td class="num">348</td><td class="num">424</td><td class="num">348</td><td class="mono">002 → 004 → 005 → 003</td><td class="num">2 / 236.3</td><td class="num">521.5</td></tr></table>
 <p class="note">事件是合成 planning what-if：冻结 1,028 件（完成 1,028 + WIP 772），恢复时物料 2,300 套。默认续做 WIP；清线报废和离线返修只做策略对比。重排把延期从 150.1 压到 237.1 min，代价是多 -8 min 换型。不回写 PLC，不代表现场处置。</p>
+</section>
+<section><h2>双资源并行 · 设备并行不等于交付提前</h2>
+<div class="three">
+<div class="layer"><div class="n">SINGLE / 单资源</div><div class="t">482.0 min</div><div class="sub">当前物料 · 物料等待 0.0 min · 1 台</div></div>
+<div class="layer"><div class="n">DUAL / 当前物料</div><div class="t">422.6 min</div><div class="sub">2 台 · 物料等待 81.7 min · 改善 59.4 min</div></div>
+<div class="layer"><div class="n">DUAL / 预齐套</div><div class="t">248.8 min</div><div class="sub">2 台 · 改善 233.2 min · 换型 11 min</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>方案</th><th>资源数</th><th>换型 min</th><th>物料等待</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr>
+<tr><td>单资源 · 当前物料</td><td class="num">1</td><td class="num">11</td><td class="num">0.0</td><td class="num">482.0</td><td class="num">1 / 182.0</td><td class="num">93.5%</td></tr><tr><td>双资源 · 当前物料</td><td class="num">2</td><td class="num">13</td><td class="num">81.7</td><td class="num">422.6</td><td class="num">1 / 2.6</td><td class="num">93.1%</td></tr><tr><td>单资源 · 预齐套</td><td class="num">1</td><td class="num">11</td><td class="num">0.0</td><td class="num">482.0</td><td class="num">1 / 182.0</td><td class="num">93.5%</td></tr><tr><td>双资源 · 预齐套</td><td class="num">2</td><td class="num">11</td><td class="num">0.0</td><td class="num">248.8</td><td class="num">0 / 0.0</td><td class="num">93.5%</td></tr>
+</table>
+<table style="margin-top:12px"><tr><th>预齐套双资源内部分配</th><th>订单顺序</th><th>资源结束</th><th>忙碌占比</th></tr>
+<tr><td>SCARA 单元 1</td><td class="mono">002 → 005</td><td class="num">233.3</td><td class="num">93.8%</td></tr><tr><td>SCARA 单元 2</td><td class="mono">004 → 003</td><td class="num">248.8</td><td class="num">100.0%</td></tr>
+</table>
+<p class="note">当前物料下，双资源被 320 min 到料门挡住，末单仍约 422.6 min；预齐套后双资源末单约 248.8 min。换型技师从 1 名加到 2 名，末单仍为 248.8 min：当前瓶颈不是换型人力。结果不回写 PLC，也不代表现场增加第二台机器人。</p>
 </section>
 
 <div class="two">

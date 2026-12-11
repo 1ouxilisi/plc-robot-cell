@@ -25,6 +25,7 @@ from .observer import Industry40Observer
 from .order_run import (CapacitySpec, MaterialReceipt, MaterialSpec,
                         build_order_run, write_order_run)
 from .reschedule import build_reschedule, write_reschedule
+from .order_run_parallel import build_parallel_order_run, write_parallel_order_run
 from .traceability import build_traceability, export_csv, export_json, summarize
 from .twin import build_twin
 from .uns import build_integration_points
@@ -101,6 +102,12 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     reschedule = build_reschedule(order_run)
     write_reschedule(reschedule, out)
     mes["reschedule"] = reschedule
+
+    # 双资源并行：同一订单池放到两个同构单元；当前物料 vs 预齐套。
+    parallel = build_parallel_order_run(base_uph=base_uph, base_cycle_s=base_cycle_s)
+    write_parallel_order_run(parallel, out)
+    mes["order_run_parallel"] = parallel
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -170,6 +177,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
           f"wip={ev['wip_qty']}  hold={rc['hold_late_orders']}/{rc['hold_late_min']} min  "
           f"replan={rc['reschedule_late_orders']}/{rc['reschedule_late_min']} min  "
           f"recommended={reschedule['recommended']}")
+    pc = parallel["comparison"]
+    print(f"  PARALLEL single={pc['single_current_end']} min  dual_current={pc['parallel_current_end']} min  "
+          f"dual_kitted={pc['parallel_kitted_end']} min  gain={pc['kitted_gain_min']} min")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

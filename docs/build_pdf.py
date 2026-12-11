@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 101
+    tests = 105
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -650,6 +650,40 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/reschedule.json / .csv / .html；看板“事件驱动重排 · 部分 WIP 与恢复策略”区块；只读 /api/v1/reschedule。", small))
 
+    ps = mes.get("order_run_parallel", {}) if mes else {}
+    if ps.get("plans"):
+        story.append(PageBreak())
+        story.append(Paragraph("双资源并行：先看物料，再看第二台设备", h2))
+        pc = ps["comparison"]
+        story.append(Paragraph(
+            "把同一订单池整单分配到两个同构 SCARA 单元，共享同一批物料与换型技师，"
+            "枚举 16 种分配 × 各自顺序，共 384 种组合。这是规划层 what-if，"
+            "不是现场增加第二台机器人。", body))
+        rows = [["方案", "资源", "换型", "物料等待", "末单结束", "延期", "OEE"]]
+        for plan in ps["plans"]:
+            t = plan["totals"]
+            rows.append([plan["label"], str(plan["resources"]), f"{t['setup_min']:.0f}",
+                         f"{t['material_wait_min']:.1f}", f"{t['wall_clock_min']:.1f}",
+                         f"{t['late_orders']} 单 / {t['late_min']:.1f}", f"{t['oee_pct']:.1f}%"])
+        story.append(data_table(rows, [58, 18, 18, 24, 24, 30, 20]))
+        story.append(Paragraph(
+            f"当前物料下，单资源末单 {pc['single_current_end']:.1f} min，双资源仍是 "
+            f"{pc['parallel_current_end']:.1f} min，改善 {pc['current_gain_min']:.1f} min；"
+            f"物料等待从 {pc['single_current_material_wait']:.1f} min 升到 "
+            f"{pc['parallel_current_material_wait']:.1f} min。原因是 WO-DEMO-004 的 1,200 套"
+            "被 320 min 到料门卡住，第二台设备只能提前做别的单。", body))
+        story.append(Paragraph(
+            f"预齐套后，单资源末单 {pc['single_kitted_end']:.1f} min，双资源压到 "
+            f"{pc['parallel_kitted_end']:.1f} min，改善 {pc['kitted_gain_min']:.1f} min；"
+            f"换型技师从 1 名加到 2 名，末单仍是 {pc['two_technician_kitted_end']:.1f} min，"
+            "说明当前瓶颈不是换型人力。设备投资要按“物料 + 换型 + 设备”联合仿真，"
+            "不能只看单机节拍。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 双资源是同一订单池的规划层对照，不是设备采购承诺；订单整单不拆分，不建模设备间转运、共享夹具排队、班次交接与故障相关性。", bullet))
+        story.append(Paragraph("• operators=2 只改变换型技师数量，不改变产能与物料约束；结果不回写 PLC，也不替代 APS/ERP。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/order_run_parallel.json / .csv / .html；看板“双资源并行 · 设备并行不等于交付提前”区块；只读 /api/v1/order-run-parallel。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -664,7 +698,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 43、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 47、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -803,6 +837,7 @@ def report_md() -> Path:
         "- 订单驱动换型：4 单 / 5,100 件，推荐 002→005→003→004，换型 14 min、负荷 379.7 / 384 min、物料等待 20 min、0 延期、OEE 92.2%；EDD 超产能 0.7 min；换型优先 11 min 但 1 单延期 124.9 min；新增 /api/v1/order-run 与看板区块。",
         "- 跨班滚动：两个 384 min 可用窗口下，当前到料推荐方案滑到第二班、1 单延期 139.7 min；首批 1,200 套提前到 304 min 后回到单班、0 延期、物料等待 4 min；新增 /api/v1/order-run-rolling。",
         "- 部分 WIP 事件重排：WO-DEMO-002 执行到 100 min 时 30 min 停机，完成 1,325 件、WIP 475 件；续做 WIP 原顺序 1 单延 24.0 min，重排 002→003→004→005 后 0 延期，代价是多 5 min 换型、末单晚 40.2 min；新增 /api/v1/reschedule。",
+        "- 双资源并行：当前物料下双资源末单仍 399.7 min（0 改善，物料等待 125.9 min）；预齐套后双资源 195.6 min，较单资源预齐套省 184.0 min；换型技师 1→2 名末单不变；新增 /api/v1/order-run-parallel。",
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
         "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
@@ -812,7 +847,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：101 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 43、AOI 板级 3）。",
+        "`python -m pytest tests -q`：105 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 47、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

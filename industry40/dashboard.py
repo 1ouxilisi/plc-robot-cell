@@ -385,6 +385,44 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {policy_table}
 <p class="note">事件是合成 planning what-if：冻结 {ev.get("frozen_qty", 0):,} 件（完成 {ev.get("completed_qty", 0):,} + WIP {ev.get("wip_qty", 0):,}），恢复时物料 {ev.get("material_on_hand_at_restart", 0):,} 套。默认续做 WIP；清线报废和离线返修只做策略对比。重排把延期从 {rc.get("hold_late_min", 0):.1f} 压到 {rc.get("reschedule_late_min", 0):.1f} min，代价是多 {rc.get("reschedule_setup_min", 0) - rc.get("hold_setup_min", 0):.0f} min 换型。不回写 PLC，不代表现场处置。</p>
 </section>"""
+    parallel_html = ""
+    ps = mes.get("order_run_parallel") or {}
+    if ps.get("plans"):
+        pc = ps.get("comparison") or {}
+        prow = []
+        for plan in ps["plans"]:
+            t = plan["totals"]
+            prow.append(
+                f'<tr><td>{html.escape(plan["label"])}</td>'
+                f'<td class="num">{plan["resources"]}</td>'
+                f'<td class="num">{t["setup_min"]:.0f}</td>'
+                f'<td class="num">{t["material_wait_min"]:.1f}</td>'
+                f'<td class="num">{t["wall_clock_min"]:.1f}</td>'
+                f'<td class="num">{t["late_orders"]} / {t["late_min"]:.1f}</td>'
+                f'<td class="num">{t["oee_pct"]:.1f}%</td></tr>')
+        res_rows = []
+        kitted = next((p for p in ps["plans"] if p["name"] == "parallel_kitted"), None)
+        if kitted:
+            for r in kitted["resource_plans"]:
+                res_rows.append(
+                    f'<tr><td>{html.escape(r["label"])}</td>'
+                    f'<td class="mono">{" → ".join(x.replace("WO-DEMO-", "") for x in r["sequence"])}</td>'
+                    f'<td class="num">{r["totals"]["end_min"]:.1f}</td>'
+                    f'<td class="num">{r["totals"]["utilization_pct"]:.1f}%</td></tr>')
+        parallel_html = f"""<section><h2>双资源并行 · 设备并行不等于交付提前</h2>
+<div class="three">
+<div class="layer"><div class="n">SINGLE / 单资源</div><div class="t">{pc.get("single_current_end", 0):.1f} min</div><div class="sub">当前物料 · 物料等待 {pc.get("single_current_material_wait", 0):.1f} min · 1 台</div></div>
+<div class="layer"><div class="n">DUAL / 当前物料</div><div class="t">{pc.get("parallel_current_end", 0):.1f} min</div><div class="sub">2 台 · 物料等待 {pc.get("parallel_current_material_wait", 0):.1f} min · 改善 {pc.get("current_gain_min", 0):.1f} min</div></div>
+<div class="layer"><div class="n">DUAL / 预齐套</div><div class="t">{pc.get("parallel_kitted_end", 0):.1f} min</div><div class="sub">2 台 · 改善 {pc.get("kitted_gain_min", 0):.1f} min · 换型 {pc.get("parallel_kitted_setup", 0):.0f} min</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>方案</th><th>资源数</th><th>换型 min</th><th>物料等待</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr>
+{"".join(prow)}
+</table>
+<table style="margin-top:12px"><tr><th>预齐套双资源内部分配</th><th>订单顺序</th><th>资源结束</th><th>忙碌占比</th></tr>
+{"".join(res_rows)}
+</table>
+<p class="note">当前物料下，双资源被 320 min 到料门挡住，末单仍约 {pc.get("parallel_current_end", 0):.1f} min；预齐套后双资源末单约 {pc.get("parallel_kitted_end", 0):.1f} min。换型技师从 1 名加到 2 名，末单仍为 {pc.get("two_technician_kitted_end", 0):.1f} min：当前瓶颈不是换型人力。结果不回写 PLC，也不代表现场增加第二台机器人。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -428,6 +466,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {orun_html}
 {rolling_html}
 {reschedule_html}
+{parallel_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

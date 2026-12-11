@@ -121,7 +121,7 @@ def make_cn(path: Path) -> None:
         b("P50 节拍 3.55 s；HIL-lite 与 baseline 逐项一致，PLC 扫描 59,999/60,000。"),
         b("AI 层双 provider 真实调用 + 失败回退；本地 5 折与质量门回放，不冒充验收。"),
         b("AOI 质量门回放：626 条 OOF → PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6；0.18 只作召回优先工作点，交叉拟合成本 142 不支持普适降本。"),
-        b("工业 4.0 层：7 个 AAS 风格资产、104 个 UNS/OPC UA 映射点、SQLite historian、哈希链追溯、数字孪生看板/API；订单驱动换型 4 单/5,100 件，14 min 换型、384 min 可用产能、20 min 物料等待、0 延期、OEE 92.2%；跨班视图当前到料 1 单延 139.7 min，首批料提前到 304 min 后 0 延期；部分 WIP 事件重排完成 1,325 件、WIP 475 件，原序 1 单延 24 min，重排后 0 延期。"),
+        b("工业 4.0 层：7 个 AAS 风格资产、104 个 UNS/OPC UA 映射点、SQLite historian、哈希链追溯、数字孪生看板/API；订单驱动换型 4 单/5,100 件，14 min 换型、384 min 可用产能、20 min 物料等待、0 延期、OEE 92.2%；跨班视图当前到料 1 单延 139.7 min，首批料提前到 304 min 后 0 延期；部分 WIP 事件重排完成 1,325 件、WIP 475 件，原序 1 单延 24 min，重排后 0 延期；双资源预齐套 195.6 min，较单资源 379.6 min 省 184.0 min，但当前物料下双资源仍 399.7 min、无改善。"),
         P("交付物", h2),
         b("5–10 页 PDF 报告：假设、方法、结果、风险、建议。"),
         b("90 秒演示视频 + 可复现代码/脚本。"),
@@ -138,10 +138,10 @@ def make_cn(path: Path) -> None:
         Spacer(1, 4 * mm),
         P("PLC × SCARA 柔性分拣仿真 PoC", h1),
         P("在买设备之前，先把节拍、可达性和 AI 质检跑一遍", sub),
-        P("个人自研仿真案例 · 600 秒 baseline 可复现 · 101 项自动化测试", small),
+        P("个人自研仿真案例 · 600 秒 baseline 可复现 · 105 项自动化测试", small),
         Spacer(1, 3.5 * mm),
         kpi_table([("858", "UPH"), ("94.6%", "OEE"), ("3.55 s", "P50 节拍"),
-                   ("143", "600 s 产出"), ("101", "自动化测试")]),
+                   ("143", "600 s 产出"), ("105", "自动化测试")]),
         Spacer(1, 3.5 * mm),
         two_col(left, right),
         Spacer(1, 2.0 * mm),
@@ -154,7 +154,7 @@ def make_cn(path: Path) -> None:
         Spacer(1, 2.2 * mm),
         band("下一步：发我布局截图、工件尺寸/重量、目标 UPH、机器人型号；24 小时内回固定价和周期。"),
         Spacer(1, 1.8 * mm),
-        P("完整 15 页案例、看板和可复现脚本可应要求提供。所有数字由仓库代码复现；"
+        P("完整 16 页案例、看板和可复现脚本可应要求提供。所有数字由仓库代码复现；"
           "不声称雇主、产线或专有数据。", small),
     ]
 
@@ -178,10 +178,10 @@ def make_en(path: Path) -> None:
     ]
     right = [
         P("Proof from the build", h2),
-        b("600 s baseline: 143 output / 140 good / 3 rework / 2 scrap; 858 UPH; 94.6% OEE; P50 3.55 s; HIL matches baseline item by item."),
+        b("600 s baseline: 143 output / 140 good / 3 rework / 2 scrap; 858 UPH; 94.6% OEE; P50 3.55 s; HIL matches baseline item by item. Dual-cell what-if: current material 399.7 min (no gain); pre-kitted 195.6 vs 379.6 min."),
         b("AI layer: dual-provider real calls with automatic fallback; local 5-fold and quality-gate replay, not an acceptance metric."),
         b("AOI quality-gate replay: 626 OOF predictions → 527 PASS / 42 REVIEW / 51 REJECT / 6 ESCAPE; 0.18 is a recall-first operating point; cross-fitted cost 142 does not support a universal saving claim."),
-        b("Industry 4.0 layer: 7 AAS assets, 104 UNS/OPC UA mappings, SQLite historian, hash-chain traceability, twin dashboard/API; changeover demo 4 orders/5,100 pcs, 14 min setup, 0 late; two-shift view 1 late/139.7 min, split receipt at 304 min restores 0; partial-WIP replan: 1,325 done + 475 WIP, 1 late/24 min → 0."),
+        b("Industry 4.0: 7 AAS assets, 104 mappings, historian/traceability, twin API; changeover 4 orders/5,100 pcs, 0 late; partial-WIP replan 1 late/24 min → 0; dual-cell above."),
         P("Deliverables", h2),
         b("5–9 page PDF report: assumptions, method, results, risks, recommendation."),
         b("90-second demo video + reproducible code/scripts."),
@@ -198,10 +198,10 @@ def make_en(path: Path) -> None:
         Spacer(1, 4 * mm),
         P("PLC × SCARA Flexible Sorting Simulation PoC", h1),
         P("Validate cycle time, reachability and AI inspection before you buy hardware", sub),
-        P("Self-initiated simulation case · reproducible 600 s baseline · 101 automated tests", small),
+        P("Self-initiated simulation case · reproducible 600 s baseline · 105 automated tests", small),
         Spacer(1, 3.5 * mm),
         kpi_table([("858", "UPH"), ("94.6%", "OEE"), ("3.55 s", "P50 cycle"),
-                   ("143", "600 s output"), ("101", "tests")]),
+                   ("143", "600 s output"), ("105", "tests")]),
         Spacer(1, 3.5 * mm),
         two_col(left, right),
         Spacer(1, 2.0 * mm),
