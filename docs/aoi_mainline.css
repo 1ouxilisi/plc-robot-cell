@@ -1,0 +1,190 @@
+@page {
+  size: A4;
+  margin: 10mm 11mm 9mm 11mm;
+}
+html {
+  font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", "Source Han Sans SC", sans-serif;
+  font-size: 9pt;
+  line-height: 1.44;
+  color: #1f2933;
+}
+body { margin: 0; }
+h1 {
+  font-size: 18pt;
+  line-height: 1.12;
+  margin: 0 0 1.2mm 0;
+  color: #0b3d6b;
+  letter-spacing: .15pt;
+}
+h1 + p {
+  font-size: 9.6pt;
+  color: #0b6bcb;
+  font-weight: 600;
+  margin: 0 0 .5mm 0;
+}
+h1 + p + p {
+  font-size: 7.2pt;
+  color: #6b7785;
+  margin: 0 0 2.2mm 0;
+}
+h2 {
+  font-size: 9.6pt;
+  color: #0b6bcb;
+  margin: 3.4mm 0 1.3mm 0;
+  padding-left: 2mm;
+  border-left: 2pt solid #0b6bcb;
+}
+p { margin: 0 0 1.1mm 0; }
+.lead {
+  margin: 0 0 1.6mm 0;
+  padding: 1.8mm 2.6mm;
+  background: #eef5ff;
+  border-left: 2.6pt solid #0b6bcb;
+  color: #0b3d6b;
+  font-size: 8.4pt;
+  font-weight: 600;
+}
+.flow {
+  width: 96%;
+  margin-left: auto;
+  margin-right: auto;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: .5mm 0;
+  margin: 0 0 .8mm 0;
+}
+.flow td {
+  border: .45pt solid #d5dde7;
+  border-top: 2.2pt solid #0b6bcb;
+  padding: 1.7mm 1.35mm;
+  vertical-align: top;
+  font-size: 7.6pt;
+  line-height: 1.36;
+  background: #fbfdff;
+}
+.flow td:nth-child(1), .flow td:nth-child(3), .flow td:nth-child(5),
+.flow td:nth-child(7), .flow td:nth-child(9) { width: 17.8%; }
+.flow td.arrow {
+  width: 1.5%;
+  border: none;
+  background: transparent;
+  color: #0b6bcb;
+  font-size: 12pt;
+  text-align: center;
+  vertical-align: middle;
+  padding: 0;
+}
+.flow td strong { color: #0b3d6b; font-size: 7.4pt; }
+.flow .num {
+  display: inline-block;
+  margin-right: .8mm;
+  padding: 0 1.1mm;
+  border-radius: .8mm;
+  background: #e8eef6;
+  color: #0b3d6b;
+  font-weight: 700;
+  font-size: 6.6pt;
+}
+.flow .status td {
+  border: none;
+  border-top: .45pt solid #d5dde7;
+  background: transparent;
+  padding: .9mm 0 0 0;
+  color: #0b6bcb;
+  font-size: 6.4pt;
+  font-weight: 600;
+}
+.note {
+  margin: 0 0 1.2mm 0;
+  padding: 1.2mm 2mm;
+  background: #fff8e6;
+  border-left: 2pt solid #f9a825;
+  color: #5b4a1f;
+  font-size: 7.1pt;
+}
+.layers {
+  width: 96%;
+  margin-left: auto;
+  margin-right: auto;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin: 0 0 1.2mm 0;
+  font-size: 7.5pt;
+  line-height: 1.4;
+}
+.layers th, .layers td {
+  border: .45pt solid #d5dde7;
+  padding: 1.4mm 1.5mm;
+  vertical-align: top;
+  text-align: left;
+}
+.layers th {
+  background: #e8eef6;
+  color: #1f2933;
+  font-weight: 600;
+}
+.layers th:nth-child(1), .layers td:nth-child(1) { width: 11%; }
+.layers th:nth-child(2), .layers td:nth-child(2) { width: 29%; }
+.layers th:nth-child(3), .layers td:nth-child(3) { width: 38%; }
+.layers th:nth-child(4), .layers td:nth-child(4) { width: 22%; }
+.layers td:first-child { color: #0b3d6b; }
+blockquote {
+  margin: 0 0 1.2mm 0;
+  padding: 1.5mm 2.4mm;
+  background: #f2f7fd;
+  border-left: 2.4pt solid #0b6bcb;
+  color: #1f2933;
+  font-size: 7.5pt;
+}
+blockquote p { margin: 0; }
+ol, ul { margin: .3mm 0 1.2mm 0; padding-left: 4.2mm; }
+li { margin: 0 0 .45mm 0; }
+.handshake, .qa {
+  width: 96%;
+  margin-left: auto;
+  margin-right: auto;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-top: 0;
+  margin-bottom: 1.2mm;
+  font-size: 7.1pt;
+  line-height: 1.34;
+}
+.handshake th, .handshake td, .qa td {
+  border: .45pt solid #d5dde7;
+  padding: 1.1mm 1.4mm;
+  vertical-align: top;
+  text-align: left;
+}
+.handshake th {
+  background: #e8eef6;
+  color: #1f2933;
+  font-weight: 600;
+}
+.handshake th:nth-child(1), .handshake td:nth-child(1) { width: 11%; }
+.handshake th:nth-child(2), .handshake td:nth-child(2) { width: 13%; }
+.handshake th:nth-child(3), .handshake td:nth-child(3) { width: 46%; }
+.handshake th:nth-child(4), .handshake td:nth-child(4) { width: 30%; }
+.handshake td:first-child { color: #0b3d6b; font-weight: 600; }
+.qa td:first-child { width: 24%; color: #0b3d6b; font-weight: 600; }
+.footerline {
+  margin: 1.2mm 0 .6mm 0;
+  color: #6b7785;
+  font-size: 6.8pt;
+}
+.accept {
+  margin: 1.4mm 0 1.2mm 0;
+  padding: 1.5mm 2.4mm;
+  background: #eef7ee;
+  border-left: 2.4pt solid #2e7d32;
+  color: #1b5e20;
+  font-size: 7.3pt;
+  font-weight: 600;
+}
+.boundary {
+  margin-top: 1.4mm;
+  padding-top: 1.2mm;
+  border-top: .45pt solid #d5dde7;
+  color: #6b7785;
+  font-size: 6.8pt;
+}
