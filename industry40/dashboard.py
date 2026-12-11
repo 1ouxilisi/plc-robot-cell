@@ -685,6 +685,34 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">{html.escape(yc.get("finding", ""))} 只做产能/质量口径校正，不做价格/ROI；结果不回写 PLC。</p>
 </section>"""
+    risk_html = ""
+    risk_doc = mes.get("schedule_risk") or {}
+    if risk_doc.get("plans"):
+        by_risk = {p["name"]: p for p in risk_doc["plans"]}
+        b = by_risk.get("balanced", risk_doc["plans"][0])
+        ed = by_risk.get("edd", risk_doc["plans"][0])
+        r_cards = (
+            f'<div class="layer"><div class="n">DETERMINISTIC · 平衡序列</div>'
+            f'<div class="t">{b["deterministic"]["load_min"]:.1f} min / {b["deterministic"]["late_orders"]} 单延期</div>'
+            f'<div class="sub">0 延期是均值 · 不是承诺概率</div></div>'
+            f'<div class="layer"><div class="n">5% 节拍波动 · 全单准时</div>'
+            f'<div class="t">EDD {ed["risk"]["on_time_pct"]:.1f}% vs 平衡 {b["risk"]["on_time_pct"]:.1f}%</div>'
+            f'<div class="sub">同一组扰动下配对比较</div></div>'
+            f'<div class="layer"><div class="n">P95 最大延期</div>'
+            f'<div class="t">EDD {ed["risk"]["p95_max_late_min"]:.1f} min</div>'
+            f'<div class="sub">平衡 {b["risk"]["p95_max_late_min"]:.1f} min · 越短越稳</div></div>')
+        r_rows = "".join(
+            f'<tr><td>{html.escape(p["label"])}</td><td>{p["risk"]["on_time_pct"]:.1f}%</td>'
+            f'<td>{p["risk"]["feasible_pct"]:.1f}%</td><td>{p["risk"]["expected_late_orders"]:.2f}</td>'
+            f'<td>{p["risk"]["p95_max_late_min"]:.1f}</td><td>{p["risk"]["p95_load_min"]:.1f}</td></tr>'
+            for p in risk_doc["plans"])
+        risk_html = f"""<section><h2>排产鲁棒性 · 0 延期只是均值</h2>
+<div class="three">{r_cards}</div>
+<table style="margin-top:12px"><tr><th>序列</th><th>全单准时</th><th>负荷可行</th><th>期望延期单</th><th>P95 最大延期</th><th>P95 负荷</th></tr>
+{r_rows}
+</table>
+<p class="note">{html.escape(risk_doc["comparison"].get("finding", ""))} 分布是演示假设，不回写 PLC。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -739,6 +767,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {overhead_html}
 {config_html}
 {yield_html}
+{risk_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

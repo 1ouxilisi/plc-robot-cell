@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 22:43:07</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 22:52:08</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -248,6 +248,13 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <tr><td>5</td><td>384.9</td><td>0.9</td><td>单台不可行</td></tr><tr><td>10</td><td>404.9</td><td>20.9</td><td>单台不可行</td></tr><tr><td>15</td><td>424.9</td><td>40.9</td><td>单台不可行</td></tr>
 </table>
 <p class="note">按良品承诺 5,100 件/班、FPY 97.9%、4 次换型，需投 5,218 件；单台负荷 404.9 min，比放行口径 396.6 min 多 8.3 min，超 384 min 共 20.9 min。换型压到 5 min 仍有 0.9 min；要么 FPY 提到 98.13%，要么换型压到 4.8 min 以下。换型 10 min 时，即使 FPY=100%，单台也只能做 4,807 件良品，必须动换型或加第二台。 只做产能/质量口径校正，不做价格/ROI；结果不回写 PLC。</p>
+</section>
+<section><h2>排产鲁棒性 · 0 延期只是均值</h2>
+<div class="three"><div class="layer"><div class="n">DETERMINISTIC · 平衡序列</div><div class="t">379.7 min / 0 单延期</div><div class="sub">0 延期是均值 · 不是承诺概率</div></div><div class="layer"><div class="n">5% 节拍波动 · 全单准时</div><div class="t">EDD 80.8% vs 平衡 57.2%</div><div class="sub">同一组扰动下配对比较</div></div><div class="layer"><div class="n">P95 最大延期</div><div class="t">EDD 19.5 min</div><div class="sub">平衡 24.5 min · 越短越稳</div></div></div>
+<table style="margin-top:12px"><tr><th>序列</th><th>全单准时</th><th>负荷可行</th><th>期望延期单</th><th>P95 最大延期</th><th>P95 负荷</th></tr>
+<tr><td>EDD（交期优先）</td><td>80.8%</td><td>43.6%</td><td>0.30</td><td>19.5</td><td>417.4</td></tr><tr><td>换型优先</td><td>0.0%</td><td>66.8%</td><td>1.00</td><td>165.1</td><td>408.6</td></tr><tr><td>交期 + 换型平衡</td><td>57.2%</td><td>57.4%</td><td>0.52</td><td>24.5</td><td>411.6</td></tr>
+</table>
+<p class="note">确定性推荐 balanced（379.7 min、0 单延期）在 5% 节拍波动下，全单准时概率只有 57.2%，P95 最大延期 24.5 min；EDD 的全单准时概率 80.8%，高 23.6 个百分点。0 延期是均值结论，不是对客户承诺的概率；对外承诺要先说波动假设与服务水平。 分布是演示假设，不回写 PLC。</p>
 </section>
 
 <div class="two">

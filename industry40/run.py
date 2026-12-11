@@ -34,6 +34,7 @@ from .common_scope import build_common_scope, write_common_scope
 from .recovery_matrix import build_recovery_matrix, write_recovery_matrix
 from .config_scan import build_config_scan, write_config_scan
 from .yield_capacity import build_yield_capacity, write_yield_capacity
+from .schedule_risk import build_schedule_risk, write_schedule_risk
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -168,6 +169,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_yield_capacity(yield_cap, out)
     mes["yield_capacity"] = yield_cap
 
+    # 排产鲁棒性：确定性 0 延期 vs 5% 节拍波动下的全单准时概率。
+    risk = build_schedule_risk()
+    write_schedule_risk(risk, out)
+    mes["schedule_risk"] = risk
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -269,6 +275,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     yc = yield_cap["comparison"]["current"]
     print(f"  YIELD good={yc['demand_good_pcs']} placed={yc['placed_required']} "
           f"load={yc['load_good_min']} min gap={yc['gap_over_shift_min']} min")
+    rk = risk["comparison"]
+    rb = {p["name"]: p for p in risk["plans"]}
+    print(f"  RISK best={rk['best_on_time']} {rk['best_on_time_pct']}%  "
+          f"balanced={rk['balanced_on_time_pct']}%  delta={rk['delta_vs_balanced_pct']}pp  "
+          f"p95_late={rb['balanced']['risk']['p95_max_late_min']} min")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

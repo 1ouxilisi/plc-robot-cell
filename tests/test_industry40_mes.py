@@ -141,7 +141,7 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/common-cause", "/api/v1/common-scope",
                      "/api/v1/recovery-matrix", "/api/v1/split-recovery",
                      "/api/v1/split-overhead", "/api/v1/config-scan",
-                     "/api/v1/yield-capacity",
+                     "/api/v1/yield-capacity", "/api/v1/schedule-risk",
                      "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -244,6 +244,13 @@ def test_mes_gateway_endpoints(artifacts):
             assert cur["load_good_min"] == 404.9
             assert cur["hidden_gap_min"] == 8.3
             assert yc["comparison"]["breakeven"]["setup10"]["good_max"] == 4807
+        with urllib.request.urlopen(base + "/api/v1/schedule-risk", timeout=5) as resp:
+            risk = json.loads(resp.read().decode("utf-8"))
+            assert risk["schema"] == "plc-scara/schedule-risk/1.0"
+            assert risk["comparison"]["best_on_time"] == "edd"
+            assert risk["comparison"]["balanced_on_time_pct"] == 57.2
+            by = {p["name"]: p for p in risk["plans"]}
+            assert by["edd"]["risk"]["on_time_pct"] == 80.8
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

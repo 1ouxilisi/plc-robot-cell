@@ -1,0 +1,4 @@
+﻿name,label,on_time_pct,feasible_pct,expected_late_orders,p95_max_late_min,p95_load_min
+edd,EDD（交期优先）,80.8,43.6,0.3,19.5,417.4
+setup_min,换型优先,0.0,66.8,1.0,165.1,408.6
+balanced,交期 + 换型平衡,57.2,57.4,0.52,24.5,411.6

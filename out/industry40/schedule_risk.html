@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>排产鲁棒性 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 40px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub{color:#8ea5bf;font-size:13px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:20px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin-bottom:14px}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.note{color:#8ea5bf;font-size:12px;margin-top:10px}
+</style></head><body><div class="wrap">
+<h1>排产鲁棒性 · 0 延期只是均值</h1>
+<div class="sub">500 次配对 Monte Carlo · UPH σ 5% · 换型 σ 8% · 到料 σ 25 min</div>
+<div class="cards">
+<div class="card"><div class="k">DETERMINISTIC · 平衡序列</div>
+<div class="v">379.7 min / 0 单延期</div>
+<div class="s">0 延期是均值 · 不是承诺概率</div></div>
+<div class="card"><div class="k">5% 节拍波动 · 全单准时</div>
+<div class="v">EDD 80.8% vs 平衡 57.2%</div>
+<div class="s">同一组扰动下配对比较</div></div>
+<div class="card"><div class="k">P95 最大延期</div>
+<div class="v">EDD 19.5 min</div>
+<div class="s">平衡 24.5 min · 越短越稳</div></div></div>
+<h2>三种序列的鲁棒性</h2>
+<table><tr><th>序列</th><th>全单准时</th><th>负荷可行</th><th>期望延期单</th><th>P95 最大延期</th><th>P95 负荷</th></tr><tr><td>EDD（交期优先）</td><td>80.8%</td><td>43.6%</td><td>0.30</td><td>19.5</td><td>417.4</td></tr><tr><td>换型优先</td><td>0.0%</td><td>66.8%</td><td>1.00</td><td>165.1</td><td>408.6</td></tr><tr><td>交期 + 换型平衡</td><td>57.2%</td><td>57.4%</td><td>0.52</td><td>24.5</td><td>411.6</td></tr></table>
+<p class="note">确定性推荐 balanced（379.7 min、0 单延期）在 5% 节拍波动下，全单准时概率只有 57.2%，P95 最大延期 24.5 min；EDD 的全单准时概率 80.8%，高 23.6 个百分点。0 延期是均值结论，不是对客户承诺的概率；对外承诺要先说波动假设与服务水平。 分布是演示假设；换真实数据后要重跑。</p>
+</div></body></html>

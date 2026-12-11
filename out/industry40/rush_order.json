@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/rush-order/1.0",
-  "generated_at": "2026-12-11T22:43:06",
+  "generated_at": "2026-12-11T22:52:07",
   "positioning": "班中急单插入 what-if：120 min 释放 450 件 PLATE-01，due 230 min；预齐套物料；已开工订单不抢占；单/双资源枚举插入位置；不是实际插单承诺。",
   "rush_order": {
     "order_id": "WO-RUSH-006",

@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 143
+    tests = 147
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1053,6 +1053,41 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/yield_capacity.json / .csv；看板“良品口径 · 5,100 件承诺不是 5,100 件放行”区块；只读 /api/v1/yield-capacity。", small))
 
+    risk = mes.get("schedule_risk", {}) if mes else {}
+    if risk.get("plans"):
+        story.append(PageBreak())
+        story.append(Paragraph("排产鲁棒性：0 延期只是均值", h2))
+        rk = risk["comparison"]
+        by = {p["name"]: p for p in risk["plans"]}
+        b = by.get("balanced", risk["plans"][0])
+        e = by.get("edd", risk["plans"][0])
+        story.append(Paragraph(
+            "前面的排产都是确定性单点：平衡序列 379.7 min、0 延期。这个“0”没有概率含义。"
+            "用 500 次配对 Monte Carlo，对三种序列施加同一组节拍、换型与到料扰动："
+            "UPH σ=5%、换型 σ=8%、到料 320±25 min。", body))
+        story.append(Paragraph(
+            f"在 5% 节拍波动下，平衡序列的全单准时概率只有 {rk['balanced_on_time_pct']:.1f}%，"
+            f"P95 最大延期 {b['risk']['p95_max_late_min']:.1f} min；EDD 为 "
+            f"{e['risk']['on_time_pct']:.1f}% / {e['risk']['p95_max_late_min']:.1f} min，"
+            f"高 {rk['delta_vs_balanced_pct']:.1f} 个百分点。", body))
+        rows = [["序列", "确定性负荷 / 延期", "全单准时", "负荷可行", "P95 最大延期"]]
+        for p in risk["plans"]:
+            rows.append([p["label"], f"{p['deterministic']['load_min']:.1f} / {p['deterministic']['late_orders']}",
+                         f"{p['risk']['on_time_pct']:.1f}%", f"{p['risk']['feasible_pct']:.1f}%",
+                         f"{p['risk']['p95_max_late_min']:.1f} min"])
+        story.append(data_table(rows, [58, 38, 24, 22, 28]))
+        story.append(Paragraph(
+            "负荷可行不等于交期可承诺：EDD 的 P95 负荷 417.4 min，单看容量会判不可行，"
+            "但它把高交期风险订单放前面，全单准时反而更高。节拍波动从 2% 升到 8%，"
+            "平衡序列准时率从 69.4% 降到 52.2%，EDD 仍在 79.6%–80.8%。", body))
+        story.append(Paragraph(
+            "结论：对外承诺要先说波动假设与服务水平；单点 0 延期不能直接当成交期承诺。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 节拍/换型/到料分布是演示假设，不是现场拟合；换真实数据后要重跑。", bullet))
+        story.append(Paragraph("• 订单、due、换型矩阵结构固定；没有插单、故障、缺勤与多班滚动；全单准时是 trial 内所有订单均不晚于 due。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/schedule_risk.json / .csv；看板“排产鲁棒性 · 0 延期只是均值”区块；只读 /api/v1/schedule-risk。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1067,7 +1102,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 85、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 89、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1217,6 +1252,7 @@ def report_md() -> Path:
         "- 拆批开销：默认 4 min/批后网络 237.2/14.2 勉强优于固定，电源 242.2/24.2 延期反超固定，夹具 228.1/0 不如固定；新增 /api/v1/split-overhead。",
         "- 配置拐点：当前 5,100 件/4 换型单台 396.6 min、超 12.6 min；换型压到 5 min 后单台 376.6 min 可行；单台/双台拐点 4,910/10,410 件/班；新增 /api/v1/config-scan。",
         "- 良品口径：5,100 件良品、FPY 97.9%、4 次换型需投 5,218 件，单台 404.9 min、隐藏缺口 8.3 min、超 20.9 min；换型 5 min 仍差 0.9 min；FPY 需 98.13% 或换型 ≤4.8 min；新增 /api/v1/yield-capacity。",
+        "- 排产鲁棒性：500 次配对 Monte Carlo（UPH σ5%、换型 σ8%、到料 ±25 min）；平衡序列全单准时 57.2%，EDD 80.8%，差 23.6 个百分点；P95 最大延期 24.5 vs 19.5 min；新增 /api/v1/schedule-risk。",
         "- 库存与齐套：PLATE-01 期末 0（REORDER）；返修料可用 3、申请 36、缺口 33（SHORTAGE）；新增 /api/v1/inventory。",
         "- OEE 损失树：600 s 拆成计划停机 36 s、可用率 6.04 s、性能 13.13 s、质量 11.43 s、有效 533.4 s；新增 /api/v1/losses。",
         "- Excel 导出：MES运营分析.xlsx 共 11 个工作表，含库存齐套与 AOI 模型，派生列公式化，便于生产/质量/计划继续核对。",
@@ -1226,7 +1262,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：143 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 85、AOI 板级 3）。",
+        "`python -m pytest tests -q`：147 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 89、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",
