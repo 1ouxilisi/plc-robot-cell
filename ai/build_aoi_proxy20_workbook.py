@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -307,6 +308,113 @@ def build():
     ws.auto_filter.ref = "A1:I11"
     ws.conditional_formatting.add("D2:D11", CellIsRule(operator="equal", formula=['"阻断"'], fill=PatternFill("solid", fgColor=RED), font=Font(color=RED_FONT)))
     ws.conditional_formatting.add("G2:G11", CellIsRule(operator="equal", formula=['"OPEN"'], fill=PatternFill("solid", fgColor=ORANGE), font=Font(color="5B4A1F")))
+
+
+    # 07 干跑样例（模拟数据，仅验证公式/接口）
+    demo_csv = ROOT / "out/ai/field_board_eval/proxy20_demo/board_eval.csv"
+    ws = wb.create_sheet("07 干跑样例")
+    setup_sheet(ws, {"A": 10, "B": 10, "C": 12, "D": 8, "E": 10, "F": 8, "G": 10, "H": 34}, freeze="A4")
+    ws.page_setup.fitToHeight = 1
+    ws.print_title_rows = "1:3"
+    ws.merge_cells("A1:H1")
+    ws["A1"] = "20 板干跑样例（模拟数据）"
+    ws["A1"].fill = PatternFill("solid", fgColor=NAVY)
+    ws["A1"].font = Font(name="Microsoft YaHei", bold=True, color="FFFFFF", size=16)
+    ws["A1"].alignment = LEFT
+    ws.row_dimensions[1].height = 38
+
+    ws.merge_cells("A2:H2")
+    ws["A2"] = "仅验证表内公式与 board_eval 接口，不是模型评估，不代表现场精度；真实数据请填 01/02。"
+    ws["A2"].fill = PatternFill("solid", fgColor=YELLOW)
+    ws["A2"].font = Font(name="Microsoft YaHei", size=9, color="5B4A1F")
+    ws["A2"].alignment = LEFT
+    ws.row_dimensions[2].height = 30
+
+    headers = ["板号", "真值", "板级分数", "阈值", "预测", "判对", "错误类型", "说明"]
+    for col, value in enumerate(headers, 1):
+        cell = ws.cell(row=3, column=col, value=value)
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = CENTER
+        cell.border = thin
+    ws.row_dimensions[3].height = 28
+
+    if demo_csv.exists():
+        with demo_csv.open(newline="", encoding="utf-8-sig") as fh:
+            rows = list(csv.DictReader(fh))
+        for idx, row in enumerate(rows, start=4):
+            label = row["label"]
+            score = float(row["score"])
+            pred = "NG" if row["pred"] == "1" else "OK"
+            correct = "是" if label == pred else "否"
+            err = "" if correct == "是" else ("误报" if label == "OK" else "漏放")
+            note = "模拟误报" if err == "误报" else ("模拟漏放" if err == "漏放" else "—")
+            values = [row["board_id"], label, score, 0.5, pred, correct, err, note]
+            for col, value in enumerate(values, 1):
+                cell = ws.cell(row=idx, column=col, value=value)
+                cell.font = body_font
+                cell.border = thin
+                cell.alignment = CENTER if col <= 7 else LEFT
+            ws.cell(row=idx, column=3).number_format = "0.000"
+            ws.cell(row=idx, column=4).number_format = "0.00"
+        ws.auto_filter.ref = "A3:H23"
+    else:
+        ws.merge_cells("A4:H4")
+        ws["A4"] = "未找到 out/ai/field_board_eval/proxy20_demo/board_eval.csv；先跑 board_eval 再生成此页。"
+        ws["A4"].font = small_font
+        ws["A4"].alignment = LEFT
+
+    ws.merge_cells("A25:B25")
+    ws["A25"] = "汇总"
+    ws["A25"].fill = PatternFill("solid", fgColor=LIGHT)
+    ws["A25"].font = Font(name="Microsoft YaHei", bold=True, color=NAVY, size=10)
+    ws["A25"].alignment = CENTER
+    ws["A25"].border = thin
+    ws.merge_cells("C25:H25")
+    ws["C25"] = "模拟数据，仅用于对照；不进入 05 通过判定"
+    ws["C25"].fill = PatternFill("solid", fgColor=YELLOW)
+    ws["C25"].font = Font(name="Microsoft YaHei", size=9, color="5B4A1F")
+    ws["C25"].alignment = LEFT
+    ws["C25"].border = thin
+
+    summary = [
+        ("板数", "=COUNTA(A4:A23)"),
+        ("判对", '=COUNTIF(F4:F23,"是")'),
+        ("误报", '=COUNTIF(G4:G23,"误报")'),
+        ("漏放", '=COUNTIF(G4:G23,"漏放")'),
+        ("准确率", "=IF(B26=0,0,B27/B26)"),
+    ]
+    for offset, (label, formula) in enumerate(summary, start=26):
+        a = ws.cell(row=offset, column=1, value=label)
+        a.font = Font(name="Microsoft YaHei", bold=True, color=NAVY, size=10)
+        a.alignment = CENTER
+        a.border = thin
+        b = ws.cell(row=offset, column=2, value=formula)
+        b.font = body_font
+        b.alignment = CENTER
+        b.border = thin
+    ws["B30"].number_format = "0.0%"
+
+    ws["A31"] = "结论"
+    ws["A31"].font = Font(name="Microsoft YaHei", bold=True, color=NAVY, size=10)
+    ws["A31"].alignment = CENTER
+    ws["A31"].border = thin
+    ws.merge_cells("B31:H31")
+    ws["B31"] = "模拟数据，不进入 05 通过判定；真实试点必须用 01/02 的现场记录。"
+    ws["B31"].fill = PatternFill("solid", fgColor=PALE)
+    ws["B31"].font = Font(name="Microsoft YaHei", size=9, color=GRAY)
+    ws["B31"].alignment = LEFT
+    ws["B31"].border = thin
+
+    ws.conditional_formatting.add(
+        "G4:G23",
+        CellIsRule(operator="equal", formula=['"误报"'], fill=PatternFill("solid", fgColor=RED), font=Font(color=RED_FONT)),
+    )
+    ws.conditional_formatting.add(
+        "G4:G23",
+        CellIsRule(operator="equal", formula=['"漏放"'], fill=PatternFill("solid", fgColor=RED), font=Font(color=RED_FONT)),
+    )
+    ws.sheet_properties.tabColor = "6B7785"
 
     # tab colors
     for name, color in {
