@@ -473,6 +473,37 @@ def build() -> Path:
         story.append(Paragraph("• 核心：626 张唯一图，OOF Acc 94.6% / F1(NG) 0.712；固定 0.29 阈值候选的交叉拟合 Acc 94.4% / F1 0.724。", bullet))
         story.append(Paragraph("• 矩阵：TP 42 / TN 550 / FP 19 / FN 15；Recall(NG) 73.7%、Precision(NG) 68.9%，适合先筛后人工复判。", bullet))
         story.append(Paragraph("• 边界：57 张 NG，Bootstrap CI 较宽；未做温度校准，不把 OOF 指标当成产线精度承诺。", bullet))
+        story.append(PageBreak())
+        story.append(Paragraph("AOI 质量门：评分层与整板质量门的分界", h3))
+        story.append(Paragraph(
+            "AOI 不是独立项目，而是分拣单元的可选质量门工位：PLC 触发相机 → ROI 裁切 → 模型打分 → "
+            "质量策略（PASS/REVIEW/REJECT）→ PLC 分流 → SCARA 取放 → MES 记录板号/模型版本/分数/处置。", body))
+        aoi_layers = [
+            ["层级", "做什么", "对应产物"],
+            ["评分层", "ROI 裁切、模型推理、分数输出", "SJD 基线 / SolDef 试点"],
+            ["策略层", "阈值、REVIEW 带、漏放/误报代价", "quality_policy.json"],
+            ["执行层", "PLC 握手、分流、SCARA 节拍", "本案例 PLC/SCARA"],
+            ["追溯层", "板号、模型版本、分数、处置", "MES / Historian"],
+        ]
+        story.append(data_table(aoi_layers, [30, 82, 58]))
+        story.append(Paragraph(
+            "公开数据线只证明“ROI 排序可学、域差真实”，不能证明“整板质量门可上线”。现场试点门槛："
+            "300 块板 / 80 块 NG / 220 块 OK，每板 ≥5 个 ROI，按批留独立 test；板级漏放 ≤2%、误报 ≤8%、"
+            "复核率 ≤15%，并报告逐批最差值和 95% 置信区间。完整采集 SOP 见 docs/AOI现场数据采集与验收清单.md。", bullet))
+        story.append(Paragraph("• 边界：当前没有现场图，也没有板级/批次级元数据；以上是采集与试点方案，不是产线验收。", bullet))
+        story.append(Spacer(1, 3 * mm))
+        compare = [
+            ["维度", "公开数据线（已完成）", "现场试点（待采集）"],
+            ["数据", "SJD 3,389 ROI / SolDef 671 ROI", "300 块板 / 80 NG / 220 OK"],
+            ["标签", "ROI 级为主，焊点/元件分开", "板级 + ROI 级，质量工程师裁决"],
+            ["划分", "按源图分组 5 折", "按板/批/时间留出独立 test"],
+            ["回答", "排序可学、域差真实", "板级漏放/误报/复核率可接受"],
+            ["结论", "不能直接换域、不能当概率", "达标才进入影子运行，不称产线验收"],
+        ]
+        story.append(data_table(compare, [26, 72, 72]))
+        story.append(Paragraph(
+            "作品集讲法：不是“我训了一个 99% 的模型”，而是“我把公开数据做成可复现基线，用双向域差证明它不能直接换域，"
+            "再把现场采集、板级指标和试点门槛写成可执行清单”。前者是模型指标，后者是工程判断。", body))
 
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))

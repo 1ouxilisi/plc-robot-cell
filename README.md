@@ -15,7 +15,7 @@ python -m industry40.opcua_server --scenario baseline --port 4840   # 可启动 
 python -m industry40.mqtt_publisher --scenario baseline --dry-run    # 94 条 MQTT 消息
 python viz/diagrams.py                    # 生成架构图/梯形图/时序图/曲线
 python viz/animate.py                     # 渲染 36 s 演示视频（约 1 min）
-python docs/build_pdf.py                  # 生成 11 页案例说明 PDF
+python docs/build_pdf.py                  # 生成 12 页案例说明 PDF
 python docs/build_one_pager.py            # 生成英文一页案例卡
 python safety/assessment.py               # 安全功能评估（PL/响应时间）
 
@@ -98,6 +98,7 @@ python -m pytest tests/test_industry40.py tests/test_industry40_interop.py tests
 - **评测**：`python -m ai.eval_diagnosis` 生成 `out/ai/diagnosis_eval.*`，统计真实调用数、回退数、瓶颈一致率、延迟与 token。
 - **本地 CPU 训练**：ResNet18 + ImageNet 预训练，128×224，平衡采样，5 折分层交叉验证。OOF 626 张唯一图：Acc 94.6%、F1(NG) 0.712、AUC 0.966、TP 42 / FN 15；单次留出 94 张仅作链路示例（Acc 96.8%、F1 0.769）。交叉拟合固定阈值 0.29 时 OOF Recall(NG) 80.7%、F1 0.724，代价是精确率 65.7%；不是产线精度，已接入 `out/ai/index.html` 的“本地 AOI 二分类 · 5 折交叉验证”区，详见 `docs/AOI-CPU训练.md`。
 - **AOI 边缘推理服务**：`python -m ai.aoi_edge --self-test` 验证 ONNX + HTTP 链路；`--host 0.0.0.0 --port 8088` 提供 `/healthz`、`/readyz`、`/metrics` 与 `/v1/infer`。默认阈值从 `quality_policy.json` 读取，可用 `--review-low` 启用 REVIEW 带；它只是 PoC 骨架，不含相机/PLC 驱动、鉴权、TLS 和安全回路，详见 `docs/AOI边缘服务.md`。
+- **AOI 在主案例里的位置**：AOI 是分拣单元的可选质量门工位——PLC 触发相机 → ROI 评分 → 质量策略 → PLC 分流 → MES 记录；公开数据线只验证评分层，整板质量门要按 `docs/AOI现场数据采集与验收清单.md` 采现场数据后再验。案例叙事见 `docs/案例说明.md` 6.9 节。
 - **域外评估工具（公开数据/现场图通用）**：`python -m ai.aoi_field_eval --images ./data/... --labels ./data/.../labels.csv --out out/ai/field_eval/...` 输出 CSV/JSON/HTML，不训练、不改模型；现场图路线已停止，当前用公开 SMT 焊点数据替代，详见 `docs/公开数据集域外评估.md`。
 - **跨域边界**：独立公开 SMT 焊点数据集 3,389 张，固定阈值 0.18 时特异度 0.04%、F1(NG) 0.3207；另做 SolDef_AI 671 个混合 ROI 外部验证，公开模型 AUC 0.5263、Specificity 5.38%；拆开纯焊点 433 ROI 后零样本 AUC 0.4998、Specificity 0%，同样阴性。模型不能直接迁移到近距离焊点，公开数据不能替代现场验收。详见 `docs/公开数据集域外评估.md` 与 `docs/公开焊点专用模型.md`。
 - **AOI 公开数据线收口一页纸**：`docs/AOI公开数据线-结论与边界.md`（`out/ai/public_model/report/AOI公开数据线-结论与边界.pdf`，1 页）；用一页说清能写进作品集的结论、不能写的边界、为什么停在这、以及现场数据门槛。
@@ -163,7 +164,7 @@ coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
 tests/     82 项单元/集成测试（含工业 4.0 27 项）
-docs/      I/O 清单、案例说明（11 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告、MES-AOI 工作簿验收、AOI 质量闭环说明、AOI 闭环演示脚本
+docs/      I/O 清单、案例说明（12 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告、MES-AOI 工作簿验收、AOI 质量闭环说明、AOI 现场采集与验收清单、AOI 闭环演示脚本
 out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png、industry40/ 数字孪生看板、API 产物与 MES 运营工作簿
 ```
 

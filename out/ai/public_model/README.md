@@ -12,6 +12,8 @@
 - 策略：`public_policy.json`，阈值 0.89（折内验证中位数）
 - 报告：`report/公开焊点专用模型.pdf`（8 页）、`report/公开焊点专用模型.html`
 - 模型卡：`docs/模型卡-SJD公开焊点复现.md`；`report/SJD公开焊点复现-模型卡.pdf`
+- 现场采集与试点门槛：`docs/AOI现场数据采集与验收清单.md`；`report/AOI现场数据采集与验收清单.pdf`（3 页）；300 板 / 80 NG / 220 OK、每板 ≥5 ROI、板级漏放 ≤2%/误报 ≤8%/复核率 ≤15%。
+- 案例叙事：`docs/案例说明.md` 6.9 节“AOI 质量门：评分层与整板质量门的分界”；12 页案例 PDF `docs/案例说明.pdf`。
 - 图表：`report.png`、`examples.png`、`soldef_examples.png`、`domain_gap_3domain.png`
 - 明细：`metrics.json`、`oof.csv`、`groups.csv`、`size_matched_oof_metrics.json`、`calibration.json`、`edge_self_test.json`
 - 反向探针：`original_smt_eval/field_eval.*`

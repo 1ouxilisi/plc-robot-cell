@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>AOI 现场数据采集与验收清单</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">@page { size: A4; margin: 11mm 10mm; }
+body { font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", sans-serif; font-size: 8.2pt; line-height: 1.38; color: #1f2933; }
+h1 { font-size: 16pt; margin: 0 0 3pt; color: #0b3d6b; }
+h2 { font-size: 10.2pt; margin: 7pt 0 2pt; color: #0b3d6b; border-bottom: 1px solid #d5dde7; padding-bottom: 1pt; break-after: avoid; }
+blockquote { background: #eef5ff; border-left: 3px solid #0b3d6b; margin: 3pt 0; padding: 2.5pt 6pt; font-size: 7.8pt; color: #183b5c; }
+p { margin: 2.5pt 0; }
+ul { margin: 2pt 0 2pt 12pt; padding: 0; }
+li { margin: 0.8pt 0; }
+table { border-collapse: collapse; width: 100%; font-size: 7.3pt; margin: 2.5pt 0 4pt; break-inside: avoid; }
+th, td { border: 1px solid #d5dde7; padding: 2pt 3pt; text-align: left; vertical-align: top; }
+th { background: #f2f6fb; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 6.8pt; background: #f5f7fa; padding: 0 1pt; }
+pre { font-family: "DejaVu Sans Mono", monospace; font-size: 6.5pt; background: #f5f7fa; border: 1px solid #e1e7ef; padding: 3pt 5pt; line-height: 1.3; white-space: pre-wrap; break-inside: avoid; }
+#title-block-header { display: none; }
+</style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">AOI 现场数据采集与验收清单</h1>
+</header>
+<h1 id="aoi-现场数据采集与验收清单">AOI 现场数据采集与验收清单</h1>
+<blockquote>
+<p>用途：把“公开数据线”收口成可执行的现场采集与试点验收方案。本文只定义<strong>试点门槛（pilot
+exit）</strong>，不定义产线验收；产线验收必须由客户质量、工艺、设备和商务共同签字，并补
+MSA、产能、安全与商务条款。</p>
+</blockquote>
+<h2 id="一页判定先决定这批数据能回答什么">0.
+一页判定：先决定这批数据能回答什么</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>最小规模</th>
+<th>能回答的问题</th>
+<th>不满足时</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>粗诊断</td>
+<td>100 块板 / ≥30 块 NG</td>
+<td>现场域差有多大，模型分数是否还排序</td>
+<td>只写“诊断”，不调阈值、不报准确率</td>
+</tr>
+<tr class="even">
+<td>试点</td>
+<td>300 块板 / ≥80 块 NG / ≥220 块 OK</td>
+<td>板级质量门能否作为试点，误报/漏放是否可接受</td>
+<td>补数据或缩窄缺陷范围，不进入影子运行</td>
+</tr>
+<tr class="odd">
+<td>产线验收</td>
+<td>600 块板 / ≥300 块 NG / ≥300 块 OK</td>
+<td>能否把漏放上限压到 1% 量级</td>
+<td>由客户质量与商务另立验收方案</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>样本量直觉：80 块 NG 时，召回 95% 的 95% 置信区间约 ±5%；0
+漏放时上限约 3.7%。要把 0 漏放的 95% 上限压到 1%，至少需要 300 块 NG
+板且一块不漏。不要用 30 块 NG 的“100% 召回”对外讲故事。</p>
+</blockquote>
+<h2 id="采集前先把变量锁死">1. 采集前：先把变量锁死</h2>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>一个料号/一个产品</strong>：首轮不要混料号、混板厚、混工艺；混了就必须按料号分层报告。</label></li>
+<li><label><input type="checkbox"></input><strong>相机与光路固定</strong>：生产工位、镜头、工作距离、光圈、曝光、增益、白平衡、光源角度与亮度全部锁定，拍进
+<code>manifest.json</code>。</label></li>
+<li><label><input type="checkbox"></input><strong>触发方式</strong>：PLC
+硬触发或编码器位置触发；不用手持、不靠人按快门。</label></li>
+<li><label><input type="checkbox"></input><strong>分辨率</strong>：待检焊点/元件在原图中短边 ≥64
+px，推荐 ≥96 px；整板定位图另存，不能只留压缩图。</label></li>
+<li><label><input type="checkbox"></input><strong>缺陷定义</strong>：OK/NG、缺陷类型、处置代码（PASS/REVIEW/REJECT/REWORK/SCRAP）由质量工程师签字；<code>no_good</code>
+这类模糊词必须翻译成现场语言。</label></li>
+<li><label><input type="checkbox"></input><strong>采集窗口</strong>：连续生产，不挑板；覆盖至少
+3 个批次 × 3
+个班次，包含换批、换料、换灯、清洁后、班次交接。</label></li>
+<li><label><input type="checkbox"></input><strong>试拍 20
+块板</strong>：检查景深、反光、畸变、ROI
+是否完整、板边是否切掉；不合格先调光路，不要先训模型。</label></li>
+<li><label><input type="checkbox"></input><strong>合规</strong>：画面不出现人脸、工牌、客户保密信息；板号如需脱敏，保留一份受控映射表。</label></li>
+</ul>
+<h2 id="采集时按板采不按好看采">2. 采集时：按板采，不按“好看”采</h2>
+<p>每块板至少保留：</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input>1
+张整板定位图（能看到板号/基准点/Mark 点）；</label></li>
+<li><label><input type="checkbox"></input>所有待检元件的 ROI
+原图（或一张可无损裁切的高分辨率整板图）；</label></li>
+<li><label><input type="checkbox"></input>板级标签：OK / NG；</label></li>
+<li><label><input type="checkbox"></input>缺陷板：缺陷类型、位置、严重度、处置；</label></li>
+<li><label><input type="checkbox"></input>元数据：板号、批次、产品、配方、班次、时间、相机/镜头/光源、曝光/增益、传送速度、操作员/复核员代号。</label></li>
+</ul>
+<p>采集节奏：</p>
+<table>
+<thead>
+<tr class="header">
+<th>时点</th>
+<th>动作</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>每班首件</td>
+<td>采整板 + 全部 ROI，做焦点/亮度点检</td>
+<td>捕捉开班漂移</td>
+</tr>
+<tr class="even">
+<td>每 2 h</td>
+<td>采 1 块连续板，记录光路状态</td>
+<td>捕捉热漂移/污染</td>
+</tr>
+<tr class="odd">
+<td>换批/换料</td>
+<td>采换批首件与末件</td>
+<td>捕捉批次差异</td>
+</tr>
+<tr class="even">
+<td>换灯/清洁/维修</td>
+<td>采前后各 1 块</td>
+<td>防止把光路变化当模型退化</td>
+</tr>
+<tr class="odd">
+<td>班次交接</td>
+<td>采交接班首件</td>
+<td>捕捉人员/环境差异</td>
+</tr>
+<tr class="even">
+<td>异常停机后</td>
+<td>采复机首件</td>
+<td>捕捉复位后的状态变化</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>关键负样本：一定要采“看起来像缺陷但实际
+OK”的困难负样本（反光、氧化、助焊剂残留、丝印偏移、元件阴影）。只采“教科书
+NG”会高估现场召回。</p>
+</blockquote>
+<h2 id="标注与锁版先锁测试集再跑模型">3.
+标注与锁版：先锁测试集，再跑模型</h2>
+<ul class="task-list">
+<li><label><input type="checkbox"></input>板级标签与 ROI 标签分开；板级 NG =
+该板任一 ROI 为
+NG，但必须由质量工程师确认，不能由模型反推。</label></li>
+<li><label><input type="checkbox"></input>缺陷类型用现场代码，不用公开数据集的类别名硬套；建立
+<code>field_type ↔︎ public_type</code> 映射表。</label></li>
+<li><label><input type="checkbox"></input>双人标注 ≥10% 样本，缺陷类型 Cohen’s
+κ ≥0.80；争议由质量工程师裁决并留记录。</label></li>
+<li><label><input type="checkbox"></input>标注完成后生成
+<code>labels_locked.csv</code> 与 SHA-256
+清单；跑模型前冻结。</label></li>
+<li><label><input type="checkbox"></input>测试批先锁死：最后 1 个批次或最后 2
+周做 test，不参与任何调参、选阈、早停。</label></li>
+<li><label><input type="checkbox"></input>校准集独立：从训练批里按板/批留出，不能与 test
+重叠；没有校准集就只输出排序分数，不输出“概率”。</label></li>
+</ul>
+<h2 id="划分与评估板级为主roi-级为辅">4. 划分与评估：板级为主，ROI
+级为辅</h2>
+<table>
+<thead>
+<tr class="header">
+<th>划分</th>
+<th>用什么</th>
+<th>禁止</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>train</td>
+<td>早期批次</td>
+<td>混入 test 批的任何 ROI</td>
+</tr>
+<tr class="even">
+<td>val</td>
+<td>中期批次，用于早停/选模型</td>
+<td>与 test 同批</td>
+</tr>
+<tr class="odd">
+<td>cal</td>
+<td>训练批内按板留出，用于选阈值/温度</td>
+<td>用 test 选阈值</td>
+</tr>
+<tr class="even">
+<td>test</td>
+<td>最后批次/最后 2 周，只跑一次</td>
+<td>反复看 test 调参</td>
+</tr>
+</tbody>
+</table>
+<p>必须报告：</p>
+<ul>
+<li><strong>板级漏放率</strong>：NG 板被判 PASS / 全部 NG 板；比 ROI
+召回更接近质量门。</li>
+<li><strong>板级误报率</strong>：OK 板被判 REVIEW/REJECT / 全部 OK
+板；决定复核负荷。</li>
+<li><strong>复核率</strong>：REVIEW 板 /
+全部板；决定产线是否养得起。</li>
+<li><strong>分类型召回</strong>：每个缺陷类型单独报；样本 &lt;20
+块的类型标“证据不足”，不合并成一个漂亮数字。</li>
+<li><strong>逐批/逐班最小值</strong>：不能只报总体均值；至少报最差批次。</li>
+<li><strong>AUC/PR-AUC</strong>：只作为排序辅助，不作为质量门承诺。</li>
+<li><strong>校准</strong>：Brier、ECE(10)；ECE &gt;0.05
+时明确写“只作排序分数”。</li>
+<li><strong>时延</strong>：单 ROI P95、整板端到端
+P95；在目标边缘硬件上测，不用笔记本代跑。</li>
+<li><strong>重复性</strong>：同一块板重复 3 次，决策一致率
+≥99%；相机重启/光源重启后再测一轮。</li>
+</ul>
+<p>统计口径：</p>
+<ul>
+<li>比例指标给 Wilson 95% 置信区间；不要只给点估计。</li>
+<li>多批次数据用按板/按批的 cluster bootstrap，不要按 ROI
+独立重采样。</li>
+<li>两个模型/两个分辨率比较用配对 bootstrap +
+McNemar；同时看效应量和区间，不只看 p 值。</li>
+</ul>
+<h2 id="试点门槛达标才进入影子运行">5. 试点门槛：达标才进入影子运行</h2>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>门槛</th>
+<th style="text-align: right;">试点要求</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NG 板漏放率</td>
+<td style="text-align: right;">≤2%，且报告 95% 上限</td>
+<td>80 块 NG 时 0–1 块漏放；&gt;1 块直接不达标</td>
+</tr>
+<tr class="even">
+<td>OK 板误报率</td>
+<td style="text-align: right;">≤8%</td>
+<td>决定复核人力；&gt;8% 先查阈值/聚合，不急着微调</td>
+</tr>
+<tr class="odd">
+<td>复核率</td>
+<td style="text-align: right;">≤15%</td>
+<td>含 REVIEW；超过则产线节拍和人力都吃不消</td>
+</tr>
+<tr class="even">
+<td>分类型召回</td>
+<td style="text-align: right;">≥90%，且每类 ≥20 块</td>
+<td>不足 20 块的类型只写“证据不足”</td>
+</tr>
+<tr class="odd">
+<td>最差批次漏放</td>
+<td style="text-align: right;">≤5%</td>
+<td>不允许用总体均值掩盖单批崩盘</td>
+</tr>
+<tr class="even">
+<td>单 ROI 时延 P95</td>
+<td style="text-align: right;">≤200 ms</td>
+<td>目标边缘 CPU；GPU 另测</td>
+</tr>
+<tr class="odd">
+<td>整板端到端 P95</td>
+<td style="text-align: right;">≤1 s</td>
+<td>含触发、裁切、推理、PLC 握手</td>
+</tr>
+<tr class="even">
+<td>重复性</td>
+<td style="text-align: right;">≥99%</td>
+<td>同板 3 次决策一致</td>
+</tr>
+<tr class="odd">
+<td>数据完整性</td>
+<td style="text-align: right;">≥98%</td>
+<td>缺图、坏图、标签缺失都要计数</td>
+</tr>
+<tr class="even">
+<td>校准</td>
+<td style="text-align: right;">ECE ≤0.05</td>
+<td>达不到就只输出排序分数，不输出概率</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这些是<strong>试点门槛</strong>，不是产线验收。产线验收还要加：MSA/GR&amp;R、误判成本、停线恢复、安全互锁、模型版本回滚、数据留存与审计。</p>
+</blockquote>
+<h2 id="不通过怎么办先分类再决定">6. 不通过怎么办：先分类，再决定</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>现象</th>
+<th>优先怀疑</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NG 少（&lt;30 块）</td>
+<td>样本不足</td>
+<td>只做诊断；补 NG，不调阈值</td>
+</tr>
+<tr class="even">
+<td>OK 分数整体偏高/偏低</td>
+<td>光路/曝光/背景域差</td>
+<td>先复拍/校光，再谈模型</td>
+</tr>
+<tr class="odd">
+<td>ROI AUC 尚可但板级误报高</td>
+<td>聚合策略/阈值</td>
+<td>改最大分聚合、双阈值、REVIEW 带；别先微调</td>
+</tr>
+<tr class="even">
+<td>某个缺陷类型召回低</td>
+<td>该类型样本少/定义不清</td>
+<td>补该类型 + 复核标签；必要时缩窄范围</td>
+</tr>
+<tr class="odd">
+<td>换批后掉点</td>
+<td>批次差异</td>
+<td>按批分层重训/域适应；test 不动</td>
+</tr>
+<tr class="even">
+<td>换相机/换镜头后掉点</td>
+<td>新域</td>
+<td>重新基线，不与旧数据混报</td>
+</tr>
+<tr class="odd">
+<td>test 上反复调参</td>
+<td>数据泄漏</td>
+<td>立即停；换独立 test 批重做</td>
+</tr>
+</tbody>
+</table>
+<p><strong>铁律</strong>：test
+只用来验收，不用来调参；校准集只用来选阈值/温度；现场标签有争议时先裁决，不把争议样本塞进训练集。</p>
+<h2 id="交付物让下一个人能复现">7. 交付物：让下一个人能复现</h2>
+<pre class="text"><code>data/field/2026-12-11/
+  images/                 # 原始图，不压缩、不二次裁剪
+  rois/                   # 可选：按 ROI 裁好的图
+  labels.csv              # 板级 + ROI 级标签
+  labels_locked.csv       # 冻结版，带 SHA-256
+  manifest.json           # 相机/镜头/光源/曝光/增益/工位/操作员代号
+  dataset_card.md         # 采集时间、批次、缺陷定义、标注规则、已知偏差
+out/ai/field_eval/2026-12-11/
+  field_eval.csv/json/html/png
+  board_level_metrics.json
+  per_lot_metrics.csv
+  calibration.json
+  latency.json</code></pre>
+<p>最小 <code>labels.csv</code> 字段：</p>
+<pre class="csv"><code>board_id,roi_path,board_label,roi_label,defect_type,disposition,lot,shift,product
+B0001,rois/B0001_R01.png,OK,OK,,PASS,LOT-A,1,P1
+B0002,rois/B0002_R01.png,NG,NG,insufficient_solder,REJECT,LOT-A,1,P1</code></pre>
+<h2 id="人力与周期按-300-块板估算">8. 人力与周期（按 300 块板估算）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>环节</th>
+<th>估算</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>采集</td>
+<td>3–5 个生产日</td>
+<td>不停线，PLC 触发；每班首件 + 每 2 h 点检</td>
+</tr>
+<tr class="even">
+<td>裁 ROI</td>
+<td>1–2 人日</td>
+<td>优先用整板图 + 自动裁切，人工只修边界</td>
+</tr>
+<tr class="odd">
+<td>标注</td>
+<td>2 人 × 3 天</td>
+<td>2,400 ROI 左右；含 10% 双标</td>
+</tr>
+<tr class="even">
+<td>复核/裁决</td>
+<td>1–2 人日</td>
+<td>质量工程师参与</td>
+</tr>
+<tr class="odd">
+<td>评估/报告</td>
+<td>1–2 人日</td>
+<td>含 bootstrap、逐批、校准、时延</td>
+</tr>
+<tr class="even">
+<td>合计</td>
+<td>2–3 周</td>
+<td>不含补采和光路改造</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>若只有 100 块板/30 块 NG，周期可压到 3–5
+天，但只能写“诊断结果”，不能写“试点达标”。</p>
+</blockquote>
+<h2 id="接回主案例aoi-只是质量门的一个输入">9. 接回主案例：AOI
+只是质量门的一个输入</h2>
+<p>主案例的主线是 <strong>PLC × SCARA 柔性分拣</strong>；AOI
+是可选的质量门工位，不是另一个独立项目。它在整条线里的位置是：</p>
+<pre class="text"><code>PLC 触发相机 → ROI 裁切 → 模型打分 → 质量策略（PASS/REVIEW/REJECT）
+→ PLC 分流（A 箱 / 复核位 / 返修箱）→ SCARA 取放 → MES 记录板号/模型版本/分数/处置
+→ 人工复核 → 标签回流 → 下一轮训练/校准</code></pre>
+<p>这条链路里，模型只负责“打分”；质量门是否成立，取决于：</p>
+<ol type="1">
+<li><strong>策略层</strong>：阈值、REVIEW 带、按缺陷类型的代价（漏放 vs
+误报）；</li>
+<li><strong>执行层</strong>：PLC 握手、分流机构、SCARA
+节拍、异常恢复；</li>
+<li><strong>追溯层</strong>：MES
+记录板号、模型版本、分数、处置、复核人；</li>
+<li><strong>数据层</strong>：现场采集、标签裁决、按批留出、独立测试。</li>
+</ol>
+<p>公开数据线已经回答“评分层能不能学、域差有多大”；现场清单回答“整板质量门能不能试点”。两者不能互相替代，也不应该用公开数据的
+AUC 去承诺现场直通率。</p>
+<h2 id="一句话讲法作品集面试">10. 一句话讲法（作品集/面试）</h2>
+<blockquote>
+<p>我没有把公开数据集的 99%
+当成产线精度，而是把它收口成可复现基线；再用双向域差证明它不能直接换域，最后把现场采集、板级指标和试点门槛写成可执行清单。模型只是质量门的一个输入，能不能上线要看板级漏放、误报、复核率和逐批稳定性。</p>
+</blockquote>
+</body>
+</html>
