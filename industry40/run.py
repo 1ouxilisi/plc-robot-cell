@@ -28,6 +28,7 @@ from .reschedule import build_reschedule, write_reschedule
 from .order_run_parallel import build_parallel_order_run, write_parallel_order_run
 from .staffing import build_staffing, write_staffing
 from .rush_order import build_rush_order, write_rush_order
+from .rush_disruption import build_rush_disruption, write_rush_disruption
 from .traceability import build_traceability, export_csv, export_json, summarize
 from .twin import build_twin
 from .uns import build_integration_points
@@ -120,6 +121,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_rush_order(rush, out)
     mes["rush_order"] = rush
 
+    # 急单 + 单台设备故障：CELL-01 停 25 min，比较固定派工与改派。
+    disruption = build_rush_disruption()
+    write_rush_disruption(disruption, out)
+    mes["rush_disruption"] = disruption
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -198,6 +204,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     rg = rush["comparison"]
     print(f"  RUSH single={rg['single_rush_end']} min late={rg['single_rush_late']}  "
           f"dual={rg['dual_rush_end']} min late={rg['dual_rush_late']}")
+    rd = disruption["comparison"]
+    print(f"  RUSH+FAULT fixed={rd['fixed_end']} min late={rd['fixed_late']}  "
+          f"reroute={rd['reroute_end']} min late={rd['reroute_late']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

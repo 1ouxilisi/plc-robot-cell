@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>急单 + 设备故障 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 40px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub{color:#8ea5bf;font-size:13px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:22px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin-bottom:14px}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.note{color:#8ea5bf;font-size:12px;margin-top:10px}
+</style></head><body><div class="wrap">
+<h1>急单 + 设备故障 · 双资源还能不能吸收</h1>
+<div class="sub">CELL-01 在 150 min 停 25 min · 急单 450 件 PLATE-01 · 120 min 释放 · due 230 min · 预齐套 · 已开工订单不抢占</div>
+
+<div class="cards">
+<div class="card"><div class="k">NO FAULT</div><div class="v">220.6 min</div>
+<div class="s">0 延期 · 急单 CELL-01</div></div>
+<div class="card"><div class="k">FAULT 25 min / 固定派工</div><div class="v">245.6 min</div>
+<div class="s">延期 1 / 15.6 · 急单 214.1–245.6</div></div>
+<div class="card"><div class="k">FAULT 25 min / 改派 CELL-02</div><div class="v">227.1 min</div>
+<div class="s">延期 0 / 0.0 · 急单 195.6–227.1</div></div>
+</div>
+<table><tr><th>方案</th><th>资源</th><th>换型 min</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr><tr><td>双资源 · 无故障</td><td>2</td><td>19</td><td>220.6</td><td>0 / 0.0</td><td>91.6%</td></tr><tr><td>故障后 · 急单留 CELL-01</td><td>2</td><td>19</td><td>245.6</td><td>1 / 15.6</td><td>91.6%</td></tr><tr><td>故障后 · 急单改派 CELL-02</td><td>2</td><td>11</td><td>227.1</td><td>0 / 0.0</td><td>91.6%</td></tr></table>
+<h2>故障时长敏感性</h2>
+<table><tr><th>停机 min</th><th>固定派工 延期</th><th>固定派工 末单</th><th>改派 延期</th><th>改派 末单</th></tr><tr><td>10</td><td>1 / 0.6</td><td>230.6</td><td>0 / 0.0</td><td>227.1</td></tr><tr><td>25</td><td>1 / 15.6</td><td>245.6</td><td>0 / 0.0</td><td>227.1</td></tr><tr><td>40</td><td>1 / 21.7</td><td>251.7</td><td>0 / 0.0</td><td>227.1</td></tr></table>
+<p class="note">故障后急单留 CELL-01 会被 005 的停机顺延拖到 245.6 min，延 15.6 min；改派 CELL-02 时 003 已在加工，195.6 min 结束后急单同属 PLATE-01，零换型接续。结果不回写 PLC，不代表实际故障恢复承诺。</p>
+</div></body></html>

@@ -23,6 +23,7 @@
   GET /api/v1/order-run-parallel
   GET /api/v1/staffing
   GET /api/v1/rush-order
+  GET /api/v1/rush-disruption
   GET /api/v1/reschedule
   GET /api/v1/losses
   GET /api/v1/inventory
@@ -278,6 +279,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/v1/rush-order":
             self._json(a.twin.get("mes", {}).get("rush_order", {}))
+            return
+        if path == "/api/v1/rush-disruption":
+            self._json(a.twin.get("mes", {}).get("rush_disruption", {}))
             return
         if path == "/api/v1/reschedule":
             self._json(a.twin.get("mes", {}).get("reschedule", {}))

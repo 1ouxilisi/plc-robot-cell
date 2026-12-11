@@ -474,6 +474,41 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">WO-RUSH-006 在 120 min 释放、450 件 PLATE-01、due 230 min。双资源在 {rc.get("dual_rush_row", {}).get("end", 0):.1f} min 完成，0 延期；单资源急单也在 {rc.get("single_rush_row", {}).get("start", 0):.1f}–{rc.get("single_rush_row", {}).get("end", 0):.1f} min 完成，但把既有订单推到 {rc.get("single_rush_late", "")} 延期。结果不回写 PLC，不代表实际插单承诺。</p>
 </section>"""
+    disruption_html = ""
+    disruption = mes.get("rush_disruption") or {}
+    if disruption.get("plans"):
+        dc = disruption.get("comparison") or {}
+        dr = []
+        for plan in disruption["plans"]:
+            t = plan["totals"]
+            dr.append(
+                f'<tr><td>{html.escape(plan["label"])}</td>'
+                f'<td class="num">{plan["resources"]}</td>'
+                f'<td class="num">{t["setup_min"]:.0f}</td>'
+                f'<td class="num">{t["wall_clock_min"]:.1f}</td>'
+                f'<td class="num">{t["late_orders"]} / {t["late_min"]:.1f}</td>'
+                f'<td class="num">{t["oee_pct"]:.1f}%</td></tr>')
+        sw = "".join(
+            f'<tr><td>{x["duration_min"]:.0f}</td>'
+            f'<td>{x["fixed_late_orders"]} / {x["fixed_late_min"]:.1f}</td>'
+            f'<td>{x["fixed_makespan_min"]:.1f}</td>'
+            f'<td>{x["reroute_late_orders"]} / {x["reroute_late_min"]:.1f}</td>'
+            f'<td>{x["reroute_makespan_min"]:.1f}</td></tr>'
+            for x in disruption.get("sensitivity", []))
+        disruption_html = f"""<section><h2>急单 + 设备故障 · 双资源还能不能吸收</h2>
+<div class="three">
+<div class="layer"><div class="n">NO FAULT</div><div class="t">{dc.get("no_fault_end", 0):.1f} min</div><div class="sub">0 延期 · 急单 CELL-01</div></div>
+<div class="layer"><div class="n">FAULT 25 min / 固定派工</div><div class="t">{dc.get("fixed_end", 0):.1f} min</div><div class="sub">延期 {dc.get("fixed_late", "")} · 急单 {dc.get("fixed_rush_row", {}).get("start", 0):.1f}–{dc.get("fixed_rush_row", {}).get("end", 0):.1f}</div></div>
+<div class="layer"><div class="n">FAULT 25 min / 改派 CELL-02</div><div class="t">{dc.get("reroute_end", 0):.1f} min</div><div class="sub">延期 {dc.get("reroute_late", "")} · 急单 {dc.get("reroute_rush_row", {}).get("start", 0):.1f}–{dc.get("reroute_rush_row", {}).get("end", 0):.1f}</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>方案</th><th>资源数</th><th>换型</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr>
+{"".join(dr)}
+</table>
+<table style="margin-top:12px"><tr><th>CELL-01 停机 min</th><th>固定派工 延期</th><th>固定派工 末单</th><th>改派 延期</th><th>改派 末单</th></tr>
+{sw}
+</table>
+<p class="note">CELL-01 在 150 min 停 25 min。固定派工下 005 被推到 206.1 min，急单顺延到 {dc.get("fixed_rush_row", {}).get("end", 0):.1f} min、延 {dc.get("fixed_rush_row", {}).get("late", 0):.1f} min；改派 CELL-02 时 003 已加工到 195.6 min，急单同属 PLATE-01，零换型接续到 {dc.get("reroute_rush_row", {}).get("end", 0):.1f} min，0 延期，末单只晚 {dc.get("reroute_delay_vs_no_fault", 0):.1f} min。结果不回写 PLC，不代表实际故障恢复承诺。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -520,6 +555,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {parallel_html}
 {staffing_html}
 {rush_html}
+{disruption_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

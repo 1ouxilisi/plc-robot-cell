@@ -137,7 +137,8 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/quality", "/api/v1/shift", "/api/v1/schedule",
                      "/api/v1/order-run", "/api/v1/order-run-rolling",
                      "/api/v1/order-run-parallel", "/api/v1/staffing",
-                     "/api/v1/rush-order", "/api/v1/reschedule",
+                     "/api/v1/rush-order", "/api/v1/rush-disruption",
+                     "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
                 assert resp.status == 200
@@ -185,6 +186,11 @@ def test_mes_gateway_endpoints(artifacts):
             assert rush["schema"] == "plc-scara/rush-order/1.0"
             assert rush["comparison"]["single_rush_end"] == 411.2
             assert rush["comparison"]["dual_rush_end"] == 220.6
+        with urllib.request.urlopen(base + "/api/v1/rush-disruption", timeout=5) as resp:
+            disruption = json.loads(resp.read().decode("utf-8"))
+            assert disruption["schema"] == "plc-scara/rush-disruption/1.0"
+            assert disruption["comparison"]["fixed_end"] == 245.6
+            assert disruption["comparison"]["reroute_end"] == 227.1
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

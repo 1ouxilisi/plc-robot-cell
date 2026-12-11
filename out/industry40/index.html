@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 16:43:22</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-11 16:53:48</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -178,6 +178,20 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <tr><td>单资源 · 无急单</td><td class="num">1</td><td class="num">14</td><td class="num">379.6</td><td class="num">0 / 0.0</td><td class="num">92.2%</td></tr><tr><td>单资源 · 急单插入</td><td class="num">1</td><td class="num">14</td><td class="num">411.2</td><td class="num">1 / 25.5</td><td class="num">92.8%</td></tr><tr><td>双资源 · 无急单</td><td class="num">2</td><td class="num">11</td><td class="num">195.6</td><td class="num">0 / 0.0</td><td class="num">92.9%</td></tr><tr><td>双资源 · 急单插入</td><td class="num">2</td><td class="num">19</td><td class="num">220.6</td><td class="num">0 / 0.0</td><td class="num">91.6%</td></tr>
 </table>
 <p class="note">WO-RUSH-006 在 120 min 释放、450 件 PLATE-01、due 230 min。双资源在 220.6 min 完成，0 延期；单资源急单也在 189.1–220.6 min 完成，但把既有订单推到 1 / 25.5 延期。结果不回写 PLC，不代表实际插单承诺。</p>
+</section>
+<section><h2>急单 + 设备故障 · 双资源还能不能吸收</h2>
+<div class="three">
+<div class="layer"><div class="n">NO FAULT</div><div class="t">220.6 min</div><div class="sub">0 延期 · 急单 CELL-01</div></div>
+<div class="layer"><div class="n">FAULT 25 min / 固定派工</div><div class="t">245.6 min</div><div class="sub">延期 1 / 15.6 · 急单 214.1–245.6</div></div>
+<div class="layer"><div class="n">FAULT 25 min / 改派 CELL-02</div><div class="t">227.1 min</div><div class="sub">延期 0 / 0.0 · 急单 195.6–227.1</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>方案</th><th>资源数</th><th>换型</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr>
+<tr><td>双资源 · 无故障</td><td class="num">2</td><td class="num">19</td><td class="num">220.6</td><td class="num">0 / 0.0</td><td class="num">91.6%</td></tr><tr><td>故障后 · 急单留 CELL-01</td><td class="num">2</td><td class="num">19</td><td class="num">245.6</td><td class="num">1 / 15.6</td><td class="num">91.6%</td></tr><tr><td>故障后 · 急单改派 CELL-02</td><td class="num">2</td><td class="num">11</td><td class="num">227.1</td><td class="num">0 / 0.0</td><td class="num">91.6%</td></tr>
+</table>
+<table style="margin-top:12px"><tr><th>CELL-01 停机 min</th><th>固定派工 延期</th><th>固定派工 末单</th><th>改派 延期</th><th>改派 末单</th></tr>
+<tr><td>10</td><td>1 / 0.6</td><td>230.6</td><td>0 / 0.0</td><td>227.1</td></tr><tr><td>25</td><td>1 / 15.6</td><td>245.6</td><td>0 / 0.0</td><td>227.1</td></tr><tr><td>40</td><td>1 / 21.7</td><td>251.7</td><td>0 / 0.0</td><td>227.1</td></tr>
+</table>
+<p class="note">CELL-01 在 150 min 停 25 min。固定派工下 005 被推到 206.1 min，急单顺延到 245.6 min、延 15.6 min；改派 CELL-02 时 003 已加工到 195.6 min，急单同属 PLATE-01，零换型接续到 227.1 min，0 延期，末单只晚 6.5 min。结果不回写 PLC，不代表实际故障恢复承诺。</p>
 </section>
 
 <div class="two">
