@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 147
+    tests = 151
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1088,6 +1088,43 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/schedule_risk.json / .csv；看板“排产鲁棒性 · 0 延期只是均值”区块；只读 /api/v1/schedule-risk。", small))
 
+    promise = mes.get("promise_buffer", {}) if mes else {}
+    if promise.get("curve"):
+        story.append(PageBreak())
+        story.append(Paragraph("交期承诺缓冲：90% 服务要留多少 due", h2))
+        pb = promise["comparison"]
+        t90 = promise["thresholds"]["target_90"]
+        t95 = promise["thresholds"]["target_95"]
+        story.append(Paragraph(
+            "鲁棒性回答“准时概率是多少”，报价还要回答“due 要往后留多少”。把全部订单 due "
+            "统一后移 B min，用同一组 500 次配对扰动重跑，线性插值 90%/95% 全单准时对应的最小 B。", body))
+        story.append(Paragraph(
+            f"0 缓冲时 EDD {pb['zero_buffer_edd_pct']:.1f}%、平衡 {pb['zero_buffer_balanced_pct']:.1f}%。"
+            f"要做到 90% 全单准时，EDD 约留 {t90['edd_buffer_min']:.1f} min，平衡要 "
+            f"{t90['balanced_buffer_min']:.1f} min；95% 分别是 {t95['edd_buffer_min']:.1f} / "
+            f"{t95['balanced_buffer_min']:.1f} min。同样服务水平，EDD 在 90%/95% 少留 "
+            f"{t90['saving_vs_balanced_min']:.1f}/{t95['saving_vs_balanced_min']:.1f} min。", body))
+        rows = [["服务水平", "EDD 缓冲", "平衡序列缓冲", "EDD 少留"]]
+        for t in (t90, t95):
+            rows.append([f"{t['target_pct']:.0f}%", f"{t['edd_buffer_min']:.1f} min",
+                         f"{t['balanced_buffer_min']:.1f} min", f"{t['saving_vs_balanced_min']:.1f} min"])
+        story.append(data_table(rows, [40, 42, 48, 40]))
+        story.append(Paragraph("全单准时概率 vs due 缓冲（500 次配对 Monte Carlo）", h3))
+        rows = [["due 缓冲 min", "EDD", "平衡序列"]]
+        for x in promise["curve"]:
+            if x["buffer_min"] in (0, 5, 10, 15, 20, 25, 30, 60):
+                rows.append([f"{x['buffer_min']:.0f}", f"{x['edd_on_time_pct']:.1f}%",
+                             f"{x['balanced_on_time_pct']:.1f}%"])
+        story.append(data_table(rows, [50, 45, 52]))
+        story.append(Paragraph(
+            "结论：先改序列，再谈加 due 缓冲。缓冲是报价参数，不是实际排产松弛；它没有转成库存、"
+            "加班或产能成本。概率来自 500 次演示分布，样本误差约 ±2 个百分点，不能直接当合同 SLA。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 所有订单 due 统一后移，订单、数量、换型矩阵结构不变；没有把缓冲转成库存/加班/产能成本。", bullet))
+        story.append(Paragraph("• 节拍/换型/到料分布是演示假设；换真实数据后要重跑；全单准时是 trial 内所有订单均不晚于 due。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/promise_buffer.json / .csv；看板“交期承诺缓冲 · 先改序列，再谈加缓冲”区块；只读 /api/v1/promise-buffer。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1102,7 +1139,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 89、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 93、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1262,7 +1299,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：147 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 89、AOI 板级 3）。",
+        "`python -m pytest tests -q`：151 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 93、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

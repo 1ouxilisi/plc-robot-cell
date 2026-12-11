@@ -713,6 +713,33 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </table>
 <p class="note">{html.escape(risk_doc["comparison"].get("finding", ""))} 分布是演示假设，不回写 PLC。</p>
 </section>"""
+    promise_html = ""
+    promise_doc = mes.get("promise_buffer") or {}
+    if promise_doc.get("curve"):
+        pb = promise_doc["comparison"]
+        t90 = promise_doc["thresholds"]["target_90"]
+        t95 = promise_doc["thresholds"]["target_95"]
+        pb_cards = (
+            f'<div class="layer"><div class="n">0 缓冲 · 5% 波动</div>'
+            f'<div class="t">EDD {pb["zero_buffer_edd_pct"]:.1f}% vs 平衡 {pb["zero_buffer_balanced_pct"]:.1f}%</div>'
+            f'<div class="sub">全单准时 · 不加 due 缓冲</div></div>'
+            f'<div class="layer"><div class="n">90% 全单准时 · due 缓冲</div>'
+            f'<div class="t">EDD {t90["edd_buffer_min"]:.1f} min</div>'
+            f'<div class="sub">平衡 {t90["balanced_buffer_min"]:.1f} min · 少留 {t90["saving_vs_balanced_min"]:.1f} min</div></div>'
+            f'<div class="layer"><div class="n">95% 全单准时 · due 缓冲</div>'
+            f'<div class="t">EDD {t95["edd_buffer_min"]:.1f} min</div>'
+            f'<div class="sub">平衡 {t95["balanced_buffer_min"]:.1f} min · 少留 {t95["saving_vs_balanced_min"]:.1f} min</div></div>')
+        pb_rows = "".join(
+            f'<tr><td>{x["buffer_min"]:.0f}</td><td>{x["edd_on_time_pct"]:.1f}%</td>'
+            f'<td>{x["balanced_on_time_pct"]:.1f}%</td></tr>'
+            for x in promise_doc["curve"])
+        promise_html = f"""<section><h2>交期承诺缓冲 · 先改序列，再谈加缓冲</h2>
+<div class="three">{pb_cards}</div>
+<table style="margin-top:12px"><tr><th>due 缓冲 min</th><th>EDD</th><th>平衡序列</th></tr>
+{pb_rows}
+</table>
+<p class="note">{html.escape(pb.get("finding", ""))} 分布是演示假设，不是合同 SLA。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -768,6 +795,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {config_html}
 {yield_html}
 {risk_html}
+{promise_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

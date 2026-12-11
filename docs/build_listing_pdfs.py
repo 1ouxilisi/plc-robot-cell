@@ -121,7 +121,7 @@ def make_cn(path: Path) -> None:
         b("P50 节拍 3.55 s；HIL-lite 与 baseline 逐项一致，PLC 扫描 59,999/60,000。"),
         b("AI 层双 provider 真实调用 + 失败回退；本地 5 折与质量门回放，不冒充验收。"),
         b("AOI 质量门回放：626 条 OOF → PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6；0.18 只作召回优先工作点，交叉拟合成本 142 不支持普适降本。"),
-        b("工业 4.0 层：7 AAS、104 映射点、historian、追溯、孪生看板/API；订单换型 4 单/5,100 件、OEE 92.2%；双资源预齐套195.6 vs单379.6；交接10min：单389.7/延4.0，双195.6/0；班中急单：单资源 411.2 min/延 25.5，双资源 220.6/0；共因25min：固定245.6/15.6、改派252.1/22.1、预留287.4/0；夹具仅PLATE-01停25min固定220.6/0；矩阵+拆批保交期靠预留；良品口径5,100件需投5,218、单台超20.9min；5%节拍波动下EDD准时80.8%，平衡仅57.2%。"),
+        b("工业 4.0 层：7 AAS、104 映射点、historian、追溯、孪生看板/API；订单换型 4 单/5,100 件、OEE 92.2%；双资源预齐套195.6 vs单379.6；交接10min：单389.7/延4.0，双195.6/0；班中急单：单资源 411.2 min/延 25.5，双资源 220.6/0；共因25min：固定245.6/15.6、改派252.1/22.1、预留287.4/0；夹具仅PLATE-01停25min固定220.6/0；矩阵+拆批保交期靠预留；良品口径5,100件需投5,218、单台超20.9min；5%节拍波动下EDD准时80.8%，平衡仅57.2%；90%全单准时需due缓冲EDD10.4/平衡18.7min。"),
         P("交付物", h2),
         b("5–10 页 PDF 报告：假设、方法、结果、风险、建议。"),
         b("90 秒演示视频 + 可复现代码/脚本。"),
@@ -138,11 +138,11 @@ def make_cn(path: Path) -> None:
         Spacer(1, 4 * mm),
         P("PLC × SCARA 柔性分拣仿真 PoC", h1),
         P("在买设备之前，先把节拍、可达性和 AI 质检跑一遍", sub),
-        P("个人自研仿真案例 · 600 秒 baseline 可复现 · 147 项自动化测试", small),
-        Spacer(1, 3.5 * mm),
+        P("个人自研仿真案例 · 600 秒 baseline 可复现 · 151 项自动化测试", small),
+        Spacer(1, 2.8 * mm),
         kpi_table([("858", "UPH"), ("94.6%", "OEE"), ("3.55 s", "P50 节拍"),
-                   ("143", "600 s 产出"), ("147", "自动化测试")]),
-        Spacer(1, 3.5 * mm),
+                   ("143", "600 s 产出"), ("151", "自动化测试")]),
+        Spacer(1, 2.6 * mm),
         two_col(left, right),
         Spacer(1, 2.0 * mm),
         P("三个入口（固定范围，按需报价）", h2),
@@ -151,14 +151,14 @@ def make_cn(path: Path) -> None:
             ("B 可达性/离线编程检查", "3–5 天", "¥2,000 起 / $300 起"),
             ("C AI 质检/诊断 PoC", "3–7 天", "¥3,000 起 / $500 起"),
         ], ("入口", "周期", "起价")),
-        Spacer(1, 1.4 * mm),
+        Spacer(1, 1.0 * mm),
         band("下一步：发我布局截图、工件尺寸/重量、目标 UPH、机器人型号；24 小时内回固定价和周期。"),
         Spacer(1, 1.0 * mm),
-        P("完整 27 页案例与可复现脚本可应要求提供；数字由仓库代码复现。", small),
+        P("完整 28 页案例与可复现脚本可应要求提供；数字由仓库代码复现。", small),
     ]
 
     doc = SimpleDocTemplate(str(path), pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm,
-                            topMargin=12 * mm, bottomMargin=10 * mm,
+                            topMargin=9 * mm, bottomMargin=8 * mm,
                             title="PLC × SCARA 柔性分拣仿真 PoC",
                             author="个人自研仿真案例")
     doc.build(story)
@@ -177,7 +177,7 @@ def make_en(path: Path) -> None:
     ]
     right = [
         P("Proof from the build", h2),
-        b("600 s baseline: 143 output / 140 good / 3 rework / 2 scrap; 858 UPH; 94.6% OEE; P50 3.55 s; HIL matches baseline item by item. Dual-cell: pre-kitted 195.6 vs 379.6; handover: 389.7/4.0, dual 195.6/0; rush: single 411.2 min/1 late 25.5, dual 220.6/0; common25: fixed 245.6/15.6, reroute 252.1/22.1, reserve 287.4/0; fixture only: fixed 220.6/0; matrix+split reserve; good 5,100: 5,218 placed/20.9 over; 5% variance: EDD 80.8% vs balanced57.2% on-time."),
+        b("600 s baseline: 143 output / 140 good / 3 rework / 2 scrap; 858 UPH; 94.6% OEE; P50 3.55 s; HIL matches baseline item by item. Dual-cell: pre-kitted 195.6 vs 379.6; handover: 389.7/4.0, dual 195.6/0; rush: single 411.2 min/1 late 25.5, dual 220.6/0; common25: fixed 245.6/15.6, reroute 252.1/22.1, reserve 287.4/0; fixture only: fixed 220.6/0; matrix+split reserve; good 5,100: 5,218 placed/20.9 over; 5% variance: EDD 80.8% vs balanced57.2% on-time; 90% service needs 10.4/18.7 min due buffer."),
         b("AI layer: dual-provider real calls with automatic fallback; local 5-fold and quality-gate replay, not an acceptance metric."),
         b("AOI quality-gate replay: 626 OOF predictions → 527 PASS / 42 REVIEW / 51 REJECT / 6 ESCAPE; 0.18 is a recall-first operating point; cross-fitted cost 142 does not support a universal saving claim."),
         b("Industry 4.0: 7 AAS, 104 mappings, historian, twin API; changeover 4 orders/5,100 pcs, 0 late; dual-cell above."),
@@ -197,11 +197,11 @@ def make_en(path: Path) -> None:
         Spacer(1, 4 * mm),
         P("PLC × SCARA Flexible Sorting Simulation PoC", h1),
         P("Validate cycle time, reachability and AI inspection before you buy hardware", sub),
-        P("Self-initiated simulation case · reproducible 600 s baseline · 147 automated tests", small),
-        Spacer(1, 3.5 * mm),
+        P("Self-initiated simulation case · reproducible 600 s baseline · 151 automated tests", small),
+        Spacer(1, 2.8 * mm),
         kpi_table([("858", "UPH"), ("94.6%", "OEE"), ("3.55 s", "P50 cycle"),
-                   ("143", "600 s output"), ("147", "tests")]),
-        Spacer(1, 3.5 * mm),
+                   ("143", "600 s output"), ("151", "tests")]),
+        Spacer(1, 2.6 * mm),
         two_col(left, right),
         Spacer(1, 2.0 * mm),
         P("Three entry points (fixed scope, quoted per case)", h2),
@@ -210,15 +210,14 @@ def make_en(path: Path) -> None:
             ("B Reachability / offline check", "3–5 days", "from ¥2,000 / $300"),
             ("C AI inspection PoC", "3–7 days", "from ¥3,000 / $500"),
         ], ("Entry", "Lead time", "From")),
-        Spacer(1, 1.4 * mm),
+        Spacer(1, 1.0 * mm),
         band("Next step: send a layout screenshot, part size/weight, target UPH and robot model; "
              "fixed-scope quote within 24 hours."),
-        Spacer(1, 0.2 * mm),
-        P("Full 27-page case on request.", small),
+        P("Full 28-page case on request.", small),
     ]
 
     doc = SimpleDocTemplate(str(path), pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm,
-                            topMargin=12 * mm, bottomMargin=10 * mm,
+                            topMargin=9 * mm, bottomMargin=8 * mm,
                             title="PLC × SCARA Flexible Sorting Simulation PoC",
                             author="Self-initiated simulation case")
     doc.build(story)

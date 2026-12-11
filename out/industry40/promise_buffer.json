@@ -1,0 +1,99 @@
+{
+  "schema": "plc-scara/promise-buffer/1.0",
+  "generated_at": "2026-12-11T22:59:02",
+  "positioning": "把全单准时概率翻成 due 缓冲分钟：同一组扰动下扫 0–60 min，线性插值 90%/95% 服务水平；设计期假设，不是对客户交期的保证。",
+  "assumptions": {
+    "trials": 500,
+    "seed": 20261211,
+    "uph_sigma_pct": 5.0,
+    "buffer_grid_min": [
+      0,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      45,
+      60
+    ],
+    "targets_pct": [
+      90.0,
+      95.0
+    ],
+    "note": "所有订单 due 统一后移；订单、数量、换型矩阵结构不变。"
+  },
+  "curve": [
+    {
+      "buffer_min": 0.0,
+      "edd_on_time_pct": 80.8,
+      "balanced_on_time_pct": 57.2
+    },
+    {
+      "buffer_min": 5.0,
+      "edd_on_time_pct": 85.2,
+      "balanced_on_time_pct": 68.2
+    },
+    {
+      "buffer_min": 10.0,
+      "edd_on_time_pct": 89.8,
+      "balanced_on_time_pct": 78.8
+    },
+    {
+      "buffer_min": 15.0,
+      "edd_on_time_pct": 92.4,
+      "balanced_on_time_pct": 86.0
+    },
+    {
+      "buffer_min": 20.0,
+      "edd_on_time_pct": 95.2,
+      "balanced_on_time_pct": 91.4
+    },
+    {
+      "buffer_min": 25.0,
+      "edd_on_time_pct": 96.8,
+      "balanced_on_time_pct": 95.2
+    },
+    {
+      "buffer_min": 30.0,
+      "edd_on_time_pct": 98.0,
+      "balanced_on_time_pct": 97.0
+    },
+    {
+      "buffer_min": 45.0,
+      "edd_on_time_pct": 99.8,
+      "balanced_on_time_pct": 99.6
+    },
+    {
+      "buffer_min": 60.0,
+      "edd_on_time_pct": 100.0,
+      "balanced_on_time_pct": 100.0
+    }
+  ],
+  "thresholds": {
+    "target_90": {
+      "target_pct": 90.0,
+      "edd_buffer_min": 10.4,
+      "balanced_buffer_min": 18.7,
+      "saving_vs_balanced_min": 8.3
+    },
+    "target_95": {
+      "target_pct": 95.0,
+      "edd_buffer_min": 19.6,
+      "balanced_buffer_min": 24.7,
+      "saving_vs_balanced_min": 5.1
+    }
+  },
+  "comparison": {
+    "zero_buffer_edd_pct": 80.8,
+    "zero_buffer_balanced_pct": 57.2,
+    "delta_zero_pct": 23.6,
+    "finding": "5% 节拍波动下，0 缓冲的全单准时：EDD 80.8%、平衡 57.2%。要做到 90% 全单准时，EDD 约留 10.4 min、平衡约 18.7 min；95% 分别是 19.6 / 24.7 min。先改序列再谈加缓冲，EDD 在 90%/95% 都少留约 8.3/5.1 min。"
+  },
+  "boundaries": [
+    "due 统一后移是报价缓冲，不是实际排产松弛；没有把缓冲转成库存、加班或产能成本。",
+    "节拍/换型/到料分布是演示假设，不是现场拟合；换真实数据后要重跑。",
+    "只比较 EDD 与平衡；换型优先序列在 5% 波动下没有可用服务水平。",
+    "概率来自 500 次配对 Monte Carlo；样本误差约 ±2 个百分点，不应当作合同 SLA。"
+  ]
+}

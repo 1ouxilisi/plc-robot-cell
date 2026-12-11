@@ -35,6 +35,7 @@ from .recovery_matrix import build_recovery_matrix, write_recovery_matrix
 from .config_scan import build_config_scan, write_config_scan
 from .yield_capacity import build_yield_capacity, write_yield_capacity
 from .schedule_risk import build_schedule_risk, write_schedule_risk
+from .promise_buffer import build_promise_buffer, write_promise_buffer
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -174,6 +175,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_schedule_risk(risk, out)
     mes["schedule_risk"] = risk
 
+    # 交期承诺缓冲：把全单准时概率翻成 due 需要留多少分钟。
+    promise = build_promise_buffer()
+    write_promise_buffer(promise, out)
+    mes["promise_buffer"] = promise
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -280,6 +286,10 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     print(f"  RISK best={rk['best_on_time']} {rk['best_on_time_pct']}%  "
           f"balanced={rk['balanced_on_time_pct']}%  delta={rk['delta_vs_balanced_pct']}pp  "
           f"p95_late={rb['balanced']['risk']['p95_max_late_min']} min")
+    bt = promise["thresholds"]
+    print(f"  BUFFER 90%: EDD {bt['target_90']['edd_buffer_min']} / "
+          f"balanced {bt['target_90']['balanced_buffer_min']} min  "
+          f"95%: {bt['target_95']['edd_buffer_min']} / {bt['target_95']['balanced_buffer_min']} min")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

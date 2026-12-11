@@ -53,7 +53,8 @@ def _plan_sequences() -> tuple[dict[str, list[str]], dict]:
 
 def _one_trial(sequences: dict[str, list[str]], orders: dict[str, dict],
                rng: random.Random, uph_sigma: float,
-               setup_sigma: float, material_sigma: float) -> dict[str, dict]:
+               setup_sigma: float, material_sigma: float,
+               due_buffer_min: float = 0.0) -> dict[str, dict]:
     uph = 858.0 * max(0.8, min(1.2, rng.gauss(1.0, uph_sigma)))
     scale = max(0.7, min(1.3, rng.gauss(1.0, setup_sigma)))
     arrival = max(260.0, min(380.0, rng.gauss(MATERIAL_MEAN_MIN, material_sigma)))
@@ -64,7 +65,10 @@ def _one_trial(sequences: dict[str, list[str]], orders: dict[str, dict],
     ))
     out = {}
     for name, seq in sequences.items():
-        plan = evaluate_sequence([orders[o] for o in seq], name=name,
+        selected = [orders[o] for o in seq]
+        if due_buffer_min:
+            selected = [dict(o, due_min=float(o["due_min"]) + due_buffer_min) for o in selected]
+        plan = evaluate_sequence(selected, name=name,
                                  base_uph=uph, matrix=matrix, material=material)
         totals = plan["totals"]
         out[name] = {
@@ -81,11 +85,13 @@ def _one_trial(sequences: dict[str, list[str]], orders: dict[str, dict],
 def _simulate(sequences: dict[str, list[str]], orders: dict[str, dict],
               trials: int, seed: int, uph_sigma: float,
               setup_sigma: float = SETUP_SIGMA,
-              material_sigma: float = MATERIAL_SIGMA_MIN) -> dict[str, dict]:
+              material_sigma: float = MATERIAL_SIGMA_MIN,
+              due_buffer_min: float = 0.0) -> dict[str, dict]:
     rng = random.Random(seed)
     rows: dict[str, list[dict]] = {k: [] for k in sequences}
     for _ in range(max(1, trials)):
-        one = _one_trial(sequences, orders, rng, uph_sigma, setup_sigma, material_sigma)
+        one = _one_trial(sequences, orders, rng, uph_sigma, setup_sigma,
+                         material_sigma, due_buffer_min=due_buffer_min)
         for name in sequences:
             rows[name].append(one[name])
     result = {}

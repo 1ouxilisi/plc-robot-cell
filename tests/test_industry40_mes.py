@@ -142,6 +142,7 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/recovery-matrix", "/api/v1/split-recovery",
                      "/api/v1/split-overhead", "/api/v1/config-scan",
                      "/api/v1/yield-capacity", "/api/v1/schedule-risk",
+                     "/api/v1/promise-buffer",
                      "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -251,6 +252,13 @@ def test_mes_gateway_endpoints(artifacts):
             assert risk["comparison"]["balanced_on_time_pct"] == 57.2
             by = {p["name"]: p for p in risk["plans"]}
             assert by["edd"]["risk"]["on_time_pct"] == 80.8
+        with urllib.request.urlopen(base + "/api/v1/promise-buffer", timeout=5) as resp:
+            buffer_doc = json.loads(resp.read().decode("utf-8"))
+            assert buffer_doc["schema"] == "plc-scara/promise-buffer/1.0"
+            t90 = buffer_doc["thresholds"]["target_90"]
+            assert t90["edd_buffer_min"] == 10.4
+            assert t90["balanced_buffer_min"] == 18.7
+            assert t90["saving_vs_balanced_min"] == 8.3
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"
