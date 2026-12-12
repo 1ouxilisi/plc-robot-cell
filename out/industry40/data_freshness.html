@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>数据新鲜度 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:30px 22px 42px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub,.note{color:#8ea5bf;font-size:12px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:22px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin:12px 0}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.verdict{background:#132139;border-left:4px solid #ffb020;padding:12px 14px;margin:16px 0;font-size:14px}
+</style></head><body><div class="wrap">
+<h1>数据新鲜度：看板 5 s = 72 件</h1>
+<div class="sub">线速 858 UPH · 单班 5,100 件 · 配置周期，不是实测时延</div>
+<div class="cards">
+<div class="card"><div class="k">PLC 10 ms</div><div class="v">1 件</div><div class="s">控制/联锁</div></div>
+<div class="card"><div class="k">MQTT 1 s</div><div class="v">15 件</div><div class="s">信息层遥测</div></div>
+<div class="card"><div class="k">看板 5 s</div><div class="v">72 件</div><div class="s">监督/追溯</div></div>
+</div>
+<div class="verdict">PLC 10 ms 最多 1 件；MQTT 1 s 15 件；看板 5 s 72 件；historian 60 s 858 件；班报 480 min 已经是整班 5,100 件。控制层与信息层差 3 个数量级：看板能做监督与追溯，不能做急停或质量门；要求“实时”的系统，先问它在哪一层、允许延迟多少。</div>
+<h2>各层最长可见延迟</h2>
+<table><tr><th>层</th><th>周期</th><th>可能流过件数</th><th>占整班</th><th>用途</th><th>能停机</th></tr><tr><td>PLC 扫描/联锁</td><td>10 ms</td><td>1</td><td>0.02%</td><td>控制/联锁</td><td>是</td></tr><tr><td>OPC UA 订阅</td><td>100 ms</td><td>2</td><td>0.04%</td><td>监督控制</td><td>否</td></tr><tr><td>MQTT/UNS 遥测</td><td>1 s</td><td>15</td><td>0.29%</td><td>信息层遥测</td><td>否</td></tr><tr><td>看板轮询</td><td>5 s</td><td>72</td><td>1.41%</td><td>监督/追溯</td><td>否</td></tr><tr><td>historian 批次</td><td>1 min</td><td>858</td><td>16.82%</td><td>批次分析</td><td>否</td></tr><tr><td>班报</td><td>480 min</td><td>5,100</td><td>100.00%</td><td>事后复盘</td><td>否</td></tr></table>
+<p class="note">10 ms 是扫描周期，不是端到端实测；件数按 858 UPH 封顶单班 5,100 件；安全功能必须由安全回路/安全 PLC 完成。</p>
+</div></body></html>

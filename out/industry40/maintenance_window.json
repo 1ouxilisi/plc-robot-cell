@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/maintenance-window/1.0",
-  "generated_at": "2026-12-12T11:49:47",
+  "generated_at": "2026-12-12T11:58:42",
   "positioning": "计划维护窗口：把预测性维护给出的维护动作放进班次，算清“放哪不伤交期、代价多少班后时间”；不是维修工时定额，也不是备件/技师排班。",
   "base": {
     "single_wall_clock_min": 379.6,

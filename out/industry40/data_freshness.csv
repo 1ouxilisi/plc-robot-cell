@@ -1,0 +1,7 @@
+﻿key,label,period_s,period_label,max_stale_pieces,share_of_shift_pct,decision,can_stop_line
+plc_scan,PLC 扫描/联锁,0.01,10 ms,1,0.02,控制/联锁,True
+opcua,OPC UA 订阅,0.1,100 ms,2,0.04,监督控制,False
+mqtt,MQTT/UNS 遥测,1.0,1 s,15,0.29,信息层遥测,False
+dashboard,看板轮询,5.0,5 s,72,1.41,监督/追溯,False
+historian,historian 批次,60.0,1 min,858,16.82,批次分析,False
+shift_report,班报,28800.0,480 min,5100,100.0,事后复盘,False

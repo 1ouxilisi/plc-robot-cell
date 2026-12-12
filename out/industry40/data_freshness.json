@@ -1,0 +1,98 @@
+{
+  "schema": "plc-scara/data-freshness/1.0",
+  "generated_at": "2026-12-12T11:58:42",
+  "positioning": "数据新鲜度：把各层刷新/轮询周期折成线速下可能流过的件数；不是网络时延测量，也不是安全认证或控制性能指标。",
+  "source": {
+    "uph": 858.0,
+    "shift_output": 5100,
+    "shift_min": 480.0,
+    "scan_ms": 10,
+    "mqtt_hz": 1,
+    "dashboard_s": 5,
+    "historian_s": 60,
+    "opcua_s": 0.1
+  },
+  "layers": [
+    {
+      "key": "plc_scan",
+      "label": "PLC 扫描/联锁",
+      "period_s": 0.01,
+      "period_label": "10 ms",
+      "max_stale_pieces": 1,
+      "share_of_shift_pct": 0.02,
+      "decision": "控制/联锁",
+      "can_stop_line": true,
+      "note": "10 ms 扫描；安全与停机动作在这一层"
+    },
+    {
+      "key": "opcua",
+      "label": "OPC UA 订阅",
+      "period_s": 0.1,
+      "period_label": "100 ms",
+      "max_stale_pieces": 2,
+      "share_of_shift_pct": 0.04,
+      "decision": "监督控制",
+      "can_stop_line": false,
+      "note": "100 ms 发布；MES/SCADA 读状态"
+    },
+    {
+      "key": "mqtt",
+      "label": "MQTT/UNS 遥测",
+      "period_s": 1.0,
+      "period_label": "1 s",
+      "max_stale_pieces": 15,
+      "share_of_shift_pct": 0.29,
+      "decision": "信息层遥测",
+      "can_stop_line": false,
+      "note": "1 Hz 遥测；600 s/600 帧"
+    },
+    {
+      "key": "dashboard",
+      "label": "看板轮询",
+      "period_s": 5.0,
+      "period_label": "5 s",
+      "max_stale_pieces": 72,
+      "share_of_shift_pct": 1.41,
+      "decision": "监督/追溯",
+      "can_stop_line": false,
+      "note": "5 s 刷新；给人看，不参与联锁"
+    },
+    {
+      "key": "historian",
+      "label": "historian 批次",
+      "period_s": 60.0,
+      "period_label": "1 min",
+      "max_stale_pieces": 858,
+      "share_of_shift_pct": 16.82,
+      "decision": "批次分析",
+      "can_stop_line": false,
+      "note": "60 s 落盘/查询；用于趋势与复盘"
+    },
+    {
+      "key": "shift_report",
+      "label": "班报",
+      "period_s": 28800.0,
+      "period_label": "480 min",
+      "max_stale_pieces": 5100,
+      "share_of_shift_pct": 100.0,
+      "decision": "事后复盘",
+      "can_stop_line": false,
+      "note": "整班 480 min；只能回答“昨天发生了什么”"
+    }
+  ],
+  "comparison": {
+    "plc_to_dashboard_ratio": 500.0,
+    "plc_to_historian_ratio": 6000.0,
+    "dashboard_pieces": 72,
+    "historian_pieces": 858,
+    "control_layer_max_pieces": 1
+  },
+  "finding": "PLC 10 ms 最多 1 件；MQTT 1 s 15 件；看板 5 s 72 件；historian 60 s 858 件；班报 480 min 已经是整班 5,100 件。控制层与信息层差 3 个数量级：看板能做监督与追溯，不能做急停或质量门；要求“实时”的系统，先问它在哪一层、允许延迟多少。",
+  "boundaries": [
+    "10 ms 是配置扫描周期，不是实测端到端时延；网络抖动、 broker 排队、浏览器渲染都未计入。",
+    "件数按 858 UPH 线速折算，并封顶单班 5,100 件；实际停机/降速时会少。",
+    "5 s 看板刷新、60 s historian 是演示配置，不是现场承诺；不同系统可调。",
+    "不是安全认证：安全功能必须由安全回路/安全 PLC 完成，不能依赖看板或 MQTT。",
+    "不建模时钟同步、数据丢包、重传与乱序；不回写 PLC/MES。"
+  ]
+}

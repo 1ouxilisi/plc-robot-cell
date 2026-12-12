@@ -1107,6 +1107,29 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>杠杆</th><th>损失 min</th><th>可回收件/班</th><th>年贡献</th><th>12 个月报价上限</th></tr>{lp_rows}</table>
 <p class="note">{html.escape(lp_doc.get("finding", ""))} 报价低于上限，12 个月内回本；不含维护/折旧/融资/ramp-up。</p>
 </section>"""
+    fr_html = ""
+    fr_doc = mes.get("data_freshness") or {}
+    if fr_doc.get("layers"):
+        fr_rows = "".join(
+            f"<tr><td>{html.escape(x['label'])}</td><td>{html.escape(x['period_label'])}</td>"
+            f"<td>{x['max_stale_pieces']:,}</td><td>{x['share_of_shift_pct']:.2f}%</td>"
+            f"<td>{html.escape(x['decision'])}</td><td>{'是' if x['can_stop_line'] else '否'}</td></tr>"
+            for x in fr_doc["layers"])
+        fr_html = f"""<section><h2>数据新鲜度 · 看板 5 s = 72 件</h2>
+<div class="three">
+<div class="layer"><div class="n">PLC 10 ms</div>
+<div class="t">{fr_doc['layers'][0]['max_stale_pieces']} 件</div>
+<div class="sub">控制/联锁</div></div>
+<div class="layer"><div class="n">MQTT 1 s</div>
+<div class="t">{fr_doc['layers'][2]['max_stale_pieces']} 件</div>
+<div class="sub">信息层遥测</div></div>
+<div class="layer"><div class="n">看板 5 s</div>
+<div class="t">{fr_doc['layers'][3]['max_stale_pieces']} 件</div>
+<div class="sub">监督/追溯</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>层</th><th>周期</th><th>可能流过件数</th><th>占整班</th><th>用途</th><th>能停机</th></tr>{fr_rows}</table>
+<p class="note">{html.escape(fr_doc.get("finding", ""))} 件数按 858 UPH 封顶单班 5,100 件；安全功能必须由安全回路/安全 PLC 完成。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -1177,6 +1200,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {roi_html}
 {ml_html}
 {lp_html}
+{fr_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

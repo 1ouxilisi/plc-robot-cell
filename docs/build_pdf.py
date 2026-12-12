@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 207
+    tests = 211
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1570,6 +1570,32 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/loss_portfolio.json / .csv；看板“OEE 损失回收顺序 · 先停机，再性能”区块；只读 /api/v1/loss-portfolio。", small))
 
+    fr = mes.get("data_freshness", {}) if mes else {}
+    if fr.get("layers"):
+        story.append(PageBreak())
+        story.append(Paragraph("数据新鲜度：看板 5 s = 72 件", h2))
+        story.append(Paragraph(
+            "同一事件在不同层的最长可见延迟，按 858 UPH 折成“可能已经流过的件数”（封顶单班 5,100 件）。", body))
+        rows = [["层", "周期", "可能流过件数", "占整班", "用途", "能停机"]]
+        for x in fr["layers"]:
+            rows.append([x["label"], x["period_label"], f"{x['max_stale_pieces']:,}",
+                         f"{x['share_of_shift_pct']:.2f}%", x["decision"],
+                         "是" if x["can_stop_line"] else "否"])
+        story.append(data_table(rows, [62, 26, 38, 28, 30, 20]))
+        story.append(Paragraph(
+            "控制层 10 ms 最多 1 件；看板 5 s 已经 72 件；historian 60 s 858 件；班报是整班。"
+            "控制层与信息层差 3 个数量级：PLC 与看板相差 500 倍，与 historian 相差 6,000 倍。", body))
+        story.append(Paragraph(
+            "结论：“实时”不是一个词，是一个分层指标。安全/联锁必须在安全回路或安全 PLC；"
+            "MES/看板只做监督、追溯与复盘，不能拿 5 s 刷新的页面做停机或放行判断。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 10 ms 是配置扫描周期，不是实测端到端时延；网络抖动、broker 排队、浏览器渲染都未计入。", bullet))
+        story.append(Paragraph("• 件数按 858 UPH 线速折算并封顶单班 5,100 件；实际停机/降速时会少。", bullet))
+        story.append(Paragraph("• 5 s 看板、60 s historian 是演示配置，不是现场承诺；不是安全认证。", bullet))
+        story.append(Paragraph("• 不建模时钟同步、丢包、重传与乱序；不回写 PLC/MES。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/data_freshness.json / .csv；看板“数据新鲜度 · 看板 5 s = 72 件”区块；只读 /api/v1/data-freshness。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1584,7 +1610,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 149、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 153、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1744,7 +1770,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：207 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 149、AOI 板级 3）。",
+        "`python -m pytest tests -q`：211 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 153、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

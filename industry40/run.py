@@ -50,6 +50,7 @@ from .release_policy import build_release_policy, write_release_policy
 from .capacity_roi import build_capacity_roi, write_capacity_roi
 from .min_lot import build_min_lot, write_min_lot
 from .loss_portfolio import build_loss_portfolio, write_loss_portfolio
+from .data_freshness import build_data_freshness, write_data_freshness
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -264,6 +265,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_loss_portfolio(loss_portfolio, out)
     mes["loss_portfolio"] = loss_portfolio
 
+    # 数据新鲜度：各层刷新周期折成可能流过的件数。
+    freshness = build_data_freshness()
+    write_data_freshness(freshness, out)
+    mes["data_freshness"] = freshness
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -422,6 +428,10 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     lp = loss_portfolio
     print(f"  LOSSPORT planned={lp['loss_minutes']['planned_stop']}  "
           f"perf={lp['loss_minutes']['performance']}  ceil={lp['levers'][0]['max_capex_12m_cny']/10000:.1f}w")
+    fr = freshness
+    print(f"  FRESH plc={fr['layers'][0]['max_stale_pieces']}  "
+          f"mqtt={fr['layers'][2]['max_stale_pieces']}  "
+          f"dash={fr['layers'][3]['max_stale_pieces']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 
