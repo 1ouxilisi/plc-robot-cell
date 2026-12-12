@@ -1,4 +1,4 @@
-"""生成 12 页主线版 PDF：50 个增量收成三个问题。
+"""生成 12 页主线版 PDF：51 个增量收成三个问题。
 
 只做叙事编排，不新增计算；数字从 out/industry40/twin.json 读取。
 """
@@ -128,10 +128,10 @@ def header_footer(canvas, doc):
     canvas.line(18 * mm, A4[1] - 12 * mm, A4[0] - 18 * mm, A4[1] - 12 * mm)
     canvas.setFont("CJK", 7)
     canvas.setFillColor(MUTED)
-    canvas.drawString(18 * mm, A4[1] - 10 * mm, "PLC × SCARA 柔性分拣线 · 主线版 v50")
+    canvas.drawString(18 * mm, A4[1] - 10 * mm, "PLC × SCARA 柔性分拣线 · 主线版 v51")
     canvas.drawRightString(A4[0] - 18 * mm, A4[1] - 10 * mm, "设计期仿真 · 不是现场验收")
     canvas.line(18 * mm, 12 * mm, A4[0] - 18 * mm, 12 * mm)
-    canvas.drawString(18 * mm, 8.2 * mm, "50 个增量收成 3 个问题 · 12 页主线 + 2 页复算 + 53 页附录")
+    canvas.drawString(18 * mm, 8.2 * mm, "51 个增量收成 3 个问题 · 12 页主线 + 2 页复算 + 53 页附录")
     canvas.drawRightString(A4[0] - 18 * mm, 8.2 * mm, f"{doc.page} / 12")
     canvas.restoreState()
 
@@ -253,13 +253,13 @@ def build() -> None:
 
     # ---------------- 1 cover ----------------
     story += [Spacer(1, 24 * mm),
-              P("PLC × SCARA / 收口版 v50", kicker),
+              P("PLC × SCARA / 收口版 v51", kicker),
               P("一条柔性分拣线，<br/>先算清三件事", h1),
               P("节拍能不能做到 · 产能划不划算 · 质量稳不稳", sub),
               Spacer(1, 10 * mm),
               kpi_row([("858", "UPH"), ("94.6%", "OEE"), ("181", "件/班缺口"), ("1.8", "个月回本")]),
               Spacer(1, 9 * mm),
-              callout("50 个增量，收成 3 个问题；第 44 个只做收口，第 45 个做换厂复算，第 46 个做交付自检，第 47 个做英文简报，第 48 个做诊断 API，第 49 个做多交接窗，第 50 个做参数台账。每个问题只留一个数、一个动作。"
+              callout("51 个增量，收成 3 个问题；第 44 个只做收口，第 45 个做换厂复算，第 46 个做交付自检，第 47 个做英文简报，第 48 个做诊断 API，第 49 个做多交接窗，第 50 个做参数台账，第 51 个做决策边界图。每个问题只留一个数、一个动作。"
                       "这一版没有新增计算器，只把已有的证据排成一条能讲完的主线。"),
               Spacer(1, 4 * mm),
               P("先花 2 万压 12.6 min 停机，1.8 个月回本；买第二台要 45 万、49.7 个月。"
@@ -606,7 +606,7 @@ def build() -> None:
     doc = BaseDocTemplate(str(OUT), pagesize=A4,
                           leftMargin=18 * mm, rightMargin=18 * mm,
                           topMargin=16 * mm, bottomMargin=16 * mm,
-                          title="PLC × SCARA 主线版 v50",
+                          title="PLC × SCARA 主线版 v51",
                           author="个人自研仿真案例")
     frame = Frame(18 * mm, 16 * mm, A4[0] - 36 * mm, A4[1] - 32 * mm, id="main")
     doc.addPageTemplates([PageTemplate(id="all", frames=[frame], onPage=header_footer)])

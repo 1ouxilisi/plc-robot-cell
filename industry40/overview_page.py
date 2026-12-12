@@ -15,11 +15,11 @@ from typing import Iterable
 from .order_run_parallel import DEFAULT_OUT
 
 SCHEMA = "plc-scara/overview/1.0"
-TESTS = 279
-INDUSTRIAL40_TESTS = 221
+TESTS = 283
+INDUSTRIAL40_TESTS = 225
 PAGES = 53
 SCENARIOS = 5
-INCREMENTS = 50
+INCREMENTS = 51
 
 STOPS = [
     {
@@ -96,6 +96,7 @@ def build_overview() -> dict:
             {"name": "out/industry40/api.html", "desc": "三数诊断 API：一个 URL 返回 JSON"},
             {"name": "out/industry40/staffing_windows.html", "desc": "交接 1/2/3 次的累积代价"},
             {"name": "out/industry40/parameters.html", "desc": "20 个参数的来源与敏感边界"},
+            {"name": "out/industry40/decision_map.html", "desc": "需求×毛利 156 格决策边界"},
             {"name": "out/industry40/cockpit_lab.html", "desc": "交互版总控台"},
         ],
     }

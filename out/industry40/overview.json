@@ -1,17 +1,17 @@
 {
   "schema": "plc-scara/overview/1.0",
-  "generated_at": "2026-12-12T20:07:22",
+  "generated_at": "2026-12-12T20:12:52",
   "positioning": "3 分钟总览：三站阅读路径（诊断→总控台→案例）、六项能力证据、边界声明；不改计算口径，只做导航与摘要。",
   "stats": {
-    "tests": 279,
-    "industrial40_tests": 221,
+    "tests": 283,
+    "industrial40_tests": 225,
     "pages": 53,
     "scenarios": 5,
-    "increments": 50
+    "increments": 51
   },
   "headline": {
     "title": "一条柔性分拣线，从 PLC 扫描到经营决策",
-    "sub": "软 PLC + SCARA + 输送/挡停/料箱单元 + 数字孪生看板；12 页主线 + 53 页证据附录；279 项测试、5 个验收场景，全部数据由仓库代码复现。",
+    "sub": "软 PLC + SCARA + 输送/挡停/料箱单元 + 数字孪生看板；12 页主线 + 53 页证据附录；283 项测试、5 个验收场景，全部数据由仓库代码复现。",
     "claim": "这条线只差 181 件/班，却每年少赚 13.6 万；先花 2 万压 12.6 min 停机，1.8 个月回本。买第二台要 49.7 个月——先算账，再动设备。"
   },
   "stops": [
@@ -120,6 +120,10 @@
     {
       "name": "out/industry40/parameters.html",
       "desc": "20 个参数的来源与敏感边界"
+    },
+    {
+      "name": "out/industry40/decision_map.html",
+      "desc": "需求×毛利 156 格决策边界"
     },
     {
       "name": "out/industry40/cockpit_lab.html",

@@ -1,0 +1,1478 @@
+{
+  "schema": "plc-scara/decision-map/1.0",
+  "generated_at": "2026-12-12T20:13:47",
+  "demands": [
+    4200,
+    4400,
+    4600,
+    4800,
+    5000,
+    5200,
+    5400,
+    5600,
+    5800,
+    6000,
+    6200,
+    6400,
+    6600
+  ],
+  "margins": [
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0,
+    4.5,
+    5.0,
+    5.5,
+    6.0
+  ],
+  "cells": [
+    [
+      {
+        "demand": 4200,
+        "margin": 0.5,
+        "gap_pcs": -719.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4200,
+        "margin": 1.0,
+        "gap_pcs": -719.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4200,
+        "margin": 1.5,
+        "gap_pcs": -719.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4200,
+        "margin": 2.0,
+        "gap_pcs": -719.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4200,
+        "margin": 2.5,
+        "gap_pcs": -719.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4200,
+        "margin": 3.0,
+        "gap_pcs": -719.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4200,
+        "margin": 3.5,
+        "gap_pcs": -719.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4200,
+        "margin": 4.0,
+        "gap_pcs": -719.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4200,
+        "margin": 4.5,
+        "gap_pcs": -719.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4200,
+        "margin": 5.0,
+        "gap_pcs": -719.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4200,
+        "margin": 5.5,
+        "gap_pcs": -719.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4200,
+        "margin": 6.0,
+        "gap_pcs": -719.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      }
+    ],
+    [
+      {
+        "demand": 4400,
+        "margin": 0.5,
+        "gap_pcs": -519.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4400,
+        "margin": 1.0,
+        "gap_pcs": -519.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4400,
+        "margin": 1.5,
+        "gap_pcs": -519.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4400,
+        "margin": 2.0,
+        "gap_pcs": -519.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4400,
+        "margin": 2.5,
+        "gap_pcs": -519.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4400,
+        "margin": 3.0,
+        "gap_pcs": -519.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4400,
+        "margin": 3.5,
+        "gap_pcs": -519.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4400,
+        "margin": 4.0,
+        "gap_pcs": -519.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4400,
+        "margin": 4.5,
+        "gap_pcs": -519.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4400,
+        "margin": 5.0,
+        "gap_pcs": -519.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4400,
+        "margin": 5.5,
+        "gap_pcs": -519.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4400,
+        "margin": 6.0,
+        "gap_pcs": -519.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      }
+    ],
+    [
+      {
+        "demand": 4600,
+        "margin": 0.5,
+        "gap_pcs": -319.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4600,
+        "margin": 1.0,
+        "gap_pcs": -319.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4600,
+        "margin": 1.5,
+        "gap_pcs": -319.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4600,
+        "margin": 2.0,
+        "gap_pcs": -319.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4600,
+        "margin": 2.5,
+        "gap_pcs": -319.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4600,
+        "margin": 3.0,
+        "gap_pcs": -319.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4600,
+        "margin": 3.5,
+        "gap_pcs": -319.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4600,
+        "margin": 4.0,
+        "gap_pcs": -319.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4600,
+        "margin": 4.5,
+        "gap_pcs": -319.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4600,
+        "margin": 5.0,
+        "gap_pcs": -319.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4600,
+        "margin": 5.5,
+        "gap_pcs": -319.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4600,
+        "margin": 6.0,
+        "gap_pcs": -319.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      }
+    ],
+    [
+      {
+        "demand": 4800,
+        "margin": 0.5,
+        "gap_pcs": -119.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4800,
+        "margin": 1.0,
+        "gap_pcs": -119.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4800,
+        "margin": 1.5,
+        "gap_pcs": -119.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4800,
+        "margin": 2.0,
+        "gap_pcs": -119.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4800,
+        "margin": 2.5,
+        "gap_pcs": -119.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4800,
+        "margin": 3.0,
+        "gap_pcs": -119.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4800,
+        "margin": 3.5,
+        "gap_pcs": -119.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4800,
+        "margin": 4.0,
+        "gap_pcs": -119.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4800,
+        "margin": 4.5,
+        "gap_pcs": -119.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4800,
+        "margin": 5.0,
+        "gap_pcs": -119.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4800,
+        "margin": 5.5,
+        "gap_pcs": -119.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      },
+      {
+        "demand": 4800,
+        "margin": 6.0,
+        "gap_pcs": -119.0,
+        "action": "idle",
+        "label": "产能有余",
+        "css": "idle",
+        "payback_months": null
+      }
+    ],
+    [
+      {
+        "demand": 5000,
+        "margin": 0.5,
+        "gap_pcs": 81.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 23.7
+      },
+      {
+        "demand": 5000,
+        "margin": 1.0,
+        "gap_pcs": 81.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 11.9
+      },
+      {
+        "demand": 5000,
+        "margin": 1.5,
+        "gap_pcs": 81.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 7.9
+      },
+      {
+        "demand": 5000,
+        "margin": 2.0,
+        "gap_pcs": 81.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 5.9
+      },
+      {
+        "demand": 5000,
+        "margin": 2.5,
+        "gap_pcs": 81.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 4.7
+      },
+      {
+        "demand": 5000,
+        "margin": 3.0,
+        "gap_pcs": 81.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 4.0
+      },
+      {
+        "demand": 5000,
+        "margin": 3.5,
+        "gap_pcs": 81.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 3.4
+      },
+      {
+        "demand": 5000,
+        "margin": 4.0,
+        "gap_pcs": 81.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 3.0
+      },
+      {
+        "demand": 5000,
+        "margin": 4.5,
+        "gap_pcs": 81.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 2.6
+      },
+      {
+        "demand": 5000,
+        "margin": 5.0,
+        "gap_pcs": 81.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 2.4
+      },
+      {
+        "demand": 5000,
+        "margin": 5.5,
+        "gap_pcs": 81.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 2.2
+      },
+      {
+        "demand": 5000,
+        "margin": 6.0,
+        "gap_pcs": 81.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 2.0
+      }
+    ],
+    [
+      {
+        "demand": 5200,
+        "margin": 0.5,
+        "gap_pcs": 281.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 10.7
+      },
+      {
+        "demand": 5200,
+        "margin": 1.0,
+        "gap_pcs": 281.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 5.3
+      },
+      {
+        "demand": 5200,
+        "margin": 1.5,
+        "gap_pcs": 281.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 3.6
+      },
+      {
+        "demand": 5200,
+        "margin": 2.0,
+        "gap_pcs": 281.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 2.7
+      },
+      {
+        "demand": 5200,
+        "margin": 2.5,
+        "gap_pcs": 281.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 2.1
+      },
+      {
+        "demand": 5200,
+        "margin": 3.0,
+        "gap_pcs": 281.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 1.8
+      },
+      {
+        "demand": 5200,
+        "margin": 3.5,
+        "gap_pcs": 281.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 1.5
+      },
+      {
+        "demand": 5200,
+        "margin": 4.0,
+        "gap_pcs": 281.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 1.3
+      },
+      {
+        "demand": 5200,
+        "margin": 4.5,
+        "gap_pcs": 281.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 1.2
+      },
+      {
+        "demand": 5200,
+        "margin": 5.0,
+        "gap_pcs": 281.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 1.1
+      },
+      {
+        "demand": 5200,
+        "margin": 5.5,
+        "gap_pcs": 281.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 1.0
+      },
+      {
+        "demand": 5200,
+        "margin": 6.0,
+        "gap_pcs": 281.0,
+        "action": "plan",
+        "label": "先压停机",
+        "css": "plan",
+        "payback_months": 0.9
+      }
+    ],
+    [
+      {
+        "demand": 5400,
+        "margin": 0.5,
+        "gap_pcs": 481.0,
+        "action": "negotiate",
+        "label": "先谈毛利",
+        "css": "negotiate",
+        "payback_months": 163.0
+      },
+      {
+        "demand": 5400,
+        "margin": 1.0,
+        "gap_pcs": 481.0,
+        "action": "negotiate",
+        "label": "先谈毛利",
+        "css": "negotiate",
+        "payback_months": 57.9
+      },
+      {
+        "demand": 5400,
+        "margin": 1.5,
+        "gap_pcs": 481.0,
+        "action": "negotiate",
+        "label": "先谈毛利",
+        "css": "negotiate",
+        "payback_months": 35.2
+      },
+      {
+        "demand": 5400,
+        "margin": 2.0,
+        "gap_pcs": 481.0,
+        "action": "negotiate",
+        "label": "先谈毛利",
+        "css": "negotiate",
+        "payback_months": 25.3
+      },
+      {
+        "demand": 5400,
+        "margin": 2.5,
+        "gap_pcs": 481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 19.7
+      },
+      {
+        "demand": 5400,
+        "margin": 3.0,
+        "gap_pcs": 481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 16.2
+      },
+      {
+        "demand": 5400,
+        "margin": 3.5,
+        "gap_pcs": 481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 13.7
+      },
+      {
+        "demand": 5400,
+        "margin": 4.0,
+        "gap_pcs": 481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 11.9
+      },
+      {
+        "demand": 5400,
+        "margin": 4.5,
+        "gap_pcs": 481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 10.5
+      },
+      {
+        "demand": 5400,
+        "margin": 5.0,
+        "gap_pcs": 481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 9.4
+      },
+      {
+        "demand": 5400,
+        "margin": 5.5,
+        "gap_pcs": 481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 8.5
+      },
+      {
+        "demand": 5400,
+        "margin": 6.0,
+        "gap_pcs": 481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 7.8
+      }
+    ],
+    [
+      {
+        "demand": 5600,
+        "margin": 0.5,
+        "gap_pcs": 681.0,
+        "action": "negotiate",
+        "label": "先谈毛利",
+        "css": "negotiate",
+        "payback_months": 92.9
+      },
+      {
+        "demand": 5600,
+        "margin": 1.0,
+        "gap_pcs": 681.0,
+        "action": "negotiate",
+        "label": "先谈毛利",
+        "css": "negotiate",
+        "payback_months": 37.7
+      },
+      {
+        "demand": 5600,
+        "margin": 1.5,
+        "gap_pcs": 681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 23.6
+      },
+      {
+        "demand": 5600,
+        "margin": 2.0,
+        "gap_pcs": 681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 17.2
+      },
+      {
+        "demand": 5600,
+        "margin": 2.5,
+        "gap_pcs": 681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 13.5
+      },
+      {
+        "demand": 5600,
+        "margin": 3.0,
+        "gap_pcs": 681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 11.2
+      },
+      {
+        "demand": 5600,
+        "margin": 3.5,
+        "gap_pcs": 681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 9.5
+      },
+      {
+        "demand": 5600,
+        "margin": 4.0,
+        "gap_pcs": 681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 8.3
+      },
+      {
+        "demand": 5600,
+        "margin": 4.5,
+        "gap_pcs": 681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 7.3
+      },
+      {
+        "demand": 5600,
+        "margin": 5.0,
+        "gap_pcs": 681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 6.6
+      },
+      {
+        "demand": 5600,
+        "margin": 5.5,
+        "gap_pcs": 681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 5.9
+      },
+      {
+        "demand": 5600,
+        "margin": 6.0,
+        "gap_pcs": 681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 5.4
+      }
+    ],
+    [
+      {
+        "demand": 5800,
+        "margin": 0.5,
+        "gap_pcs": 881.0,
+        "action": "negotiate",
+        "label": "先谈毛利",
+        "css": "negotiate",
+        "payback_months": 65.0
+      },
+      {
+        "demand": 5800,
+        "margin": 1.0,
+        "gap_pcs": 881.0,
+        "action": "negotiate",
+        "label": "先谈毛利",
+        "css": "negotiate",
+        "payback_months": 27.9
+      },
+      {
+        "demand": 5800,
+        "margin": 1.5,
+        "gap_pcs": 881.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 17.8
+      },
+      {
+        "demand": 5800,
+        "margin": 2.0,
+        "gap_pcs": 881.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 13.1
+      },
+      {
+        "demand": 5800,
+        "margin": 2.5,
+        "gap_pcs": 881.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 10.3
+      },
+      {
+        "demand": 5800,
+        "margin": 3.0,
+        "gap_pcs": 881.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 8.5
+      },
+      {
+        "demand": 5800,
+        "margin": 3.5,
+        "gap_pcs": 881.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 7.3
+      },
+      {
+        "demand": 5800,
+        "margin": 4.0,
+        "gap_pcs": 881.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 6.3
+      },
+      {
+        "demand": 5800,
+        "margin": 4.5,
+        "gap_pcs": 881.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 5.6
+      },
+      {
+        "demand": 5800,
+        "margin": 5.0,
+        "gap_pcs": 881.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 5.0
+      },
+      {
+        "demand": 5800,
+        "margin": 5.5,
+        "gap_pcs": 881.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 4.6
+      },
+      {
+        "demand": 5800,
+        "margin": 6.0,
+        "gap_pcs": 881.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 4.2
+      }
+    ],
+    [
+      {
+        "demand": 6000,
+        "margin": 0.5,
+        "gap_pcs": 1081.0,
+        "action": "negotiate",
+        "label": "先谈毛利",
+        "css": "negotiate",
+        "payback_months": 49.9
+      },
+      {
+        "demand": 6000,
+        "margin": 1.0,
+        "gap_pcs": 1081.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 22.2
+      },
+      {
+        "demand": 6000,
+        "margin": 1.5,
+        "gap_pcs": 1081.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 14.3
+      },
+      {
+        "demand": 6000,
+        "margin": 2.0,
+        "gap_pcs": 1081.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 10.5
+      },
+      {
+        "demand": 6000,
+        "margin": 2.5,
+        "gap_pcs": 1081.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 8.3
+      },
+      {
+        "demand": 6000,
+        "margin": 3.0,
+        "gap_pcs": 1081.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 6.9
+      },
+      {
+        "demand": 6000,
+        "margin": 3.5,
+        "gap_pcs": 1081.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 5.9
+      },
+      {
+        "demand": 6000,
+        "margin": 4.0,
+        "gap_pcs": 1081.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 5.1
+      },
+      {
+        "demand": 6000,
+        "margin": 4.5,
+        "gap_pcs": 1081.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 4.5
+      },
+      {
+        "demand": 6000,
+        "margin": 5.0,
+        "gap_pcs": 1081.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 4.1
+      },
+      {
+        "demand": 6000,
+        "margin": 5.5,
+        "gap_pcs": 1081.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 3.7
+      },
+      {
+        "demand": 6000,
+        "margin": 6.0,
+        "gap_pcs": 1081.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 3.4
+      }
+    ],
+    [
+      {
+        "demand": 6200,
+        "margin": 0.5,
+        "gap_pcs": 1281.0,
+        "action": "negotiate",
+        "label": "先谈毛利",
+        "css": "negotiate",
+        "payback_months": 40.6
+      },
+      {
+        "demand": 6200,
+        "margin": 1.0,
+        "gap_pcs": 1281.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 18.4
+      },
+      {
+        "demand": 6200,
+        "margin": 1.5,
+        "gap_pcs": 1281.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 11.9
+      },
+      {
+        "demand": 6200,
+        "margin": 2.0,
+        "gap_pcs": 1281.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 8.8
+      },
+      {
+        "demand": 6200,
+        "margin": 2.5,
+        "gap_pcs": 1281.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 7.0
+      },
+      {
+        "demand": 6200,
+        "margin": 3.0,
+        "gap_pcs": 1281.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 5.8
+      },
+      {
+        "demand": 6200,
+        "margin": 3.5,
+        "gap_pcs": 1281.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 4.9
+      },
+      {
+        "demand": 6200,
+        "margin": 4.0,
+        "gap_pcs": 1281.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 4.3
+      },
+      {
+        "demand": 6200,
+        "margin": 4.5,
+        "gap_pcs": 1281.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 3.8
+      },
+      {
+        "demand": 6200,
+        "margin": 5.0,
+        "gap_pcs": 1281.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 3.4
+      },
+      {
+        "demand": 6200,
+        "margin": 5.5,
+        "gap_pcs": 1281.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 3.1
+      },
+      {
+        "demand": 6200,
+        "margin": 6.0,
+        "gap_pcs": 1281.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 2.9
+      }
+    ],
+    [
+      {
+        "demand": 6400,
+        "margin": 0.5,
+        "gap_pcs": 1481.0,
+        "action": "negotiate",
+        "label": "先谈毛利",
+        "css": "negotiate",
+        "payback_months": 34.2
+      },
+      {
+        "demand": 6400,
+        "margin": 1.0,
+        "gap_pcs": 1481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 15.7
+      },
+      {
+        "demand": 6400,
+        "margin": 1.5,
+        "gap_pcs": 1481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 10.2
+      },
+      {
+        "demand": 6400,
+        "margin": 2.0,
+        "gap_pcs": 1481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 7.6
+      },
+      {
+        "demand": 6400,
+        "margin": 2.5,
+        "gap_pcs": 1481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 6.0
+      },
+      {
+        "demand": 6400,
+        "margin": 3.0,
+        "gap_pcs": 1481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 5.0
+      },
+      {
+        "demand": 6400,
+        "margin": 3.5,
+        "gap_pcs": 1481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 4.3
+      },
+      {
+        "demand": 6400,
+        "margin": 4.0,
+        "gap_pcs": 1481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 3.7
+      },
+      {
+        "demand": 6400,
+        "margin": 4.5,
+        "gap_pcs": 1481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 3.3
+      },
+      {
+        "demand": 6400,
+        "margin": 5.0,
+        "gap_pcs": 1481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 3.0
+      },
+      {
+        "demand": 6400,
+        "margin": 5.5,
+        "gap_pcs": 1481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 2.7
+      },
+      {
+        "demand": 6400,
+        "margin": 6.0,
+        "gap_pcs": 1481.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 2.5
+      }
+    ],
+    [
+      {
+        "demand": 6600,
+        "margin": 0.5,
+        "gap_pcs": 1681.0,
+        "action": "negotiate",
+        "label": "先谈毛利",
+        "css": "negotiate",
+        "payback_months": 29.5
+      },
+      {
+        "demand": 6600,
+        "margin": 1.0,
+        "gap_pcs": 1681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 13.7
+      },
+      {
+        "demand": 6600,
+        "margin": 1.5,
+        "gap_pcs": 1681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 8.9
+      },
+      {
+        "demand": 6600,
+        "margin": 2.0,
+        "gap_pcs": 1681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 6.6
+      },
+      {
+        "demand": 6600,
+        "margin": 2.5,
+        "gap_pcs": 1681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 5.3
+      },
+      {
+        "demand": 6600,
+        "margin": 3.0,
+        "gap_pcs": 1681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 4.4
+      },
+      {
+        "demand": 6600,
+        "margin": 3.5,
+        "gap_pcs": 1681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 3.7
+      },
+      {
+        "demand": 6600,
+        "margin": 4.0,
+        "gap_pcs": 1681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 3.3
+      },
+      {
+        "demand": 6600,
+        "margin": 4.5,
+        "gap_pcs": 1681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 2.9
+      },
+      {
+        "demand": 6600,
+        "margin": 5.0,
+        "gap_pcs": 1681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 2.6
+      },
+      {
+        "demand": 6600,
+        "margin": 5.5,
+        "gap_pcs": 1681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 2.4
+      },
+      {
+        "demand": 6600,
+        "margin": 6.0,
+        "gap_pcs": 1681.0,
+        "action": "second",
+        "label": "买第二台",
+        "css": "second",
+        "payback_months": 2.2
+      }
+    ]
+  ],
+  "stats": {
+    "idle": 48,
+    "plan": 24,
+    "second": 72,
+    "negotiate": 12
+  },
+  "finding": "4,919 件以下产能有余；4,919–5,397 件先压停机；再往上才轮到第二台。3 元/件下，网格里 5,400 件起第二台进入 24 个月线；毛利越低，第二台越晚进入可行区，甚至 6,400 件仍要先谈毛利。",
+  "boundary": {
+    "capacity_line_pcs": 4919,
+    "loss_ceiling_pcs": 478,
+    "second_line_at_margin3_pcs": 5397,
+    "grid_first_second_at_margin3_pcs": 5400
+  }
+}
