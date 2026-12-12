@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/data-freshness/1.0",
-  "generated_at": "2026-12-12T13:23:19",
+  "generated_at": "2026-12-12T13:38:09",
   "positioning": "数据新鲜度：把各层刷新/轮询周期折成线速下可能流过的件数；不是网络时延测量，也不是安全认证或控制性能指标。",
   "source": {
     "uph": 858.0,

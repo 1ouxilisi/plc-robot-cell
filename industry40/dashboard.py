@@ -1214,6 +1214,36 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>班次</th><th>净产能</th><th>倍数</th><th>交接损失</th><th>夜班损失</th><th>维护损失</th><th>人工/日</th><th>日成本</th><th>单位成本</th></tr>{sp_rows}</table>
 <p class="note">{html.escape(sp_doc.get('finding', ''))} 单班 4,919 件、4 人/班、30 元/人·时、夜班 +20%、折旧 300 元/日均为演示假设；不含加班、外协、招聘周期与夜班长期健康成本。</p>
 </section>"""
+    sa_html = ""
+    sa_doc = mes.get("incoming_sampling") or {}
+    if sa_doc.get("oc"):
+        oc_rows = "".join(
+            f"<tr><td>{x['defect_pct']:.1f}%</td><td>{x['pa_pct']:.1f}%</td>"
+            f"<td>{x['aoq_pct']:.2f}%</td><td>{x['ati_pcs']:.0f}</td>"
+            f"<td>{x['escapes_per_lot']:.1f}</td></tr>"
+            for x in sa_doc["oc"])
+        pl_rows = "".join(
+            f"<tr><td>{html.escape(x['name'])}</td><td>{x['sample_size']}</td>"
+            f"<td>{x['pa_at_aql_pct']:.1f}%</td><td>{x['aoq_at_aql_pct']:.2f}%</td>"
+            f"<td>{x['escapes_at_aql']:.1f}</td><td>{x['inspection_min']:.0f}</td></tr>"
+            for x in sa_doc["plans"])
+        th, cap = sa_doc["thresholds"], sa_doc["capacity"]
+        sa_html = f"""<section><h2>来料抽检 · AQL 1.0 不是 1% 的保证</h2>
+<div class="three">
+<div class="layer"><div class="n">1% 不良时的接收概率</div>
+<div class="t">{th['pa_at_aql_pct']}%</div>
+<div class="sub">80/Ac2；LTPD {th['ltpd_pct']}%（10% 接收）</div></div>
+<div class="layer"><div class="n">AOQ / 每批漏件</div>
+<div class="t">{th['aoq_at_aql_pct']:.2f}% / {th['escapes_at_aql']:.1f} 件</div>
+<div class="sub">1,200 套里放过去多少不良</div></div>
+<div class="layer"><div class="n">检验产能</div>
+<div class="t">{cap['full_inspection_shifts']:.0f} 班 → {cap['sample_inspection_shifts']:.1f} 班</div>
+<div class="sub">全检 4,800 min；抽检 320 min</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>来料不良</th><th>接收概率</th><th>AOQ</th><th>批均检验</th><th>每批漏件</th></tr>{oc_rows}</table>
+<table style="margin-top:10px"><tr><th>方案</th><th>样本</th><th>1% 接收</th><th>AOQ</th><th>漏件</th><th>检验 min</th></tr>{pl_rows}</table>
+<p class="note">{html.escape(sa_doc.get('finding', ''))} 4 min/件、2 元/件、200 元/漏件是演示假设；抽检省的是检验班次，不是质量。</p>
+</section>"""
     cockpit_html = ""
     cc = mes.get("decision_cockpit") or {}
     if cc.get("levers"):
@@ -1386,6 +1416,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {we_html}
 {pm_html}
 {sp_html}
+{sa_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

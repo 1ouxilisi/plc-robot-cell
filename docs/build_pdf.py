@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 239
+    tests = 243
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1828,6 +1828,50 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/shift_pattern.json / .csv；看板“班次模式 · 三班不是三倍，双班最便宜”区块；只读 /api/v1/shift-pattern。", small))
 
+    sa = mes.get("incoming_sampling", {}) if mes else {}
+    if sa.get("oc"):
+        story.append(PageBreak())
+        story.append(Paragraph("来料抽检：AQL 1.0 不是 1% 不良的保证", h2))
+        story.append(Paragraph(
+            "来料 1,200 套、样本 80、Ac=2/Re=3（GB/T 2828.1 一次抽样思路，二项近似），AQL=1.0%。"
+            "抽检回答的不是“有没有不良”，而是“这批有多大概率被接收、放过去多少不良、"
+            "要花多少检验产能”。", body))
+        rows = [["来料不良", "接收概率", "AOQ", "批均检验", "每批漏件"]]
+        for x in sa["oc"]:
+            rows.append([f"{x['defect_pct']:.1f}%", f"{x['pa_pct']:.1f}%",
+                         f"{x['aoq_pct']:.2f}%", f"{x['ati_pcs']:.0f}",
+                         f"{x['escapes_per_lot']:.1f}"])
+        story.append(data_table(rows, [30, 34, 30, 34, 34]))
+        th = sa["thresholds"]
+        story.append(Paragraph(
+            f"AQL 1.0 的含义是“1% 不良时仍有 {th['pa_at_aql_pct']:.1f}% 接收概率”，"
+            f"不是“保证不超过 1%”；AOQ {th['aoq_at_aql_pct']:.2f}%、每批漏 "
+            f"{th['escapes_at_aql']:.1f} 件；LTPD（10% 接收）约 {th['ltpd_pct']:.1f}%。"
+            "AOQ 在 3% 附近见顶 1.59%，再差反而更多批被拒收、全检。", body))
+        story.append(Paragraph("方案对比（1% 不良时）", h3))
+        prows = [["方案", "样本", "接收概率", "AOQ", "漏件", "检验 min"]]
+        for x in sa["plans"]:
+            prows.append([x["name"], str(x["sample_size"]), f"{x['pa_at_aql_pct']:.1f}%",
+                          f"{x['aoq_at_aql_pct']:.2f}%", f"{x['escapes_at_aql']:.1f}",
+                          f"{x['inspection_min']:.0f}"])
+        story.append(data_table(prows, [58, 18, 30, 24, 22, 30]))
+        cap = sa["capacity"]
+        story.append(Paragraph(
+            f"全检 1,200 件 × 4 min = {cap['full_inspection_min']:,.0f} min = "
+            f"{cap['full_inspection_shifts']:.0f} 个班；抽检 80 件 = "
+            f"{cap['sample_inspection_min']:,.0f} min = {cap['sample_inspection_shifts']:.2f} 个班，"
+            f"省 {cap['shifts_saved']:.1f} 个班。抽检省的是检验班次，不是质量："
+            "1% 不良时只比免检少漏 1.3 件（12 → 10.7）。", body))
+        story.append(Paragraph(
+            "成本三档（2 元/件、200 元/漏件）：0.5% 不良时免检最省（1,200 元）；"
+            "1% 时抽检最省（2,296 元，免检/全检各 2,400 元）；2% 时全检最省"
+            "（2,400 元，抽检 3,674 元）。抽检只在 AQL 附近有窗口，不是万能默认。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 单批、单次抽样、二项近似；不含加严/放宽切换规则、破坏性检验、供应商品质历史与批内聚集。", bullet))
+        story.append(Paragraph("• 4 min/件、2 元/件、200 元/漏件是演示假设；真实方案要按标准表与检验成本重算。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/incoming_sampling.json / .csv；看板“来料抽检 · AQL 1.0 不是 1% 的保证”区块；只读 /api/v1/incoming-sampling。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1842,7 +1886,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 181、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 185、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -2002,7 +2046,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：239 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 181、AOI 板级 3）。",
+        "`python -m pytest tests -q`：243 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 185、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",
