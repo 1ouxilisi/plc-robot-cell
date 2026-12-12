@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/capacity-roi/1.0",
-  "generated_at": "2026-12-12T12:41:00",
+  "generated_at": "2026-12-12T12:46:59",
   "positioning": "产能投资回收：把“差 12.6 min”翻译成第二台设备与计划停机改善的回收期；只做产能/投资口径，不是设备报价、财务模型或采购建议。",
   "source": {
     "shift_min": 384.0,

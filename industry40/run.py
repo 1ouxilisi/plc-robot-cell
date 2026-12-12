@@ -54,6 +54,7 @@ from .data_freshness import build_data_freshness, write_data_freshness
 from .wip_exposure import build_wip_exposure, write_wip_exposure
 from .decision_cockpit import build_decision_cockpit, write_decision_cockpit
 from .cockpit_lab import build_cockpit_lab, write_cockpit_lab
+from .diagnostic_entry import build_diagnostic_entry, write_diagnostic_entry
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -288,6 +289,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_cockpit_lab(lab, out)
     mes["cockpit_lab"] = lab
 
+    # 对外诊断入口：行业预设 + 诊断卡 + 可分享链接。
+    diag = build_diagnostic_entry()
+    write_diagnostic_entry(diag, out)
+    mes["diagnostic_entry"] = diag
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -461,6 +467,8 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     g6000 = next(x for x in lab["grid"] if x["demand"] == 6000 and x["margin"] == 3.0)
     print(f"  LAB grid={len(lab['grid'])}  top6000={g6000['top']}  "
           f"payback={g6000['payback_months']}")
+    print(f"  DIAG presets={len(diag['presets'])}  gap={diag['base']['gap_pcs']}  "
+          f"headline={diag['base']['headline']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/mix-capacity/1.0",
-  "generated_at": "2026-12-12T12:41:00",
+  "generated_at": "2026-12-12T12:46:59",
   "positioning": "产品组合产能：固定 5,100 件/单班，比较当前组合、全单产品、均分与 P02 偏重；只算节拍+换型的时间账，不含报价、物料与交期。",
   "source": {
     "total_pcs": 5100,

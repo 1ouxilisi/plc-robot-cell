@@ -1,0 +1,104 @@
+{
+  "schema": "plc-scara/diagnostic-entry/1.0",
+  "generated_at": "2026-12-12T12:47:53",
+  "positioning": "对外诊断入口：填需求/毛利/换型，给出先改哪件事、风险与 30 天动作；可分享链接、可打印成 PDF，不替代正式诊断与报价。",
+  "presets": [
+    {
+      "key": "3c",
+      "label": "3C 装配",
+      "demand": 5100,
+      "margin": 3.0,
+      "setup": 10,
+      "note": "多品种小批量，3 元/件",
+      "gap_pcs": 181.0,
+      "top": "plan_stop",
+      "top_label": "压计划停机 12.6 min",
+      "payback_months": 1.8
+    },
+    {
+      "key": "auto",
+      "label": "汽车零部件",
+      "demand": 6000,
+      "margin": 4.5,
+      "setup": 12,
+      "note": "大批量、换型偏长",
+      "gap_pcs": 1081.0,
+      "top": "second_machine",
+      "top_label": "买第二台（45 万）",
+      "payback_months": 4.5
+    },
+    {
+      "key": "food",
+      "label": "食品包装",
+      "demand": 5500,
+      "margin": 2.0,
+      "setup": 8,
+      "note": "薄毛利、快换型",
+      "gap_pcs": 581.0,
+      "top": "second_machine",
+      "top_label": "买第二台（45 万）",
+      "payback_months": 20.5
+    },
+    {
+      "key": "pharma",
+      "label": "医药包装",
+      "demand": 5255,
+      "margin": 5.5,
+      "setup": 15,
+      "note": "高毛利、强追溯",
+      "gap_pcs": 336.0,
+      "top": "plan_stop",
+      "top_label": "压计划停机 12.6 min",
+      "payback_months": 1.0
+    }
+  ],
+  "base": {
+    "inputs": {
+      "demand": 5100,
+      "margin": 3.0,
+      "setup": 10
+    },
+    "headline": "先压停机：1.8 个月，缺口剩 1 件",
+    "verdict": "先压停机：1.8 个月，缺口剩 1 件",
+    "gap_pcs": 181.0,
+    "annual_lost_contribution_cny": 135750.0,
+    "top_action": {
+      "key": "plan_stop",
+      "label": "压计划停机 12.6 min",
+      "payback_months": 1.8,
+      "annual_gain_cny": 135000.0,
+      "capex_cny": 20000.0,
+      "residual_gap_pcs": 1.0,
+      "reason": "缺口在四条损失的可补范围内，先做投入最小的压停机"
+    },
+    "thresholds": {
+      "second_24m_margin_cny": 5.57,
+      "plan_12m_margin_cny": 0.44,
+      "demand_at_margin3_pcs": 5255,
+      "note": "第二台 24 个月线对应毛利；压停机 12 个月线对应毛利；margin3 下第二台进 24 个月的需求拐点。"
+    },
+    "risks": [
+      {
+        "level": "warn",
+        "text": "压停机补 180 件，仍差 1 件；用性能/质量微调补，不再上设备。"
+      },
+      {
+        "level": "info",
+        "text": "四条产能杠杆不可相加；缺口填上后，再抠损失只对冲波动。"
+      }
+    ],
+    "next_30d": [
+      "拆 12.6 min 计划停机：点检、休息、换型各占多少。",
+      "做班前点检并行与班中休息值守，两周后复测班产。",
+      "同步把投放改为逐单，降质量隔离半径。"
+    ],
+    "share_query": "d=5100&m=3&s=10"
+  },
+  "finding": "同一套口径，换三个数就换结论：5,100 件先压停机 1.8 个月；5,500 件轮到第二台 13.2 个月；毛利低于 0.44 元/件时，连 2 万都不该花。",
+  "boundaries": [
+    "行业预设是演示值，不是行业基准；真实诊断要替换成客户自己的需求、毛利与换型时间。",
+    "容量固定 4,919 件/班、单班 250 天；多班、加班、外协不在模型内。",
+    "第二台回收期不含税/折旧/融资/ramp-up；45 万是演示 capex。",
+    "诊断卡只做量级判断与行动排序，不替代现场调研、正式报价与投资评审。"
+  ]
+}

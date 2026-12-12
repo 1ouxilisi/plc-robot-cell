@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 223
+    tests = 227
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1696,6 +1696,34 @@ def build() -> Path:
         story.append(Paragraph("• 第二台增量按缺口封顶、年净扣 2.7 万维护；不含税/折旧/融资/ramp-up。", bullet))
         story.append(Paragraph("• 毛利 1–6 元/件是演示区间；交互页只做量级判断，不替代正式报价与投资评审。", bullet))
 
+    dg = mes.get("diagnostic_entry", {}) if mes else {}
+    if dg.get("base"):
+        story.append(PageBreak())
+        story.append(Paragraph("远程诊断入口：填三个数，30 秒给结论", h2))
+        story.append(Paragraph(
+            "交互版总控台是内部实验台；这一版做对外入口：行业预设、诊断卡、风险清单、30 天动作、"
+            "可分享链接、可打印成 PDF。口径复用同一套 evaluate，不另起一套账。", body))
+        p_rows = [["预设", "需求 件/班", "毛利 元/件", "换型 min", "第一动作", "回收月"]]
+        for x in dg["presets"]:
+            p_rows.append([x["label"], f"{x['demand']:,}", f"{x['margin']:.1f}", f"{x['setup']:.0f}",
+                           x["top_label"], "—" if x["payback_months"] is None else f"{x['payback_months']:.1f}"])
+        story.append(data_table(p_rows, [34, 26, 24, 20, 46, 24]))
+        story.append(Paragraph("诊断卡六段（打印时只留前四段）", h3))
+        story.append(Paragraph("① 一句结论：先改什么、多久回本。② 三个数：缺口、年损失、第一动作回收。", bullet))
+        story.append(Paragraph("③ 风险清单：高/中/提示三级，低于毛利线、capex 过大、换型过长都会触发。", bullet))
+        story.append(Paragraph("④ 30 天动作三条。⑤ 复制诊断链接（参数进 URL）。⑥ 打印/存 PDF。", bullet))
+        story.append(Paragraph("同一套口径，换参数就换结论", h3))
+        story.append(Paragraph("• 5,500 件/2.0 元：第二台 20.5 个月；风险提示“需求掉回 5,100 会拉到 85.0 个月”。", bullet))
+        story.append(Paragraph("• 5,100 件/0.3 元：毛利太薄，连 2 万压停机都不划算；动作变成“先算单件毛利、暂缓设备”。", bullet))
+        story.append(Paragraph("• 4,900 件：产能够，先做释放与质量围堵，不买设备。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/diagnostic_entry.html（预设/URL 参数/复制链接/打印）、"
+            "diagnostic_entry.json；看板“对外诊断入口”区块；只读 /api/v1/diagnostic-entry。", small))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 行业预设是演示值，不是行业基准；真实诊断要替换成客户自己的需求、毛利与换型。", bullet))
+        story.append(Paragraph("• 容量固定 4,919 件/班、单班 250 天；多班、加班、外协不在模型内。", bullet))
+        story.append(Paragraph("• 诊断卡只做量级判断与行动排序，不替代现场调研、正式报价与投资评审。", bullet))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1710,7 +1738,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 165、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 169、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1870,7 +1898,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：223 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 165、AOI 板级 3）。",
+        "`python -m pytest tests -q`：227 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 169、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

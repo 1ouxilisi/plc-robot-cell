@@ -1221,6 +1221,33 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>需求 件/班</th><th>缺口</th><th>第一动作</th><th>回收月</th></tr>{lab_rows}</table>
 <p class="note">毛利固定 3 元/件；完整交互页 <a href="cockpit_lab.html" style="color:#8fc4ff">cockpit_lab.html</a> 可拖动需求/毛利/换型三个滑块实时重排。换型只改最小批量门槛，不改产能账。</p>
 </section>"""
+    diag_html = ""
+    dg = mes.get("diagnostic_entry") or {}
+    if dg.get("base"):
+        def _dmo(v):
+            return "—" if v is None else f"{v:.1f}"
+
+        d_rows = "".join(
+            f"<tr><td>{html.escape(x['label'])}</td><td>{x['demand']:,}</td>"
+            f"<td>{x['margin']:.1f}</td><td>{x['setup']:.0f}</td>"
+            f"<td>{html.escape(x['top_label'])}</td><td>{_dmo(x['payback_months'])}</td></tr>"
+            for x in dg["presets"])
+        db = dg["base"]
+        diag_html = f"""<section><h2>对外诊断入口 · 30 秒给结论，链接一发就能看</h2>
+<div class="three">
+<div class="layer"><div class="n">行业预设</div>
+<div class="t">{len(dg['presets'])} 个</div>
+<div class="sub">3C / 汽车 / 食品 / 医药（演示值）</div></div>
+<div class="layer"><div class="n">默认结论</div>
+<div class="t">{db['top_action']['payback_months']:.1f} 个月</div>
+<div class="sub">{html.escape(db['headline'])}</div></div>
+<div class="layer"><div class="n">可带走</div>
+<div class="t">链接 / PDF</div>
+<div class="sub">参数进 URL，打印只留诊断卡</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>预设</th><th>需求</th><th>毛利</th><th>换型</th><th>第一动作</th><th>回收月</th></tr>{d_rows}</table>
+<p class="note">交互页 <a href="diagnostic_entry.html" style="color:#8fc4ff">diagnostic_entry.html</a>：改三个数、选行业、复制链接、打印成 PDF；口径与总控台一致，预设为演示值。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -1261,6 +1288,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <section><h2>五层架构 · 从控制单元到信息物理系统</h2><div class="three">{layers}</div></section>
 {cockpit_html}
 {lab_html}
+{diag_html}
 {mes_html}
 {schedule_html}
 {orun_html}

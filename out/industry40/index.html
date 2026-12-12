@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 12:41:00</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 12:47:00</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -102,6 +102,21 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 </div>
 <table style="margin-top:12px"><tr><th>需求 件/班</th><th>缺口</th><th>第一动作</th><th>回收月</th></tr><tr><td>4,500</td><td>-419</td><td>逐单开工投放（pull）</td><td>0.0</td></tr><tr><td>4,919</td><td>0</td><td>逐单开工投放（pull）</td><td>0.0</td></tr><tr><td>5,100</td><td>181</td><td>压计划停机 12.6 min</td><td>1.8</td></tr><tr><td>5,255</td><td>336</td><td>压计划停机 12.6 min</td><td>1.8</td></tr><tr><td>5,500</td><td>581</td><td>买第二台（45 万）</td><td>13.2</td></tr><tr><td>6,000</td><td>1,081</td><td>买第二台（45 万）</td><td>6.9</td></tr><tr><td>6,500</td><td>1,581</td><td>买第二台（45 万）</td><td>4.7</td></tr></table>
 <p class="note">毛利固定 3 元/件；完整交互页 <a href="cockpit_lab.html" style="color:#8fc4ff">cockpit_lab.html</a> 可拖动需求/毛利/换型三个滑块实时重排。换型只改最小批量门槛，不改产能账。</p>
+</section>
+<section><h2>对外诊断入口 · 30 秒给结论，链接一发就能看</h2>
+<div class="three">
+<div class="layer"><div class="n">行业预设</div>
+<div class="t">4 个</div>
+<div class="sub">3C / 汽车 / 食品 / 医药（演示值）</div></div>
+<div class="layer"><div class="n">默认结论</div>
+<div class="t">1.8 个月</div>
+<div class="sub">先压停机：1.8 个月，缺口剩 1 件</div></div>
+<div class="layer"><div class="n">可带走</div>
+<div class="t">链接 / PDF</div>
+<div class="sub">参数进 URL，打印只留诊断卡</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>预设</th><th>需求</th><th>毛利</th><th>换型</th><th>第一动作</th><th>回收月</th></tr><tr><td>3C 装配</td><td>5,100</td><td>3.0</td><td>10</td><td>压计划停机 12.6 min</td><td>1.8</td></tr><tr><td>汽车零部件</td><td>6,000</td><td>4.5</td><td>12</td><td>买第二台（45 万）</td><td>4.5</td></tr><tr><td>食品包装</td><td>5,500</td><td>2.0</td><td>8</td><td>买第二台（45 万）</td><td>20.5</td></tr><tr><td>医药包装</td><td>5,255</td><td>5.5</td><td>15</td><td>压计划停机 12.6 min</td><td>1.0</td></tr></table>
+<p class="note">交互页 <a href="diagnostic_entry.html" style="color:#8fc4ff">diagnostic_entry.html</a>：改三个数、选行业、复制链接、打印成 PDF；口径与总控台一致，预设为演示值。</p>
 </section>
 <section><h2>MES-lite · ISA-95 L3 工单 / 物料 / 质量</h2>
 <div class="three">
