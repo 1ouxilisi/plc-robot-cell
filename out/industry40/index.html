@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 10:58:51</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 11:36:22</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -428,6 +428,21 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <div><p class="note">单台容量 4,919 件/班，需求 5,100 件，差 181 件。买第二台（45 万、毛利 3 元/件、单班）回收 49.7 个月；先花 2 万压 12.6 min 计划停机，回收 1.8 个月。单班下要把第二台压进 24 个月，需求得超过 5,255 件/班（比单台多 336 件）；当前 5,100 件只多 181 件，先压停机，不先买设备。</p></div>
 </div>
 <p class="note">45 万设备、2.7 万/年维护、3 元/件毛利、250 天/年都是演示假设；只算增量产能贡献，不含税/折旧/融资/ramp-up。</p>
+</section>
+<section><h2>最小批量 · 换型 10 min 等于 143 件</h2>
+<div class="three">
+<div class="layer"><div class="n">PLATE-01 门槛</div>
+<div class="t">143 件</div>
+<div class="sub">10 min × 858 UPH</div></div>
+<div class="layer"><div class="n">PLATE-02 门槛</div>
+<div class="t">133 件</div>
+<div class="sub">10 min × 795 UPH</div></div>
+<div class="layer"><div class="n">PLATE-03 门槛</div>
+<div class="t">151 件</div>
+<div class="sub">10 min × 903 UPH</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>样例订单</th><th>换型 min</th><th>门槛件</th><th>毛利</th><th>机会成本</th><th>净贡献</th><th>过门槛</th></tr><tr><td>P02→P01，8 min，100 件</td><td>8</td><td>115</td><td>300</td><td>345</td><td>-45</td><td>否</td></tr><tr><td>P03→P02，5 min，100 件</td><td>5</td><td>67</td><td>300</td><td>201</td><td>99</td><td>是</td></tr><tr><td>未知对，10 min，100 件</td><td>10</td><td>143</td><td>300</td><td>429</td><td>-129</td><td>否</td></tr><tr><td>P02→P01，8 min，600 件</td><td>8</td><td>115</td><td>1,800</td><td>345</td><td>1,455</td><td>是</td></tr></table>
+<p class="note">换型 10 min 的机会成本：PLATE-01 143 件、PLATE-02 133 件、PLATE-03 151 件。100 件 PLATE-01 从 PLATE-02 换 8 min，门槛 115 件，净贡献 -45 元，不够补换型；100 件 PLATE-02 从 PLATE-03 换 5 min，门槛 67 件，净贡献 99 元。同样 100 件，换型 5 min 能接、8 min 不能接；当前 600 件远高于门槛。 只算换型占用的产能机会成本，不含材料/人工/能耗/质量损失；3 元/件是演示毛利。</p>
 </section>
 
 <div class="two">

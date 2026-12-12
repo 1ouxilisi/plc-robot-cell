@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/release-policy/1.0",
-  "generated_at": "2026-12-12T10:58:51",
+  "generated_at": "2026-12-12T11:36:22",
   "positioning": "释放策略与在制：同一推荐序列、同一设备节拍，只改释放时点；算 WIP-time、峰值/平均 WIP 与排队等待，不涉及现金与仓储成本。",
   "source": {
     "orders": 4,

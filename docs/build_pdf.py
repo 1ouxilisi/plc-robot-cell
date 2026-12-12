@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 199
+    tests = 203
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1505,6 +1505,44 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/capacity_roi.json / .csv；看板“产能投资回收 · 第二台 49.7 个月，先压停机 1.8 个月”区块；只读 /api/v1/capacity-roi。", small))
 
+    ml = mes.get("min_lot", {}) if mes else {}
+    if ml.get("products"):
+        story.append(PageBreak())
+        story.append(Paragraph("最小批量：换型 10 min 等于 143 件", h2))
+        story.append(Paragraph(
+            "换型不占料、不占人，但占掉本可以出件的产能。把换型分钟按 incoming 产品的 UPH 折成件数，"
+            "就是小单要跨过的门槛（演示毛利 3 元/件）。", body))
+        rows = [["产品", "UPH", "10 min 门槛", "机会成本"]]
+        for x in ml["products"]:
+            rows.append([f"{x['product']} {x['name']}", f"{x['uph']:.1f}",
+                         f"{x['break_even_pcs']} 件", f"{x['opportunity_cny']:.0f} 元"])
+        story.append(data_table(rows, [78, 30, 38, 38]))
+        story.append(Paragraph("同样 100 件，换型时间不同，结论会翻：", body))
+        crows = [["样例", "换型", "门槛", "毛利", "机会成本", "净贡献"]]
+        for x in ml["cases"]:
+            crows.append([x["label"], f"{x['setup_min']} min", f"{x['break_even_pcs']}",
+                          f"{x['contribution_cny']:.0f}", f"{x['setup_opportunity_cny']:.0f}",
+                          f"{x['net_cny']:.0f}"])
+        story.append(data_table(crows, [86, 26, 26, 24, 28, 28]))
+        story.append(Paragraph(
+            "100 件 PLATE-01 从 PLATE-02 换 8 min，门槛 115 件，净 -45 元；"
+            "100 件 PLATE-02 从 PLATE-03 换 5 min，门槛 67 件，净 +99 元。"
+            "同样 100 件，5 min 能接、8 min 不能接；当前 600 件远高于门槛。", body))
+        srows = [["换型", "PLATE-01", "PLATE-02", "PLATE-03"]]
+        for x in ml["setup_sensitivity"]:
+            srows.append([f"{x['setup_min']} min", f"{x['p01_break_even']}",
+                          f"{x['p02_break_even']}", f"{x['p03_break_even']}"])
+        story.append(data_table(srows, [40, 42, 42, 42]))
+        story.append(Paragraph(
+            "结论：换型 10 min 的机会成本是 133–151 件；少量多品种的小单，先看换型时间，不要只看单价。"
+            "换型压到 5 min，门槛减半到 67–76 件。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 3 元/件是演示毛利，不是客户价格或成本；只算换型占用的产能机会成本。", bullet))
+        story.append(Paragraph("• 不含材料、人工、能耗、质量损失；假设需求足够填满被换型占掉的产能。", bullet))
+        story.append(Paragraph("• 不建模首件废料、学习曲线、批量折扣、交期溢价与插单竞争；不回写 MES/ERP。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/min_lot.json / .csv；看板“最小批量 · 换型 10 min 等于 143 件”区块；只读 /api/v1/min-lot。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1519,7 +1557,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 141、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 145、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1679,7 +1717,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：199 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 141、AOI 板级 3）。",
+        "`python -m pytest tests -q`：203 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 145、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/insertion-cost/1.0",
-  "generated_at": "2026-12-12T10:58:50",
+  "generated_at": "2026-12-12T11:36:22",
   "positioning": "急单插单代价卡：在既有 4 单已承诺的前提下，枚举新单 5 个插入位置，比较确定性延期、500 次扰动服务率与 Pareto；设计期决策演示，不是合同承诺。",
   "inquiry": {
     "order_id": "INQ-RUSH-001",

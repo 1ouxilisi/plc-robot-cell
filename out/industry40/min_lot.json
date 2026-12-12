@@ -1,0 +1,213 @@
+{
+  "schema": "plc-scara/min-lot/1.0",
+  "generated_at": "2026-12-12T11:36:22",
+  "positioning": "最小批量：把换型时间折成 incoming 产品的件数，算小单的贡献是否够补换型机会成本；只做产能机会成本，不是报价、成本会计或客户折扣政策。",
+  "source": {
+    "base_uph": 858.0,
+    "base_cycle_s": 3.55,
+    "margin_cny_per_pc": 3.0,
+    "generic_setup_min": 10,
+    "sample_qty": 100,
+    "current_qty": 600,
+    "matrix": {
+      "components": {
+        "base_min": 2,
+        "fixture_min": 2,
+        "program_min": 1,
+        "first_article_min": 1
+      },
+      "unknown_min": 10,
+      "scale": 1.0,
+      "pairs": [
+        {
+          "from": "PLATE-01",
+          "to": "PLATE-02",
+          "extra_min": 2,
+          "minutes": 8
+        },
+        {
+          "from": "PLATE-01",
+          "to": "PLATE-03",
+          "extra_min": 0,
+          "minutes": 6
+        },
+        {
+          "from": "PLATE-02",
+          "to": "PLATE-03",
+          "extra_min": -1,
+          "minutes": 5
+        }
+      ]
+    }
+  },
+  "products": [
+    {
+      "product": "PLATE-01",
+      "name": "标准板",
+      "uph": 858.0,
+      "pcs_per_min": 14.3,
+      "generic_setup_min": 10,
+      "break_even_pcs": 143,
+      "opportunity_cny": 429.0
+    },
+    {
+      "product": "PLATE-02",
+      "name": "加厚板",
+      "uph": 795.3,
+      "pcs_per_min": 13.25,
+      "generic_setup_min": 10,
+      "break_even_pcs": 133,
+      "opportunity_cny": 399.0
+    },
+    {
+      "product": "PLATE-03",
+      "name": "薄板",
+      "uph": 903.8,
+      "pcs_per_min": 15.06,
+      "generic_setup_min": 10,
+      "break_even_pcs": 151,
+      "opportunity_cny": 453.0
+    }
+  ],
+  "pairs": [
+    {
+      "from": "PLATE-01",
+      "to": "PLATE-02",
+      "setup_min": 8,
+      "break_even_pcs": 107,
+      "opportunity_cny": 321.0,
+      "sample_100_net_cny": -21.0
+    },
+    {
+      "from": "PLATE-01",
+      "to": "PLATE-03",
+      "setup_min": 6,
+      "break_even_pcs": 91,
+      "opportunity_cny": 273.0,
+      "sample_100_net_cny": 27.0
+    },
+    {
+      "from": "PLATE-02",
+      "to": "PLATE-01",
+      "setup_min": 8,
+      "break_even_pcs": 115,
+      "opportunity_cny": 345.0,
+      "sample_100_net_cny": -45.0
+    },
+    {
+      "from": "PLATE-02",
+      "to": "PLATE-03",
+      "setup_min": 5,
+      "break_even_pcs": 76,
+      "opportunity_cny": 228.0,
+      "sample_100_net_cny": 72.0
+    },
+    {
+      "from": "PLATE-03",
+      "to": "PLATE-01",
+      "setup_min": 6,
+      "break_even_pcs": 86,
+      "opportunity_cny": 258.0,
+      "sample_100_net_cny": 42.0
+    },
+    {
+      "from": "PLATE-03",
+      "to": "PLATE-02",
+      "setup_min": 5,
+      "break_even_pcs": 67,
+      "opportunity_cny": 201.0,
+      "sample_100_net_cny": 99.0
+    }
+  ],
+  "cases": [
+    {
+      "name": "p01_8min_100",
+      "label": "P02→P01，8 min，100 件",
+      "from": "PLATE-02",
+      "to": "PLATE-01",
+      "setup_min": 8,
+      "qty": 100,
+      "uph": 858.0,
+      "break_even_pcs": 115,
+      "contribution_cny": 300.0,
+      "setup_opportunity_cny": 345.0,
+      "net_cny": -45.0,
+      "above_break_even": false
+    },
+    {
+      "name": "p02_5min_100",
+      "label": "P03→P02，5 min，100 件",
+      "from": "PLATE-03",
+      "to": "PLATE-02",
+      "setup_min": 5,
+      "qty": 100,
+      "uph": 795.3,
+      "break_even_pcs": 67,
+      "contribution_cny": 300.0,
+      "setup_opportunity_cny": 201.0,
+      "net_cny": 99.0,
+      "above_break_even": true
+    },
+    {
+      "name": "p01_10min_100",
+      "label": "未知对，10 min，100 件",
+      "from": "PLATE-02",
+      "to": "PLATE-01",
+      "setup_min": 10,
+      "qty": 100,
+      "uph": 858.0,
+      "break_even_pcs": 143,
+      "contribution_cny": 300.0,
+      "setup_opportunity_cny": 429.0,
+      "net_cny": -129.0,
+      "above_break_even": false
+    },
+    {
+      "name": "p01_8min_600",
+      "label": "P02→P01，8 min，600 件",
+      "from": "PLATE-02",
+      "to": "PLATE-01",
+      "setup_min": 8,
+      "qty": 600,
+      "uph": 858.0,
+      "break_even_pcs": 115,
+      "contribution_cny": 1800.0,
+      "setup_opportunity_cny": 345.0,
+      "net_cny": 1455.0,
+      "above_break_even": true
+    }
+  ],
+  "setup_sensitivity": [
+    {
+      "setup_min": 5,
+      "p01_break_even": 72,
+      "p02_break_even": 67,
+      "p03_break_even": 76
+    },
+    {
+      "setup_min": 8,
+      "p01_break_even": 115,
+      "p02_break_even": 107,
+      "p03_break_even": 121
+    },
+    {
+      "setup_min": 10,
+      "p01_break_even": 143,
+      "p02_break_even": 133,
+      "p03_break_even": 151
+    },
+    {
+      "setup_min": 15,
+      "p01_break_even": 215,
+      "p02_break_even": 199,
+      "p03_break_even": 226
+    }
+  ],
+  "finding": "换型 10 min 的机会成本：PLATE-01 143 件、PLATE-02 133 件、PLATE-03 151 件。100 件 PLATE-01 从 PLATE-02 换 8 min，门槛 115 件，净贡献 -45 元，不够补换型；100 件 PLATE-02 从 PLATE-03 换 5 min，门槛 67 件，净贡献 99 元。同样 100 件，换型 5 min 能接、8 min 不能接；当前 600 件远高于门槛。",
+  "boundaries": [
+    "3 元/件是演示毛利，不是客户价格或成本；只算换型占用的产能机会成本，不含材料、人工、能耗与质量损失。",
+    "UPH 来自产品变体节拍；换型矩阵是演示参数，不是设备厂商实测。",
+    "假设产线有足够需求填满被换型占掉的产能；需求不足时机会成本会被高估。",
+    "不建模首件废料、换型学习曲线、批量折扣、交期溢价与插单竞争；不回写 MES/ERP。"
+  ]
+}

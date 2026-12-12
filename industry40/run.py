@@ -48,6 +48,7 @@ from .mix_capacity import build_mix_capacity, write_mix_capacity
 from .evidence_length import build_evidence_length, write_evidence_length
 from .release_policy import build_release_policy, write_release_policy
 from .capacity_roi import build_capacity_roi, write_capacity_roi
+from .min_lot import build_min_lot, write_min_lot
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -252,6 +253,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_capacity_roi(roi, out)
     mes["capacity_roi"] = roi
 
+    # 最小批量：换型机会成本折成件数。
+    min_lot = build_min_lot()
+    write_min_lot(min_lot, out)
+    mes["min_lot"] = min_lot
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -402,6 +408,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     print(f"  ROI second={ro['cases'][0]['payback_months']}m  "
           f"stop={ro['cases'][1]['payback_months']}m  "
           f"demand24={ro['comparison']['demand_for_24m']}")
+    ml = min_lot
+    print(f"  MINLOT p01={ml['products'][0]['break_even_pcs']}  "
+          f"p02={ml['products'][1]['break_even_pcs']}  "
+          f"p03={ml['products'][2]['break_even_pcs']}  "
+          f"case100={ml['cases'][0]['net_cny']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

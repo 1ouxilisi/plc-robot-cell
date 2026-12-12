@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>最小批量与换型机会成本 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:30px 22px 42px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub,.note{color:#8ea5bf;font-size:12px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:22px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin:12px 0}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.verdict{background:#132139;border-left:4px solid #ffb020;padding:12px 14px;margin:16px 0;font-size:14px}
+</style></head><body><div class="wrap">
+<h1>最小批量：换型 10 min 等于 143 件</h1>
+<div class="sub">换型占掉的产能 × 毛利 · 演示毛利 3 元/件 · 不是报价</div>
+<div class="cards">
+<div class="card"><div class="k">PLATE-01 门槛</div><div class="v">143 件</div><div class="s">10 min × 858 UPH</div></div>
+<div class="card"><div class="k">PLATE-02 门槛</div><div class="v">133 件</div><div class="s">10 min × 795 UPH</div></div>
+<div class="card"><div class="k">PLATE-03 门槛</div><div class="v">151 件</div><div class="s">10 min × 903 UPH</div></div>
+</div>
+<div class="verdict">换型 10 min 的机会成本：PLATE-01 143 件、PLATE-02 133 件、PLATE-03 151 件。100 件 PLATE-01 从 PLATE-02 换 8 min，门槛 115 件，净贡献 -45 元，不够补换型；100 件 PLATE-02 从 PLATE-03 换 5 min，门槛 67 件，净贡献 99 元。同样 100 件，换型 5 min 能接、8 min 不能接；当前 600 件远高于门槛。</div>
+<h2>各产品 10 min 换型门槛</h2>
+<table><tr><th>产品</th><th>UPH</th><th>门槛件数</th><th>机会成本</th></tr><tr><td>PLATE-01 标准板</td><td>858.0</td><td>143</td><td>429</td></tr><tr><td>PLATE-02 加厚板</td><td>795.3</td><td>133</td><td>399</td></tr><tr><td>PLATE-03 薄板</td><td>903.8</td><td>151</td><td>453</td></tr></table>
+<h2>产品对换型门槛（100 件时净贡献）</h2>
+<table><tr><th>换型</th><th>min</th><th>门槛件</th><th>机会成本</th><th>100 件净贡献</th></tr><tr><td>PLATE-01→PLATE-02</td><td>8</td><td>107</td><td>321</td><td>-21</td></tr><tr><td>PLATE-01→PLATE-03</td><td>6</td><td>91</td><td>273</td><td>27</td></tr><tr><td>PLATE-02→PLATE-01</td><td>8</td><td>115</td><td>345</td><td>-45</td></tr><tr><td>PLATE-02→PLATE-03</td><td>5</td><td>76</td><td>228</td><td>72</td></tr><tr><td>PLATE-03→PLATE-01</td><td>6</td><td>86</td><td>258</td><td>42</td></tr><tr><td>PLATE-03→PLATE-02</td><td>5</td><td>67</td><td>201</td><td>99</td></tr></table>
+<h2>样例订单</h2>
+<table><tr><th>订单</th><th>换型 min</th><th>门槛</th><th>毛利</th><th>机会成本</th><th>净贡献</th><th>过门槛</th></tr><tr><td>P02→P01，8 min，100 件</td><td>8</td><td>115</td><td>300</td><td>345</td><td>-45</td><td>否</td></tr><tr><td>P03→P02，5 min，100 件</td><td>5</td><td>67</td><td>300</td><td>201</td><td>99</td><td>是</td></tr><tr><td>未知对，10 min，100 件</td><td>10</td><td>143</td><td>300</td><td>429</td><td>-129</td><td>否</td></tr><tr><td>P02→P01，8 min，600 件</td><td>8</td><td>115</td><td>1800</td><td>345</td><td>1455</td><td>是</td></tr></table>
+<h2>换型时间敏感性</h2>
+<table><tr><th>换型</th><th>PLATE-01</th><th>PLATE-02</th><th>PLATE-03</th></tr><tr><td>5 min</td><td>72</td><td>67</td><td>76</td></tr><tr><td>8 min</td><td>115</td><td>107</td><td>121</td></tr><tr><td>10 min</td><td>143</td><td>133</td><td>151</td></tr><tr><td>15 min</td><td>215</td><td>199</td><td>226</td></tr></table>
+<p class="note">3 元/件是演示毛利；只算换型占用的产能机会成本，不含材料、人工、能耗与质量损失；假设有足够需求填满被换型占掉的产能。</p>
+</div></body></html>

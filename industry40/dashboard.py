@@ -1059,6 +1059,31 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </div>
 <p class="note">45 万设备、2.7 万/年维护、3 元/件毛利、250 天/年都是演示假设；只算增量产能贡献，不含税/折旧/融资/ramp-up。</p>
 </section>"""
+    ml_html = ""
+    ml_doc = mes.get("min_lot") or {}
+    if ml_doc.get("products"):
+        prods = ml_doc["products"]
+        c_rows = "".join(
+            f"<tr><td>{html.escape(x['label'])}</td><td>{x['setup_min']}</td>"
+            f"<td>{x['break_even_pcs']}</td><td>{x['contribution_cny']:,.0f}</td>"
+            f"<td>{x['setup_opportunity_cny']:,.0f}</td><td>{x['net_cny']:,.0f}</td>"
+            f"<td>{'是' if x['above_break_even'] else '否'}</td></tr>"
+            for x in ml_doc["cases"])
+        ml_html = f"""<section><h2>最小批量 · 换型 10 min 等于 143 件</h2>
+<div class="three">
+<div class="layer"><div class="n">PLATE-01 门槛</div>
+<div class="t">{prods[0]['break_even_pcs']} 件</div>
+<div class="sub">10 min × 858 UPH</div></div>
+<div class="layer"><div class="n">PLATE-02 门槛</div>
+<div class="t">{prods[1]['break_even_pcs']} 件</div>
+<div class="sub">10 min × 795 UPH</div></div>
+<div class="layer"><div class="n">PLATE-03 门槛</div>
+<div class="t">{prods[2]['break_even_pcs']} 件</div>
+<div class="sub">10 min × 903 UPH</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>样例订单</th><th>换型 min</th><th>门槛件</th><th>毛利</th><th>机会成本</th><th>净贡献</th><th>过门槛</th></tr>{c_rows}</table>
+<p class="note">{html.escape(ml_doc.get("finding", ""))} 只算换型占用的产能机会成本，不含材料/人工/能耗/质量损失；3 元/件是演示毛利。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -1127,6 +1152,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {evidence_html}
 {release_html}
 {roi_html}
+{ml_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>
