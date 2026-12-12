@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/overview/1.0",
-  "generated_at": "2026-12-12T20:18:43",
+  "generated_at": "2026-12-12T20:29:24",
   "positioning": "3 分钟总览：三站阅读路径（诊断→总控台→案例）、六项能力证据、边界声明；不改计算口径，只做导航与摘要。",
   "stats": {
     "tests": 283,
@@ -80,6 +80,10 @@
     {
       "name": "README.md",
       "desc": "运行方式、指标与边界"
+    },
+    {
+      "name": "docs/边界与验证.pdf",
+      "desc": "1 页边界卡：证明什么、不证明什么"
     },
     {
       "name": "docs/主线版.pdf",

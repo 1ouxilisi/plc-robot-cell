@@ -86,6 +86,7 @@ def build_overview() -> dict:
         ),
         "files": [
             {"name": "README.md", "desc": "运行方式、指标与边界"},
+            {"name": "docs/边界与验证.pdf", "desc": "1 页边界卡：证明什么、不证明什么"},
             {"name": "docs/主线版.pdf", "desc": "12 页主线：三个问题、三个动作"},
             {"name": "docs/换厂复算.pdf", "desc": "2 页复算卡：四个行业、同一套规则"},
             {"name": "docs/交付自检.pdf", "desc": "1 页交付自检：7 项机器检查"},
