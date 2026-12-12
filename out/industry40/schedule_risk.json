@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/schedule-risk/1.0",
-  "generated_at": "2026-12-12T10:07:44",
+  "generated_at": "2026-12-12T10:58:49",
   "positioning": "排产鲁棒性：对 EDD、平衡、换型优先三种序列做配对 Monte Carlo；设计期假设分析，不是现场回放或交期保证。",
   "assumptions": {
     "trials": 500,

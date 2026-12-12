@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 195
+    tests = 199
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1470,6 +1470,41 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/release_policy.json / .csv；看板“释放策略 · 一次投 4 单，平均在制 2,530 件”区块；只读 /api/v1/release-policy。", small))
 
+    roi = mes.get("capacity_roi", {}) if mes else {}
+    if roi.get("cases"):
+        story.append(PageBreak())
+        story.append(Paragraph("产能投资回收：第二台 49.7 个月，先压停机 1.8 个月", h2))
+        story.append(Paragraph(
+            "单台 384 min/班、858 UPH、4 次换型共 40 min，容量 4,919 件/班；需求 5,100 件，差 181 件。"
+            "把两条路放进同一投资口径（45 万设备、2.7 万/年维护、3 元/件毛利、250 天/年，均为演示假设）。", body))
+        rows = [["选项", "投入", "增量", "年净贡献", "回收期"]]
+        for x in roi["cases"]:
+            rows.append([x["label"], f"{x['capex_cny']/10000:.1f} 万",
+                         f"{x['incremental_pcs_per_shift']} 件/班",
+                         f"{x['annual_net_cny']/10000:.1f} 万",
+                         f"{x['payback_months']:.1f} 个月"])
+        story.append(data_table(rows, [78, 34, 34, 34, 30]))
+        story.append(Paragraph(
+            "第二台设备 96% 时间闲置，只为补 181 件/班，回收 49.7 个月；TEEP 里的班前点检并行与班中有人值守"
+            "回收 12.6 min，投入按 2 万演示，回收 1.8 个月。单班下第二台要进 24 个月，需求需超过 "
+            "5,255 件/班（比单台多 336 件）；当前只多 181 件，不够。", body))
+        d_rows = [["需求件/班", "增量件/班", "回收月", "≤24 个月"]]
+        for x in roi["demand_scan"][:5]:
+            d_rows.append([f"{x['demand_per_shift']:,}", f"{x['incremental_pcs_per_shift']:,}",
+                           f"{x['payback_months']:.1f}", "是" if x["within_24m"] else "否"])
+        story.append(data_table(d_rows, [46, 40, 32, 34]))
+        story.append(Paragraph(
+            "毛利敏感性（当前 5,100 件）：1 元/件约 296 个月、2 元 85.0 个月、3 元 49.7 个月、"
+            "4 元 35.1 个月、5 元 27.1 个月。", body))
+        story.append(Paragraph(
+            "结论：当前需求下先压计划停机，不先买第二台。第二台只在需求跨过 5,255 件/班或毛利足够高时才成立。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 45 万设备、2.7 万维护、3 元/件毛利、250 天、2 万停机改善投入都是演示假设，不是报价。", bullet))
+        story.append(Paragraph("• 只算增量产能贡献，不含税、折旧、融资、厂房、人员、营运资金与 ramp-up；不是完整 NPV/IRR。", bullet))
+        story.append(Paragraph("• 第二台按同 UPH、同换型、独立运行估算；不建模线平衡、上下料共用与故障相关性；不回写 MES/ERP。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/capacity_roi.json / .csv；看板“产能投资回收 · 第二台 49.7 个月，先压停机 1.8 个月”区块；只读 /api/v1/capacity-roi。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1484,7 +1519,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 137、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 141、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1644,7 +1679,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：195 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 137、AOI 板级 3）。",
+        "`python -m pytest tests -q`：199 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 141、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

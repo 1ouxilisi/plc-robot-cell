@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 10:07:46</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 10:58:51</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -409,6 +409,25 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 </div>
 <table style="margin-top:12px"><tr><th>策略</th><th>峰值 WIP</th><th>平均 WIP</th><th>WIP-time</th><th>平均排队 min</th><th>makespan</th><th>延期单</th></tr><tr><td>一次投放 4 单（push）</td><td>5,100</td><td>2,530</td><td>1,011,435</td><td>146.9</td><td>399.7</td><td>0</td></tr><tr><td>CONWIP=2（仍提前排队）</td><td>2,400</td><td>1,477</td><td>590,415</td><td>64.3</td><td>399.7</td><td>0</td></tr><tr><td>逐单开工投放（pull）</td><td>1,800</td><td>656</td><td>262,305</td><td>0.0</td><td>399.7</td><td>0</td></tr></table>
 <p class="note">一次投放 4 单：峰值 WIP 5,100 件、平均 2530 件；逐单开工投放：峰值 1,800 件、平均 656 件。逐单开工投放把平均 WIP 降 74.1%，makespan 仍是 399.7 min、0 延期。CONWIP=2 只能降 41.6%，第二单仍在排队；逐单开工投放才把排队清零。 WIP 按“已释放未完工”计，加工期间线性消耗。</p>
+</section>
+<section><h2>产能投资回收 · 第二台 49.7 个月，先压停机 1.8 个月</h2>
+<div class="three">
+<div class="layer"><div class="n">第二台回收期</div>
+<div class="t">49.7 个月</div>
+<div class="sub">45 万 · 毛利 3 元/件 · 单班</div></div>
+<div class="layer"><div class="n">先压计划停机</div>
+<div class="t">1.8 个月</div>
+<div class="sub">2 万 · 回收 12.6 min</div></div>
+<div class="layer"><div class="n">24 个月门槛</div>
+<div class="t">5,255 件/班</div>
+<div class="sub">比单台多 336 件</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>需求</th><th>增量件/班</th><th>回收月</th><th>≤24 个月</th></tr><tr><td>5,100 件/班</td><td>181</td><td>49.7</td><td>否</td></tr><tr><td>5,255 件/班</td><td>336</td><td>24.0</td><td>是</td></tr><tr><td>5,500 件/班</td><td>581</td><td>13.2</td><td>是</td></tr><tr><td>6,000 件/班</td><td>1,081</td><td>6.9</td><td>是</td></tr><tr><td>7,000 件/班</td><td>2,081</td><td>3.5</td><td>是</td></tr></table>
+<div class="two" style="margin-top:12px">
+<div><table><tr><th>毛利</th><th>年净贡献</th><th>回收月</th></tr><tr><td>毛利 1 元/件</td><td>18,250</td><td>295.9</td></tr><tr><td>毛利 2 元/件</td><td>63,500</td><td>85.0</td></tr><tr><td>毛利 3 元/件</td><td>108,750</td><td>49.7</td></tr><tr><td>毛利 4 元/件</td><td>154,000</td><td>35.1</td></tr><tr><td>毛利 5 元/件</td><td>199,250</td><td>27.1</td></tr></table></div>
+<div><p class="note">单台容量 4,919 件/班，需求 5,100 件，差 181 件。买第二台（45 万、毛利 3 元/件、单班）回收 49.7 个月；先花 2 万压 12.6 min 计划停机，回收 1.8 个月。单班下要把第二台压进 24 个月，需求得超过 5,255 件/班（比单台多 336 件）；当前 5,100 件只多 181 件，先压停机，不先买设备。</p></div>
+</div>
+<p class="note">45 万设备、2.7 万/年维护、3 元/件毛利、250 天/年都是演示假设；只算增量产能贡献，不含税/折旧/融资/ramp-up。</p>
 </section>
 
 <div class="two">

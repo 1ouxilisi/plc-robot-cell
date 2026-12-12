@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>产能投资回收 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:30px 22px 42px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub,.note{color:#8ea5bf;font-size:12px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:22px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin:12px 0}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.verdict{background:#132139;border-left:4px solid #ffb020;padding:12px 14px;margin:16px 0;font-size:14px}
+</style></head><body><div class="wrap">
+<h1>产能投资回收：第二台 49.7 个月，先压停机 1.8 个月</h1>
+<div class="sub">单台 4,919 件/班 · 需求 5,100 件 · 差 181 件 · 演示价格与毛利</div>
+<div class="cards">
+<div class="card"><div class="k">第二台回收期</div><div class="v">49.7 个月</div><div class="s">设备 45 万 · 毛利 3 元/件</div></div>
+<div class="card"><div class="k">先压计划停机</div><div class="v">1.8 个月</div><div class="s">投入 2 万 · 回收 12.6 min</div></div>
+<div class="card"><div class="k">24 个月门槛</div><div class="v">5,255 件/班</div><div class="s">比单台多 336 件</div></div>
+</div>
+<div class="verdict">单台容量 4,919 件/班，需求 5,100 件，差 181 件。买第二台（45 万、毛利 3 元/件、单班）回收 49.7 个月；先花 2 万压 12.6 min 计划停机，回收 1.8 个月。单班下要把第二台压进 24 个月，需求得超过 5,255 件/班（比单台多 336 件）；当前 5,100 件只多 181 件，先压停机，不先买设备。</div>
+<h2>两个选项</h2>
+<table><tr><th>选项</th><th>增量件/班</th><th>年净贡献</th><th>回收月</th><th>≤24 个月</th></tr><tr><td>买第二台（45 万）</td><td>181</td><td>108,750</td><td>49.7</td><td>否</td></tr><tr><td>先压计划停机（2 万）</td><td>180</td><td>135,000</td><td>1.8</td><td>是</td></tr></table>
+<h2>需求扫描（第二台，毛利 3 元/件）</h2>
+<table><tr><th>需求</th><th>增量件/班</th><th>回收月</th><th>≤24 个月</th></tr><tr><td>5,100 件/班</td><td>181</td><td>49.7</td><td>否</td></tr><tr><td>5,255 件/班</td><td>336</td><td>24.0</td><td>是</td></tr><tr><td>5,500 件/班</td><td>581</td><td>13.2</td><td>是</td></tr><tr><td>6,000 件/班</td><td>1,081</td><td>6.9</td><td>是</td></tr><tr><td>7,000 件/班</td><td>2,081</td><td>3.5</td><td>是</td></tr><tr><td>8,000 件/班</td><td>3,081</td><td>2.4</td><td>是</td></tr><tr><td>9,000 件/班</td><td>4,081</td><td>1.8</td><td>是</td></tr><tr><td>10,000 件/班</td><td>4,919</td><td>1.5</td><td>是</td></tr></table>
+<h2>毛利敏感性（当前 5,100 件）</h2>
+<table><tr><th>毛利</th><th>年净贡献</th><th>回收月</th></tr><tr><td>毛利 1 元/件</td><td>18,250</td><td>295.9</td></tr><tr><td>毛利 2 元/件</td><td>63,500</td><td>85.0</td></tr><tr><td>毛利 3 元/件</td><td>108,750</td><td>49.7</td></tr><tr><td>毛利 4 元/件</td><td>154,000</td><td>35.1</td></tr><tr><td>毛利 5 元/件</td><td>199,250</td><td>27.1</td></tr><tr><td>毛利 6 元/件</td><td>244,500</td><td>22.1</td></tr></table>
+<p class="note">价格、毛利、维护与 12.6 min 回收都是演示假设；只算增量产能贡献，不含税/折旧/融资/ramp-up。</p>
+</div></body></html>

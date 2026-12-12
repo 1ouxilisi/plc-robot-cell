@@ -47,6 +47,7 @@ from .teep_capacity import build_teep_capacity, write_teep_capacity
 from .mix_capacity import build_mix_capacity, write_mix_capacity
 from .evidence_length import build_evidence_length, write_evidence_length
 from .release_policy import build_release_policy, write_release_policy
+from .capacity_roi import build_capacity_roi, write_capacity_roi
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -246,6 +247,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_release_policy(release, out)
     mes["release_policy"] = release
 
+    # 产能投资回收：第二台设备 vs 先压计划停机。
+    roi = build_capacity_roi()
+    write_capacity_roi(roi, out)
+    mes["capacity_roi"] = roi
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -392,6 +398,10 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     print(f"  RELEASE push={rl['policies'][0]['avg_wip_pcs']}  "
           f"cap2={rl['policies'][1]['avg_wip_pcs']}  pull={rl['policies'][2]['avg_wip_pcs']}  "
           f"reduction={rl['comparison']['avg_wip_reduction_pct']}%")
+    ro = roi
+    print(f"  ROI second={ro['cases'][0]['payback_months']}m  "
+          f"stop={ro['cases'][1]['payback_months']}m  "
+          f"demand24={ro['comparison']['demand_for_24m']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

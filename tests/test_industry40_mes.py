@@ -142,7 +142,7 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/recovery-matrix", "/api/v1/split-recovery",
                      "/api/v1/split-overhead", "/api/v1/config-scan",
                      "/api/v1/yield-capacity", "/api/v1/schedule-risk",
-                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity", "/api/v1/quality-gate-staffing", "/api/v1/teep-capacity", "/api/v1/mix-capacity", "/api/v1/evidence-length", "/api/v1/release-policy",
+                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity", "/api/v1/quality-gate-staffing", "/api/v1/teep-capacity", "/api/v1/mix-capacity", "/api/v1/evidence-length", "/api/v1/release-policy", "/api/v1/capacity-roi",
                      "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -333,6 +333,12 @@ def test_mes_gateway_endpoints(artifacts):
             assert rl["policies"][0]["avg_wip_pcs"] == 2530.5
             assert rl["policies"][2]["avg_wip_pcs"] == 656.3
             assert rl["comparison"]["avg_wip_reduction_pct"] == 74.1
+        with urllib.request.urlopen(base + "/api/v1/capacity-roi", timeout=5) as resp:
+            roi = json.loads(resp.read().decode("utf-8"))
+            assert roi["schema"] == "plc-scara/capacity-roi/1.0"
+            assert roi["cases"][0]["payback_months"] == 49.7
+            assert roi["cases"][1]["payback_months"] == 1.8
+            assert roi["comparison"]["demand_for_24m"] == 5255
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

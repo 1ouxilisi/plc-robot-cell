@@ -1027,6 +1027,38 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>策略</th><th>峰值 WIP</th><th>平均 WIP</th><th>WIP-time</th><th>平均排队 min</th><th>makespan</th><th>延期单</th></tr>{rrows}</table>
 <p class="note">{html.escape(rl_doc.get("finding", ""))} WIP 按“已释放未完工”计，加工期间线性消耗。</p>
 </section>"""
+    roi_html = ""
+    roi_doc = mes.get("capacity_roi") or {}
+    if roi_doc.get("cases"):
+        buy, stop = roi_doc["cases"]
+        rc = roi_doc["comparison"]
+        d_rows = "".join(
+            f"<tr><td>{html.escape(x['label'])}</td><td>{x['incremental_pcs_per_shift']:,}</td>"
+            f"<td>{x['payback_months']:.1f}</td><td>{'是' if x['within_24m'] else '否'}</td></tr>"
+            for x in roi_doc["demand_scan"][:5])
+        m_rows = "".join(
+            f"<tr><td>{html.escape(x['label'])}</td><td>{x['annual_net_cny']:,.0f}</td>"
+            f"<td>{x['payback_months'] if x['payback_months'] is not None else '不回收'}</td></tr>"
+            for x in roi_doc["margin_scan"][:5])
+        roi_html = f"""<section><h2>产能投资回收 · 第二台 49.7 个月，先压停机 1.8 个月</h2>
+<div class="three">
+<div class="layer"><div class="n">第二台回收期</div>
+<div class="t">{buy['payback_months']:.1f} 个月</div>
+<div class="sub">45 万 · 毛利 3 元/件 · 单班</div></div>
+<div class="layer"><div class="n">先压计划停机</div>
+<div class="t">{stop['payback_months']:.1f} 个月</div>
+<div class="sub">2 万 · 回收 12.6 min</div></div>
+<div class="layer"><div class="n">24 个月门槛</div>
+<div class="t">{rc['demand_for_24m']:,} 件/班</div>
+<div class="sub">比单台多 {rc['incremental_for_24m']} 件</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>需求</th><th>增量件/班</th><th>回收月</th><th>≤24 个月</th></tr>{d_rows}</table>
+<div class="two" style="margin-top:12px">
+<div><table><tr><th>毛利</th><th>年净贡献</th><th>回收月</th></tr>{m_rows}</table></div>
+<div><p class="note">{html.escape(roi_doc.get("finding", ""))}</p></div>
+</div>
+<p class="note">45 万设备、2.7 万/年维护、3 元/件毛利、250 天/年都是演示假设；只算增量产能贡献，不含税/折旧/融资/ramp-up。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -1094,6 +1126,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {mix_html}
 {evidence_html}
 {release_html}
+{roi_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

@@ -346,6 +346,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path == "/api/v1/release-policy":
             self._json(a.twin.get("mes", {}).get("release_policy", {}))
             return
+        if path == "/api/v1/capacity-roi":
+            self._json(a.twin.get("mes", {}).get("capacity_roi", {}))
+            return
         if path == "/api/v1/reschedule":
             self._json(a.twin.get("mes", {}).get("reschedule", {}))
             return
