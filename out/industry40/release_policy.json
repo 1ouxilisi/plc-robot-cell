@@ -1,0 +1,175 @@
+{
+  "schema": "plc-scara/release-policy/1.0",
+  "generated_at": "2026-12-12T10:07:46",
+  "positioning": "释放策略与在制：同一推荐序列、同一设备节拍，只改释放时点；算 WIP-time、峰值/平均 WIP 与排队等待，不涉及现金与仓储成本。",
+  "source": {
+    "orders": 4,
+    "total_pcs": 5100,
+    "makespan_min": 399.7,
+    "sequence": [
+      "WO-DEMO-002",
+      "WO-DEMO-005",
+      "WO-DEMO-003",
+      "WO-DEMO-004"
+    ],
+    "wip_convention": "释放后未开工按整批计；加工期间按线性消耗降到 0"
+  },
+  "policies": [
+    {
+      "name": "push",
+      "label": "一次投放 4 单（push）",
+      "rows": [
+        {
+          "order_id": "WO-DEMO-002",
+          "qty": 1800,
+          "release_min": 0.0,
+          "start_min": 0.0,
+          "run_min": 135.8,
+          "queue_wait_min": 0.0,
+          "wip_time_pcs_min": 122220.0
+        },
+        {
+          "order_id": "WO-DEMO-005",
+          "qty": 600,
+          "release_min": 0.0,
+          "start_min": 135.8,
+          "run_min": 45.3,
+          "queue_wait_min": 135.8,
+          "wip_time_pcs_min": 95070.0
+        },
+        {
+          "order_id": "WO-DEMO-003",
+          "qty": 1500,
+          "release_min": 0.0,
+          "start_min": 189.1,
+          "run_min": 104.9,
+          "queue_wait_min": 189.1,
+          "wip_time_pcs_min": 362325.0
+        },
+        {
+          "order_id": "WO-DEMO-004",
+          "qty": 1200,
+          "release_min": 0.0,
+          "start_min": 320.0,
+          "run_min": 79.7,
+          "queue_wait_min": 320.0,
+          "wip_time_pcs_min": 431820.0
+        }
+      ],
+      "peak_wip_pcs": 5100,
+      "avg_wip_pcs": 2530.5,
+      "wip_time_pcs_min": 1011435.0,
+      "avg_queue_wait_min": 146.9,
+      "makespan_min": 399.7,
+      "late_orders": 0
+    },
+    {
+      "name": "cap2",
+      "label": "CONWIP=2（仍提前排队）",
+      "rows": [
+        {
+          "order_id": "WO-DEMO-002",
+          "qty": 1800,
+          "release_min": 0.0,
+          "start_min": 0.0,
+          "run_min": 135.8,
+          "queue_wait_min": 0.0,
+          "wip_time_pcs_min": 122220.0
+        },
+        {
+          "order_id": "WO-DEMO-005",
+          "qty": 600,
+          "release_min": 0.0,
+          "start_min": 135.8,
+          "run_min": 45.3,
+          "queue_wait_min": 135.8,
+          "wip_time_pcs_min": 95070.0
+        },
+        {
+          "order_id": "WO-DEMO-003",
+          "qty": 1500,
+          "release_min": 135.8,
+          "start_min": 189.1,
+          "run_min": 104.9,
+          "queue_wait_min": 53.3,
+          "wip_time_pcs_min": 158625.0
+        },
+        {
+          "order_id": "WO-DEMO-004",
+          "qty": 1200,
+          "release_min": 181.10000000000002,
+          "start_min": 320.0,
+          "run_min": 79.7,
+          "queue_wait_min": 138.9,
+          "wip_time_pcs_min": 214500.0
+        }
+      ],
+      "peak_wip_pcs": 2400,
+      "avg_wip_pcs": 1477.1,
+      "wip_time_pcs_min": 590415.0,
+      "avg_queue_wait_min": 64.3,
+      "makespan_min": 399.7,
+      "late_orders": 0
+    },
+    {
+      "name": "pull",
+      "label": "逐单开工投放（pull）",
+      "rows": [
+        {
+          "order_id": "WO-DEMO-002",
+          "qty": 1800,
+          "release_min": 0.0,
+          "start_min": 0.0,
+          "run_min": 135.8,
+          "queue_wait_min": 0.0,
+          "wip_time_pcs_min": 122220.0
+        },
+        {
+          "order_id": "WO-DEMO-005",
+          "qty": 600,
+          "release_min": 135.8,
+          "start_min": 135.8,
+          "run_min": 45.3,
+          "queue_wait_min": 0.0,
+          "wip_time_pcs_min": 13590.0
+        },
+        {
+          "order_id": "WO-DEMO-003",
+          "qty": 1500,
+          "release_min": 189.1,
+          "start_min": 189.1,
+          "run_min": 104.9,
+          "queue_wait_min": 0.0,
+          "wip_time_pcs_min": 78675.0
+        },
+        {
+          "order_id": "WO-DEMO-004",
+          "qty": 1200,
+          "release_min": 320.0,
+          "start_min": 320.0,
+          "run_min": 79.7,
+          "queue_wait_min": 0.0,
+          "wip_time_pcs_min": 47820.0
+        }
+      ],
+      "peak_wip_pcs": 1800,
+      "avg_wip_pcs": 656.3,
+      "wip_time_pcs_min": 262305.0,
+      "avg_queue_wait_min": 0.0,
+      "makespan_min": 399.7,
+      "late_orders": 0
+    }
+  ],
+  "comparison": {
+    "avg_wip_reduction_pct": 74.1,
+    "peak_wip_reduction_pct": 64.7,
+    "cap2_vs_push_wip_pct": 41.6
+  },
+  "finding": "一次投放 4 单：峰值 WIP 5,100 件、平均 2530 件；逐单开工投放：峰值 1,800 件、平均 656 件。逐单开工投放把平均 WIP 降 74.1%，makespan 仍是 399.7 min、0 延期。CONWIP=2 只能降 41.6%，第二单仍在排队；逐单开工投放才把排队清零。",
+  "boundaries": [
+    "WIP 按“已释放未完工”计，加工期间线性消耗；不是财务库存或在制品估值。",
+    "开工投放要求物料、程序、夹具在开工时已就绪；任一延迟会把等待转成停线，本模块不建模。",
+    "单机串行，CONWIP=2 仍允许一单排队，WIP 高于开工投放；多机/并行工位下结论会变。",
+    "不建模批次追溯、先进先出、质量隔离与仓储空间；不回写 MES。"
+  ]
+}

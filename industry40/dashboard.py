@@ -1002,6 +1002,31 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>FPY 误差目标</th><th>样本件数</th><th>分钟</th><th>等效班次</th></tr>{erows}</table>
 <p class="note">{html.escape(ev_doc.get("finding", ""))} 只对质量项做区间；可用率、性能来自时间账，未计入抽样误差。</p>
 </section>"""
+    release_html = ""
+    rl_doc = mes.get("release_policy") or {}
+    if rl_doc.get("policies"):
+        rrows = "".join(
+            f"<tr><td>{html.escape(x['label'])}</td><td>{x['peak_wip_pcs']:,}</td>"
+            f"<td>{x['avg_wip_pcs']:,.0f}</td><td>{x['wip_time_pcs_min']:,.0f}</td>"
+            f"<td>{x['avg_queue_wait_min']:.1f}</td><td>{x['makespan_min']:.1f}</td>"
+            f"<td>{x['late_orders']}</td></tr>"
+            for x in rl_doc["policies"])
+        rc = rl_doc["comparison"]
+        release_html = f"""<section><h2>释放策略 · 一次投 4 单，平均在制 2,530 件</h2>
+<div class="three">
+<div class="layer"><div class="n">push 平均 WIP</div>
+<div class="t">{rl_doc['policies'][0]['avg_wip_pcs']:,.0f} 件</div>
+<div class="sub">峰值 {rl_doc['policies'][0]['peak_wip_pcs']:,}</div></div>
+<div class="layer"><div class="n">CONWIP=2 平均 WIP</div>
+<div class="t">{rl_doc['policies'][1]['avg_wip_pcs']:,.0f} 件</div>
+<div class="sub">只降 {rc['cap2_vs_push_wip_pct']:.1f}%</div></div>
+<div class="layer"><div class="n">开工投放平均 WIP</div>
+<div class="t">{rl_doc['policies'][2]['avg_wip_pcs']:,.0f} 件</div>
+<div class="sub">降 {rc['avg_wip_reduction_pct']:.1f}%</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>策略</th><th>峰值 WIP</th><th>平均 WIP</th><th>WIP-time</th><th>平均排队 min</th><th>makespan</th><th>延期单</th></tr>{rrows}</table>
+<p class="note">{html.escape(rl_doc.get("finding", ""))} WIP 按“已释放未完工”计，加工期间线性消耗。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -1068,6 +1093,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {teep_html}
 {mix_html}
 {evidence_html}
+{release_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

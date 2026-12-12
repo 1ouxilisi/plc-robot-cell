@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 191
+    tests = 195
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1443,6 +1443,33 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/evidence_length.json / .csv；看板“验收证据长度 · 600 s 能把 OEE 94.6% 说到多准”区块；只读 /api/v1/evidence-length。", small))
 
+    rl = mes.get("release_policy", {}) if mes else {}
+    if rl.get("policies"):
+        story.append(PageBreak())
+        story.append(Paragraph("释放策略与在制：一次投 4 单，平均在制 2,530 件", h2))
+        story.append(Paragraph(
+            "同一推荐序列、同一设备节拍、makespan 399.7 min、0 延期，只改释放时点；"
+            "WIP 按“已释放未完工”计，加工期间线性消耗。", body))
+        rows = [["策略", "峰值 WIP", "平均 WIP", "WIP-time", "平均排队", "延期单"]]
+        for x in rl["policies"]:
+            rows.append([x["label"], f"{x['peak_wip_pcs']:,}", f"{x['avg_wip_pcs']:,.0f}",
+                         f"{x['wip_time_pcs_min']:,.0f}", f"{x['avg_queue_wait_min']:.1f}",
+                         str(x["late_orders"])])
+        story.append(data_table(rows, [62, 30, 30, 34, 28, 20]))
+        story.append(Paragraph(
+            "一次投放把 4 单全部变成“已释放未完工”，平均在制 2,530 件；CONWIP=2 只能降 "
+            "41.6%，第二单仍在排队；逐单开工投放降到 656 件、降 74.1%，节拍和交期不变。", body))
+        story.append(Paragraph(
+            "结论：单机串行时，释放策略不改节拍，只改在制。一次投放让平均 2,530 件在线上等；"
+            "逐单开工投放降到 656 件。代价是物料、程序、夹具必须在开工时已就绪，"
+            "任一延迟会把等待转成停线。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• WIP 按“已释放未完工”计，加工期间线性消耗；不是财务库存或在制品估值。", bullet))
+        story.append(Paragraph("• 开工投放要求物料/程序/夹具就绪；本模块不建模释放延迟、批次追溯、FIFO、质量隔离与仓储空间。", bullet))
+        story.append(Paragraph("• 单机串行；多机/并行工位下结论会变；不回写 MES。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/release_policy.json / .csv；看板“释放策略 · 一次投 4 单，平均在制 2,530 件”区块；只读 /api/v1/release-policy。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1457,7 +1484,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 133、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 137、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1617,7 +1644,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：191 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 133、AOI 板级 3）。",
+        "`python -m pytest tests -q`：195 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 137、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

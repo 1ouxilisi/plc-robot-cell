@@ -1,0 +1,4 @@
+﻿name,label,peak_wip_pcs,avg_wip_pcs,wip_time_pcs_min,avg_queue_wait_min,makespan_min,late_orders
+push,一次投放 4 单（push）,5100,2530.5,1011435.0,146.9,399.7,0
+cap2,CONWIP=2（仍提前排队）,2400,1477.1,590415.0,64.3,399.7,0
+pull,逐单开工投放（pull）,1800,656.3,262305.0,0.0,399.7,0

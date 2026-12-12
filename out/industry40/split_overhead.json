@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/split-overhead/1.0",
-  "generated_at": "2026-12-12T09:42:48",
+  "generated_at": "2026-12-12T10:07:44",
   "positioning": "拆批固定开销敏感性：每个拆分批增加首件确认、追溯与 WIP 搬运；默认 4 min/批，0–12 min/批扫描；不是实际拆批成本承诺。",
   "plans": [
     {
