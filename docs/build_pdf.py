@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 219
+    tests = 223
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1662,6 +1662,40 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/decision_cockpit.json / .csv；看板“经营决策总控台”区块；只读 /api/v1/decision-cockpit。", small))
 
+    lab = mes.get("cockpit_lab", {}) if mes else {}
+    if lab.get("base"):
+        story.append(PageBreak())
+        story.append(Paragraph("交互版总控台：改三个数，结论跟着变", h2))
+        story.append(Paragraph(
+            "上一版总控台是一张固定表；这一版把需求、毛利、换型参数化，实时重排 8 个杠杆。"
+            "固定表会过时，阈值不会。", body))
+        th = lab["thresholds"]
+        t_rows = [["阈值", "当前值", "怎么用"],
+                  ["第二台 24 个月线", f"{th['second_24m_margin_cny']} 元/件",
+                   "5,100 件/班时，毛利低于它，第二台 24 个月回不了本"],
+                  ["压停机 12 个月线", f"{th['plan_12m_margin_cny']} 元/件",
+                   "毛利低于它，连 2 万的压停机都不值得做"],
+                  ["第二台需求拐点（3 元/件）", f"{th['demand_at_margin3_pcs']:,} 件/班",
+                   "低于它先压停机，高于它第二台进 24 个月"]]
+        story.append(data_table(t_rows, [44, 32, 98]))
+        story.append(Paragraph("需求情景（毛利 3 元/件）", h3))
+        sc_rows = [["需求 件/班", "缺口", "第一动作", "回收月"]]
+        for x in lab["grid"]:
+            if x["margin"] == 3.0:
+                sc_rows.append([f"{x['demand']:,}", f"{x['gap']:,.0f}", x["top_label"],
+                                "—" if x["payback_months"] is None else f"{x['payback_months']:.1f}"])
+        story.append(data_table(sc_rows, [32, 22, 96, 24]))
+        story.append(Paragraph(
+            "规则很稳定：缺口 ≤478 件（四条损失可补范围）先压停机；超过 478 件才轮到第二台；"
+            "毛利低于阈值时，连低成本动作都不做。变的只是参数，不是判断逻辑。", body))
+        story.append(Paragraph(
+            "交互页 out/industry40/cockpit_lab.html 是自包含单页，三个滑块在前端重算并重排表格，"
+            "默认 5,100/3.0/10 与 Python 总控台同口径；只读 API /api/v1/cockpit-lab 返回 7×6=42 格决策网格。", small))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 容量固定 4,919 件/班，换型只改最小批量门槛、不改产能账。", bullet))
+        story.append(Paragraph("• 第二台增量按缺口封顶、年净扣 2.7 万维护；不含税/折旧/融资/ramp-up。", bullet))
+        story.append(Paragraph("• 毛利 1–6 元/件是演示区间；交互页只做量级判断，不替代正式报价与投资评审。", bullet))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1676,7 +1710,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 161、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 165、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1836,7 +1870,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：219 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 161、AOI 板级 3）。",
+        "`python -m pytest tests -q`：223 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 165、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

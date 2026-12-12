@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/wip-exposure/1.0",
-  "generated_at": "2026-12-12T12:27:53",
+  "generated_at": "2026-12-12T12:41:00",
   "positioning": "在制暴露：把释放策略的平均/峰值 WIP 折成质量隔离半径、追溯时间、库存资金与持有成本；只做暴露口径，不是财务库存估值或质量成本模型。",
   "source": {
     "uph": 858.0,

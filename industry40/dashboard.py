@@ -1192,6 +1192,35 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>#</th><th>杠杆</th><th>档位</th><th>增量</th><th>年收益</th><th>投入</th><th>回收月</th></tr>{crows}</table>
 <p class="note">{html.escape(cc['not_additive'])}</p>
 </section>"""
+    lab_html = ""
+    lab = mes.get("cockpit_lab") or {}
+    if lab.get("base"):
+        lb = lab["base"]
+        th = lab["thresholds"]
+
+        def _lmo(v):
+            return "—" if v is None else f"{v:.1f}"
+
+        lab_rows = "".join(
+            f"<tr><td>{x['demand']:,}</td><td>{x['gap']:,.0f}</td>"
+            f"<td>{x['top_label']}</td>"
+            f"<td>{_lmo(x['payback_months'])}</td></tr>"
+            for x in lab["grid"] if x["margin"] == 3.0)
+        lab_html = f"""<section><h2>参数一变，结论就变 · 5,100 只有 1.8 个月，5,500 轮到第二台</h2>
+<div class="three">
+<div class="layer"><div class="n">第二台 24 个月线</div>
+<div class="t">{th['second_24m_margin_cny']} 元/件</div>
+<div class="sub">毛利低于它，第二台回不了本</div></div>
+<div class="layer"><div class="n">压停机 12 个月线</div>
+<div class="t">{th['plan_12m_margin_cny']} 元/件</div>
+<div class="sub">毛利低于它，2 万投入也不值</div></div>
+<div class="layer"><div class="n">第二台需求拐点</div>
+<div class="t">{th['demand_at_margin3_pcs']:,} 件/班</div>
+<div class="sub">3 元/件下，低于它先压停机</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>需求 件/班</th><th>缺口</th><th>第一动作</th><th>回收月</th></tr>{lab_rows}</table>
+<p class="note">毛利固定 3 元/件；完整交互页 <a href="cockpit_lab.html" style="color:#8fc4ff">cockpit_lab.html</a> 可拖动需求/毛利/换型三个滑块实时重排。换型只改最小批量门槛，不改产能账。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -1231,6 +1260,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 
 <section><h2>五层架构 · 从控制单元到信息物理系统</h2><div class="three">{layers}</div></section>
 {cockpit_html}
+{lab_html}
 {mes_html}
 {schedule_html}
 {orun_html}

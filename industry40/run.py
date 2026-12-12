@@ -53,6 +53,7 @@ from .loss_portfolio import build_loss_portfolio, write_loss_portfolio
 from .data_freshness import build_data_freshness, write_data_freshness
 from .wip_exposure import build_wip_exposure, write_wip_exposure
 from .decision_cockpit import build_decision_cockpit, write_decision_cockpit
+from .cockpit_lab import build_cockpit_lab, write_cockpit_lab
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -282,6 +283,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_decision_cockpit(cockpit, out)
     mes["decision_cockpit"] = cockpit
 
+    # 交互版总控台：需求/毛利/换型参数化，输出 7×6 决策网格。
+    lab = build_cockpit_lab()
+    write_cockpit_lab(lab, out)
+    mes["cockpit_lab"] = lab
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -452,6 +458,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     print(f"  COCKPIT gap={cp['constraint']['gap_pcs']}  "
           f"top={cp['top_action']['key']}  "
           f"payback={cp['top_action']['payback_months']}")
+    g6000 = next(x for x in lab["grid"] if x["demand"] == 6000 and x["margin"] == 3.0)
+    print(f"  LAB grid={len(lab['grid'])}  top6000={g6000['top']}  "
+          f"payback={g6000['payback_months']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

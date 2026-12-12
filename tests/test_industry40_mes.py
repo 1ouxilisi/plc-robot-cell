@@ -142,7 +142,7 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/recovery-matrix", "/api/v1/split-recovery",
                      "/api/v1/split-overhead", "/api/v1/config-scan",
                      "/api/v1/yield-capacity", "/api/v1/schedule-risk",
-                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity", "/api/v1/quality-gate-staffing", "/api/v1/teep-capacity", "/api/v1/mix-capacity", "/api/v1/evidence-length", "/api/v1/release-policy", "/api/v1/capacity-roi", "/api/v1/min-lot", "/api/v1/loss-portfolio", "/api/v1/data-freshness", "/api/v1/wip-exposure", "/api/v1/decision-cockpit",
+                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity", "/api/v1/quality-gate-staffing", "/api/v1/teep-capacity", "/api/v1/mix-capacity", "/api/v1/evidence-length", "/api/v1/release-policy", "/api/v1/capacity-roi", "/api/v1/min-lot", "/api/v1/loss-portfolio", "/api/v1/data-freshness", "/api/v1/wip-exposure", "/api/v1/decision-cockpit", "/api/v1/cockpit-lab",
                      "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -370,6 +370,14 @@ def test_mes_gateway_endpoints(artifacts):
             assert cp["levers"][0]["key"] == "plan_stop"
             assert cp["top_action"]["payback_months"] == 1.8
             assert cp["bundle"]["one_off_cash_release_cny"] == 22490.0
+        with urllib.request.urlopen(base + "/api/v1/cockpit-lab", timeout=5) as resp:
+            lab = json.loads(resp.read().decode("utf-8"))
+            assert lab["schema"] == "plc-scara/cockpit-lab/1.0"
+            assert len(lab["grid"]) == 42
+            assert lab["thresholds"]["second_24m_margin_cny"] == 5.57
+            assert lab["base"]["top_action"]["payback_months"] == 1.8
+            g = next(x for x in lab["grid"] if x["demand"] == 6000 and x["margin"] == 3.0)
+            assert g["top"] == "second_machine" and g["payback_months"] == 6.9
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

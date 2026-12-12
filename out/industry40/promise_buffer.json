@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/promise-buffer/1.0",
-  "generated_at": "2026-12-12T12:27:52",
+  "generated_at": "2026-12-12T12:40:58",
   "positioning": "把全单准时概率翻成 due 缓冲分钟：同一组扰动下扫 0–60 min，线性插值 90%/95% 服务水平；设计期假设，不是对客户交期的保证。",
   "assumptions": {
     "trials": 500,

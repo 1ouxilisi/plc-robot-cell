@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>总控台实验室 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1060px;margin:0 auto;padding:28px 20px 40px}
+h1{font-size:25px;margin:0 0 4px} h2{font-size:16px;margin:24px 0 10px;color:#9fd0ff}
+.sub,.note{color:#8ea5bf;font-size:12px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;background:#111d31;border:1px solid #20344f;border-radius:10px;padding:16px;margin:18px 0}
+.ctl label{display:block;color:#8ea5bf;font-size:11px;letter-spacing:.1em;margin-bottom:6px}
+.ctl .val{font-size:20px;font-weight:700;color:#ffd166}
+input[type=range]{width:100%;accent-color:#4da3ff}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em}.v{font-size:21px;font-weight:700;margin:4px 0}.s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin:10px 0}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff}tr:last-child td{border-bottom:0}
+.verdict{background:#132139;border-left:4px solid #ffb020;padding:12px 14px;margin:14px 0;font-size:14px}
+.tag{display:inline-block;padding:1px 7px;border-radius:8px;font-size:11px}
+.now{background:#123a2a;color:#5ee0a0}.this_year{background:#3a3112;color:#ffd166}.watch{background:#2a2f3a;color:#9fb3cc}.enabler{background:#1c2a44;color:#8fc4ff}
+</style></head><body><div class="wrap">
+<h1>总控台实验室：改三个数，看先改哪件事</h1>
+<div class="sub">需求 / 毛利 / 换型时间 → 实时重排 8 个杠杆 · 与 Python 同口径</div>
+<div class="controls">
+<div class="ctl"><label>需求（件/班）</label><div class="val" id="vDemand">5,100</div><input id="demand" type="range" min="4500" max="7000" step="5" value="5100"></div>
+<div class="ctl"><label>毛利（元/件）</label><div class="val" id="vMargin">3.0</div><input id="margin" type="range" min="1" max="6" step="0.5" value="3"></div>
+<div class="ctl"><label>换型（min）</label><div class="val" id="vSetup">10</div><input id="setup" type="range" min="5" max="15" step="1" value="10"></div>
+</div>
+<div class="cards">
+<div class="card"><div class="k">产能缺口</div><div class="v" id="cGap">181 件/班</div><div class="s" id="cGapSub">4,919 对 5,100</div></div>
+<div class="card"><div class="k">年损失贡献</div><div class="v" id="cLoss">13.6 万</div><div class="s" id="cLossSub">3.0 元/件、250 天/年</div></div>
+<div class="card"><div class="k">第一动作</div><div class="v" id="cTop">1.8 个月</div><div class="s" id="cTopSub">压计划停机 12.6 min</div></div>
+</div>
+<div class="verdict" id="verdict"></div>
+<table><thead><tr><th>#</th><th>杠杆</th><th>档位</th><th>增量</th><th>年收益</th><th>投入</th><th>回收月</th></tr></thead><tbody id="rows"></tbody></table>
+<h2>三个阈值</h2>
+<table><thead><tr><th>阈值</th><th>当前值</th><th>怎么用</th></tr></thead><tbody id="thresholds"></tbody></table>
+<p class="note" id="note"></p>
+</div>
+<script>
+const BASE = {"capacity": 4919, "days": 250, "plan_capex": 20000.0, "second_capex": 450000.0, "second_maint": 27000.0};
+const CAP = BASE.capacity, DAYS = BASE.days, PLAN_CAPEX = BASE.plan_capex,
+      SECOND_CAPEX = BASE.second_capex, SECOND_MAINT = BASE.second_maint;
+const TIER_CN = {now:"立即", this_year:"本年度", watch:"观察", enabler:"使能"};
+const UNIT_CN = {pcs_per_shift:"件/班", wip_pcs:"件", min_lot_pcs:"件", stale_pcs:"件"};
+const fmtW = v => v === null || v === undefined ? "—" : (Math.abs(v) >= 10000 ? (v/10000).toFixed(1) + " 万" : v.toFixed(0));
+const fmtM = v => v === null || v === undefined ? "—" : v.toFixed(1);
+function payback(capex, annual){ return (!annual || annual <= 0) ? null : +(capex/annual*12).toFixed(1); }
+function evaluate(demand, margin, setup){
+  let gap = demand - CAP, levers = [];
+  const push = (key,label,tier,gain,unit,annual,capex,pay,note) => levers.push({key,label,tier,gain,unit,annual,capex,pay,note});
+  const loss = [["plan_stop","压计划停机 12.6 min",180,PLAN_CAPEX,true],
+                ["performance","回收性能损失 8.9 min",128,null,false],
+                ["quality","回收质量损失 7.8 min",111,null,false],
+                ["availability","回收可用率损失 4.1 min",59,null,false]];
+  loss.forEach(([key,label,cap,capex,isPlan]) => {
+    const take = Math.min(Math.max(gap,0), cap);
+    const annual = take > 0 ? take * margin * DAYS : 0;
+    const pay = capex === null ? null : payback(capex, annual);
+    let tier = isPlan ? (pay !== null && pay <= 6 ? "now" : (pay !== null ? "this_year" : "watch"))
+                      : (take > 0 ? "this_year" : "watch");
+    push(key,label,tier,take,"pcs_per_shift",annual,capex,pay,isPlan ? `补 ${take}/${Math.max(gap,0)} 件` : "独立口径、缺口封顶");
+  });
+  const sg = Math.min(Math.max(gap,0), CAP);
+  const snet = sg > 0 ? sg * margin * DAYS - SECOND_MAINT : 0;
+  const spay = payback(SECOND_CAPEX, snet);
+  const stier = spay !== null && spay <= 6 ? "now" : (spay !== null && spay <= 24 ? "this_year" : "watch");
+  push("second_machine","买第二台（45 万）",stier,sg,"pcs_per_shift",snet,SECOND_CAPEX,spay,`补 ${sg} 件/班`);
+  push("release_pull","逐单开工投放（pull）","now",null,"wip_pcs",4048,0,0,"不解决产能缺口");
+  const lot = Math.round(14.3*setup);
+  push("setup_5min",`换型 ${setup} min`,"watch",lot,"min_lot_pcs",null,null,null,`门槛约 ${lot} 件`);
+  push("data_freshness","看板 5 s 新鲜度","enabler",72,"stale_pcs",null,null,null,"只做监督/追溯");
+  const order = {now:0,this_year:1,watch:2,enabler:3};
+  levers.sort((a,b) => order[a.tier]-order[b.tier] ||
+    ((a.key==="plan_stop"||a.key==="second_machine")?0:1)-((b.key==="plan_stop"||b.key==="second_machine")?0:1) ||
+    (a.pay===null?999:a.pay)-(b.pay===null?999:b.pay) || (b.annual||0)-(a.annual||0));
+  levers.forEach((x,i)=>x.rank=i+1);
+  const by = Object.fromEntries(levers.map(x=>[x.key,x]));
+  let top, verdict;
+  if (gap <= 0) { top = by.release_pull; verdict = "产能够，先做释放与质量围堵，不买设备"; }
+  else if (gap <= 478) { top = by.plan_stop; verdict = `先压停机：${fmtM(top.pay)} 个月，缺口剩 ${Math.max(gap-180,0)} 件`; }
+  else if (by.second_machine.pay !== null && by.second_machine.pay <= 24) { top = by.second_machine; verdict = `缺口 ${gap} 件超出损失可补范围，第二台 ${fmtM(top.pay)} 个月`; }
+  else { top = by.plan_stop; verdict = `缺口 ${gap} 件且第二台回收 ${fmtM(by.second_machine.pay)} 个月，先压停机止损`; }
+  const s24 = gap > 0 ? +(((SECOND_CAPEX/2 + SECOND_MAINT)/(gap*DAYS)).toFixed(2)) : null;
+  const p12 = gap > 0 ? +((PLAN_CAPEX/(Math.min(180,gap)*DAYS)).toFixed(2)) : null;
+  const d3 = CAP + Math.ceil((SECOND_CAPEX/2 + SECOND_MAINT)/(3*DAYS));
+  return {gap, levers, top, verdict, s24, p12, d3};
+}
+function render(){
+  const demand = +document.getElementById("demand").value;
+  const margin = +document.getElementById("margin").value;
+  const setup = +document.getElementById("setup").value;
+  const r = evaluate(demand, margin, setup);
+  document.getElementById("vDemand").textContent = demand.toLocaleString();
+  document.getElementById("vMargin").textContent = margin.toFixed(1);
+  document.getElementById("vSetup").textContent = setup;
+  document.getElementById("cGap").textContent = r.gap > 0 ? r.gap + " 件/班" : "0（产能够）";
+  document.getElementById("cGapSub").textContent = "4,919 对 " + demand.toLocaleString();
+  document.getElementById("cLoss").textContent = (Math.max(r.gap,0)*margin*DAYS/10000).toFixed(1) + " 万";
+  document.getElementById("cLossSub").textContent = margin.toFixed(1) + " 元/件、250 天/年";
+  document.getElementById("cTop").textContent = fmtM(r.top.pay) + " 个月";
+  document.getElementById("cTopSub").textContent = r.top.label;
+  document.getElementById("verdict").textContent = r.verdict;
+  document.getElementById("rows").innerHTML = r.levers.map(x =>
+    `<tr><td>${x.rank}</td><td>${x.label}</td><td><span class="tag ${x.tier}">${TIER_CN[x.tier]}</span></td>` +
+    `<td>${x.gain === null ? "—" : x.gain + " " + (UNIT_CN[x.unit]||x.unit)}</td>` +
+    `<td>${fmtW(x.annual)}</td><td>${fmtW(x.capex)}</td><td>${fmtM(x.pay)}</td></tr>`).join("");
+  document.getElementById("thresholds").innerHTML =
+    `<tr><td>第二台 24 个月线</td><td>${r.s24 === null ? "—" : r.s24 + " 元/件"}</td><td>毛利低于它，第二台 24 个月回不了本</td></tr>` +
+    `<tr><td>压停机 12 个月线</td><td>${r.p12 === null ? "—" : r.p12 + " 元/件"}</td><td>毛利低于它，连 2 万的压停机都不值得</td></tr>` +
+    `<tr><td>第二台需求拐点（3 元/件）</td><td>${r.d3.toLocaleString()} 件/班</td><td>需求低于它，先压停机不买第二台</td></tr>`;
+  document.getElementById("note").textContent = "默认 5,100 件/班、3 元/件、10 min 换型与 Python 总控台同口径；四条产能杠杆按缺口封顶、不可相加；换型只改最小批量门槛，不改产能账。";
+}
+document.querySelectorAll("input[type=range]").forEach(el=>el.addEventListener("input", render));
+render();
+</script></body></html>
