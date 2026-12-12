@@ -55,6 +55,7 @@ from .wip_exposure import build_wip_exposure, write_wip_exposure
 from .decision_cockpit import build_decision_cockpit, write_decision_cockpit
 from .cockpit_lab import build_cockpit_lab, write_cockpit_lab
 from .diagnostic_entry import build_diagnostic_entry, write_diagnostic_entry
+from .overview_page import build_overview, write_overview
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -294,6 +295,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_diagnostic_entry(diag, out)
     mes["diagnostic_entry"] = diag
 
+    # 3 分钟总览：三站阅读路径与六项能力证据。
+    overview = build_overview()
+    write_overview(overview, out)
+    mes["overview"] = overview
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -469,6 +475,8 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
           f"payback={g6000['payback_months']}")
     print(f"  DIAG presets={len(diag['presets'])}  gap={diag['base']['gap_pcs']}  "
           f"headline={diag['base']['headline']}")
+    print(f"  OVERVIEW tests={overview['stats']['tests']}  "
+          f"pages={overview['stats']['pages']}  stops={len(overview['stops'])}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

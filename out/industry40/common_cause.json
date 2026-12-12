@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/common-cause/1.0",
-  "generated_at": "2026-12-12T12:46:57",
+  "generated_at": "2026-12-12T12:59:00",
   "positioning": "共因故障 what-if：150 min 起两台 SCARA 同时停 25 min；比较固定派工、改派与预告预留；已开工订单不抢占，预齐套物料；不是实际故障恢复或插单承诺。",
   "common_fault": {
     "start_min": 150.0,

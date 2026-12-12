@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/material-quantity/1.0",
-  "generated_at": "2026-12-12T12:46:59",
+  "generated_at": "2026-12-12T12:59:02",
   "positioning": "物料数量门：把‘按 BOM 买够’与‘按良品口径买够’分开算；只做数量账，不做到货时间、供应商考核或采购价格。",
   "source": {
     "opening_qty": 4100,

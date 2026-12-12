@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/decision-cockpit/1.0",
-  "generated_at": "2026-12-12T12:47:00",
+  "generated_at": "2026-12-12T12:59:02",
   "positioning": "经营决策总控台：诊断主约束，把产能/批量/在制/数据杠杆放进同一张回收期排序表，显式处理重叠与封顶；只做单班、单产品族的经营排序，不是投资建议或排产器。",
   "inputs": {
     "capacity_pcs_per_shift": 4919,

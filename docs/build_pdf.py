@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 227
+    tests = 231
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1724,6 +1724,30 @@ def build() -> Path:
         story.append(Paragraph("• 容量固定 4,919 件/班、单班 250 天；多班、加班、外协不在模型内。", bullet))
         story.append(Paragraph("• 诊断卡只做量级判断与行动排序，不替代现场调研、正式报价与投资评审。", bullet))
 
+    ov = mes.get("overview", {}) if mes else {}
+    if ov.get("stops"):
+        story.append(PageBreak())
+        story.append(Paragraph("3 分钟总览：把三站入口串成一条路", h2))
+        story.append(Paragraph(
+            "37 个增量之后，外部读者缺的不是更多模块，而是一个入口：先看什么、再看什么、每站花多久。"
+            "总览页只做导航与证据摘要，不改任何计算口径。", body))
+        s_rows = [["站", "时间", "入口", "看到什么"]]
+        for x in ov["stops"]:
+            s_rows.append([f"{x['no']} {x['title']}", x["time"], x["href"], x["short"]])
+        story.append(data_table(s_rows, [34, 20, 58, 62]))
+        story.append(Paragraph("六项能力证据", h3))
+        story.append(Paragraph("• 实时数据平面：600 帧 / 6,600 条遥测；PLC 10 ms 到看板 5 s，滞后差 500 倍。", bullet))
+        story.append(Paragraph("• 订单换型：4 单 / 5,100 件、OEE 92.2%、0 延期；换型 10 min 时最小批量 143 件。", bullet))
+        story.append(Paragraph("• 故障恢复：共因 25 min，固定 245.6/延 15.6 vs 预留 287.4/0。", bullet))
+        story.append(Paragraph("• 质量门：626 条 OOF → 343 REVIEW / 416 REJECT / 49 ESCAPE；AI 质量门不是无人门。", bullet))
+        story.append(Paragraph("• 经营账：压停机 1.8 个月 vs 第二台 49.7 个月；顺序错了，ROI 差 27 倍。", bullet))
+        story.append(Paragraph("• 在制暴露：WIP 2,530→656，隔离半径 -1,874 件；价值在质量围堵，不在利息。", bullet))
+        story.append(Paragraph("边界先说清楚", h3))
+        story.append(Paragraph(ov["boundary"], body))
+        story.append(Paragraph(
+            "产物：out/industry40/overview.html（三站 / 六卡 / 边界 / 文件入口）；看板顶部“← 3 分钟总览”；"
+            "只读 /api/v1/overview。相对链接在整包解压后可用，在线预览请从交付清单进入对应文件。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1738,7 +1762,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 169、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 173、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1898,7 +1922,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：227 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 169、AOI 板级 3）。",
+        "`python -m pytest tests -q`：231 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 173、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",
