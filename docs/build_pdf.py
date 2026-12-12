@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 183
+    tests = 187
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1387,6 +1387,35 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/teep_capacity.json / .csv；看板“TEEP · OEE 94.6% 之外，24.4% 的班次去哪了”区块；只读 /api/v1/teep-capacity。", small))
 
+    mx = mes.get("mix_capacity", {}) if mes else {}
+    if mx.get("scenarios"):
+        story.append(PageBreak())
+        story.append(Paragraph("产品组合产能：同样 5,100 件，换组合就差 46.2 min", h2))
+        r = mx["range"]
+        story.append(Paragraph(
+            f"固定 5,100 件、单班 384 min，只换产品组合：纯运行时间从 {r['run_min_min']:.1f} min "
+            f"摆到 {r['run_min_max']:.1f} min，差 {r['run_swing_min']:.1f} min。", body))
+        rows = [["组合", "运行 min", "换型 min", "负荷 min", "余量", "超时", "单班可行"]]
+        for x in mx["scenarios"]:
+            rows.append([x["label"], f"{x['run_min']:.1f}", f"{x['setup_min']:.1f}",
+                         f"{x['load_min']:.1f}", f"{x['slack_min']:.1f}",
+                         f"{x['over_min']:.1f}", "是" if x["fits"] else "否"])
+        story.append(data_table(rows, [62, 24, 22, 22, 18, 18, 22]))
+        story.append(Paragraph(
+            "当前组合按最优换型顺序（P02→P02→P03→P01）负荷 376.6 min、只余 7.4 min；"
+            "全 PLATE-02 加厚板即使不换型也要 384.8 min、超 0.8 min；全 PLATE-03 薄板只要 "
+            "338.6 min、余 40.4 min。订单排产推荐序列因 due 为 379.7 min，两者差 3.1 min "
+            "是排序目标不同。", body))
+        story.append(Paragraph(
+            "结论：接单不能只看总件数，要先看产品组合。同样 5,100 件，全薄板能余 40 min，"
+            "全加厚板连单班都装不下；组合摆幅 46.2 min，比 TEEP 的 12.6 min 缺口大 3 倍。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 只算单班、齐套、无延期；不建模多班、加班、插单与 due。", bullet))
+        story.append(Paragraph("• 换型按 6 min 基数 + 产品对附加分钟，顺序取枚举最优；实际换型受人员与程序验证影响。", bullet))
+        story.append(Paragraph("• 5,100 件按订单件计，未叠加 FPY 与返修；cycle_time 是演示变体，不是实测；不接报价与毛利率。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/mix_capacity.json / .csv；看板“产品组合产能 · 同样 5,100 件，差 46.2 min”区块；只读 /api/v1/mix-capacity。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1401,7 +1430,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 125、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 129、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1561,7 +1590,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：183 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 125、AOI 板级 3）。",
+        "`python -m pytest tests -q`：187 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 129、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

@@ -1,0 +1,179 @@
+{
+  "schema": "plc-scara/mix-capacity/1.0",
+  "generated_at": "2026-12-12T09:37:00",
+  "positioning": "产品组合产能：固定 5,100 件/单班，比较当前组合、全单产品、均分与 P02 偏重；只算节拍+换型的时间账，不含报价、物料与交期。",
+  "source": {
+    "total_pcs": 5100,
+    "shift_min": 384.0,
+    "base_uph": 858.0,
+    "base_cycle_s": 3.55,
+    "initial_product": "PLATE-02",
+    "products": {
+      "PLATE-01": {
+        "cycle_time_s": 3.55,
+        "uph": 858.0
+      },
+      "PLATE-02": {
+        "cycle_time_s": 3.83,
+        "uph": 795.3
+      },
+      "PLATE-03": {
+        "cycle_time_s": 3.37,
+        "uph": 903.8
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "name": "current",
+      "label": "当前组合（P02 1,800 + P01 1,500 + P03 1,200 + P02 600）",
+      "sequence": [
+        {
+          "order_id": "WO-002",
+          "product": "PLATE-02",
+          "qty": 1800
+        },
+        {
+          "order_id": "WO-005",
+          "product": "PLATE-02",
+          "qty": 600
+        },
+        {
+          "order_id": "WO-004",
+          "product": "PLATE-03",
+          "qty": 1200
+        },
+        {
+          "order_id": "WO-003",
+          "product": "PLATE-01",
+          "qty": 1500
+        }
+      ],
+      "run_min": 365.6,
+      "setup_min": 11.0,
+      "load_min": 376.6,
+      "slack_min": 7.4,
+      "over_min": 0.0,
+      "fits": true
+    },
+    {
+      "name": "all_p01",
+      "label": "全 PLATE-01 标准板",
+      "sequence": [
+        {
+          "order_id": "ALL-01",
+          "product": "PLATE-01",
+          "qty": 5100
+        }
+      ],
+      "run_min": 356.6,
+      "setup_min": 8.0,
+      "load_min": 364.6,
+      "slack_min": 19.4,
+      "over_min": 0.0,
+      "fits": true
+    },
+    {
+      "name": "all_p02",
+      "label": "全 PLATE-02 加厚板",
+      "sequence": [
+        {
+          "order_id": "ALL-02",
+          "product": "PLATE-02",
+          "qty": 5100
+        }
+      ],
+      "run_min": 384.8,
+      "setup_min": 0.0,
+      "load_min": 384.8,
+      "slack_min": -0.8,
+      "over_min": 0.8,
+      "fits": false
+    },
+    {
+      "name": "all_p03",
+      "label": "全 PLATE-03 薄板",
+      "sequence": [
+        {
+          "order_id": "ALL-03",
+          "product": "PLATE-03",
+          "qty": 5100
+        }
+      ],
+      "run_min": 338.6,
+      "setup_min": 5.0,
+      "load_min": 343.6,
+      "slack_min": 40.4,
+      "over_min": 0.0,
+      "fits": true
+    },
+    {
+      "name": "equal_mix",
+      "label": "三等分（P01/P02/P03 各 1,700）",
+      "sequence": [
+        {
+          "order_id": "EQ-02",
+          "product": "PLATE-02",
+          "qty": 1700
+        },
+        {
+          "order_id": "EQ-03",
+          "product": "PLATE-03",
+          "qty": 1700
+        },
+        {
+          "order_id": "EQ-01",
+          "product": "PLATE-01",
+          "qty": 1700
+        }
+      ],
+      "run_min": 360.0,
+      "setup_min": 11.0,
+      "load_min": 371.0,
+      "slack_min": 13.0,
+      "over_min": 0.0,
+      "fits": true
+    },
+    {
+      "name": "p02_heavy",
+      "label": "P02 偏重（3,000 / 1,050 / 1,050）",
+      "sequence": [
+        {
+          "order_id": "HV-02",
+          "product": "PLATE-02",
+          "qty": 3000
+        },
+        {
+          "order_id": "HV-03",
+          "product": "PLATE-03",
+          "qty": 1050
+        },
+        {
+          "order_id": "HV-01",
+          "product": "PLATE-01",
+          "qty": 1050
+        }
+      ],
+      "run_min": 369.5,
+      "setup_min": 11.0,
+      "load_min": 380.5,
+      "slack_min": 3.5,
+      "over_min": 0.0,
+      "fits": true
+    }
+  ],
+  "range": {
+    "run_min_min": 338.6,
+    "run_min_max": 384.8,
+    "run_swing_min": 46.2,
+    "all_p02_over_min": 0.8,
+    "current_slack_min": 7.4
+  },
+  "finding": "同样 5,100 件、同样单班 384 min，只换产品组合，纯运行时间就从 338.6 min 摆到 384.8 min，差 46.2 min。当前组合 376.6 min、只余 7.4 min；全 PLATE-02 加厚板即使不换型也要 384.8 min、超 0.8 min。接单不能只看总件数，要先看产品组合。",
+  "boundaries": [
+    "只算单班 384 min、物料齐套、无延期；不建模多班、加班、插单与 due。",
+    "换型按 6 min 基数 + 产品对附加分钟，顺序取枚举最优；实际换型受人员与程序验证影响。",
+    "5,100 件按订单件计，未叠加 FPY 与返修二次占用；产品 cycle_time 是演示变体，不是实测。",
+    "不接报价、毛利率与设备价格；组合变化对质量与能耗的影响另算。"
+  ]
+}

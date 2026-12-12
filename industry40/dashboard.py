@@ -954,6 +954,31 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>计划停机 min</th><th>可用 min</th><th>超时 min</th><th>单台可行</th><th>TEEP</th><th>产出能力</th><th>缺口</th></tr>{trows}</table>
 <p class="note">{html.escape(tp_doc.get("finding", ""))} TEEP 用 baseline OEE 比例外推，压停机后 OEE 是否保持要用实际班次验证。</p>
 </section>"""
+    mix_html = ""
+    mx_doc = mes.get("mix_capacity") or {}
+    if mx_doc.get("scenarios"):
+        r = mx_doc["range"]
+        mrows = "".join(
+            f"<tr><td>{html.escape(x['label'])}</td><td>{x['run_min']:.1f}</td>"
+            f"<td>{x['setup_min']:.1f}</td><td>{x['load_min']:.1f}</td>"
+            f"<td>{x['slack_min']:.1f}</td><td>{x['over_min']:.1f}</td>"
+            f"<td>{'是' if x['fits'] else '否'}</td></tr>"
+            for x in mx_doc["scenarios"])
+        mix_html = f"""<section><h2>产品组合产能 · 同样 5,100 件，差 46.2 min</h2>
+<div class="three">
+<div class="layer"><div class="n">纯运行最短</div>
+<div class="t">{r['run_min_min']:.1f} min</div>
+<div class="sub">全 PLATE-03 薄板</div></div>
+<div class="layer"><div class="n">纯运行最长</div>
+<div class="t">{r['run_min_max']:.1f} min</div>
+<div class="sub">全 PLATE-02 加厚板</div></div>
+<div class="layer"><div class="n">组合摆幅</div>
+<div class="t">{r['run_swing_min']:.1f} min</div>
+<div class="sub">同一批量、同一台设备</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>组合</th><th>运行 min</th><th>换型 min</th><th>负荷 min</th><th>余量 min</th><th>超时 min</th><th>单班可行</th></tr>{mrows}</table>
+<p class="note">{html.escape(mx_doc.get("finding", ""))} 组合按最优换型顺序；实际排产还要看 due。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -1018,6 +1043,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {matq_html}
 {qgate_html}
 {teep_html}
+{mix_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

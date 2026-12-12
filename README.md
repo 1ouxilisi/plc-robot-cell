@@ -1,6 +1,6 @@
 # PLC × SCARA 柔性分拣单元（仿真案例 · 工业 4.0 升级版 · 实时数据平面 + 有限产能订单换型 + 跨班滚动 + 部分 WIP 事件重排 + 双资源并行 + 人员班次交接 + 班中急单 + 急单故障恢复 + 共因故障 + 共因范围 + 恢复矩阵 + 拆批恢复 + 拆批开销 + 配置拐点）
 
-一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，183 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
+一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，187 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
 
 > 定位：个人自研的仿真案例，用于展示 PLC 程序设计与机器人集成能力。不是企业交付项目，不声称任何雇主或产线经历；所有指标由本仓库代码在普通笔记本上复现。
 >
@@ -10,7 +10,7 @@
 
 ```bash
 cd plc-robot-cell
-python -m pytest tests -q                 # 183 项测试（85 + 实时数据平面 3 + 订单换型 8 + 事件重排 5 + 双资源并行 4 + 人员班次 3 + 急单插入 3 + 急单故障 4 + 共因故障 4 + 共因范围 4 + 恢复矩阵 4 + 拆批恢复 4 + 拆批开销 4 + 配置拐点 4 + 良品口径 4 + 排产鲁棒性 4 + 交期缓冲 4 + 交期承诺卡 4 + 插单代价卡 4 + 来料承诺 4 + 返修清尾 4 + 维护窗口 4 + 物料数量 4 + 质量门人工产能 4 + TEEP/计划停机 4）
+python -m pytest tests -q                 # 187 项测试（85 + 实时数据平面 3 + 订单换型 8 + 事件重排 5 + 双资源并行 4 + 人员班次 3 + 急单插入 3 + 急单故障 4 + 共因故障 4 + 共因范围 4 + 恢复矩阵 4 + 拆批恢复 4 + 拆批开销 4 + 配置拐点 4 + 良品口径 4 + 排产鲁棒性 4 + 交期缓冲 4 + 交期承诺卡 4 + 插单代价卡 4 + 来料承诺 4 + 返修清尾 4 + 维护窗口 4 + 物料数量 4 + 质量门人工产能 4 + TEEP/计划停机 4 + 产品组合产能 4）
 python analysis/run_scenarios.py          # 跑 5 个验收场景，约 15 s
 python -m industry40.run --scenario baseline --serve   # 工业 4.0 看板/API：http://127.0.0.1:8770/
 python -m industry40.live_replay --scenario baseline --speed 10 --hold 30  # 实时数据平面：600 s 回放约 60 s
@@ -37,7 +37,7 @@ python -m industry40.opcua_server --scenario baseline --port 4840   # 静态 OPC
 python -m industry40.mqtt_publisher --scenario baseline --dry-run    # 104 条 MQTT 消息
 python viz/diagrams.py                    # 生成架构图/梯形图/时序图/曲线
 python viz/animate.py                     # 渲染 36 s 演示视频（约 1 min）
-python docs/build_pdf.py                  # 生成 36 页案例说明 PDF
+python docs/build_pdf.py                  # 生成 37 页案例说明 PDF
 python docs/build_one_pager.py            # 生成英文一页案例卡
 python safety/assessment.py               # 安全功能评估（PL/响应时间）
 
@@ -109,6 +109,7 @@ python -m ai.aoi_actions                                            # 处置清�
 - **物料数量门**：BOM1,200套订单能交满但安全库存200→82；保200需≥1,318套；只保订单最低1,118套；1,000套少交116件/满足率97.7%；`/api/v1/material-quantity`。
 - **AOI 质量门人工产能**：626件OOF回放→外推5,100件：REVIEW343次、REJECT416次、ESCAPE49次；只复判（2min/件）686min/2人，含拒收确认1,102min/3人，再加逃逸追溯1,347min/4人；AI质量门不是无人门；`/api/v1/quality-gate-staffing`。
 - **TEEP 与计划停机**：OEE94.6%按384min可用口径，整班480min的TEEP只有75.7%；单台5,100件396.6min、差12.6min，384min只能做4,938件；计划停机96→83.4min即可单台5,100件，压到80min有44件余量；`/api/v1/teep-capacity`。
+- **产品组合产能**：同样5,100件，纯运行338.6–384.8min、摆幅46.2min；当前组合376.6min余7.4，全PLATE-02即使不换型也384.8min超0.8，全PLATE-03只要338.6min；接单先看组合不只看总件数；`/api/v1/mix-capacity`。
 - **Excel 导出**：`out/industry40/MES运营分析.xlsx`，11 个工作表（总览/工单/物料/库存齐套/质量/班次/APS/OEE损失/ISA95/校验/AOI模型），派生列用公式，可继续改源值复核。
 
 ```bash
@@ -205,8 +206,8 @@ sim/       CoppeliaSim 可选回放：时间线解析、姿态矩阵、场景构
 coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
-tests/     183 项单元/集成测试（含工业 4.0 125 项、AOI 板级 3 项）
-docs/      I/O 清单、案例说明（36 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告、MES-AOI 工作簿验收、AOI 质量闭环说明、AOI 现场采集与验收清单、AOI 闭环演示脚本
+tests/     187 项单元/集成测试（含工业 4.0 129 项、AOI 板级 3 项）
+docs/      I/O 清单、案例说明（37 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告、MES-AOI 工作簿验收、AOI 质量闭环说明、AOI 现场采集与验收清单、AOI 闭环演示脚本
 out/       结果 JSON/CSV、图表、HMI 截图、demo.mp4、poster.png、industry40/ 数字孪生看板、API 产物与 MES 运营工作簿
 ```
 

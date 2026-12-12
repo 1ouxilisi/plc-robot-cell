@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-11T16:06:13+00:00",
+  "generated_at": "2026-12-12T01:37:00+00:00",
   "scenario": "baseline",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-11T16:06:11+00:00",
+    "generated_at": "2026-12-12T01:36:57+00:00",
     "scenario": "baseline",
     "order": {
       "order_id": "WO-DEMO-001",
@@ -143,7 +143,7 @@
       "status": "IN_PROGRESS",
       "completion_pct": 89.4,
       "first_pass_yield_pct": 97.9,
-      "due_date": "2026-12-11",
+      "due_date": "2026-12-12",
       "priority": "NORMAL",
       "customer": "DEMO"
     },
@@ -476,7 +476,7 @@
     ],
     "order_run": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-11T16:06:11+00:00",
+      "generated_at": "2026-12-12T01:36:57+00:00",
       "positioning": "订单驱动的换型排产演示；单机、1 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -1192,7 +1192,7 @@
     },
     "order_run_rolling": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-11T16:06:11+00:00",
+      "generated_at": "2026-12-12T01:36:57+00:00",
       "positioning": "订单驱动的换型排产演示；单机、2 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -1913,7 +1913,7 @@
     },
     "order_run_rolling_fast": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-11T16:06:11+00:00",
+      "generated_at": "2026-12-12T01:36:57+00:00",
       "positioning": "订单驱动的换型排产演示；单机、2 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -2639,7 +2639,7 @@
     },
     "reschedule": {
       "schema": "plc-scara/reschedule/1.1",
-      "generated_at": "2026-12-12T00:06:11",
+      "generated_at": "2026-12-12T09:36:57",
       "positioning": "合成重大停机事件的事件驱动重排演示；单机、单班 + 加班恢复窗口；包含部分 WIP、三种恢复策略与冻结前缀；不是现场事件回放，不回写 PLC，也不替代 APS/ERP。",
       "event": {
         "freeze_after_order": "WO-DEMO-002",
@@ -3371,7 +3371,7 @@
     },
     "order_run_parallel": {
       "schema": "plc-scara/order-run-parallel/1.0",
-      "generated_at": "2026-12-12T00:06:11",
+      "generated_at": "2026-12-12T09:36:57",
       "positioning": "双资源并行排产 what-if：同一订单池整单分配到两个同构 SCARA 单元；共享物料与换型技师；不是现场设备改造，不回写 PLC。",
       "resources": [
         {
@@ -4461,7 +4461,7 @@
     },
     "staffing": {
       "schema": "plc-scara/staffing/1.0",
-      "generated_at": "2026-12-12T00:06:11",
+      "generated_at": "2026-12-12T09:36:57",
       "positioning": "人员班次与交接黑窗 what-if：480 min 班次内 240 min 做一次 10 min 4 小时轮换交接；交接窗内换型/生产暂停；订单不拆分、预齐套；不是真实排班或考勤模型。",
       "staffing": {
         "shift_min": 480,
@@ -5659,7 +5659,7 @@
     },
     "rush_order": {
       "schema": "plc-scara/rush-order/1.0",
-      "generated_at": "2026-12-12T00:06:11",
+      "generated_at": "2026-12-12T09:36:57",
       "positioning": "班中急单插入 what-if：120 min 释放 450 件 PLATE-01，due 230 min；预齐套物料；已开工订单不抢占；单/双资源枚举插入位置；不是实际插单承诺。",
       "rush_order": {
         "order_id": "WO-RUSH-006",
@@ -6804,7 +6804,7 @@
     },
     "rush_disruption": {
       "schema": "plc-scara/rush-disruption/1.0",
-      "generated_at": "2026-12-12T00:06:11",
+      "generated_at": "2026-12-12T09:36:57",
       "positioning": "急单 + 单台设备故障 what-if：CELL-01 在 150 min 停 25 min；比较固定派工与改派 CELL-02；已开工订单不抢占，预齐套物料；不是实际故障恢复或插单承诺。",
       "fault": {
         "resource_id": "CELL-01",
@@ -8063,7 +8063,7 @@
     },
     "common_cause": {
       "schema": "plc-scara/common-cause/1.0",
-      "generated_at": "2026-12-12T00:06:11",
+      "generated_at": "2026-12-12T09:36:57",
       "positioning": "共因故障 what-if：150 min 起两台 SCARA 同时停 25 min；比较固定派工、改派与预告预留；已开工订单不抢占，预齐套物料；不是实际故障恢复或插单承诺。",
       "common_fault": {
         "start_min": 150.0,
@@ -9741,7 +9741,7 @@
     },
     "common_scope": {
       "schema": "plc-scara/common-scope/1.0",
-      "generated_at": "2026-12-12T00:06:11",
+      "generated_at": "2026-12-12T09:36:57",
       "positioning": "共因范围 what-if：同一 150 min 停机窗，分别建模网络、电源、夹具三种范围；比较固定派工与改派；已开工订单不抢占，预齐套物料；不是实际 FMEA 或故障恢复承诺。",
       "window": {
         "start_min": 150.0
@@ -12636,7 +12636,7 @@
     },
     "recovery_matrix": {
       "schema": "plc-scara/recovery-matrix/1.0",
-      "generated_at": "2026-12-12T00:06:11",
+      "generated_at": "2026-12-12T09:36:57",
       "positioning": "恢复策略矩阵：网络/电源/夹具三种共因范围 × 固定/改派/预告预留三种动作；同时给延期优先与节拍优先的选择；不是实际故障恢复承诺。",
       "plans": [
         {
@@ -16768,7 +16768,7 @@
     },
     "split_recovery": {
       "schema": "plc-scara/split-recovery/1.0",
-      "generated_at": "2026-12-12T00:06:11",
+      "generated_at": "2026-12-12T09:36:57",
       "positioning": "拆批恢复：三种共因范围 × 固定/改派/预告预留/拆批四种动作；拆批按 10 件粒度、10%–90% 比例寻优，目标延期最少、其次末单最早；不是实际拆批或故障恢复承诺。",
       "plans": [
         {
@@ -22710,7 +22710,7 @@
     },
     "split_overhead": {
       "schema": "plc-scara/split-overhead/1.0",
-      "generated_at": "2026-12-12T00:06:11",
+      "generated_at": "2026-12-12T09:36:57",
       "positioning": "拆批固定开销敏感性：每个拆分批增加首件确认、追溯与 WIP 搬运；默认 4 min/批，0–12 min/批扫描；不是实际拆批成本承诺。",
       "plans": [
         {
@@ -35815,7 +35815,7 @@
     },
     "config_scan": {
       "schema": "plc-scara/config-scan/1.0",
-      "generated_at": "2026-12-12T00:06:11",
+      "generated_at": "2026-12-12T09:36:57",
       "positioning": "配置拐点：2,000–10,000 件/班 × 1–6 次换型，比较单台/双台容量；只做产能可行域，不做设备价格与 ROI；不是投资承诺。",
       "comparison": {
         "shift_min": 384.0,
@@ -36413,7 +36413,7 @@
     },
     "yield_capacity": {
       "schema": "plc-scara/yield-capacity/1.0",
-      "generated_at": "2026-12-12T00:06:11",
+      "generated_at": "2026-12-12T09:36:57",
       "positioning": "良品口径产能：把 FPY 与换型首件废料算进单台容量；只做产能/质量口径校正，不做价格/ROI，不是对现场良率的承诺。",
       "source": {
         "duration_s": 600.0,
@@ -36519,7 +36519,7 @@
     },
     "schedule_risk": {
       "schema": "plc-scara/schedule-risk/1.0",
-      "generated_at": "2026-12-12T00:06:11",
+      "generated_at": "2026-12-12T09:36:58",
       "positioning": "排产鲁棒性：对 EDD、平衡、换型优先三种序列做配对 Monte Carlo；设计期假设分析，不是现场回放或交期保证。",
       "assumptions": {
         "trials": 500,
@@ -36702,7 +36702,7 @@
     },
     "promise_buffer": {
       "schema": "plc-scara/promise-buffer/1.0",
-      "generated_at": "2026-12-12T00:06:12",
+      "generated_at": "2026-12-12T09:36:58",
       "positioning": "把全单准时概率翻成 due 缓冲分钟：同一组扰动下扫 0–60 min，线性插值 90%/95% 服务水平；设计期假设，不是对客户交期的保证。",
       "assumptions": {
         "trials": 500,
@@ -36801,7 +36801,7 @@
     },
     "ctp_quote": {
       "schema": "plc-scara/ctp-quote/1.0",
-      "generated_at": "2026-12-12T00:06:13",
+      "generated_at": "2026-12-12T09:36:59",
       "positioning": "给定新询单，按当前底座计划做 500 次配对扰动的交期承诺卡；设计期 CTP 演示，不是合同报价或现场验收。",
       "policy": {
         "base_sequence": [
@@ -37142,7 +37142,7 @@
     },
     "insertion_cost": {
       "schema": "plc-scara/insertion-cost/1.0",
-      "generated_at": "2026-12-12T00:06:13",
+      "generated_at": "2026-12-12T09:36:59",
       "positioning": "急单插单代价卡：在既有 4 单已承诺的前提下，枚举新单 5 个插入位置，比较确定性延期、500 次扰动服务率与 Pareto；设计期决策演示，不是合同承诺。",
       "inquiry": {
         "order_id": "INQ-RUSH-001",
@@ -37380,7 +37380,7 @@
     },
     "material_promise": {
       "schema": "plc-scara/material-promise/1.0",
-      "generated_at": "2026-12-12T00:06:13",
+      "generated_at": "2026-12-12T09:37:00",
       "positioning": "来料承诺窗口：把供应商到料中心从 220 扫到 340 min，量化来料提前对交期准时率的边际贡献；设计期仿真，不是供应商考核或合同 SLA。",
       "base": {
         "sequence_ids": [
@@ -37531,7 +37531,7 @@
     },
     "rework_promise": {
       "schema": "plc-scara/rework-promise/1.0",
-      "generated_at": "2026-12-12T00:06:13",
+      "generated_at": "2026-12-12T09:37:00",
       "positioning": "返修清尾账：把良品口径漏掉的返修工位占用补上；只算返修节拍与工位数量，不做返修成本、客户退换或质量逃逸。",
       "source": {
         "yield_schema": "plc-scara/yield-capacity/1.0",
@@ -37623,7 +37623,7 @@
     },
     "maintenance_window": {
       "schema": "plc-scara/maintenance-window/1.0",
-      "generated_at": "2026-12-12T00:06:13",
+      "generated_at": "2026-12-12T09:37:00",
       "positioning": "计划维护窗口：把预测性维护给出的维护动作放进班次，算清“放哪不伤交期、代价多少班后时间”；不是维修工时定额，也不是备件/技师排班。",
       "base": {
         "single_wall_clock_min": 379.6,
@@ -37978,7 +37978,7 @@
     },
     "material_quantity": {
       "schema": "plc-scara/material-quantity/1.0",
-      "generated_at": "2026-12-12T00:06:13",
+      "generated_at": "2026-12-12T09:37:00",
       "positioning": "物料数量门：把‘按 BOM 买够’与‘按良品口径买够’分开算；只做数量账，不做到货时间、供应商考核或采购价格。",
       "source": {
         "opening_qty": 4100,
@@ -38081,7 +38081,7 @@
     },
     "quality_gate_staffing": {
       "schema": "plc-scara/quality-gate-staffing/1.0",
-      "generated_at": "2026-12-12T00:06:13",
+      "generated_at": "2026-12-12T09:37:00",
       "positioning": "AOI 质量门人工产能：把 OOF 回放的 REVIEW/REJECT/ESCAPE 比例外推到批量，算复判与处置工时；不是 AOI 精度评估，也不是实际工时定额。",
       "source": {
         "n": 626,
@@ -38221,7 +38221,7 @@
     },
     "teep_capacity": {
       "schema": "plc-scara/teep-capacity/1.0",
-      "generated_at": "2026-12-12T00:06:13",
+      "generated_at": "2026-12-12T09:37:00",
       "positioning": "班次日历产能：把 OEE 的可用时间口径扩到整班 480 min，比较 TEEP、计划停机与单台/双台拐点；只算时间账，不做设备价格与 ROI。",
       "source": {
         "shift_min": 480.0,
@@ -38356,6 +38356,185 @@
         "计划停机 96 min 是 20/36/20/20 的演示拆分，不是工时实测；保养压缩受安全与设备条件约束。",
         "5,100 件按订单件计，未叠加 FPY 与返修二次占用；买第二台的资本账不在本模块。",
         "不建模多班、加班、人员排班与休息法规；不回写 MES/APS。"
+      ]
+    },
+    "mix_capacity": {
+      "schema": "plc-scara/mix-capacity/1.0",
+      "generated_at": "2026-12-12T09:37:00",
+      "positioning": "产品组合产能：固定 5,100 件/单班，比较当前组合、全单产品、均分与 P02 偏重；只算节拍+换型的时间账，不含报价、物料与交期。",
+      "source": {
+        "total_pcs": 5100,
+        "shift_min": 384.0,
+        "base_uph": 858.0,
+        "base_cycle_s": 3.55,
+        "initial_product": "PLATE-02",
+        "products": {
+          "PLATE-01": {
+            "cycle_time_s": 3.55,
+            "uph": 858.0
+          },
+          "PLATE-02": {
+            "cycle_time_s": 3.83,
+            "uph": 795.3
+          },
+          "PLATE-03": {
+            "cycle_time_s": 3.37,
+            "uph": 903.8
+          }
+        }
+      },
+      "scenarios": [
+        {
+          "name": "current",
+          "label": "当前组合（P02 1,800 + P01 1,500 + P03 1,200 + P02 600）",
+          "sequence": [
+            {
+              "order_id": "WO-002",
+              "product": "PLATE-02",
+              "qty": 1800
+            },
+            {
+              "order_id": "WO-005",
+              "product": "PLATE-02",
+              "qty": 600
+            },
+            {
+              "order_id": "WO-004",
+              "product": "PLATE-03",
+              "qty": 1200
+            },
+            {
+              "order_id": "WO-003",
+              "product": "PLATE-01",
+              "qty": 1500
+            }
+          ],
+          "run_min": 365.6,
+          "setup_min": 11.0,
+          "load_min": 376.6,
+          "slack_min": 7.4,
+          "over_min": 0.0,
+          "fits": true
+        },
+        {
+          "name": "all_p01",
+          "label": "全 PLATE-01 标准板",
+          "sequence": [
+            {
+              "order_id": "ALL-01",
+              "product": "PLATE-01",
+              "qty": 5100
+            }
+          ],
+          "run_min": 356.6,
+          "setup_min": 8.0,
+          "load_min": 364.6,
+          "slack_min": 19.4,
+          "over_min": 0.0,
+          "fits": true
+        },
+        {
+          "name": "all_p02",
+          "label": "全 PLATE-02 加厚板",
+          "sequence": [
+            {
+              "order_id": "ALL-02",
+              "product": "PLATE-02",
+              "qty": 5100
+            }
+          ],
+          "run_min": 384.8,
+          "setup_min": 0.0,
+          "load_min": 384.8,
+          "slack_min": -0.8,
+          "over_min": 0.8,
+          "fits": false
+        },
+        {
+          "name": "all_p03",
+          "label": "全 PLATE-03 薄板",
+          "sequence": [
+            {
+              "order_id": "ALL-03",
+              "product": "PLATE-03",
+              "qty": 5100
+            }
+          ],
+          "run_min": 338.6,
+          "setup_min": 5.0,
+          "load_min": 343.6,
+          "slack_min": 40.4,
+          "over_min": 0.0,
+          "fits": true
+        },
+        {
+          "name": "equal_mix",
+          "label": "三等分（P01/P02/P03 各 1,700）",
+          "sequence": [
+            {
+              "order_id": "EQ-02",
+              "product": "PLATE-02",
+              "qty": 1700
+            },
+            {
+              "order_id": "EQ-03",
+              "product": "PLATE-03",
+              "qty": 1700
+            },
+            {
+              "order_id": "EQ-01",
+              "product": "PLATE-01",
+              "qty": 1700
+            }
+          ],
+          "run_min": 360.0,
+          "setup_min": 11.0,
+          "load_min": 371.0,
+          "slack_min": 13.0,
+          "over_min": 0.0,
+          "fits": true
+        },
+        {
+          "name": "p02_heavy",
+          "label": "P02 偏重（3,000 / 1,050 / 1,050）",
+          "sequence": [
+            {
+              "order_id": "HV-02",
+              "product": "PLATE-02",
+              "qty": 3000
+            },
+            {
+              "order_id": "HV-03",
+              "product": "PLATE-03",
+              "qty": 1050
+            },
+            {
+              "order_id": "HV-01",
+              "product": "PLATE-01",
+              "qty": 1050
+            }
+          ],
+          "run_min": 369.5,
+          "setup_min": 11.0,
+          "load_min": 380.5,
+          "slack_min": 3.5,
+          "over_min": 0.0,
+          "fits": true
+        }
+      ],
+      "range": {
+        "run_min_min": 338.6,
+        "run_min_max": 384.8,
+        "run_swing_min": 46.2,
+        "all_p02_over_min": 0.8,
+        "current_slack_min": 7.4
+      },
+      "finding": "同样 5,100 件、同样单班 384 min，只换产品组合，纯运行时间就从 338.6 min 摆到 384.8 min，差 46.2 min。当前组合 376.6 min、只余 7.4 min；全 PLATE-02 加厚板即使不换型也要 384.8 min、超 0.8 min。接单不能只看总件数，要先看产品组合。",
+      "boundaries": [
+        "只算单班 384 min、物料齐套、无延期；不建模多班、加班、插单与 due。",
+        "换型按 6 min 基数 + 产品对附加分钟，顺序取枚举最优；实际换型受人员与程序验证影响。",
+        "5,100 件按订单件计，未叠加 FPY 与返修二次占用；产品 cycle_time 是演示变体，不是实测。",
+        "不接报价、毛利率与设备价格；组合变化对质量与能耗的影响另算。"
       ]
     },
     "aoi_gate": {

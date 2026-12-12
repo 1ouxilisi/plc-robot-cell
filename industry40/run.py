@@ -44,6 +44,7 @@ from .maintenance_window import build_maintenance_window, write_maintenance_wind
 from .material_quantity import build_material_quantity, write_material_quantity
 from .quality_gate_staffing import build_quality_gate_staffing, write_quality_gate_staffing
 from .teep_capacity import build_teep_capacity, write_teep_capacity
+from .mix_capacity import build_mix_capacity, write_mix_capacity
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -228,6 +229,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_teep_capacity(teep, out)
     mes["teep_capacity"] = teep
 
+    # 产品组合产能：同样 5,100 件，换组合后的单班负荷。
+    mix = build_mix_capacity()
+    write_mix_capacity(mix, out)
+    mes["mix_capacity"] = mix
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -364,6 +370,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     tp = teep
     print(f"  TEEP oee={tp['teep']['oee_pct']}%  teep={tp['teep']['teep_pct']}%  "
           f"over={tp['single_machine']['over_min']}min  stop-needed={tp['single_machine']['stop_needed_min']}min")
+    mx = mix
+    print(f"  MIX run={mx['range']['run_min_min']}-{mx['range']['run_min_max']}min  "
+          f"swing={mx['range']['run_swing_min']}min  all-p02-over={mx['range']['all_p02_over_min']}min")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

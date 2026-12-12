@@ -142,7 +142,7 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/recovery-matrix", "/api/v1/split-recovery",
                      "/api/v1/split-overhead", "/api/v1/config-scan",
                      "/api/v1/yield-capacity", "/api/v1/schedule-risk",
-                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity", "/api/v1/quality-gate-staffing", "/api/v1/teep-capacity",
+                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity", "/api/v1/quality-gate-staffing", "/api/v1/teep-capacity", "/api/v1/mix-capacity",
                      "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -315,6 +315,12 @@ def test_mes_gateway_endpoints(artifacts):
             assert tp["teep"]["teep_pct"] == 75.7
             assert tp["single_machine"]["over_min"] == 12.6
             assert tp["single_machine"]["stop_needed_min"] == 83.4
+        with urllib.request.urlopen(base + "/api/v1/mix-capacity", timeout=5) as resp:
+            mx = json.loads(resp.read().decode("utf-8"))
+            assert mx["schema"] == "plc-scara/mix-capacity/1.0"
+            assert mx["range"]["run_swing_min"] == 46.2
+            assert mx["range"]["all_p02_over_min"] == 0.8
+            assert mx["scenarios"][0]["name"] == "current"
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"
