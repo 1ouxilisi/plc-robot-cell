@@ -56,6 +56,7 @@ from .decision_cockpit import build_decision_cockpit, write_decision_cockpit
 from .cockpit_lab import build_cockpit_lab, write_cockpit_lab
 from .diagnostic_entry import build_diagnostic_entry, write_diagnostic_entry
 from .overview_page import build_overview, write_overview
+from .pm_policy import build_pm_policy, write_pm_policy
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -300,6 +301,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_overview(overview, out)
     mes["overview"] = overview
 
+    # PM 周期优化：保养不是越勤越好，按运行小时算总成本。
+    pm = build_pm_policy()
+    write_pm_policy(pm, out)
+    mes["pm_policy"] = pm
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -477,6 +483,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
           f"headline={diag['base']['headline']}")
     print(f"  OVERVIEW tests={overview['stats']['tests']}  "
           f"pages={overview['stats']['pages']}  stops={len(overview['stops'])}")
+    print(f"  PM optimal={pm['optimal']['interval_h']}h  current={pm['current']['interval_h']}h  "
+          f"save={pm['comparison']['saving_cny_per_year']:.0f}  "
+          f"avail={pm['current']['availability_pct']}->{pm['optimal']['availability_pct']}%")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/config-scan/1.0",
-  "generated_at": "2026-12-12T12:59:00",
+  "generated_at": "2026-12-12T13:13:43",
   "positioning": "配置拐点：2,000–10,000 件/班 × 1–6 次换型，比较单台/双台容量；只做产能可行域，不做设备价格与 ROI；不是投资承诺。",
   "comparison": {
     "shift_min": 384.0,

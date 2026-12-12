@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 231
+    tests = 235
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1748,6 +1748,47 @@ def build() -> Path:
             "产物：out/industry40/overview.html（三站 / 六卡 / 边界 / 文件入口）；看板顶部“← 3 分钟总览”；"
             "只读 /api/v1/overview。相对链接在整包解压后可用，在线预览请从交付清单进入对应文件。", small))
 
+    pm = mes.get("pm_policy", {}) if mes else {}
+    if pm.get("optimal"):
+        story.append(PageBreak())
+        story.append(Paragraph("PM 周期优化：72 h 一保不如 135 h", h2))
+        story.append(Paragraph(
+            "“计划维护窗口”只回答维护插在哪，这一节回答多久保一次。按 Weibull 更新过程算"
+            "单位运行小时总成本：R(T)=(C_pm+C_cm·H(T))/(T+T_pm+T_cm·H(T))，"
+            "H(T)=(T/η)^β；β=2.5、η=400 h、故障 1.5 万/次（含 4 h 停机）、保养 1,500 元/次，"
+            "单班 2,400 h/年。全部为演示假设。", body))
+        cur, opt, rtf = pm["current"], pm["optimal"], pm["run_to_failure"]
+        rows = [["策略", "保养/年", "故障/年", "停机/年", "可用率", "元/h", "年成本"]]
+        pick = [pm["intervals"][1], cur, opt, pm["intervals"][3], rtf]
+        for x in pick:
+            label = "事后维修" if x["interval_h"] is None else f"{x['interval_h']:.0f} h"
+            rows.append([label, f"{x['pm_per_year']:.1f}", f"{x['failures_per_year']:.2f}",
+                         f"{x['stops_per_year']:.1f}", f"{x['availability_pct']:.2f}%",
+                         f"{x['cost_rate_cny_per_h']:.2f}", f"{x['annual_cost_cny']:,.0f}"])
+        story.append(data_table(rows, [42, 28, 26, 26, 28, 24, 34]))
+        story.append(Paragraph(
+            f"现行 72 h 一保年成本 {cur['annual_cost_cny']/10000:.1f} 万、可用率 "
+            f"{cur['availability_pct']:.2f}%；最优 {opt['interval_h']:.0f} h 年成本 "
+            f"{opt['annual_cost_cny']/10000:.1f} 万、可用率 {opt['availability_pct']:.2f}%，"
+            f"一年省 {pm['comparison']['saving_cny_per_year']/10000:.1f} 万（"
+            f"{pm['comparison']['saving_pct']:.1f}%）、少停 "
+            f"{pm['comparison']['stops_reduction_per_year']:.1f} 次。", body))
+        story.append(Paragraph(
+            "代价是故障从 0.46 升到 1.18 次/年：用可计划的 0.5 h 保养，换不可计划的 4 h 故障停机。"
+            "8 h 一保年成本 42.4 万、事后维修 10.0 万，两头都不是答案。", body))
+        story.append(Paragraph("敏感性：别照抄 135 h", h3))
+        story.append(Paragraph(
+            "• 故障成本 0.8→3 万，最优周期 174→102 h（β=2.5）；β=1.8/3.2 时 179→85 h、185→123 h。", bullet))
+        story.append(Paragraph(
+            "• 故障越贵、磨损越强，越要勤保；β 低（随机故障为主）时先修可靠性，加保养只是多停机。", bullet))
+        story.append(Paragraph(
+            "• 真实周期要用维修记录拟合 β/η，并随备件价格、停机损失滚动复核；本节只给方法与量级。", bullet))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 只算单台设备的 PM/故障成本，不含备件库存、产能机会成本、批量停机与学习效应。", bullet))
+        story.append(Paragraph("• β/η、1.5 万故障成本、1,500 元保养费都是演示假设，不是现场寿命试验或财务口径。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/pm_policy.json / .csv；看板“PM 周期优化 · 72 h 一保不如 135 h”区块；只读 /api/v1/pm-policy。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1762,7 +1803,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 173、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 177、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1922,7 +1963,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：231 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 173、AOI 板级 3）。",
+        "`python -m pytest tests -q`：235 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 177、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

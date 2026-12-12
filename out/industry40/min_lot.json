@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/min-lot/1.0",
-  "generated_at": "2026-12-12T12:59:02",
+  "generated_at": "2026-12-12T13:13:45",
   "positioning": "最小批量：把换型时间折成 incoming 产品的件数，算小单的贡献是否够补换型机会成本；只做产能机会成本，不是报价、成本会计或客户折扣政策。",
   "source": {
     "base_uph": 858.0,

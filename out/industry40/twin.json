@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-12T04:59:02+00:00",
+  "generated_at": "2026-12-12T05:13:46+00:00",
   "scenario": "baseline",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-12T04:58:59+00:00",
+    "generated_at": "2026-12-12T05:13:43+00:00",
     "scenario": "baseline",
     "order": {
       "order_id": "WO-DEMO-001",
@@ -476,7 +476,7 @@
     ],
     "order_run": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-12T04:58:59+00:00",
+      "generated_at": "2026-12-12T05:13:43+00:00",
       "positioning": "订单驱动的换型排产演示；单机、1 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -1192,7 +1192,7 @@
     },
     "order_run_rolling": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-12T04:58:59+00:00",
+      "generated_at": "2026-12-12T05:13:43+00:00",
       "positioning": "订单驱动的换型排产演示；单机、2 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -1913,7 +1913,7 @@
     },
     "order_run_rolling_fast": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-12T04:58:59+00:00",
+      "generated_at": "2026-12-12T05:13:43+00:00",
       "positioning": "订单驱动的换型排产演示；单机、2 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -2639,7 +2639,7 @@
     },
     "reschedule": {
       "schema": "plc-scara/reschedule/1.1",
-      "generated_at": "2026-12-12T12:58:59",
+      "generated_at": "2026-12-12T13:13:43",
       "positioning": "合成重大停机事件的事件驱动重排演示；单机、单班 + 加班恢复窗口；包含部分 WIP、三种恢复策略与冻结前缀；不是现场事件回放，不回写 PLC，也不替代 APS/ERP。",
       "event": {
         "freeze_after_order": "WO-DEMO-002",
@@ -3371,7 +3371,7 @@
     },
     "order_run_parallel": {
       "schema": "plc-scara/order-run-parallel/1.0",
-      "generated_at": "2026-12-12T12:58:59",
+      "generated_at": "2026-12-12T13:13:43",
       "positioning": "双资源并行排产 what-if：同一订单池整单分配到两个同构 SCARA 单元；共享物料与换型技师；不是现场设备改造，不回写 PLC。",
       "resources": [
         {
@@ -4461,7 +4461,7 @@
     },
     "staffing": {
       "schema": "plc-scara/staffing/1.0",
-      "generated_at": "2026-12-12T12:58:59",
+      "generated_at": "2026-12-12T13:13:43",
       "positioning": "人员班次与交接黑窗 what-if：480 min 班次内 240 min 做一次 10 min 4 小时轮换交接；交接窗内换型/生产暂停；订单不拆分、预齐套；不是真实排班或考勤模型。",
       "staffing": {
         "shift_min": 480,
@@ -5659,7 +5659,7 @@
     },
     "rush_order": {
       "schema": "plc-scara/rush-order/1.0",
-      "generated_at": "2026-12-12T12:58:59",
+      "generated_at": "2026-12-12T13:13:43",
       "positioning": "班中急单插入 what-if：120 min 释放 450 件 PLATE-01，due 230 min；预齐套物料；已开工订单不抢占；单/双资源枚举插入位置；不是实际插单承诺。",
       "rush_order": {
         "order_id": "WO-RUSH-006",
@@ -6804,7 +6804,7 @@
     },
     "rush_disruption": {
       "schema": "plc-scara/rush-disruption/1.0",
-      "generated_at": "2026-12-12T12:58:59",
+      "generated_at": "2026-12-12T13:13:43",
       "positioning": "急单 + 单台设备故障 what-if：CELL-01 在 150 min 停 25 min；比较固定派工与改派 CELL-02；已开工订单不抢占，预齐套物料；不是实际故障恢复或插单承诺。",
       "fault": {
         "resource_id": "CELL-01",
@@ -8063,7 +8063,7 @@
     },
     "common_cause": {
       "schema": "plc-scara/common-cause/1.0",
-      "generated_at": "2026-12-12T12:59:00",
+      "generated_at": "2026-12-12T13:13:43",
       "positioning": "共因故障 what-if：150 min 起两台 SCARA 同时停 25 min；比较固定派工、改派与预告预留；已开工订单不抢占，预齐套物料；不是实际故障恢复或插单承诺。",
       "common_fault": {
         "start_min": 150.0,
@@ -9741,7 +9741,7 @@
     },
     "common_scope": {
       "schema": "plc-scara/common-scope/1.0",
-      "generated_at": "2026-12-12T12:59:00",
+      "generated_at": "2026-12-12T13:13:43",
       "positioning": "共因范围 what-if：同一 150 min 停机窗，分别建模网络、电源、夹具三种范围；比较固定派工与改派；已开工订单不抢占，预齐套物料；不是实际 FMEA 或故障恢复承诺。",
       "window": {
         "start_min": 150.0
@@ -12636,7 +12636,7 @@
     },
     "recovery_matrix": {
       "schema": "plc-scara/recovery-matrix/1.0",
-      "generated_at": "2026-12-12T12:59:00",
+      "generated_at": "2026-12-12T13:13:43",
       "positioning": "恢复策略矩阵：网络/电源/夹具三种共因范围 × 固定/改派/预告预留三种动作；同时给延期优先与节拍优先的选择；不是实际故障恢复承诺。",
       "plans": [
         {
@@ -16768,7 +16768,7 @@
     },
     "split_recovery": {
       "schema": "plc-scara/split-recovery/1.0",
-      "generated_at": "2026-12-12T12:59:00",
+      "generated_at": "2026-12-12T13:13:43",
       "positioning": "拆批恢复：三种共因范围 × 固定/改派/预告预留/拆批四种动作；拆批按 10 件粒度、10%–90% 比例寻优，目标延期最少、其次末单最早；不是实际拆批或故障恢复承诺。",
       "plans": [
         {
@@ -22710,7 +22710,7 @@
     },
     "split_overhead": {
       "schema": "plc-scara/split-overhead/1.0",
-      "generated_at": "2026-12-12T12:59:00",
+      "generated_at": "2026-12-12T13:13:43",
       "positioning": "拆批固定开销敏感性：每个拆分批增加首件确认、追溯与 WIP 搬运；默认 4 min/批，0–12 min/批扫描；不是实际拆批成本承诺。",
       "plans": [
         {
@@ -35815,7 +35815,7 @@
     },
     "config_scan": {
       "schema": "plc-scara/config-scan/1.0",
-      "generated_at": "2026-12-12T12:59:00",
+      "generated_at": "2026-12-12T13:13:43",
       "positioning": "配置拐点：2,000–10,000 件/班 × 1–6 次换型，比较单台/双台容量；只做产能可行域，不做设备价格与 ROI；不是投资承诺。",
       "comparison": {
         "shift_min": 384.0,
@@ -36413,7 +36413,7 @@
     },
     "yield_capacity": {
       "schema": "plc-scara/yield-capacity/1.0",
-      "generated_at": "2026-12-12T12:59:00",
+      "generated_at": "2026-12-12T13:13:43",
       "positioning": "良品口径产能：把 FPY 与换型首件废料算进单台容量；只做产能/质量口径校正，不做价格/ROI，不是对现场良率的承诺。",
       "source": {
         "duration_s": 600.0,
@@ -36519,7 +36519,7 @@
     },
     "schedule_risk": {
       "schema": "plc-scara/schedule-risk/1.0",
-      "generated_at": "2026-12-12T12:59:00",
+      "generated_at": "2026-12-12T13:13:44",
       "positioning": "排产鲁棒性：对 EDD、平衡、换型优先三种序列做配对 Monte Carlo；设计期假设分析，不是现场回放或交期保证。",
       "assumptions": {
         "trials": 500,
@@ -36702,7 +36702,7 @@
     },
     "promise_buffer": {
       "schema": "plc-scara/promise-buffer/1.0",
-      "generated_at": "2026-12-12T12:59:00",
+      "generated_at": "2026-12-12T13:13:44",
       "positioning": "把全单准时概率翻成 due 缓冲分钟：同一组扰动下扫 0–60 min，线性插值 90%/95% 服务水平；设计期假设，不是对客户交期的保证。",
       "assumptions": {
         "trials": 500,
@@ -36801,7 +36801,7 @@
     },
     "ctp_quote": {
       "schema": "plc-scara/ctp-quote/1.0",
-      "generated_at": "2026-12-12T12:59:01",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "给定新询单，按当前底座计划做 500 次配对扰动的交期承诺卡；设计期 CTP 演示，不是合同报价或现场验收。",
       "policy": {
         "base_sequence": [
@@ -37142,7 +37142,7 @@
     },
     "insertion_cost": {
       "schema": "plc-scara/insertion-cost/1.0",
-      "generated_at": "2026-12-12T12:59:01",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "急单插单代价卡：在既有 4 单已承诺的前提下，枚举新单 5 个插入位置，比较确定性延期、500 次扰动服务率与 Pareto；设计期决策演示，不是合同承诺。",
       "inquiry": {
         "order_id": "INQ-RUSH-001",
@@ -37380,7 +37380,7 @@
     },
     "material_promise": {
       "schema": "plc-scara/material-promise/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "来料承诺窗口：把供应商到料中心从 220 扫到 340 min，量化来料提前对交期准时率的边际贡献；设计期仿真，不是供应商考核或合同 SLA。",
       "base": {
         "sequence_ids": [
@@ -37531,7 +37531,7 @@
     },
     "rework_promise": {
       "schema": "plc-scara/rework-promise/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "返修清尾账：把良品口径漏掉的返修工位占用补上；只算返修节拍与工位数量，不做返修成本、客户退换或质量逃逸。",
       "source": {
         "yield_schema": "plc-scara/yield-capacity/1.0",
@@ -37623,7 +37623,7 @@
     },
     "maintenance_window": {
       "schema": "plc-scara/maintenance-window/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "计划维护窗口：把预测性维护给出的维护动作放进班次，算清“放哪不伤交期、代价多少班后时间”；不是维修工时定额，也不是备件/技师排班。",
       "base": {
         "single_wall_clock_min": 379.6,
@@ -37978,7 +37978,7 @@
     },
     "material_quantity": {
       "schema": "plc-scara/material-quantity/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "物料数量门：把‘按 BOM 买够’与‘按良品口径买够’分开算；只做数量账，不做到货时间、供应商考核或采购价格。",
       "source": {
         "opening_qty": 4100,
@@ -38081,7 +38081,7 @@
     },
     "quality_gate_staffing": {
       "schema": "plc-scara/quality-gate-staffing/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "AOI 质量门人工产能：把 OOF 回放的 REVIEW/REJECT/ESCAPE 比例外推到批量，算复判与处置工时；不是 AOI 精度评估，也不是实际工时定额。",
       "source": {
         "n": 626,
@@ -38221,7 +38221,7 @@
     },
     "teep_capacity": {
       "schema": "plc-scara/teep-capacity/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "班次日历产能：把 OEE 的可用时间口径扩到整班 480 min，比较 TEEP、计划停机与单台/双台拐点；只算时间账，不做设备价格与 ROI。",
       "source": {
         "shift_min": 480.0,
@@ -38360,7 +38360,7 @@
     },
     "mix_capacity": {
       "schema": "plc-scara/mix-capacity/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "产品组合产能：固定 5,100 件/单班，比较当前组合、全单产品、均分与 P02 偏重；只算节拍+换型的时间账，不含报价、物料与交期。",
       "source": {
         "total_pcs": 5100,
@@ -38539,7 +38539,7 @@
     },
     "evidence_length": {
       "schema": "plc-scara/evidence-length/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "验收证据长度：只对质量项做 Wilson 区间，回答 600 s 样本能支持多精确的 OEE；不是设备能力研究，也不是把仿真当现场验收。",
       "source": {
         "run_s": 600.0,
@@ -38596,7 +38596,7 @@
     },
     "release_policy": {
       "schema": "plc-scara/release-policy/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "释放策略与在制：同一推荐序列、同一设备节拍，只改释放时点；算 WIP-time、峰值/平均 WIP 与排队等待，不涉及现金与仓储成本。",
       "source": {
         "orders": 4,
@@ -38771,7 +38771,7 @@
     },
     "capacity_roi": {
       "schema": "plc-scara/capacity-roi/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "产能投资回收：把“差 12.6 min”翻译成第二台设备与计划停机改善的回收期；只做产能/投资口径，不是设备报价、财务模型或采购建议。",
       "source": {
         "shift_min": 384.0,
@@ -39149,7 +39149,7 @@
     },
     "min_lot": {
       "schema": "plc-scara/min-lot/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "最小批量：把换型时间折成 incoming 产品的件数，算小单的贡献是否够补换型机会成本；只做产能机会成本，不是报价、成本会计或客户折扣政策。",
       "source": {
         "base_uph": 858.0,
@@ -39362,7 +39362,7 @@
     },
     "loss_portfolio": {
       "schema": "plc-scara/loss-portfolio/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "OEE 损失回收顺序：把计划停机、性能、质量、可用率四块损失折成件数，按 12 个月回本反推改善报价上限；不是报价、预算或改善承诺。",
       "source": {
         "calendar_min": 480.0,
@@ -39435,7 +39435,7 @@
     },
     "data_freshness": {
       "schema": "plc-scara/data-freshness/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "数据新鲜度：把各层刷新/轮询周期折成线速下可能流过的件数；不是网络时延测量，也不是安全认证或控制性能指标。",
       "source": {
         "uph": 858.0,
@@ -39533,7 +39533,7 @@
     },
     "wip_exposure": {
       "schema": "plc-scara/wip-exposure/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "在制暴露：把释放策略的平均/峰值 WIP 折成质量隔离半径、追溯时间、库存资金与持有成本；只做暴露口径，不是财务库存估值或质量成本模型。",
       "source": {
         "uph": 858.0,
@@ -39594,7 +39594,7 @@
     },
     "decision_cockpit": {
       "schema": "plc-scara/decision-cockpit/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "经营决策总控台：诊断主约束，把产能/批量/在制/数据杠杆放进同一张回收期排序表，显式处理重叠与封顶；只做单班、单产品族的经营排序，不是投资建议或排产器。",
       "inputs": {
         "capacity_pcs_per_shift": 4919,
@@ -39931,7 +39931,7 @@
     },
     "cockpit_lab": {
       "schema": "plc-scara/cockpit-lab/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "交互版总控台：需求/毛利/换型三个参数驱动同一套杠杆口径，输出‘只改一件事’与阈值；页面自包含、前端重算，不是排产器或财务模型。",
       "base": {
         "schema": "plc-scara/cockpit-lab/1.0",
@@ -40417,7 +40417,7 @@
     },
     "diagnostic_entry": {
       "schema": "plc-scara/diagnostic-entry/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "对外诊断入口：填需求/毛利/换型，给出先改哪件事、风险与 30 天动作；可分享链接、可打印成 PDF，不替代正式诊断与报价。",
       "presets": [
         {
@@ -40521,18 +40521,18 @@
     },
     "overview": {
       "schema": "plc-scara/overview/1.0",
-      "generated_at": "2026-12-12T12:59:02",
+      "generated_at": "2026-12-12T13:13:45",
       "positioning": "3 分钟总览：三站阅读路径（诊断→总控台→案例）、六项能力证据、边界声明；不改计算口径，只做导航与摘要。",
       "stats": {
-        "tests": 231,
-        "industrial40_tests": 173,
-        "pages": 48,
+        "tests": 235,
+        "industrial40_tests": 177,
+        "pages": 49,
         "scenarios": 5,
-        "increments": 38
+        "increments": 39
       },
       "headline": {
         "title": "一条柔性分拣线，从 PLC 扫描到经营决策",
-        "sub": "软 PLC + SCARA + 输送/挡停/料箱单元 + 数字孪生看板；231 项测试、5 个验收场景、48 页案例说明，全部数据由仓库代码复现。",
+        "sub": "软 PLC + SCARA + 输送/挡停/料箱单元 + 数字孪生看板；235 项测试、5 个验收场景、49 页案例说明，全部数据由仓库代码复现。",
         "claim": "这条线只差 181 件/班，却每年少赚 13.6 万；先花 2 万压 12.6 min 停机，1.8 个月回本。买第二台要 49.7 个月——先算账，再动设备。"
       },
       "stops": [
@@ -40559,7 +40559,7 @@
           "time": "20 分钟",
           "title": "完整案例",
           "href": "../../docs/案例说明.pdf",
-          "desc": "从 PLC 10 ms 扫描、SCARA 轨迹、OEE 验收，到故障恢复、质量门、投资回收与在制暴露，48 页一条链。",
+          "desc": "从 PLC 10 ms 扫描、SCARA 轨迹、OEE 验收，到故障恢复、质量门、投资回收与在制暴露，49 页一条链。",
           "short": "48 页全链路",
           "cta": "打开案例 PDF"
         }
@@ -40604,7 +40604,7 @@
         },
         {
           "name": "docs/案例说明.pdf",
-          "desc": "48 页完整案例"
+          "desc": "49 页完整案例"
         },
         {
           "name": "out/industry40/index.html",
@@ -40619,6 +40619,441 @@
           "desc": "交互版总控台"
         }
       ]
+    },
+    "pm_policy": {
+      "schema": "plc-scara/pm-policy/1.0",
+      "generated_at": "2026-12-12T13:13:46",
+      "assumptions": {
+        "beta": 2.5,
+        "eta_h": 400.0,
+        "cm_cny": 15000.0,
+        "cm_down_h": 4.0,
+        "pm_cny": 1500.0,
+        "pm_down_h": 0.5,
+        "hours_per_year": 2400.0,
+        "current_interval_h": 72.0,
+        "note": "β/η 是演示寿命假设，不是现场寿命试验；C_cm 含 4 h 停机损失与备件，C_pm 含 0.5 h 停机；单班 300 天 × 8 h。"
+      },
+      "current": {
+        "interval_h": 72.0,
+        "pm_per_year": 33.33,
+        "expected_failures_per_interval": 0.0137,
+        "failures_per_year": 0.458,
+        "stops_per_year": 33.79,
+        "downtime_h_per_year": 18.5,
+        "availability_pct": 99.229,
+        "cost_rate_cny_per_h": 23.52,
+        "annual_cost_cny": 56438.0
+      },
+      "optimal": {
+        "interval_h": 135.3,
+        "pm_per_year": 17.74,
+        "expected_failures_per_interval": 0.0665,
+        "failures_per_year": 1.18,
+        "stops_per_year": 18.92,
+        "downtime_h_per_year": 13.6,
+        "availability_pct": 99.434,
+        "cost_rate_cny_per_h": 18.36,
+        "annual_cost_cny": 44063.0,
+        "search_step_h": 0.1
+      },
+      "run_to_failure": {
+        "interval_h": null,
+        "pm_per_year": 0.0,
+        "expected_failures_per_interval": 1.0,
+        "failures_per_year": 6.762,
+        "stops_per_year": 6.76,
+        "downtime_h_per_year": 27.0,
+        "availability_pct": 98.873,
+        "cost_rate_cny_per_h": 41.79,
+        "annual_cost_cny": 100305.0,
+        "mean_life_h": 354.9
+      },
+      "intervals": [
+        {
+          "interval_h": 8.0,
+          "pm_per_year": 300.0,
+          "expected_failures_per_interval": 0.0001,
+          "failures_per_year": 0.017,
+          "stops_per_year": 300.02,
+          "downtime_h_per_year": 150.1,
+          "availability_pct": 93.747,
+          "cost_rate_cny_per_h": 176.57,
+          "annual_cost_cny": 423758.0
+        },
+        {
+          "interval_h": 24.0,
+          "pm_per_year": 100.0,
+          "expected_failures_per_interval": 0.0009,
+          "failures_per_year": 0.088,
+          "stops_per_year": 100.09,
+          "downtime_h_per_year": 50.4,
+          "availability_pct": 97.902,
+          "cost_rate_cny_per_h": 61.76,
+          "annual_cost_cny": 148213.0
+        },
+        {
+          "interval_h": 72.0,
+          "pm_per_year": 33.33,
+          "expected_failures_per_interval": 0.0137,
+          "failures_per_year": 0.458,
+          "stops_per_year": 33.79,
+          "downtime_h_per_year": 18.5,
+          "availability_pct": 99.229,
+          "cost_rate_cny_per_h": 23.52,
+          "annual_cost_cny": 56438.0
+        },
+        {
+          "interval_h": 168.0,
+          "pm_per_year": 14.29,
+          "expected_failures_per_interval": 0.1143,
+          "failures_per_year": 1.633,
+          "stops_per_year": 15.92,
+          "downtime_h_per_year": 13.7,
+          "availability_pct": 99.43,
+          "cost_rate_cny_per_h": 19.03,
+          "annual_cost_cny": 45666.0
+        },
+        {
+          "interval_h": 336.0,
+          "pm_per_year": 7.14,
+          "expected_failures_per_interval": 0.6467,
+          "failures_per_year": 4.619,
+          "stops_per_year": 11.76,
+          "downtime_h_per_year": 22.0,
+          "availability_pct": 99.081,
+          "cost_rate_cny_per_h": 33.03,
+          "annual_cost_cny": 79275.0
+        },
+        {
+          "interval_h": 720.0,
+          "pm_per_year": 3.33,
+          "expected_failures_per_interval": 4.3469,
+          "failures_per_year": 14.49,
+          "stops_per_year": 17.82,
+          "downtime_h_per_year": 59.6,
+          "availability_pct": 97.516,
+          "cost_rate_cny_per_h": 90.4,
+          "annual_cost_cny": 216956.0
+        }
+      ],
+      "curve": [
+        {
+          "t_h": 8,
+          "cost_rate_cny_per_h": 176.57
+        },
+        {
+          "t_h": 16,
+          "cost_rate_cny_per_h": 91.19
+        },
+        {
+          "t_h": 24,
+          "cost_rate_cny_per_h": 61.76
+        },
+        {
+          "t_h": 32,
+          "cost_rate_cny_per_h": 46.98
+        },
+        {
+          "t_h": 40,
+          "cost_rate_cny_per_h": 38.2
+        },
+        {
+          "t_h": 48,
+          "cost_rate_cny_per_h": 32.46
+        },
+        {
+          "t_h": 56,
+          "cost_rate_cny_per_h": 28.48
+        },
+        {
+          "t_h": 64,
+          "cost_rate_cny_per_h": 25.62
+        },
+        {
+          "t_h": 72,
+          "cost_rate_cny_per_h": 23.52
+        },
+        {
+          "t_h": 80,
+          "cost_rate_cny_per_h": 21.95
+        },
+        {
+          "t_h": 88,
+          "cost_rate_cny_per_h": 20.78
+        },
+        {
+          "t_h": 96,
+          "cost_rate_cny_per_h": 19.91
+        },
+        {
+          "t_h": 104,
+          "cost_rate_cny_per_h": 19.28
+        },
+        {
+          "t_h": 112,
+          "cost_rate_cny_per_h": 18.84
+        },
+        {
+          "t_h": 120,
+          "cost_rate_cny_per_h": 18.55
+        },
+        {
+          "t_h": 128,
+          "cost_rate_cny_per_h": 18.4
+        },
+        {
+          "t_h": 136,
+          "cost_rate_cny_per_h": 18.36
+        },
+        {
+          "t_h": 144,
+          "cost_rate_cny_per_h": 18.41
+        },
+        {
+          "t_h": 152,
+          "cost_rate_cny_per_h": 18.55
+        },
+        {
+          "t_h": 160,
+          "cost_rate_cny_per_h": 18.76
+        },
+        {
+          "t_h": 168,
+          "cost_rate_cny_per_h": 19.03
+        },
+        {
+          "t_h": 176,
+          "cost_rate_cny_per_h": 19.36
+        },
+        {
+          "t_h": 184,
+          "cost_rate_cny_per_h": 19.74
+        },
+        {
+          "t_h": 192,
+          "cost_rate_cny_per_h": 20.16
+        },
+        {
+          "t_h": 200,
+          "cost_rate_cny_per_h": 20.63
+        },
+        {
+          "t_h": 208,
+          "cost_rate_cny_per_h": 21.14
+        },
+        {
+          "t_h": 216,
+          "cost_rate_cny_per_h": 21.69
+        },
+        {
+          "t_h": 224,
+          "cost_rate_cny_per_h": 22.27
+        },
+        {
+          "t_h": 232,
+          "cost_rate_cny_per_h": 22.88
+        },
+        {
+          "t_h": 240,
+          "cost_rate_cny_per_h": 23.52
+        },
+        {
+          "t_h": 248,
+          "cost_rate_cny_per_h": 24.19
+        },
+        {
+          "t_h": 256,
+          "cost_rate_cny_per_h": 24.88
+        },
+        {
+          "t_h": 264,
+          "cost_rate_cny_per_h": 25.6
+        },
+        {
+          "t_h": 272,
+          "cost_rate_cny_per_h": 26.35
+        },
+        {
+          "t_h": 280,
+          "cost_rate_cny_per_h": 27.11
+        },
+        {
+          "t_h": 288,
+          "cost_rate_cny_per_h": 27.9
+        },
+        {
+          "t_h": 296,
+          "cost_rate_cny_per_h": 28.71
+        },
+        {
+          "t_h": 304,
+          "cost_rate_cny_per_h": 29.54
+        },
+        {
+          "t_h": 312,
+          "cost_rate_cny_per_h": 30.38
+        },
+        {
+          "t_h": 320,
+          "cost_rate_cny_per_h": 31.25
+        },
+        {
+          "t_h": 328,
+          "cost_rate_cny_per_h": 32.13
+        },
+        {
+          "t_h": 336,
+          "cost_rate_cny_per_h": 33.03
+        },
+        {
+          "t_h": 344,
+          "cost_rate_cny_per_h": 33.95
+        },
+        {
+          "t_h": 352,
+          "cost_rate_cny_per_h": 34.88
+        },
+        {
+          "t_h": 360,
+          "cost_rate_cny_per_h": 35.83
+        },
+        {
+          "t_h": 368,
+          "cost_rate_cny_per_h": 36.79
+        },
+        {
+          "t_h": 376,
+          "cost_rate_cny_per_h": 37.77
+        },
+        {
+          "t_h": 384,
+          "cost_rate_cny_per_h": 38.76
+        },
+        {
+          "t_h": 392,
+          "cost_rate_cny_per_h": 39.77
+        },
+        {
+          "t_h": 400,
+          "cost_rate_cny_per_h": 40.79
+        },
+        {
+          "t_h": 408,
+          "cost_rate_cny_per_h": 41.82
+        },
+        {
+          "t_h": 416,
+          "cost_rate_cny_per_h": 42.87
+        },
+        {
+          "t_h": 424,
+          "cost_rate_cny_per_h": 43.93
+        },
+        {
+          "t_h": 432,
+          "cost_rate_cny_per_h": 45.0
+        },
+        {
+          "t_h": 440,
+          "cost_rate_cny_per_h": 46.09
+        },
+        {
+          "t_h": 448,
+          "cost_rate_cny_per_h": 47.18
+        },
+        {
+          "t_h": 456,
+          "cost_rate_cny_per_h": 48.29
+        },
+        {
+          "t_h": 464,
+          "cost_rate_cny_per_h": 49.41
+        },
+        {
+          "t_h": 472,
+          "cost_rate_cny_per_h": 50.54
+        },
+        {
+          "t_h": 480,
+          "cost_rate_cny_per_h": 51.69
+        }
+      ],
+      "sensitivity": [
+        {
+          "beta": 1.8,
+          "cm_cny": 8000.0,
+          "optimal_interval_h": 179.0,
+          "cost_rate_cny_per_h": 18.74,
+          "annual_cost_cny": 44977.0
+        },
+        {
+          "beta": 1.8,
+          "cm_cny": 15000.0,
+          "optimal_interval_h": 125.9,
+          "cost_rate_cny_per_h": 26.58,
+          "annual_cost_cny": 63783.0
+        },
+        {
+          "beta": 1.8,
+          "cm_cny": 30000.0,
+          "optimal_interval_h": 85.4,
+          "cost_rate_cny_per_h": 39.03,
+          "annual_cost_cny": 93669.0
+        },
+        {
+          "beta": 2.5,
+          "cm_cny": 8000.0,
+          "optimal_interval_h": 174.3,
+          "cost_rate_cny_per_h": 14.28,
+          "annual_cost_cny": 34264.0
+        },
+        {
+          "beta": 2.5,
+          "cm_cny": 15000.0,
+          "optimal_interval_h": 135.3,
+          "cost_rate_cny_per_h": 18.36,
+          "annual_cost_cny": 44063.0
+        },
+        {
+          "beta": 2.5,
+          "cm_cny": 30000.0,
+          "optimal_interval_h": 102.4,
+          "cost_rate_cny_per_h": 24.21,
+          "annual_cost_cny": 58112.0
+        },
+        {
+          "beta": 3.2,
+          "cm_cny": 8000.0,
+          "optimal_interval_h": 185.4,
+          "cost_rate_cny_per_h": 11.72,
+          "annual_cost_cny": 28132.0
+        },
+        {
+          "beta": 3.2,
+          "cm_cny": 15000.0,
+          "optimal_interval_h": 152.2,
+          "cost_rate_cny_per_h": 14.27,
+          "annual_cost_cny": 34240.0
+        },
+        {
+          "beta": 3.2,
+          "cm_cny": 30000.0,
+          "optimal_interval_h": 122.5,
+          "cost_rate_cny_per_h": 17.71,
+          "annual_cost_cny": 42507.0
+        }
+      ],
+      "comparison": {
+        "saving_cny_per_year": 12375.0,
+        "saving_pct": 21.9,
+        "availability_gain_pp": 0.205,
+        "stops_reduction_per_year": 14.87,
+        "failure_increase_per_year": 0.722,
+        "optimal_vs_rtf_cny_per_year": 56242.0
+      },
+      "finding": "保养不是越勤越好：现行 72 h 一保，年成本 5.6 万、可用率 99.23%；最优 135 h，年成本 4.4 万、可用率 99.43%，一年省 1.2 万、少停 14.9 次。故障成本越高、磨损越强，周期越短；β 低时先修可靠性，别靠加保养。",
+      "boundary": "只算单台设备的 PM/故障成本，不含备件库存、产能机会成本、批量停机与学习效应；Weibull 参数是演示假设，真实周期要用维修记录拟合 β/η 并滚动复核。"
     },
     "aoi_gate": {
       "schema": "plc-scara/aoi-gate/1.0",

@@ -1154,6 +1154,39 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>策略</th><th>平均 WIP</th><th>隔离件数</th><th>追溯 min</th><th>库存价值</th><th>年持有成本</th></tr>{we_rows}</table>
 <p class="note">{html.escape(we_doc.get("finding", ""))} 12 元/件、18%/年是演示假设；suspect 按平均 WIP 全量计入，是最坏情况。</p>
 </section>"""
+    pm_html = ""
+    pm_doc = mes.get("pm_policy") or {}
+    if pm_doc.get("optimal"):
+        def _pm_rows(items):
+            out = []
+            for x in items:
+                label = "事后维修" if x["interval_h"] is None else f"{x['interval_h']:.0f} h"
+                out.append(
+                    f"<tr><td>{label}</td><td>{x['pm_per_year']:.1f}</td>"
+                    f"<td>{x['failures_per_year']:.2f}</td><td>{x['stops_per_year']:.1f}</td>"
+                    f"<td>{x['availability_pct']:.2f}%</td>"
+                    f"<td>{x['cost_rate_cny_per_h']:.2f}</td>"
+                    f"<td>{x['annual_cost_cny']:,.0f}</td></tr>")
+            return "".join(out)
+
+        pm_rows = _pm_rows(pm_doc["intervals"] + [pm_doc["run_to_failure"]])
+        op, cu = pm_doc["optimal"], pm_doc["current"]
+        pc = pm_doc["comparison"]
+        pm_html = f"""<section><h2>PM 周期优化 · 72 h 一保不如 135 h</h2>
+<div class="three">
+<div class="layer"><div class="n">现行 72 h</div>
+<div class="t">{cu['annual_cost_cny']/10000:.1f} 万/年</div>
+<div class="sub">可用率 {cu['availability_pct']:.2f}% · {cu['pm_per_year']:.0f} 次保养/年</div></div>
+<div class="layer"><div class="n">最优 {op['interval_h']:.0f} h</div>
+<div class="t">{op['annual_cost_cny']/10000:.1f} 万/年</div>
+<div class="sub">可用率 {op['availability_pct']:.2f}% · 年停 {op['stops_per_year']:.0f} 次</div></div>
+<div class="layer"><div class="n">一年省</div>
+<div class="t">{pc['saving_cny_per_year']/10000:.1f} 万</div>
+<div class="sub">少停 {pc['stops_reduction_per_year']:.0f} 次 · 故障多 {pc['failure_increase_per_year']:.1f} 次</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>策略</th><th>保养/年</th><th>故障/年</th><th>停机/年</th><th>可用率</th><th>元/h</th><th>年成本</th></tr>{pm_rows}</table>
+<p class="note">{html.escape(pm_doc.get('finding', ''))} β={pm_doc['assumptions']['beta']}、η={pm_doc['assumptions']['eta_h']:.0f} h、故障 1.5 万/次、保养 1,500 元/次是演示假设；真实周期要用维修记录拟合，不能照抄 135 h。</p>
+</section>"""
     cockpit_html = ""
     cc = mes.get("decision_cockpit") or {}
     if cc.get("levers"):
@@ -1324,6 +1357,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {lp_html}
 {fr_html}
 {we_html}
+{pm_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

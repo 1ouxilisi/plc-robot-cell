@@ -15,11 +15,11 @@ from typing import Iterable
 from .order_run_parallel import DEFAULT_OUT
 
 SCHEMA = "plc-scara/overview/1.0"
-TESTS = 231
-INDUSTRIAL40_TESTS = 173
-PAGES = 48
+TESTS = 235
+INDUSTRIAL40_TESTS = 177
+PAGES = 49
 SCENARIOS = 5
-INCREMENTS = 38
+INCREMENTS = 39
 
 STOPS = [
     {
@@ -39,8 +39,8 @@ STOPS = [
     {
         "no": "03", "time": "20 分钟", "title": "完整案例",
         "href": "../../docs/案例说明.pdf",
-        "desc": "从 PLC 10 ms 扫描、SCARA 轨迹、OEE 验收，到故障恢复、质量门、投资回收与在制暴露，48 页一条链。",
-        "short": "48 页全链路",
+        "desc": "从 PLC 10 ms 扫描、SCARA 轨迹、OEE 验收，到故障恢复、质量门、投资回收与在制暴露，49 页一条链。",
+        "short": "49 页全链路",
         "cta": "打开案例 PDF",
     },
 ]
@@ -144,7 +144,7 @@ footer{color:#6f88a3;font-size:12px;padding:26px 0 50px;border-top:1px solid #16
 <div class="cta">
 <a class="btn" href="diagnostic_entry.html">30 秒诊断</a>
 <a class="btn ghost" href="cockpit_lab.html">拖参数看结论</a>
-<a class="btn ghost" href="../../docs/案例说明.pdf">下载 48 页案例</a>
+<a class="btn ghost" href="../../docs/案例说明.pdf">下载 49 页案例</a>
 </div>
 </div></div>
 

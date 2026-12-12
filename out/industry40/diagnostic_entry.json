@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/diagnostic-entry/1.0",
-  "generated_at": "2026-12-12T12:59:02",
+  "generated_at": "2026-12-12T13:13:45",
   "positioning": "对外诊断入口：填需求/毛利/换型，给出先改哪件事、风险与 30 天动作；可分享链接、可打印成 PDF，不替代正式诊断与报价。",
   "presets": [
     {

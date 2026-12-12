@@ -11,7 +11,7 @@ def test_stats_match_readme():
     assert str(TESTS) in text
     assert f"{PAGES} 页" in text
     assert f"{SCENARIOS} 个验收场景" in text
-    assert INCREMENTS == 38
+    assert INCREMENTS == 39
 
 
 def test_claim_matches_cockpit_numbers():
@@ -38,5 +38,5 @@ def test_html_renders_all_placeholders():
     html = render_html(doc)
     assert "__" not in html
     assert "三站阅读路径" in html and "六项能力证据" in html
-    assert "231" in html and "48" in html
+    assert str(TESTS) in html and str(PAGES) in html
     assert html.count('class="cap"') == 6

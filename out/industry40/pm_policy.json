@@ -1,0 +1,435 @@
+{
+  "schema": "plc-scara/pm-policy/1.0",
+  "generated_at": "2026-12-12T13:13:46",
+  "assumptions": {
+    "beta": 2.5,
+    "eta_h": 400.0,
+    "cm_cny": 15000.0,
+    "cm_down_h": 4.0,
+    "pm_cny": 1500.0,
+    "pm_down_h": 0.5,
+    "hours_per_year": 2400.0,
+    "current_interval_h": 72.0,
+    "note": "β/η 是演示寿命假设，不是现场寿命试验；C_cm 含 4 h 停机损失与备件，C_pm 含 0.5 h 停机；单班 300 天 × 8 h。"
+  },
+  "current": {
+    "interval_h": 72.0,
+    "pm_per_year": 33.33,
+    "expected_failures_per_interval": 0.0137,
+    "failures_per_year": 0.458,
+    "stops_per_year": 33.79,
+    "downtime_h_per_year": 18.5,
+    "availability_pct": 99.229,
+    "cost_rate_cny_per_h": 23.52,
+    "annual_cost_cny": 56438.0
+  },
+  "optimal": {
+    "interval_h": 135.3,
+    "pm_per_year": 17.74,
+    "expected_failures_per_interval": 0.0665,
+    "failures_per_year": 1.18,
+    "stops_per_year": 18.92,
+    "downtime_h_per_year": 13.6,
+    "availability_pct": 99.434,
+    "cost_rate_cny_per_h": 18.36,
+    "annual_cost_cny": 44063.0,
+    "search_step_h": 0.1
+  },
+  "run_to_failure": {
+    "interval_h": null,
+    "pm_per_year": 0.0,
+    "expected_failures_per_interval": 1.0,
+    "failures_per_year": 6.762,
+    "stops_per_year": 6.76,
+    "downtime_h_per_year": 27.0,
+    "availability_pct": 98.873,
+    "cost_rate_cny_per_h": 41.79,
+    "annual_cost_cny": 100305.0,
+    "mean_life_h": 354.9
+  },
+  "intervals": [
+    {
+      "interval_h": 8.0,
+      "pm_per_year": 300.0,
+      "expected_failures_per_interval": 0.0001,
+      "failures_per_year": 0.017,
+      "stops_per_year": 300.02,
+      "downtime_h_per_year": 150.1,
+      "availability_pct": 93.747,
+      "cost_rate_cny_per_h": 176.57,
+      "annual_cost_cny": 423758.0
+    },
+    {
+      "interval_h": 24.0,
+      "pm_per_year": 100.0,
+      "expected_failures_per_interval": 0.0009,
+      "failures_per_year": 0.088,
+      "stops_per_year": 100.09,
+      "downtime_h_per_year": 50.4,
+      "availability_pct": 97.902,
+      "cost_rate_cny_per_h": 61.76,
+      "annual_cost_cny": 148213.0
+    },
+    {
+      "interval_h": 72.0,
+      "pm_per_year": 33.33,
+      "expected_failures_per_interval": 0.0137,
+      "failures_per_year": 0.458,
+      "stops_per_year": 33.79,
+      "downtime_h_per_year": 18.5,
+      "availability_pct": 99.229,
+      "cost_rate_cny_per_h": 23.52,
+      "annual_cost_cny": 56438.0
+    },
+    {
+      "interval_h": 168.0,
+      "pm_per_year": 14.29,
+      "expected_failures_per_interval": 0.1143,
+      "failures_per_year": 1.633,
+      "stops_per_year": 15.92,
+      "downtime_h_per_year": 13.7,
+      "availability_pct": 99.43,
+      "cost_rate_cny_per_h": 19.03,
+      "annual_cost_cny": 45666.0
+    },
+    {
+      "interval_h": 336.0,
+      "pm_per_year": 7.14,
+      "expected_failures_per_interval": 0.6467,
+      "failures_per_year": 4.619,
+      "stops_per_year": 11.76,
+      "downtime_h_per_year": 22.0,
+      "availability_pct": 99.081,
+      "cost_rate_cny_per_h": 33.03,
+      "annual_cost_cny": 79275.0
+    },
+    {
+      "interval_h": 720.0,
+      "pm_per_year": 3.33,
+      "expected_failures_per_interval": 4.3469,
+      "failures_per_year": 14.49,
+      "stops_per_year": 17.82,
+      "downtime_h_per_year": 59.6,
+      "availability_pct": 97.516,
+      "cost_rate_cny_per_h": 90.4,
+      "annual_cost_cny": 216956.0
+    }
+  ],
+  "curve": [
+    {
+      "t_h": 8,
+      "cost_rate_cny_per_h": 176.57
+    },
+    {
+      "t_h": 16,
+      "cost_rate_cny_per_h": 91.19
+    },
+    {
+      "t_h": 24,
+      "cost_rate_cny_per_h": 61.76
+    },
+    {
+      "t_h": 32,
+      "cost_rate_cny_per_h": 46.98
+    },
+    {
+      "t_h": 40,
+      "cost_rate_cny_per_h": 38.2
+    },
+    {
+      "t_h": 48,
+      "cost_rate_cny_per_h": 32.46
+    },
+    {
+      "t_h": 56,
+      "cost_rate_cny_per_h": 28.48
+    },
+    {
+      "t_h": 64,
+      "cost_rate_cny_per_h": 25.62
+    },
+    {
+      "t_h": 72,
+      "cost_rate_cny_per_h": 23.52
+    },
+    {
+      "t_h": 80,
+      "cost_rate_cny_per_h": 21.95
+    },
+    {
+      "t_h": 88,
+      "cost_rate_cny_per_h": 20.78
+    },
+    {
+      "t_h": 96,
+      "cost_rate_cny_per_h": 19.91
+    },
+    {
+      "t_h": 104,
+      "cost_rate_cny_per_h": 19.28
+    },
+    {
+      "t_h": 112,
+      "cost_rate_cny_per_h": 18.84
+    },
+    {
+      "t_h": 120,
+      "cost_rate_cny_per_h": 18.55
+    },
+    {
+      "t_h": 128,
+      "cost_rate_cny_per_h": 18.4
+    },
+    {
+      "t_h": 136,
+      "cost_rate_cny_per_h": 18.36
+    },
+    {
+      "t_h": 144,
+      "cost_rate_cny_per_h": 18.41
+    },
+    {
+      "t_h": 152,
+      "cost_rate_cny_per_h": 18.55
+    },
+    {
+      "t_h": 160,
+      "cost_rate_cny_per_h": 18.76
+    },
+    {
+      "t_h": 168,
+      "cost_rate_cny_per_h": 19.03
+    },
+    {
+      "t_h": 176,
+      "cost_rate_cny_per_h": 19.36
+    },
+    {
+      "t_h": 184,
+      "cost_rate_cny_per_h": 19.74
+    },
+    {
+      "t_h": 192,
+      "cost_rate_cny_per_h": 20.16
+    },
+    {
+      "t_h": 200,
+      "cost_rate_cny_per_h": 20.63
+    },
+    {
+      "t_h": 208,
+      "cost_rate_cny_per_h": 21.14
+    },
+    {
+      "t_h": 216,
+      "cost_rate_cny_per_h": 21.69
+    },
+    {
+      "t_h": 224,
+      "cost_rate_cny_per_h": 22.27
+    },
+    {
+      "t_h": 232,
+      "cost_rate_cny_per_h": 22.88
+    },
+    {
+      "t_h": 240,
+      "cost_rate_cny_per_h": 23.52
+    },
+    {
+      "t_h": 248,
+      "cost_rate_cny_per_h": 24.19
+    },
+    {
+      "t_h": 256,
+      "cost_rate_cny_per_h": 24.88
+    },
+    {
+      "t_h": 264,
+      "cost_rate_cny_per_h": 25.6
+    },
+    {
+      "t_h": 272,
+      "cost_rate_cny_per_h": 26.35
+    },
+    {
+      "t_h": 280,
+      "cost_rate_cny_per_h": 27.11
+    },
+    {
+      "t_h": 288,
+      "cost_rate_cny_per_h": 27.9
+    },
+    {
+      "t_h": 296,
+      "cost_rate_cny_per_h": 28.71
+    },
+    {
+      "t_h": 304,
+      "cost_rate_cny_per_h": 29.54
+    },
+    {
+      "t_h": 312,
+      "cost_rate_cny_per_h": 30.38
+    },
+    {
+      "t_h": 320,
+      "cost_rate_cny_per_h": 31.25
+    },
+    {
+      "t_h": 328,
+      "cost_rate_cny_per_h": 32.13
+    },
+    {
+      "t_h": 336,
+      "cost_rate_cny_per_h": 33.03
+    },
+    {
+      "t_h": 344,
+      "cost_rate_cny_per_h": 33.95
+    },
+    {
+      "t_h": 352,
+      "cost_rate_cny_per_h": 34.88
+    },
+    {
+      "t_h": 360,
+      "cost_rate_cny_per_h": 35.83
+    },
+    {
+      "t_h": 368,
+      "cost_rate_cny_per_h": 36.79
+    },
+    {
+      "t_h": 376,
+      "cost_rate_cny_per_h": 37.77
+    },
+    {
+      "t_h": 384,
+      "cost_rate_cny_per_h": 38.76
+    },
+    {
+      "t_h": 392,
+      "cost_rate_cny_per_h": 39.77
+    },
+    {
+      "t_h": 400,
+      "cost_rate_cny_per_h": 40.79
+    },
+    {
+      "t_h": 408,
+      "cost_rate_cny_per_h": 41.82
+    },
+    {
+      "t_h": 416,
+      "cost_rate_cny_per_h": 42.87
+    },
+    {
+      "t_h": 424,
+      "cost_rate_cny_per_h": 43.93
+    },
+    {
+      "t_h": 432,
+      "cost_rate_cny_per_h": 45.0
+    },
+    {
+      "t_h": 440,
+      "cost_rate_cny_per_h": 46.09
+    },
+    {
+      "t_h": 448,
+      "cost_rate_cny_per_h": 47.18
+    },
+    {
+      "t_h": 456,
+      "cost_rate_cny_per_h": 48.29
+    },
+    {
+      "t_h": 464,
+      "cost_rate_cny_per_h": 49.41
+    },
+    {
+      "t_h": 472,
+      "cost_rate_cny_per_h": 50.54
+    },
+    {
+      "t_h": 480,
+      "cost_rate_cny_per_h": 51.69
+    }
+  ],
+  "sensitivity": [
+    {
+      "beta": 1.8,
+      "cm_cny": 8000.0,
+      "optimal_interval_h": 179.0,
+      "cost_rate_cny_per_h": 18.74,
+      "annual_cost_cny": 44977.0
+    },
+    {
+      "beta": 1.8,
+      "cm_cny": 15000.0,
+      "optimal_interval_h": 125.9,
+      "cost_rate_cny_per_h": 26.58,
+      "annual_cost_cny": 63783.0
+    },
+    {
+      "beta": 1.8,
+      "cm_cny": 30000.0,
+      "optimal_interval_h": 85.4,
+      "cost_rate_cny_per_h": 39.03,
+      "annual_cost_cny": 93669.0
+    },
+    {
+      "beta": 2.5,
+      "cm_cny": 8000.0,
+      "optimal_interval_h": 174.3,
+      "cost_rate_cny_per_h": 14.28,
+      "annual_cost_cny": 34264.0
+    },
+    {
+      "beta": 2.5,
+      "cm_cny": 15000.0,
+      "optimal_interval_h": 135.3,
+      "cost_rate_cny_per_h": 18.36,
+      "annual_cost_cny": 44063.0
+    },
+    {
+      "beta": 2.5,
+      "cm_cny": 30000.0,
+      "optimal_interval_h": 102.4,
+      "cost_rate_cny_per_h": 24.21,
+      "annual_cost_cny": 58112.0
+    },
+    {
+      "beta": 3.2,
+      "cm_cny": 8000.0,
+      "optimal_interval_h": 185.4,
+      "cost_rate_cny_per_h": 11.72,
+      "annual_cost_cny": 28132.0
+    },
+    {
+      "beta": 3.2,
+      "cm_cny": 15000.0,
+      "optimal_interval_h": 152.2,
+      "cost_rate_cny_per_h": 14.27,
+      "annual_cost_cny": 34240.0
+    },
+    {
+      "beta": 3.2,
+      "cm_cny": 30000.0,
+      "optimal_interval_h": 122.5,
+      "cost_rate_cny_per_h": 17.71,
+      "annual_cost_cny": 42507.0
+    }
+  ],
+  "comparison": {
+    "saving_cny_per_year": 12375.0,
+    "saving_pct": 21.9,
+    "availability_gain_pp": 0.205,
+    "stops_reduction_per_year": 14.87,
+    "failure_increase_per_year": 0.722,
+    "optimal_vs_rtf_cny_per_year": 56242.0
+  },
+  "finding": "保养不是越勤越好：现行 72 h 一保，年成本 5.6 万、可用率 99.23%；最优 135 h，年成本 4.4 万、可用率 99.43%，一年省 1.2 万、少停 14.9 次。故障成本越高、磨损越强，周期越短；β 低时先修可靠性，别靠加保养。",
+  "boundary": "只算单台设备的 PM/故障成本，不含备件库存、产能机会成本、批量停机与学习效应；Weibull 参数是演示假设，真实周期要用维修记录拟合 β/η 并滚动复核。"
+}
