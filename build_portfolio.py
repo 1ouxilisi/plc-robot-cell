@@ -1,0 +1,118 @@
+"""打包作品集投递包：只放展示物，不带源码与仿真产物。
+
+用法：python3 build_portfolio.py
+输出：../PLC-SCARA-Portfolio-2026-12-12.zip
+"""
+from __future__ import annotations
+
+import shutil
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+PORTFOLIO = ROOT / "portfolio"
+NAME = "PLC-SCARA-Portfolio-2026-12-12"
+ZIP_PATH = ROOT.parent / f"{NAME}.zip"
+
+FILES = [
+    "README.md",
+    "docs/案例说明.pdf",
+    "docs/上架包/一页案例-中文.pdf",
+    "docs/上架包/One-Pager-EN.pdf",
+    "out/industry40/overview.html",
+    "out/industry40/index.html",
+    "out/industry40/diagnostic_entry.html",
+    "out/industry40/cockpit_lab.html",
+    "out/industry40/decision_cockpit.html",
+    "out/fig/overview.png",
+    "out/fig/diagnostic_entry.png",
+    "out/fig/cockpit_lab.png",
+    "out/fig/decision_cockpit_section.png",
+]
+
+README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
+
+**一句话**：一条能跑通的柔性分拣线仿真——从 PLC 10 ms 扫描，到 OEE 验收，再到“先改哪件事”的经营决策。
+
+## 200 字简介
+
+个人自研的 PLC × SCARA 柔性分拣线仿真：软 PLC 10 ms 周期跑取放、挡停、料箱与安全互锁；SCARA 覆盖运动学、轨迹与动力学；600 秒 baseline 验收 OEE。往上做到实时数据、订单换型、故障恢复、质量门与经营决策——先压 12.6 分钟停机（1.8 个月回本），再谈 45 万第二台（49.7 个月），顺序错了 ROI 差 27 倍。共 38 个增量、231 项测试、48 页案例，数据由代码复现。不冒充现场验收：参数为公开假设或演示值，重点是“怎么算、怎么验证、怎么把假设说清楚”。
+
+## 建议阅读顺序
+
+| 顺序 | 文件 | 时间 | 看什么 |
+| --- | --- | --- | --- |
+| 1 | `out/industry40/overview.html` | 3 分钟 | 三站入口、六项能力证据、边界声明 |
+| 2 | `out/industry40/diagnostic_entry.html` | 30 秒 | 填需求/毛利/换型，得到先改哪件事、风险与 30 天动作 |
+| 3 | `docs/案例说明.pdf` | 20 分钟 | 48 页完整链路：PLC → SCARA → OEE → 故障恢复 → 质量门 → 投资回收 |
+| 4 | `out/industry40/cockpit_lab.html` | 3 分钟 | 拖三个滑块，8 个杠杆实时重排 |
+| 5 | `out/industry40/index.html` | 5 分钟 | 数字孪生看板，全部区块可追溯 |
+
+> 在整包解压后，HTML 里的相对链接可直接打开；单独把某个 HTML 拖进浏览器时，跨目录链接会失效，请从本说明进入。
+
+## 包内文件
+
+- `README.md`：技术版说明（运行方式、指标、边界）。
+- `docs/案例说明.pdf`：48 页案例，含图表、参数、复现步骤。
+- `docs/上架包/一页案例-中文.pdf`、`One-Pager-EN.pdf`：中英文各一页。
+- `out/industry40/overview.html`：3 分钟总览。
+- `out/industry40/diagnostic_entry.html`：远程诊断入口，参数可进 URL、可打印。
+- `out/industry40/cockpit_lab.html`：交互版总控台。
+- `out/industry40/decision_cockpit.html`：固定版总控台。
+- `out/industry40/index.html`：数字孪生看板。
+- `out/fig/*.png`：总览、诊断、总控台、看板区块截图。
+
+## 边界（先说清楚）
+
+这是设计期仿真，不是现场验收：没有真实 PLC、机器人或产线数据；需求、毛利、capex、持有成本率都是公开/标准假设或演示值。它证明的是“怎么算、怎么验证、怎么把假设说清楚”，不是“某家厂一定怎样”。
+
+## 技术栈
+
+Python（标准库为主）、pytest、asyncua、paho-mqtt、Playwright/Chromium、WeasyPrint；软 PLC、SCARA 运动学/轨迹/动力学、OEE/TEEP、工业 4.0 数据层（AAS/OPC UA/MQTT/historian）、只读 REST 网关。
+
+## 源码
+
+完整源码与 231 项测试在 Git 仓库；本包只放展示物，不含 50MB+ 的仿真产物与训练数据。
+"""
+
+
+def _check_links() -> None:
+    links = {
+        "out/industry40/overview.html": [
+            "diagnostic_entry.html", "cockpit_lab.html", "../../docs/案例说明.pdf"],
+        "out/industry40/index.html": [
+            "overview.html", "diagnostic_entry.html", "cockpit_lab.html"],
+    }
+    for rel, hrefs in links.items():
+        base = PORTFOLIO / rel
+        for href in hrefs:
+            target = (base.parent / href).resolve()
+            assert target.exists(), f"broken link: {rel} -> {href}"
+
+
+def build() -> Path:
+    if PORTFOLIO.exists():
+        shutil.rmtree(PORTFOLIO)
+    PORTFOLIO.mkdir(parents=True)
+    for rel in FILES:
+        src = ROOT / rel
+        assert src.exists(), f"missing: {rel}"
+        dst = PORTFOLIO / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+    (PORTFOLIO / "提交说明.md").write_text(README_TEXT, encoding="utf-8")
+    _check_links()
+    if ZIP_PATH.exists():
+        ZIP_PATH.unlink()
+    with zipfile.ZipFile(ZIP_PATH, "w", zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(PORTFOLIO.rglob("*")):
+            if p.is_file():
+                z.write(p, f"{NAME}/{p.relative_to(PORTFOLIO)}")
+    return ZIP_PATH
+
+
+if __name__ == "__main__":
+    path = build()
+    size = path.stat().st_size / 1024 / 1024
+    print(f"portfolio -> {path}  ({size:.1f} MB)")
+    print(f"files={sum(1 for _ in PORTFOLIO.rglob('*') if _.is_file())}")

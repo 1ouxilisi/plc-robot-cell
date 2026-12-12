@@ -32,3 +32,7 @@ out/ai/public_model/features_*.npz
 
 # 运行时 SQLite historian，由启动时生成
 out/**/historian.db
+
+# 作品集构建产物
+portfolio/
+../PLC-SCARA-Portfolio-*.zip
