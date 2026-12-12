@@ -315,7 +315,7 @@ def build():
                   ["python -m industry40.mainline", "12-page mainline data and HTML"],
                   ["python -m industry40.recompute", "Four-industry recompute"],
                   ["python -m industry40.delivery_audit", "7-check release gate"],
-                  ["python -m pytest tests -q", "267 tests"],
+                  ["python -m pytest tests -q", "271 tests"],
               ], [92 * mm, 82 * mm], fs=7.8),
               Spacer(1, 4 * mm),
               P("Read next", h2),

@@ -16,9 +16,9 @@ from typing import Iterable
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out" / "industry40"
 SCHEMA = "plc-scara/delivery-audit/1.0"
-INCREMENTS = 47
-TESTS = 267
-INDUSTRIAL40_TESTS = 209
+INCREMENTS = 48
+TESTS = 271
+INDUSTRIAL40_TESTS = 213
 MAINLINE_PAGES = 12
 RECOMPUTE_PAGES = 2
 APPENDIX_PAGES = 53
@@ -164,7 +164,7 @@ section{padding:26px 0;border-top:1px solid #16263a}h2{font-size:21px;margin:0 0
 .btn.ghost{background:#101d30;border:1px solid #27476b;color:#cfe3fa}
 </style></head><body>
 <div class="hero"><div class="wrap">
-<div class="eyebrow">PLC × SCARA / 交付自检 v47</div>
+<div class="eyebrow">PLC × SCARA / 交付自检 v48</div>
 <h1>发出去之前，先让机器验一遍</h1>
 <div class="lead">{finding}</div>
 <div class="status {cls}">{status} · {passed}/{total}</div><br>

@@ -15,8 +15,8 @@ from typing import Iterable
 from .order_run_parallel import DEFAULT_OUT
 
 SCHEMA = "plc-scara/mainline/1.0"
-INCREMENTS = 47
-TESTS = 267
+INCREMENTS = 48
+TESTS = 271
 MAINLINE_PAGES = 12
 APPENDIX_PAGES = 53
 
@@ -179,9 +179,9 @@ h2{font-size:23px;margin:0 0 8px}.sub{color:#8ea5bf;font-size:13px;margin-bottom
 @media(max-width:800px){.acts,.plan{grid-template-columns:1fr}h1{font-size:32px}}
 </style></head><body>
 <div class="hero"><div class="wrap">
-<div class="eyebrow">PLC × SCARA / 收口版 v47</div>
+<div class="eyebrow">PLC × SCARA / 收口版 v48</div>
 <h1>{title}</h1>
-<div class="lead">{sub}。47 个增量收成 3 个问题；第 44 个收口，第 45 个换厂复算，第 46 个交付自检，第 47 个英文简报。每个问题只留一个数、一个动作。</div>
+<div class="lead">{sub}。48 个增量收成 3 个问题；第 44 个收口，第 45 个换厂复算，第 46 个交付自检，第 47 个英文简报，第 48 个诊断 API。每个问题只留一个数、一个动作。</div>
 <div class="meta">{stats}</div>
 <a class="btn" href="{mainline_pdf}">读 12 页主线版 PDF</a>
 <a class="btn ghost" href="{diagnostic}">用你的三个数跑一遍</a>

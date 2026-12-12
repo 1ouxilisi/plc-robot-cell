@@ -49,6 +49,7 @@ from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 from .aoi_loop import build_aoi_gate, find_aoi_base
+from .diagnostic_api import DiagnosticParamError, build_diagnostic_response
 from .historian import Historian
 
 
@@ -369,6 +370,16 @@ class GatewayHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/v1/diagnostic-entry":
             self._json(a.twin.get("mes", {}).get("diagnostic_entry", {}))
+            return
+        if path == "/api/v1/diagnose":
+            try:
+                self._json(build_diagnostic_response(query))
+            except DiagnosticParamError as e:
+                self._json({"error": "invalid_parameter", "field": e.field, "message": e.message}, 400)
+            return
+        if path == "/api/v1/openapi.json":
+            op = Path(__file__).resolve().parents[1] / "docs/openapi.json"
+            self._json(json.loads(op.read_text(encoding="utf-8")) if op.exists() else {})
             return
         if path == "/api/v1/overview":
             self._json(a.twin.get("mes", {}).get("overview", {}))

@@ -1,0 +1,136 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PLC x SCARA decision API",
+    "version": "1.0",
+    "description": "Read-only endpoints for the design-stage simulation case. No auth; no write operations."
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Liveness",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/api/v1/diagnose": {
+      "get": {
+        "summary": "Three-number diagnosis",
+        "parameters": [
+          {
+            "name": "demand",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "default": 5100,
+              "minimum": 1000,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "margin",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "default": 3.0,
+              "minimum": 0.1,
+              "maximum": 20
+            }
+          },
+          {
+            "name": "setup",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "default": 10,
+              "minimum": 1,
+              "maximum": 60
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Diagnosis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Diagnosis"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          }
+        }
+      }
+    },
+    "/api/v1/mainline": {
+      "get": {
+        "summary": "12-page mainline data",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/api/v1/recompute": {
+      "get": {
+        "summary": "Cross-industry recompute",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/api/v1/audit": {
+      "get": {
+        "summary": "Delivery audit",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Diagnosis": {
+        "type": "object",
+        "required": [
+          "schema",
+          "request",
+          "headline",
+          "gap_pcs",
+          "top_action"
+        ],
+        "properties": {
+          "schema": {
+            "type": "string"
+          },
+          "request": {
+            "type": "object"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "gap_pcs": {
+            "type": "number"
+          },
+          "top_action": {
+            "type": "object"
+          },
+          "share_url": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -15,11 +15,11 @@ from typing import Iterable
 from .order_run_parallel import DEFAULT_OUT
 
 SCHEMA = "plc-scara/overview/1.0"
-TESTS = 267
-INDUSTRIAL40_TESTS = 209
+TESTS = 271
+INDUSTRIAL40_TESTS = 213
 PAGES = 53
 SCENARIOS = 5
-INCREMENTS = 47
+INCREMENTS = 48
 
 STOPS = [
     {
@@ -93,6 +93,7 @@ def build_overview() -> dict:
             {"name": "docs/案例说明.pdf", "desc": f"{PAGES} 页证据附录"},
             {"name": "out/industry40/index.html", "desc": "数字孪生看板"},
             {"name": "out/industry40/diagnostic_entry.html", "desc": "30 秒诊断入口"},
+            {"name": "out/industry40/api.html", "desc": "三数诊断 API：一个 URL 返回 JSON"},
             {"name": "out/industry40/cockpit_lab.html", "desc": "交互版总控台"},
         ],
     }
@@ -152,6 +153,7 @@ footer{color:#6f88a3;font-size:12px;padding:26px 0 50px;border-top:1px solid #16
 <a class="btn ghost" href="audit.html">交付自检</a>
 <a class="btn ghost" href="../../docs/Executive-Brief-EN.pdf">English brief</a>
 <a class="btn ghost" href="diagnostic_entry.html">30 秒诊断</a>
+<a class="btn ghost" href="api.html">三数 API</a>
 <a class="btn ghost" href="cockpit_lab.html">拖参数看结论</a>
 <a class="btn ghost" href="../../docs/案例说明.pdf">下载 53 页案例</a>
 </div>

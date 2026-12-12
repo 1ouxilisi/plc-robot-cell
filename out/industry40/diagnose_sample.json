@@ -1,0 +1,44 @@
+{
+  "schema": "plc-scara/diagnose/1.0",
+  "generated_at": "2026-12-12T19:46:52",
+  "request": {
+    "demand": 5500.0,
+    "margin": 2.0,
+    "setup": 8.0
+  },
+  "headline": "缺口 581 件超出损失可补范围，第二台 20.5 个月",
+  "verdict": "缺口 581 件超出损失可补范围，第二台 20.5 个月",
+  "gap_pcs": 581.0,
+  "annual_lost_contribution_cny": 290500.0,
+  "top_action": {
+    "key": "second_machine",
+    "label": "买第二台（45 万）",
+    "payback_months": 20.5,
+    "annual_gain_cny": 263500.0,
+    "capex_cny": 450000.0,
+    "residual_gap_pcs": 0,
+    "reason": "四档损失全叠也补不上，第二台进入 24 个月线"
+  },
+  "thresholds": {
+    "second_24m_margin_cny": 1.73,
+    "plan_12m_margin_cny": 0.44,
+    "demand_at_margin3_pcs": 5255,
+    "note": "第二台 24 个月线对应毛利；压停机 12 个月线对应毛利；margin3 下第二台进 24 个月的需求拐点。"
+  },
+  "risks": [
+    {
+      "level": "warn",
+      "text": "四档损失全叠 478 件也补不上缺口；第二台是主选项，但要先确认订单可持续。"
+    },
+    {
+      "level": "high",
+      "text": "45 万 capex 不是小数；需求掉回 5,100，回收期会拉到 85.0 个月。"
+    }
+  ],
+  "next_30d": [
+    "锁定未来 3 个月订单，确认缺口不是临时波动。",
+    "拿第二台报价、维护合同与占地/电/气条件。",
+    "按 1.73 元/件毛利线复核；低于它先别买。"
+  ],
+  "share_url": "diagnostic_entry.html?d=5500&m=2&s=8"
+}

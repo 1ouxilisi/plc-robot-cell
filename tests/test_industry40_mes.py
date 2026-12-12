@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import shutil
 import threading
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -387,7 +388,7 @@ def test_mes_gateway_endpoints(artifacts):
         with urllib.request.urlopen(base + "/api/v1/overview", timeout=5) as resp:
             ov = json.loads(resp.read().decode("utf-8"))
             assert ov["schema"] == "plc-scara/overview/1.0"
-            assert ov["stats"]["tests"] == 267
+            assert ov["stats"]["tests"] == 271
             assert ov["stats"]["pages"] == 53
             assert len(ov["stops"]) == 3 and len(ov["capabilities"]) == 6
         with urllib.request.urlopen(base + "/api/v1/pm-policy", timeout=5) as resp:
@@ -430,6 +431,17 @@ def test_mes_gateway_endpoints(artifacts):
             au = json.loads(resp.read().decode("utf-8"))
             assert au["schema"] == "plc-scara/delivery-audit/1.0"
             assert au["status"] == "PASS"
+        with urllib.request.urlopen(base + "/api/v1/diagnose?demand=5500&margin=2&setup=8", timeout=5) as resp:
+            dg = json.loads(resp.read().decode("utf-8"))
+            assert dg["schema"] == "plc-scara/diagnose/1.0"
+            assert dg["gap_pcs"] == 581
+            assert dg["top_action"]["key"] == "second_machine"
+        with pytest.raises(urllib.error.HTTPError) as bad:
+            urllib.request.urlopen(base + "/api/v1/diagnose?margin=0", timeout=5)
+        assert bad.value.code == 400
+        with urllib.request.urlopen(base + "/api/v1/openapi.json", timeout=5) as resp:
+            op = json.loads(resp.read().decode("utf-8"))
+            assert "/api/v1/diagnose" in op["paths"]
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

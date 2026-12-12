@@ -40,4 +40,4 @@ def test_cross_industry_and_boundaries():
     assert "Food packaging" in text
     assert "20.5" in text
     assert "13.2" in text
-    assert "267 tests" in text
+    assert "271 tests" in text

@@ -1,10 +1,10 @@
 {
   "schema": "plc-scara/delivery-audit/1.0",
-  "generated_at": "2026-12-12T19:42:48",
+  "generated_at": "2026-12-12T19:55:19",
   "stats": {
-    "increments": 47,
-    "tests": 267,
-    "industrial40_tests": 209,
+    "increments": 48,
+    "tests": 271,
+    "industrial40_tests": 213,
     "mainline_pages": 12,
     "recompute_pages": 2,
     "appendix_pages": 53,
@@ -33,25 +33,25 @@
       "id": "readme",
       "label": "README 计数",
       "ok": true,
-      "detail": "47 个增量 / 267 项测试"
+      "detail": "48 个增量 / 271 项测试"
     },
     {
       "id": "stats",
       "label": "主线/复算/总览计数",
       "ok": true,
-      "detail": "mainline/recompute/overview = 47/267"
+      "detail": "mainline/recompute/overview = 48/271"
     },
     {
       "id": "links",
       "label": "本地链接可达",
       "ok": true,
-      "detail": "41 个 HTML 本地链接全通"
+      "detail": "42 个 HTML 本地链接全通"
     },
     {
       "id": "accept",
       "label": "验收报告计数",
       "ok": true,
-      "detail": "267 passed / 工业 4.0 209"
+      "detail": "271 passed / 工业 4.0 213"
     }
   ],
   "passed": 7,
