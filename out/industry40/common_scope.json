@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/common-scope/1.0",
-  "generated_at": "2026-12-12T11:36:20",
+  "generated_at": "2026-12-12T11:49:45",
   "positioning": "共因范围 what-if：同一 150 min 停机窗，分别建模网络、电源、夹具三种范围；比较固定派工与改派；已开工订单不抢占，预齐套物料；不是实际 FMEA 或故障恢复承诺。",
   "window": {
     "start_min": 150.0

@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/recovery-matrix/1.0",
-  "generated_at": "2026-12-12T11:36:20",
+  "generated_at": "2026-12-12T11:49:45",
   "positioning": "恢复策略矩阵：网络/电源/夹具三种共因范围 × 固定/改派/预告预留三种动作；同时给延期优先与节拍优先的选择；不是实际故障恢复承诺。",
   "plans": [
     {

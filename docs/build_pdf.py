@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 203
+    tests = 207
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1543,6 +1543,33 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/min_lot.json / .csv；看板“最小批量 · 换型 10 min 等于 143 件”区块；只读 /api/v1/min-lot。", small))
 
+    lp = mes.get("loss_portfolio", {}) if mes else {}
+    if lp.get("levers"):
+        story.append(PageBreak())
+        story.append(Paragraph("OEE 损失回收顺序：先停机，再性能", h2))
+        story.append(Paragraph(
+            "整班 480 min、OEE 94.6%，把四块损失按 858 UPH 折成件数，再按 12 个月回本反推改善报价上限"
+            "（演示毛利 3 元/件、250 天/年）。", body))
+        rows = [["杠杆", "损失 min", "可回收件/班", "年贡献", "12 个月报价上限"]]
+        for x in lp["levers"]:
+            rows.append([x["label"], f"{x['loss_min']:.1f}", f"{x['recovered_pcs_per_shift']}",
+                         f"{x['annual_contribution_cny']/10000:.1f} 万",
+                         f"{x['max_capex_12m_cny']/10000:.1f} 万"])
+        story.append(data_table(rows, [86, 30, 34, 30, 44]))
+        story.append(Paragraph(
+            "四块合计 478 件/班、35.9 万/年。计划停机 12.6 min 是最大可回收项，约 180 件/班；"
+            "性能损失 8.9 min 约 128 件；质量损失 7.8 min 约 111 件；可用率损失只有 4.1 min、约 59 件。", body))
+        story.append(Paragraph(
+            "结论：先做计划停机，再谈性能；质量和可用率按报价上限决定，不按感觉排序。"
+            "报价低于表中上限，12 个月内回本；高于上限，回收期超过 12 个月。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 3 元/件是演示毛利；只算增量产能贡献，不含材料、人工、能耗、质量成本与税。", bullet))
+        story.append(Paragraph("• 计划停机 12.6 min 来自 TEEP 演示拆分；性能/质量/可用率损失由 600 s baseline 比例外推到 480 min。", bullet))
+        story.append(Paragraph("• 假设回收的每一分钟都能卖出对应件数；报价上限只按 12 个月简单回本，不含维护、折旧、融资、ramp-up 与风险。", bullet))
+        story.append(Paragraph("• 四块损失独立可加；实际改善可能互相挤占（例如提节拍后质量下降）。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/loss_portfolio.json / .csv；看板“OEE 损失回收顺序 · 先停机，再性能”区块；只读 /api/v1/loss-portfolio。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1557,7 +1584,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 145、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 149、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1717,7 +1744,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：203 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 145、AOI 板级 3）。",
+        "`python -m pytest tests -q`：207 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 149、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

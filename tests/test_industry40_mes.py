@@ -142,7 +142,7 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/recovery-matrix", "/api/v1/split-recovery",
                      "/api/v1/split-overhead", "/api/v1/config-scan",
                      "/api/v1/yield-capacity", "/api/v1/schedule-risk",
-                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity", "/api/v1/quality-gate-staffing", "/api/v1/teep-capacity", "/api/v1/mix-capacity", "/api/v1/evidence-length", "/api/v1/release-policy", "/api/v1/capacity-roi", "/api/v1/min-lot",
+                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity", "/api/v1/quality-gate-staffing", "/api/v1/teep-capacity", "/api/v1/mix-capacity", "/api/v1/evidence-length", "/api/v1/release-policy", "/api/v1/capacity-roi", "/api/v1/min-lot", "/api/v1/loss-portfolio",
                      "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -345,6 +345,12 @@ def test_mes_gateway_endpoints(artifacts):
             assert [x["break_even_pcs"] for x in ml["products"]] == [143, 133, 151]
             assert ml["cases"][0]["net_cny"] == -45.0
             assert ml["cases"][1]["net_cny"] == 99.0
+        with urllib.request.urlopen(base + "/api/v1/loss-portfolio", timeout=5) as resp:
+            lp = json.loads(resp.read().decode("utf-8"))
+            assert lp["schema"] == "plc-scara/loss-portfolio/1.0"
+            assert lp["loss_minutes"]["planned_stop"] == 12.6
+            assert lp["levers"][0]["max_capex_12m_cny"] == 135000.0
+            assert lp["total_recovered_pcs_per_shift"] == 478
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"

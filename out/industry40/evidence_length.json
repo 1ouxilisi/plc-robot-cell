@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/evidence-length/1.0",
-  "generated_at": "2026-12-12T11:36:22",
+  "generated_at": "2026-12-12T11:49:47",
   "positioning": "验收证据长度：只对质量项做 Wilson 区间，回答 600 s 样本能支持多精确的 OEE；不是设备能力研究，也不是把仿真当现场验收。",
   "source": {
     "run_s": 600.0,

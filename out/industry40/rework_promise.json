@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/rework-promise/1.0",
-  "generated_at": "2026-12-12T11:36:22",
+  "generated_at": "2026-12-12T11:49:47",
   "positioning": "返修清尾账：把良品口径漏掉的返修工位占用补上；只算返修节拍与工位数量，不做返修成本、客户退换或质量逃逸。",
   "source": {
     "yield_schema": "plc-scara/yield-capacity/1.0",

@@ -1084,6 +1084,29 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>样例订单</th><th>换型 min</th><th>门槛件</th><th>毛利</th><th>机会成本</th><th>净贡献</th><th>过门槛</th></tr>{c_rows}</table>
 <p class="note">{html.escape(ml_doc.get("finding", ""))} 只算换型占用的产能机会成本，不含材料/人工/能耗/质量损失；3 元/件是演示毛利。</p>
 </section>"""
+    lp_html = ""
+    lp_doc = mes.get("loss_portfolio") or {}
+    if lp_doc.get("levers"):
+        lp_rows = "".join(
+            f"<tr><td>{html.escape(x['label'])}</td><td>{x['loss_min']:.1f}</td>"
+            f"<td>{x['recovered_pcs_per_shift']}</td><td>{x['annual_contribution_cny']:,.0f}</td>"
+            f"<td>{x['max_capex_12m_cny']/10000:.1f} 万</td></tr>"
+            for x in lp_doc["levers"])
+        lp_html = f"""<section><h2>OEE 损失回收顺序 · 先停机，再性能</h2>
+<div class="three">
+<div class="layer"><div class="n">计划停机可回收</div>
+<div class="t">{lp_doc['loss_minutes']['planned_stop']:.1f} min</div>
+<div class="sub">约 {lp_doc['levers'][0]['recovered_pcs_per_shift']} 件/班</div></div>
+<div class="layer"><div class="n">性能损失</div>
+<div class="t">{lp_doc['loss_minutes']['performance']:.1f} min</div>
+<div class="sub">约 {lp_doc['levers'][1]['recovered_pcs_per_shift']} 件/班</div></div>
+<div class="layer"><div class="n">可用率损失</div>
+<div class="t">{lp_doc['loss_minutes']['availability']:.1f} min</div>
+<div class="sub">约 {next(x for x in lp_doc['levers'] if x['key']=='availability')['recovered_pcs_per_shift']} 件/班</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>杠杆</th><th>损失 min</th><th>可回收件/班</th><th>年贡献</th><th>12 个月报价上限</th></tr>{lp_rows}</table>
+<p class="note">{html.escape(lp_doc.get("finding", ""))} 报价低于上限，12 个月内回本；不含维护/折旧/融资/ramp-up。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -1153,6 +1176,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {release_html}
 {roi_html}
 {ml_html}
+{lp_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

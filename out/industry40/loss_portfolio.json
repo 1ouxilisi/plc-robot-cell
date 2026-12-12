@@ -1,0 +1,73 @@
+{
+  "schema": "plc-scara/loss-portfolio/1.0",
+  "generated_at": "2026-12-12T11:49:47",
+  "positioning": "OEE 损失回收顺序：把计划停机、性能、质量、可用率四块损失折成件数，按 12 个月回本反推改善报价上限；不是报价、预算或改善承诺。",
+  "source": {
+    "calendar_min": 480.0,
+    "planned_stop_min": 96.0,
+    "available_min": 384.0,
+    "planned_recovery_min": 12.6,
+    "uph": 858.0,
+    "margin_cny_per_pc": 3.0,
+    "days_per_year": 250,
+    "target_payback_months": 12.0,
+    "availability_pct": 98.93,
+    "performance_pct": 97.65,
+    "quality_pct": 97.9,
+    "oee_pct": 94.57
+  },
+  "loss_minutes": {
+    "planned_stop": 12.6,
+    "availability": 4.1,
+    "performance": 8.9,
+    "quality": 7.8
+  },
+  "levers": [
+    {
+      "key": "planned_stop",
+      "label": "计划停机 96→83.4 min",
+      "loss_min": 12.6,
+      "recovered_pcs_per_shift": 180,
+      "annual_contribution_cny": 135000.0,
+      "max_capex_12m_cny": 135000.0,
+      "note": "班前点检并行、班中休息有人值守；不占 OEE 可用率"
+    },
+    {
+      "key": "performance",
+      "label": "性能损失回收",
+      "loss_min": 8.9,
+      "recovered_pcs_per_shift": 128,
+      "annual_contribution_cny": 96000.0,
+      "max_capex_12m_cny": 96000.0,
+      "note": "节拍/微停；轨迹速度、挡停放行与上游来料"
+    },
+    {
+      "key": "quality",
+      "label": "质量损失回收",
+      "loss_min": 7.8,
+      "recovered_pcs_per_shift": 111,
+      "annual_contribution_cny": 83250.0,
+      "max_capex_12m_cny": 83250.0,
+      "note": "返修/报废；FPY 与首件废料"
+    },
+    {
+      "key": "availability",
+      "label": "可用率损失回收",
+      "loss_min": 4.1,
+      "recovered_pcs_per_shift": 59,
+      "annual_contribution_cny": 44250.0,
+      "max_capex_12m_cny": 44250.0,
+      "note": "故障/MTTR；备件与快速恢复"
+    }
+  ],
+  "total_recovered_pcs_per_shift": 478,
+  "total_annual_contribution_cny": 358500.0,
+  "finding": "整班 480 min 里，计划停机可回收 12.6 min（约 180 件）；性能损失 8.9 min（约 128 件）；质量损失 7.8 min（约 111 件）；可用率损失 4.1 min（约 59 件）。按 12 个月回本，报价上限分别是 13.5 万、9.6 万、8.3 万、4.4 万。先做计划停机，性能次之；可用率只有 4.1 min，不是主战场。",
+  "boundaries": [
+    "3 元/件是演示毛利；只算增量产能贡献，不含材料、人工、能耗、质量成本与税。",
+    "计划停机 12.6 min 来自 TEEP 演示拆分；性能/质量/可用率损失来自 600 s baseline 比例外推到 480 min。",
+    "假设回收的每一分钟都能卖出对应件数；需求不足或瓶颈转移时，实际收益会低。",
+    "报价上限只按 12 个月简单回本，不含维护、折旧、融资、ramp-up 与风险；不是 NPV/IRR。",
+    "四块损失独立可加；实际改善可能互相挤占（例如提节拍后质量下降）。"
+  ]
+}

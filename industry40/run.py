@@ -49,6 +49,7 @@ from .evidence_length import build_evidence_length, write_evidence_length
 from .release_policy import build_release_policy, write_release_policy
 from .capacity_roi import build_capacity_roi, write_capacity_roi
 from .min_lot import build_min_lot, write_min_lot
+from .loss_portfolio import build_loss_portfolio, write_loss_portfolio
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -258,6 +259,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_min_lot(min_lot, out)
     mes["min_lot"] = min_lot
 
+    # OEE 损失回收顺序：四块损失折成件数与 12 个月报价上限。
+    loss_portfolio = build_loss_portfolio(result)
+    write_loss_portfolio(loss_portfolio, out)
+    mes["loss_portfolio"] = loss_portfolio
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -413,6 +419,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
           f"p02={ml['products'][1]['break_even_pcs']}  "
           f"p03={ml['products'][2]['break_even_pcs']}  "
           f"case100={ml['cases'][0]['net_cny']}")
+    lp = loss_portfolio
+    print(f"  LOSSPORT planned={lp['loss_minutes']['planned_stop']}  "
+          f"perf={lp['loss_minutes']['performance']}  ceil={lp['levers'][0]['max_capex_12m_cny']/10000:.1f}w")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

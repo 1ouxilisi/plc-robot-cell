@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/digital-twin/1.0",
-  "generated_at": "2026-12-12T03:36:22+00:00",
+  "generated_at": "2026-12-12T03:49:47+00:00",
   "scenario": "baseline",
   "positioning": "纯软件仿真案例，不是真实产线，不含真实 PLC/机器人/电表。",
   "kpi": {
@@ -129,7 +129,7 @@
   },
   "mes": {
     "schema": "plc-scara/mes-lite/1.0",
-    "generated_at": "2026-12-12T03:36:19+00:00",
+    "generated_at": "2026-12-12T03:49:44+00:00",
     "scenario": "baseline",
     "order": {
       "order_id": "WO-DEMO-001",
@@ -476,7 +476,7 @@
     ],
     "order_run": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-12T03:36:19+00:00",
+      "generated_at": "2026-12-12T03:49:44+00:00",
       "positioning": "订单驱动的换型排产演示；单机、1 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -1192,7 +1192,7 @@
     },
     "order_run_rolling": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-12T03:36:19+00:00",
+      "generated_at": "2026-12-12T03:49:44+00:00",
       "positioning": "订单驱动的换型排产演示；单机、2 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -1913,7 +1913,7 @@
     },
     "order_run_rolling_fast": {
       "schema": "plc-scara/order-run/1.1",
-      "generated_at": "2026-12-12T03:36:19+00:00",
+      "generated_at": "2026-12-12T03:49:44+00:00",
       "positioning": "订单驱动的换型排产演示；单机、2 班、有限产能、通用料约束、合成订单，不是 APS/ERP 交付。",
       "baseline": {
         "uph": 858.0,
@@ -2639,7 +2639,7 @@
     },
     "reschedule": {
       "schema": "plc-scara/reschedule/1.1",
-      "generated_at": "2026-12-12T11:36:19",
+      "generated_at": "2026-12-12T11:49:44",
       "positioning": "合成重大停机事件的事件驱动重排演示；单机、单班 + 加班恢复窗口；包含部分 WIP、三种恢复策略与冻结前缀；不是现场事件回放，不回写 PLC，也不替代 APS/ERP。",
       "event": {
         "freeze_after_order": "WO-DEMO-002",
@@ -3371,7 +3371,7 @@
     },
     "order_run_parallel": {
       "schema": "plc-scara/order-run-parallel/1.0",
-      "generated_at": "2026-12-12T11:36:19",
+      "generated_at": "2026-12-12T11:49:44",
       "positioning": "双资源并行排产 what-if：同一订单池整单分配到两个同构 SCARA 单元；共享物料与换型技师；不是现场设备改造，不回写 PLC。",
       "resources": [
         {
@@ -4461,7 +4461,7 @@
     },
     "staffing": {
       "schema": "plc-scara/staffing/1.0",
-      "generated_at": "2026-12-12T11:36:19",
+      "generated_at": "2026-12-12T11:49:44",
       "positioning": "人员班次与交接黑窗 what-if：480 min 班次内 240 min 做一次 10 min 4 小时轮换交接；交接窗内换型/生产暂停；订单不拆分、预齐套；不是真实排班或考勤模型。",
       "staffing": {
         "shift_min": 480,
@@ -5659,7 +5659,7 @@
     },
     "rush_order": {
       "schema": "plc-scara/rush-order/1.0",
-      "generated_at": "2026-12-12T11:36:19",
+      "generated_at": "2026-12-12T11:49:44",
       "positioning": "班中急单插入 what-if：120 min 释放 450 件 PLATE-01，due 230 min；预齐套物料；已开工订单不抢占；单/双资源枚举插入位置；不是实际插单承诺。",
       "rush_order": {
         "order_id": "WO-RUSH-006",
@@ -6804,7 +6804,7 @@
     },
     "rush_disruption": {
       "schema": "plc-scara/rush-disruption/1.0",
-      "generated_at": "2026-12-12T11:36:20",
+      "generated_at": "2026-12-12T11:49:45",
       "positioning": "急单 + 单台设备故障 what-if：CELL-01 在 150 min 停 25 min；比较固定派工与改派 CELL-02；已开工订单不抢占，预齐套物料；不是实际故障恢复或插单承诺。",
       "fault": {
         "resource_id": "CELL-01",
@@ -8063,7 +8063,7 @@
     },
     "common_cause": {
       "schema": "plc-scara/common-cause/1.0",
-      "generated_at": "2026-12-12T11:36:20",
+      "generated_at": "2026-12-12T11:49:45",
       "positioning": "共因故障 what-if：150 min 起两台 SCARA 同时停 25 min；比较固定派工、改派与预告预留；已开工订单不抢占，预齐套物料；不是实际故障恢复或插单承诺。",
       "common_fault": {
         "start_min": 150.0,
@@ -9741,7 +9741,7 @@
     },
     "common_scope": {
       "schema": "plc-scara/common-scope/1.0",
-      "generated_at": "2026-12-12T11:36:20",
+      "generated_at": "2026-12-12T11:49:45",
       "positioning": "共因范围 what-if：同一 150 min 停机窗，分别建模网络、电源、夹具三种范围；比较固定派工与改派；已开工订单不抢占，预齐套物料；不是实际 FMEA 或故障恢复承诺。",
       "window": {
         "start_min": 150.0
@@ -12636,7 +12636,7 @@
     },
     "recovery_matrix": {
       "schema": "plc-scara/recovery-matrix/1.0",
-      "generated_at": "2026-12-12T11:36:20",
+      "generated_at": "2026-12-12T11:49:45",
       "positioning": "恢复策略矩阵：网络/电源/夹具三种共因范围 × 固定/改派/预告预留三种动作；同时给延期优先与节拍优先的选择；不是实际故障恢复承诺。",
       "plans": [
         {
@@ -16768,7 +16768,7 @@
     },
     "split_recovery": {
       "schema": "plc-scara/split-recovery/1.0",
-      "generated_at": "2026-12-12T11:36:20",
+      "generated_at": "2026-12-12T11:49:45",
       "positioning": "拆批恢复：三种共因范围 × 固定/改派/预告预留/拆批四种动作；拆批按 10 件粒度、10%–90% 比例寻优，目标延期最少、其次末单最早；不是实际拆批或故障恢复承诺。",
       "plans": [
         {
@@ -22710,7 +22710,7 @@
     },
     "split_overhead": {
       "schema": "plc-scara/split-overhead/1.0",
-      "generated_at": "2026-12-12T11:36:20",
+      "generated_at": "2026-12-12T11:49:45",
       "positioning": "拆批固定开销敏感性：每个拆分批增加首件确认、追溯与 WIP 搬运；默认 4 min/批，0–12 min/批扫描；不是实际拆批成本承诺。",
       "plans": [
         {
@@ -35815,7 +35815,7 @@
     },
     "config_scan": {
       "schema": "plc-scara/config-scan/1.0",
-      "generated_at": "2026-12-12T11:36:20",
+      "generated_at": "2026-12-12T11:49:45",
       "positioning": "配置拐点：2,000–10,000 件/班 × 1–6 次换型，比较单台/双台容量；只做产能可行域，不做设备价格与 ROI；不是投资承诺。",
       "comparison": {
         "shift_min": 384.0,
@@ -36413,7 +36413,7 @@
     },
     "yield_capacity": {
       "schema": "plc-scara/yield-capacity/1.0",
-      "generated_at": "2026-12-12T11:36:20",
+      "generated_at": "2026-12-12T11:49:45",
       "positioning": "良品口径产能：把 FPY 与换型首件废料算进单台容量；只做产能/质量口径校正，不做价格/ROI，不是对现场良率的承诺。",
       "source": {
         "duration_s": 600.0,
@@ -36519,7 +36519,7 @@
     },
     "schedule_risk": {
       "schema": "plc-scara/schedule-risk/1.0",
-      "generated_at": "2026-12-12T11:36:20",
+      "generated_at": "2026-12-12T11:49:45",
       "positioning": "排产鲁棒性：对 EDD、平衡、换型优先三种序列做配对 Monte Carlo；设计期假设分析，不是现场回放或交期保证。",
       "assumptions": {
         "trials": 500,
@@ -36702,7 +36702,7 @@
     },
     "promise_buffer": {
       "schema": "plc-scara/promise-buffer/1.0",
-      "generated_at": "2026-12-12T11:36:21",
+      "generated_at": "2026-12-12T11:49:46",
       "positioning": "把全单准时概率翻成 due 缓冲分钟：同一组扰动下扫 0–60 min，线性插值 90%/95% 服务水平；设计期假设，不是对客户交期的保证。",
       "assumptions": {
         "trials": 500,
@@ -36801,7 +36801,7 @@
     },
     "ctp_quote": {
       "schema": "plc-scara/ctp-quote/1.0",
-      "generated_at": "2026-12-12T11:36:21",
+      "generated_at": "2026-12-12T11:49:46",
       "positioning": "给定新询单，按当前底座计划做 500 次配对扰动的交期承诺卡；设计期 CTP 演示，不是合同报价或现场验收。",
       "policy": {
         "base_sequence": [
@@ -37142,7 +37142,7 @@
     },
     "insertion_cost": {
       "schema": "plc-scara/insertion-cost/1.0",
-      "generated_at": "2026-12-12T11:36:22",
+      "generated_at": "2026-12-12T11:49:47",
       "positioning": "急单插单代价卡：在既有 4 单已承诺的前提下，枚举新单 5 个插入位置，比较确定性延期、500 次扰动服务率与 Pareto；设计期决策演示，不是合同承诺。",
       "inquiry": {
         "order_id": "INQ-RUSH-001",
@@ -37380,7 +37380,7 @@
     },
     "material_promise": {
       "schema": "plc-scara/material-promise/1.0",
-      "generated_at": "2026-12-12T11:36:22",
+      "generated_at": "2026-12-12T11:49:47",
       "positioning": "来料承诺窗口：把供应商到料中心从 220 扫到 340 min，量化来料提前对交期准时率的边际贡献；设计期仿真，不是供应商考核或合同 SLA。",
       "base": {
         "sequence_ids": [
@@ -37531,7 +37531,7 @@
     },
     "rework_promise": {
       "schema": "plc-scara/rework-promise/1.0",
-      "generated_at": "2026-12-12T11:36:22",
+      "generated_at": "2026-12-12T11:49:47",
       "positioning": "返修清尾账：把良品口径漏掉的返修工位占用补上；只算返修节拍与工位数量，不做返修成本、客户退换或质量逃逸。",
       "source": {
         "yield_schema": "plc-scara/yield-capacity/1.0",
@@ -37623,7 +37623,7 @@
     },
     "maintenance_window": {
       "schema": "plc-scara/maintenance-window/1.0",
-      "generated_at": "2026-12-12T11:36:22",
+      "generated_at": "2026-12-12T11:49:47",
       "positioning": "计划维护窗口：把预测性维护给出的维护动作放进班次，算清“放哪不伤交期、代价多少班后时间”；不是维修工时定额，也不是备件/技师排班。",
       "base": {
         "single_wall_clock_min": 379.6,
@@ -37978,7 +37978,7 @@
     },
     "material_quantity": {
       "schema": "plc-scara/material-quantity/1.0",
-      "generated_at": "2026-12-12T11:36:22",
+      "generated_at": "2026-12-12T11:49:47",
       "positioning": "物料数量门：把‘按 BOM 买够’与‘按良品口径买够’分开算；只做数量账，不做到货时间、供应商考核或采购价格。",
       "source": {
         "opening_qty": 4100,
@@ -38081,7 +38081,7 @@
     },
     "quality_gate_staffing": {
       "schema": "plc-scara/quality-gate-staffing/1.0",
-      "generated_at": "2026-12-12T11:36:22",
+      "generated_at": "2026-12-12T11:49:47",
       "positioning": "AOI 质量门人工产能：把 OOF 回放的 REVIEW/REJECT/ESCAPE 比例外推到批量，算复判与处置工时；不是 AOI 精度评估，也不是实际工时定额。",
       "source": {
         "n": 626,
@@ -38221,7 +38221,7 @@
     },
     "teep_capacity": {
       "schema": "plc-scara/teep-capacity/1.0",
-      "generated_at": "2026-12-12T11:36:22",
+      "generated_at": "2026-12-12T11:49:47",
       "positioning": "班次日历产能：把 OEE 的可用时间口径扩到整班 480 min，比较 TEEP、计划停机与单台/双台拐点；只算时间账，不做设备价格与 ROI。",
       "source": {
         "shift_min": 480.0,
@@ -38360,7 +38360,7 @@
     },
     "mix_capacity": {
       "schema": "plc-scara/mix-capacity/1.0",
-      "generated_at": "2026-12-12T11:36:22",
+      "generated_at": "2026-12-12T11:49:47",
       "positioning": "产品组合产能：固定 5,100 件/单班，比较当前组合、全单产品、均分与 P02 偏重；只算节拍+换型的时间账，不含报价、物料与交期。",
       "source": {
         "total_pcs": 5100,
@@ -38539,7 +38539,7 @@
     },
     "evidence_length": {
       "schema": "plc-scara/evidence-length/1.0",
-      "generated_at": "2026-12-12T11:36:22",
+      "generated_at": "2026-12-12T11:49:47",
       "positioning": "验收证据长度：只对质量项做 Wilson 区间，回答 600 s 样本能支持多精确的 OEE；不是设备能力研究，也不是把仿真当现场验收。",
       "source": {
         "run_s": 600.0,
@@ -38596,7 +38596,7 @@
     },
     "release_policy": {
       "schema": "plc-scara/release-policy/1.0",
-      "generated_at": "2026-12-12T11:36:22",
+      "generated_at": "2026-12-12T11:49:47",
       "positioning": "释放策略与在制：同一推荐序列、同一设备节拍，只改释放时点；算 WIP-time、峰值/平均 WIP 与排队等待，不涉及现金与仓储成本。",
       "source": {
         "orders": 4,
@@ -38771,7 +38771,7 @@
     },
     "capacity_roi": {
       "schema": "plc-scara/capacity-roi/1.0",
-      "generated_at": "2026-12-12T11:36:22",
+      "generated_at": "2026-12-12T11:49:47",
       "positioning": "产能投资回收：把“差 12.6 min”翻译成第二台设备与计划停机改善的回收期；只做产能/投资口径，不是设备报价、财务模型或采购建议。",
       "source": {
         "shift_min": 384.0,
@@ -39149,7 +39149,7 @@
     },
     "min_lot": {
       "schema": "plc-scara/min-lot/1.0",
-      "generated_at": "2026-12-12T11:36:22",
+      "generated_at": "2026-12-12T11:49:47",
       "positioning": "最小批量：把换型时间折成 incoming 产品的件数，算小单的贡献是否够补换型机会成本；只做产能机会成本，不是报价、成本会计或客户折扣政策。",
       "source": {
         "base_uph": 858.0,
@@ -39358,6 +39358,79 @@
         "UPH 来自产品变体节拍；换型矩阵是演示参数，不是设备厂商实测。",
         "假设产线有足够需求填满被换型占掉的产能；需求不足时机会成本会被高估。",
         "不建模首件废料、换型学习曲线、批量折扣、交期溢价与插单竞争；不回写 MES/ERP。"
+      ]
+    },
+    "loss_portfolio": {
+      "schema": "plc-scara/loss-portfolio/1.0",
+      "generated_at": "2026-12-12T11:49:47",
+      "positioning": "OEE 损失回收顺序：把计划停机、性能、质量、可用率四块损失折成件数，按 12 个月回本反推改善报价上限；不是报价、预算或改善承诺。",
+      "source": {
+        "calendar_min": 480.0,
+        "planned_stop_min": 96.0,
+        "available_min": 384.0,
+        "planned_recovery_min": 12.6,
+        "uph": 858.0,
+        "margin_cny_per_pc": 3.0,
+        "days_per_year": 250,
+        "target_payback_months": 12.0,
+        "availability_pct": 98.93,
+        "performance_pct": 97.65,
+        "quality_pct": 97.9,
+        "oee_pct": 94.57
+      },
+      "loss_minutes": {
+        "planned_stop": 12.6,
+        "availability": 4.1,
+        "performance": 8.9,
+        "quality": 7.8
+      },
+      "levers": [
+        {
+          "key": "planned_stop",
+          "label": "计划停机 96→83.4 min",
+          "loss_min": 12.6,
+          "recovered_pcs_per_shift": 180,
+          "annual_contribution_cny": 135000.0,
+          "max_capex_12m_cny": 135000.0,
+          "note": "班前点检并行、班中休息有人值守；不占 OEE 可用率"
+        },
+        {
+          "key": "performance",
+          "label": "性能损失回收",
+          "loss_min": 8.9,
+          "recovered_pcs_per_shift": 128,
+          "annual_contribution_cny": 96000.0,
+          "max_capex_12m_cny": 96000.0,
+          "note": "节拍/微停；轨迹速度、挡停放行与上游来料"
+        },
+        {
+          "key": "quality",
+          "label": "质量损失回收",
+          "loss_min": 7.8,
+          "recovered_pcs_per_shift": 111,
+          "annual_contribution_cny": 83250.0,
+          "max_capex_12m_cny": 83250.0,
+          "note": "返修/报废；FPY 与首件废料"
+        },
+        {
+          "key": "availability",
+          "label": "可用率损失回收",
+          "loss_min": 4.1,
+          "recovered_pcs_per_shift": 59,
+          "annual_contribution_cny": 44250.0,
+          "max_capex_12m_cny": 44250.0,
+          "note": "故障/MTTR；备件与快速恢复"
+        }
+      ],
+      "total_recovered_pcs_per_shift": 478,
+      "total_annual_contribution_cny": 358500.0,
+      "finding": "整班 480 min 里，计划停机可回收 12.6 min（约 180 件）；性能损失 8.9 min（约 128 件）；质量损失 7.8 min（约 111 件）；可用率损失 4.1 min（约 59 件）。按 12 个月回本，报价上限分别是 13.5 万、9.6 万、8.3 万、4.4 万。先做计划停机，性能次之；可用率只有 4.1 min，不是主战场。",
+      "boundaries": [
+        "3 元/件是演示毛利；只算增量产能贡献，不含材料、人工、能耗、质量成本与税。",
+        "计划停机 12.6 min 来自 TEEP 演示拆分；性能/质量/可用率损失来自 600 s baseline 比例外推到 480 min。",
+        "假设回收的每一分钟都能卖出对应件数；需求不足或瓶颈转移时，实际收益会低。",
+        "报价上限只按 12 个月简单回本，不含维护、折旧、融资、ramp-up 与风险；不是 NPV/IRR。",
+        "四块损失独立可加；实际改善可能互相挤占（例如提节拍后质量下降）。"
       ]
     },
     "aoi_gate": {

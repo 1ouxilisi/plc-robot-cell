@@ -1,0 +1,5 @@
+﻿key,label,loss_min,recovered_pcs_per_shift,annual_contribution_cny,max_capex_12m_cny
+planned_stop,计划停机 96→83.4 min,12.6,180,135000.0,135000.0
+performance,性能损失回收,8.9,128,96000.0,96000.0
+quality,质量损失回收,7.8,111,83250.0,83250.0
+availability,可用率损失回收,4.1,59,44250.0,44250.0

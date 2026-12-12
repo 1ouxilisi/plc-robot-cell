@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/staffing/1.0",
-  "generated_at": "2026-12-12T11:36:19",
+  "generated_at": "2026-12-12T11:49:44",
   "positioning": "人员班次与交接黑窗 what-if：480 min 班次内 240 min 做一次 10 min 4 小时轮换交接；交接窗内换型/生产暂停；订单不拆分、预齐套；不是真实排班或考勤模型。",
   "staffing": {
     "shift_min": 480,
