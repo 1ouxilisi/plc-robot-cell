@@ -28,7 +28,7 @@ def _now() -> str:
 
 
 def _summarize(plan: dict, at: float, duration: float, label: str) -> dict:
-    adjusted = _apply_handover(plan, at, duration)
+    adjusted = _apply_handover(plan, [(at, duration)])
     t = adjusted["totals"]
     late_rows = [r for r in adjusted["rows"] if r["late_min"] > 0]
     return {

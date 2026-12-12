@@ -30,6 +30,7 @@ SHIFT_MIN = 480
 AVAILABLE_MIN = 384
 DEFAULT_HANDOVER_AT = 240.0
 DEFAULT_HANDOVER_MIN = 10.0
+DEFAULT_HANDOVER_WINDOWS = ((DEFAULT_HANDOVER_AT, DEFAULT_HANDOVER_MIN),)
 
 
 def _now() -> str:
@@ -42,6 +43,12 @@ class StaffingSpec:
     handover_min: float = DEFAULT_HANDOVER_MIN
     shift_min: int = SHIFT_MIN
     available_min: int = AVAILABLE_MIN
+    handover_ats: tuple[float, ...] = ()
+
+    @property
+    def windows(self) -> tuple[tuple[float, float], ...]:
+        ats = self.handover_ats or (self.handover_at_min,)
+        return tuple((float(at), float(self.handover_min)) for at in ats)
 
     @property
     def handover_end_min(self) -> float:
@@ -54,21 +61,34 @@ class StaffingSpec:
             "handover_at_min": self.handover_at_min,
             "handover_min": self.handover_min,
             "handover_end_min": self.handover_end_min,
-            "note": "480 min 班次内的一次 4 小时轮换交接；交接窗口内换型与生产暂停。",
+            "handovers": [{"at_min": at, "duration_min": dur} for at, dur in self.windows],
+            "handover_count": len(self.windows),
+            "note": "480 min 班次内的轮换交接；交接窗口内换型与生产暂停。",
         }
 
 
-def _window(start: float, end: float, at: float, duration: float) -> tuple[float, float, float, float]:
-    """把区间套上交交接黑窗，返回 (start,end,pause,wait)。"""
-    h_end = at + duration
-    if end <= at or start >= h_end:
-        return start, end, 0.0, 0.0
-    if start < at:
-        # 已经开工，跨过交接窗；整段暂停 duration，结束后继续。
-        return start, end + duration, duration, 0.0
-    # 在交接窗内才开工；等交接结束再开工。
-    wait = h_end - start
-    return h_end, end + wait, 0.0, wait
+def _window(start: float, end: float,
+            windows: Iterable[tuple[float, float]]) -> tuple[float, float, float, float]:
+    """把区间依次套上多个交接黑窗，返回 (start,end,pause,wait)。"""
+    pause = 0.0
+    wait = 0.0
+    for at, duration in sorted(windows):
+        h_end = at + duration
+        if end <= at:
+            break
+        if start >= h_end:
+            continue
+        if start < at:
+            # 已经开工，跨过交接窗；整段暂停 duration，结束后继续。
+            end += duration
+            pause += duration
+        else:
+            # 在交接窗内才开工；等交接结束再开工。
+            w = h_end - start
+            start = h_end
+            end += w
+            wait += w
+    return start, end, pause, wait
 
 
 def _retotal(rows: list[dict], resources: int) -> dict:
@@ -109,7 +129,7 @@ def _retotal(rows: list[dict], resources: int) -> dict:
     }
 
 
-def _apply_handover(plan: dict, at: float, duration: float) -> dict:
+def _apply_handover(plan: dict, windows: Iterable[tuple[float, float]]) -> dict:
     """只对单/双资源的 kitted 方案施加交接黑窗，并重算指标。"""
     out = copy.deepcopy(plan)
     rows = []
@@ -130,11 +150,11 @@ def _apply_handover(plan: dict, at: float, duration: float) -> dict:
             setup_start = max(setup_start, previous_end)
             setup_end = setup_start + setup
             setup_start, setup_end, pause_setup, wait_setup = _window(
-                setup_start, setup_end, at, duration)
+                setup_start, setup_end, windows)
             run_start = setup_end + material_wait
             run_end = run_start + run
             run_start, run_end, pause_run, wait_run = _window(
-                run_start, run_end, at, duration)
+                run_start, run_end, windows)
             row["resource_id"] = resource_id
             row["start_min"] = round(run_start, 1)
             row["end_min"] = round(run_end, 1)
@@ -185,12 +205,18 @@ def _plan_summary(plan: dict) -> dict:
 
 
 def build_staffing(parallel_doc: dict | None = None,
-                   handover_at: float = DEFAULT_HANDOVER_AT,
+                   handover_at: float | Iterable[float] = DEFAULT_HANDOVER_AT,
                    handover_min: float = DEFAULT_HANDOVER_MIN) -> dict:
     parallel_doc = parallel_doc or build_parallel_order_run()
     single = next(p for p in parallel_doc["plans"] if p["name"] == "single_kitted")
     dual = next(p for p in parallel_doc["plans"] if p["name"] == "parallel_kitted")
-    spec = StaffingSpec(handover_at_min=handover_at, handover_min=handover_min)
+    if isinstance(handover_at, (int, float)):
+        ats = (float(handover_at),)
+    else:
+        ats = tuple(float(x) for x in handover_at)
+    if not ats:
+        ats = (DEFAULT_HANDOVER_AT,)
+    spec = StaffingSpec(handover_at_min=ats[0], handover_min=handover_min, handover_ats=ats)
 
     single_no = copy.deepcopy(single)
     single_no.update({"name": "single_no_handover", "label": "单资源 · 无交接"})
@@ -198,9 +224,9 @@ def build_staffing(parallel_doc: dict | None = None,
     dual_no = copy.deepcopy(dual)
     dual_no.update({"name": "dual_no_handover", "label": "双资源 · 无交接"})
     dual_no["totals"] = _retotal(dual_no["rows"], int(dual_no.get("resources", 1)))
-    single_h = _apply_handover(single, spec.handover_at_min, spec.handover_min)
+    single_h = _apply_handover(single, spec.windows)
     single_h.update({"name": "single_handover", "label": "单资源 · 班中交接"})
-    dual_h = _apply_handover(dual, spec.handover_at_min, spec.handover_min)
+    dual_h = _apply_handover(dual, spec.windows)
     dual_h.update({"name": "dual_handover", "label": "双资源 · 班中交接"})
     plans = [single_no, single_h, dual_no, dual_h]
     by = {p["name"]: p for p in plans}
@@ -222,8 +248,9 @@ def build_staffing(parallel_doc: dict | None = None,
         "single_window_overflow_before": single_no["totals"]["window_overflow"],
         "single_window_overflow_after": single_h["totals"]["window_overflow"],
         "dual_window_overflow_after": dual_h["totals"]["window_overflow"],
+        "handover_count": len(spec.windows),
         "finding": (
-            f"10 min 班中交接把单资源从 {single_no['totals']['wall_clock_min']:.1f} min "
+            f"{len(spec.windows)} 次班中交接把单资源从 {single_no['totals']['wall_clock_min']:.1f} min "
             f"推到 {single_h['totals']['wall_clock_min']:.1f} min，延期由 "
             f"{single_no['totals']['late_orders']} 单 / {single_no['totals']['late_min']:.1f} min "
             f"变为 {single_h['totals']['late_orders']} 单 / {single_h['totals']['late_min']:.1f} min；"
@@ -266,13 +293,25 @@ def write_staffing(doc: dict, out_dir: str | Path = DEFAULT_OUT,
                                  **{k: row.get(k) for k in fields if k not in {"plan", "mode"}}})
 
     c = doc["comparison"]
+    hw = doc["staffing"].get("handovers", [])
+    if len(hw) == 1:
+        h_label = f"班中交接 {hw[0]['duration_min']:g} min"
+        h_desc = (f"480 min 班次内一次 {hw[0]['at_min']:g} min 的 "
+                  f"{hw[0]['duration_min']:g} min 轮换交接 · 预齐套 · 合成 planning what-if")
+        h_at_text = f"{hw[0]['at_min']:g} min"
+    else:
+        h_label = f"班中交接 {len(hw)}×{hw[0]['duration_min']:g} min"
+        h_desc = (f"480 min 班次内 {len(hw)} 次交接（"
+                  + " / ".join(f"{x['at_min']:g}" for x in hw)
+                  + f" min，各 {hw[0]['duration_min']:g} min）· 预齐套 · 合成 planning what-if")
+        h_at_text = "、".join(f"{x['at_min']:g}" for x in hw) + " min"
     cards = f"""
 <div class="cards">
 <div class="card"><div class="k">SINGLE / 无交接</div><div class="v">{c['single_no_end']:.1f} min</div>
 <div class="s">延期 {c['single_no_late']} · 窗口溢出 {c['single_window_overflow_before']}</div></div>
-<div class="card"><div class="k">SINGLE / 班中交接 10 min</div><div class="v">{c['single_handover_end']:.1f} min</div>
+<div class="card"><div class="k">SINGLE / {h_label}</div><div class="v">{c['single_handover_end']:.1f} min</div>
 <div class="s">延期 {c['single_handover_late']} · 窗口溢出 {c['single_window_overflow_after']}</div></div>
-<div class="card"><div class="k">DUAL / 班中交接 10 min</div><div class="v">{c['dual_handover_end']:.1f} min</div>
+<div class="card"><div class="k">DUAL / {h_label}</div><div class="v">{c['dual_handover_end']:.1f} min</div>
 <div class="s">延期 {c['dual_handover_late']} · 交接前已完成</div></div>
 </div>"""
     plan_rows = "".join(
@@ -298,10 +337,10 @@ th{{background:#132139;color:#9fd0ff}} tr:last-child td{{border-bottom:0}}
 .note{{color:#8ea5bf;font-size:12px;margin-top:10px}}
 </style></head><body><div class="wrap">
 <h1>人员班次 · 交接黑窗</h1>
-<div class="sub">480 min 班次内一次 240 min 的 10 min 轮换交接 · 预齐套 · 合成 planning what-if</div>
+<div class="sub">{h_desc}</div>
 {cards}
 <table><tr><th>方案</th><th>资源</th><th>受影响单</th><th>交接暂停</th><th>末单结束</th><th>延期单 / min</th><th>OEE</th></tr>{plan_rows}</table>
-<p class="note">单资源在 240 min 交接窗被 003 的加工跨过，末单从 {c['single_no_end']:.1f} min 推到 {c['single_handover_end']:.1f} min，延期由 {c['single_no_late']} 变为 {c['single_handover_late']}；双资源在 {c['dual_no_end']:.1f} min 已完成，交接窗没有打到它。结果不回写 PLC，不代表真实班制或劳动法合规。</p>
+<p class="note">交接窗在 {h_at_text}；单资源末单从 {c['single_no_end']:.1f} min 推到 {c['single_handover_end']:.1f} min，延期由 {c['single_no_late']} 变为 {c['single_handover_late']}；双资源末单 {c['dual_handover_end']:.1f} min，受影响单 {c['dual_affected_orders']}。结果不回写 PLC，不代表真实班制或劳动法合规。</p>
 </div></body></html>"""
     html_path.write_text(html_text, encoding="utf-8")
     return {"json": str(json_path), "csv": str(csv_path), "html": str(html_path)}
@@ -309,11 +348,13 @@ th{{background:#132139;color:#9fd0ff}} tr:last-child td{{border-bottom:0}}
 
 def main(argv: Iterable[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="人员班次交接黑窗 what-if")
-    ap.add_argument("--handover-at", type=float, default=DEFAULT_HANDOVER_AT)
+    ap.add_argument("--handover-at", default=str(DEFAULT_HANDOVER_AT),
+                    help="交接起点，逗号分隔可做多次，如 120,240,360")
     ap.add_argument("--handover-min", type=float, default=DEFAULT_HANDOVER_MIN)
     ap.add_argument("--out", default=None)
     args = ap.parse_args(list(argv) if argv is not None else None)
-    doc = build_staffing(handover_at=args.handover_at, handover_min=args.handover_min)
+    ats = tuple(float(x) for x in str(args.handover_at).split(",") if x.strip())
+    doc = build_staffing(handover_at=ats, handover_min=args.handover_min)
     out = Path(args.out) if args.out else DEFAULT_OUT
     paths = write_staffing(doc, out)
     c = doc["comparison"]

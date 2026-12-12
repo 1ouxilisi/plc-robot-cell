@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>交接窗 1 / 2 / 3 次 · 累积代价</title>
+<style>
+*{box-sizing:border-box}body{background:#08101d;color:#e6f0fb;font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:42px 22px 48px}
+.eyebrow{color:#7fb2e6;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:34px;line-height:1.22;margin:10px 0 8px;letter-spacing:-.4px}
+.lead{color:#a9bfd6;max-width:760px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0 8px}
+.card{background:#0e1b2c;border:1px solid #20344f;border-radius:12px;padding:16px}
+.card .k{color:#7fb2e6;font-size:11px;letter-spacing:.1em}.card .v{font-size:25px;font-weight:800;color:#ffd166;margin:5px 0}
+.card .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}
+th{background:#0b6bcb;color:#fff;text-align:left;padding:9px}td{padding:9px;border-bottom:1px solid #1d314a;color:#cfe3fa}
+.note{color:#8ea5bf;font-size:12.5px;border-left:3px solid #27476b;padding-left:12px;margin-top:18px}
+</style></head><body><div class="wrap">
+<div class="eyebrow">PLC × SCARA / STAFFING WINDOWS / V49</div>
+<h1>交接一次是 10 分钟，三次不是</h1>
+<div class="lead">同一班 4 单、同一套预齐套，只改交接窗数量。每个窗 10 min，窗内换型与生产暂停；看单/双资源各自被吃掉多少。</div>
+<div class="cards"><div class="card"><div class="k">单窗 240</div><div class="v">389.7 min</div><div class="s">单资源末单 · 延期 1 / 4.0 · 双资源 195.6 min</div></div><div class="card"><div class="k">双窗 120 / 360</div><div class="v">399.7 min</div><div class="s">单资源末单 · 延期 1 / 4.0 · 双资源 205.6 min</div></div><div class="card"><div class="k">三窗 120 / 240 / 360</div><div class="v">409.7 min</div><div class="s">单资源末单 · 延期 1 / 14.0 · 双资源 205.6 min</div></div></div>
+<table><tr><th>方案</th><th>交接次数</th><th>单资源末单</th><th>单资源延期</th><th>双资源末单</th><th>双资源受影响单</th></tr><tr><td>单窗 240</td><td>1</td><td>389.7 min</td><td>1 / 4.0</td><td>195.6 min</td><td>0</td></tr><tr><td>双窗 120 / 360</td><td>2</td><td>399.7 min</td><td>1 / 4.0</td><td>205.6 min</td><td>2</td></tr><tr><td>三窗 120 / 240 / 360</td><td>3</td><td>409.7 min</td><td>1 / 14.0</td><td>205.6 min</td><td>2</td></tr></table>
+<p class="note">从 1 窗到 3 窗，单资源末单 389.7 → 409.7 min，延期 1 / 4.0 → 1 / 14.0；双资源 195.6 → 205.6 min，受影响单 0 → 2。 交接次数不是免费变量；先看一天几次，再谈双资源能不能吸收。 这是 planning what-if，不是真实排班或劳动法合规模型。</p>
+</div></body></html>

@@ -1,0 +1,54 @@
+{
+  "schema": "plc-scara/staffing-windows/1.0",
+  "generated_at": "2026-12-12T19:57:23",
+  "positioning": "同一天 4 单、同一次预齐套，只改交接窗数量；每个窗 10 min，窗内换型/生产暂停。",
+  "rows": [
+    {
+      "label": "单窗 240",
+      "windows": [
+        240.0
+      ],
+      "handover_count": 1,
+      "single_no_end": 379.6,
+      "single_end": 389.7,
+      "single_cost": 10.1,
+      "single_late": "1 / 4.0",
+      "single_affected": 1,
+      "dual_end": 195.6,
+      "dual_affected": 0
+    },
+    {
+      "label": "双窗 120 / 360",
+      "windows": [
+        120.0,
+        360.0
+      ],
+      "handover_count": 2,
+      "single_no_end": 379.6,
+      "single_end": 399.7,
+      "single_cost": 20.1,
+      "single_late": "1 / 4.0",
+      "single_affected": 2,
+      "dual_end": 205.6,
+      "dual_affected": 2
+    },
+    {
+      "label": "三窗 120 / 240 / 360",
+      "windows": [
+        120.0,
+        240.0,
+        360.0
+      ],
+      "handover_count": 3,
+      "single_no_end": 379.6,
+      "single_end": 409.7,
+      "single_cost": 30.1,
+      "single_late": "1 / 14.0",
+      "single_affected": 3,
+      "dual_end": 205.6,
+      "dual_affected": 2
+    }
+  ],
+  "finding": "从 1 窗到 3 窗，单资源末单 389.7 → 409.7 min，延期 1 / 4.0 → 1 / 14.0；双资源 195.6 → 205.6 min，受影响单 0 → 2。",
+  "reading": "交接次数不是免费变量；先看一天几次，再谈双资源能不能吸收。"
+}

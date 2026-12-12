@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/staffing/1.0",
-  "generated_at": "2026-12-12T14:40:32",
+  "generated_at": "2026-12-12T19:56:51",
   "positioning": "人员班次与交接黑窗 what-if：480 min 班次内 240 min 做一次 10 min 4 小时轮换交接；交接窗内换型/生产暂停；订单不拆分、预齐套；不是真实排班或考勤模型。",
   "staffing": {
     "shift_min": 480,
@@ -8,7 +8,14 @@
     "handover_at_min": 240.0,
     "handover_min": 10.0,
     "handover_end_min": 250.0,
-    "note": "480 min 班次内的一次 4 小时轮换交接；交接窗口内换型与生产暂停。"
+    "handovers": [
+      {
+        "at_min": 240.0,
+        "duration_min": 10.0
+      }
+    ],
+    "handover_count": 1,
+    "note": "480 min 班次内的轮换交接；交接窗口内换型与生产暂停。"
   },
   "plans": [
     {
@@ -1192,7 +1199,8 @@
     "single_window_overflow_before": false,
     "single_window_overflow_after": true,
     "dual_window_overflow_after": false,
-    "finding": "10 min 班中交接把单资源从 379.6 min 推到 389.7 min，延期由 0 单 / 0.0 min 变为 1 单 / 4.0 min；双资源在 195.6 min 已完成，交接窗没有打到它。"
+    "handover_count": 1,
+    "finding": "1 次班中交接把单资源从 379.6 min 推到 389.7 min，延期由 0 单 / 0.0 min 变为 1 单 / 4.0 min；双资源在 195.6 min 已完成，交接窗没有打到它。"
   },
   "recommended_reading": "dual_finishes_before_handover"
 }

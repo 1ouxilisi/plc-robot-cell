@@ -81,7 +81,7 @@ def build():
     for c in d["checks"]:
         rows.append([c["label"], "PASS" if c["ok"] else "FAIL", c["detail"]])
     story = [Spacer(1, 9 * mm),
-             P("交付自检 / Release Audit v48", kicker),
+             P("交付自检 / Release Audit v49", kicker),
              P("发出去之前，先让机器验一遍", h1),
              P(f"{d['passed']}/{d['total']} 项通过。这份包不是“我觉得交付了”，"
                "而是“文件、页数、链接、计数都被机器验过”。", body),
@@ -102,7 +102,7 @@ def build():
     doc = BaseDocTemplate(str(OUT), pagesize=A4,
                           leftMargin=18 * mm, rightMargin=18 * mm,
                           topMargin=15 * mm, bottomMargin=15 * mm,
-                          title="PLC × SCARA 交付自检 v48")
+                          title="PLC × SCARA 交付自检 v49")
     frame = Frame(18 * mm, 15 * mm, A4[0] - 36 * mm, A4[1] - 30 * mm)
     doc.addPageTemplates([PageTemplate(id="all", frames=[frame], onPage=footer)])
     doc.build(story)
