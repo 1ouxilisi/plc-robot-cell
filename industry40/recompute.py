@@ -16,8 +16,8 @@ from .cockpit_lab import evaluate
 from .order_run_parallel import DEFAULT_OUT
 
 SCHEMA = "plc-scara/recompute/1.0"
-INCREMENTS = 45
-TESTS = 259
+INCREMENTS = 46
+TESTS = 263
 MAINLINE_PAGES = 12
 APPENDIX_PAGES = 53
 RECOMPUTE_PAGES = 2
@@ -140,7 +140,7 @@ table.data td{padding:7px 8px;border-bottom:1px solid #1d314a;color:#cfe3fa}
 @media(max-width:800px){.cards{grid-template-columns:1fr}h1{font-size:30px}}
 </style></head><body>
 <div class="hero"><div class="wrap">
-<div class="eyebrow">PLC × SCARA / 复算卡 v45</div>
+<div class="eyebrow">PLC × SCARA / 复算卡 v46</div>
 <h1>换一个厂，结论会不会翻？</h1>
 <div class="lead">{finding}</div>
 <a class="btn" href="{mainline_pdf}">回到 12 页主线</a>

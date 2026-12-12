@@ -1,9 +1,9 @@
 {
   "schema": "plc-scara/mainline/1.0",
-  "generated_at": "2026-12-12T14:42:57",
+  "generated_at": "2026-12-12T15:23:08",
   "stats": {
-    "increments": 45,
-    "tests": 259,
+    "increments": 46,
+    "tests": 263,
     "mainline_pages": 12,
     "appendix_pages": 53
   },
@@ -144,6 +144,8 @@
     "mainline_pdf": "../../docs/主线版.pdf",
     "recompute": "recompute.html",
     "recompute_pdf": "../../docs/换厂复算.pdf",
+    "audit": "audit.html",
+    "audit_pdf": "../../docs/交付自检.pdf",
     "appendix_pdf": "../../docs/案例说明.pdf",
     "diagnostic": "diagnostic_entry.html",
     "dashboard": "index.html",

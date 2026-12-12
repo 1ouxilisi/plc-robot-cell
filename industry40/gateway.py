@@ -394,6 +394,10 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path == "/api/v1/recompute":
             self._json(a.twin.get("mes", {}).get("recompute", {}))
             return
+        if path == "/api/v1/audit":
+            ap = Path(__file__).resolve().parents[1] / "out/industry40/audit.json"
+            self._json(json.loads(ap.read_text(encoding="utf-8")) if ap.exists() else {})
+            return
         if path == "/api/v1/reschedule":
             self._json(a.twin.get("mes", {}).get("reschedule", {}))
             return

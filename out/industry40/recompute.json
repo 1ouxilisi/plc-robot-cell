@@ -1,9 +1,9 @@
 {
   "schema": "plc-scara/recompute/1.0",
-  "generated_at": "2026-12-12T14:40:35",
+  "generated_at": "2026-12-12T15:23:08",
   "stats": {
-    "increments": 45,
-    "tests": 259,
+    "increments": 46,
+    "tests": 263,
     "mainline_pages": 12,
     "appendix_pages": 53,
     "recompute_pages": 2

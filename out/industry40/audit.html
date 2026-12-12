@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>交付自检 · 发出去之前先验一遍</title>
+<style>
+*{box-sizing:border-box}body{background:#08101d;color:#e6f0fb;font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+.hero{padding:54px 0 26px;background:radial-gradient(800px 380px at 12% -10%,#15365c 0%,transparent 62%)}
+.eyebrow{color:#7fb2e6;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:36px;line-height:1.22;margin:10px 0 10px;letter-spacing:-.4px}
+.lead{color:#a9bfd6;font-size:15px;max-width:760px}
+.status{display:inline-block;border-radius:8px;padding:5px 12px;font-weight:800;letter-spacing:.06em;margin:14px 0 0}
+.ok{background:#0f3d33;color:#6ee7b7;border:1px solid #1f6f5c}.bad{background:#4a1d1d;color:#fca5a5;border:1px solid #7f1d1d}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0 0}
+th{background:#0b6bcb;color:#fff;text-align:left;padding:8px}td{padding:8px;border-bottom:1px solid #1d314a;color:#cfe3fa}
+td.s{font-weight:800;color:#6ee7b7}td.f{font-weight:800;color:#fca5a5}
+section{padding:26px 0;border-top:1px solid #16263a}h2{font-size:21px;margin:0 0 8px}
+.sub{color:#8ea5bf;font-size:13px}.note{color:#8ea5bf;font-size:12.5px;border-left:3px solid #27476b;padding-left:12px;margin-top:14px}
+.btn{display:inline-block;background:#1d4ed8;color:#fff;text-decoration:none;border-radius:9px;padding:10px 15px;font-size:13.5px;margin:14px 8px 0 0}
+.btn.ghost{background:#101d30;border:1px solid #27476b;color:#cfe3fa}
+</style></head><body>
+<div class="hero"><div class="wrap">
+<div class="eyebrow">PLC × SCARA / 交付自检 v46</div>
+<h1>发出去之前，先让机器验一遍</h1>
+<div class="lead">7/7 项通过。这份包不是“我觉得交付了”，而是“文件、页数、链接、计数都被机器验过”。</div>
+<div class="status ok">PASS · 7/7</div><br>
+<a class="btn" href="mainline.html">回到 12 页主线</a>
+<a class="btn ghost" href="recompute.html">看换厂复算</a>
+</div></div>
+<div class="wrap"><section><h2>七项检查</h2><div class="sub">文件在不在、页数对不对、链接通不通、计数一致不一致。</div>
+<table><tr><th>检查</th><th>结果</th><th>证据</th></tr><tr><td>核心 PDF 齐全</td><td class="s">PASS</td><td>5 份 PDF 都在</td></tr><tr><td>PDF 页数正确</td><td class="s">PASS</td><td>主线版.pdf=12/12；换厂复算.pdf=2/2；案例说明.pdf=53/53；一页案例-中文.pdf=1/1；One-Pager-EN.pdf=1/1</td></tr><tr><td>核心 JSON schema</td><td class="s">PASS</td><td>plc-scara/mainline/1.0 / plc-scara/recompute/1.0</td></tr><tr><td>README 计数</td><td class="s">PASS</td><td>46 个增量 / 263 项测试</td></tr><tr><td>主线/复算/总览计数</td><td class="s">PASS</td><td>mainline/recompute/overview = 46/263</td></tr><tr><td>本地链接可达</td><td class="s">PASS</td><td>41 个 HTML 本地链接全通</td></tr><tr><td>验收报告计数</td><td class="s">PASS</td><td>263 passed / 工业 4.0 205</td></tr></table>
+</section>
+<section><h2>页数账</h2><div class="sub">每份 PDF 的实际页数与承诺页数。</div>
+<table><tr><th>文件</th><th>实际</th><th>承诺</th></tr><tr><td>主线版.pdf</td><td>12</td><td>12</td></tr><tr><td>换厂复算.pdf</td><td>2</td><td>2</td></tr><tr><td>案例说明.pdf</td><td>53</td><td>53</td></tr><tr><td>一页案例-中文.pdf</td><td>1</td><td>1</td></tr><tr><td>One-Pager-EN.pdf</td><td>1</td><td>1</td></tr></table>
+<div class="note">自检只验交付物是否齐全、页数是否正确、相对链接是否可达、计数是否一致；不验证业务结论是否正确，也不替代真实产线数据。</div>
+</section></div>
+</body></html>

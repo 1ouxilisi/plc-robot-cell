@@ -1,0 +1,89 @@
+{
+  "schema": "plc-scara/delivery-audit/1.0",
+  "generated_at": "2026-12-12T15:28:23",
+  "stats": {
+    "increments": 46,
+    "tests": 263,
+    "industrial40_tests": 205,
+    "mainline_pages": 12,
+    "recompute_pages": 2,
+    "appendix_pages": 53,
+    "audit_pages": 1
+  },
+  "checks": [
+    {
+      "id": "files",
+      "label": "核心 PDF 齐全",
+      "ok": true,
+      "detail": "5 份 PDF 都在"
+    },
+    {
+      "id": "pages",
+      "label": "PDF 页数正确",
+      "ok": true,
+      "detail": "主线版.pdf=12/12；换厂复算.pdf=2/2；案例说明.pdf=53/53；一页案例-中文.pdf=1/1；One-Pager-EN.pdf=1/1"
+    },
+    {
+      "id": "schema",
+      "label": "核心 JSON schema",
+      "ok": true,
+      "detail": "plc-scara/mainline/1.0 / plc-scara/recompute/1.0"
+    },
+    {
+      "id": "readme",
+      "label": "README 计数",
+      "ok": true,
+      "detail": "46 个增量 / 263 项测试"
+    },
+    {
+      "id": "stats",
+      "label": "主线/复算/总览计数",
+      "ok": true,
+      "detail": "mainline/recompute/overview = 46/263"
+    },
+    {
+      "id": "links",
+      "label": "本地链接可达",
+      "ok": true,
+      "detail": "41 个 HTML 本地链接全通"
+    },
+    {
+      "id": "accept",
+      "label": "验收报告计数",
+      "ok": true,
+      "detail": "263 passed / 工业 4.0 205"
+    }
+  ],
+  "passed": 7,
+  "total": 7,
+  "status": "PASS",
+  "finding": "7/7 项通过。这份包不是“我觉得交付了”，而是“文件、页数、链接、计数都被机器验过”。",
+  "page_rows": [
+    {
+      "file": "docs/主线版.pdf",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "file": "docs/换厂复算.pdf",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "file": "docs/案例说明.pdf",
+      "expected": 53,
+      "actual": 53
+    },
+    {
+      "file": "docs/上架包/一页案例-中文.pdf",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "file": "docs/上架包/One-Pager-EN.pdf",
+      "expected": 1,
+      "actual": 1
+    }
+  ],
+  "boundary": "自检只验交付物是否齐全、页数是否正确、相对链接是否可达、计数是否一致；不验证业务结论是否正确，也不替代真实产线数据。"
+}

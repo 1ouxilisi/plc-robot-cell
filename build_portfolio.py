@@ -19,10 +19,12 @@ FILES = [
     "docs/主线版.pdf",
     "docs/案例说明.pdf",
     "docs/换厂复算.pdf",
+    "docs/交付自检.pdf",
     "docs/上架包/一页案例-中文.pdf",
     "docs/上架包/One-Pager-EN.pdf",
     "out/industry40/mainline.html",
     "out/industry40/recompute.html",
+    "out/industry40/audit.html",
     "out/industry40/overview.html",
     "out/industry40/index.html",
     "out/industry40/diagnostic_entry.html",
@@ -42,7 +44,7 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 
 ## 200 字简介
 
-个人自研的 PLC × SCARA 柔性分拣线仿真：软 PLC 10 ms 周期跑取放、挡停、料箱与安全互锁；SCARA 覆盖运动学、轨迹与动力学；600 秒 baseline 验收 OEE。往上做到实时数据、订单换型、故障恢复、质量门、PM 周期与经营决策——先压 12.6 分钟停机（1.8 个月回本），再谈 45 万第二台（49.7 个月），顺序错了 ROI 差 27 倍。共 45 个增量、259 项测试、12 页主线 + 2 页复算 + 53 页附录，数据由代码复现。不冒充现场验收：参数为公开假设或演示值，重点是“怎么算、怎么验证、怎么把假设说清楚”。
+个人自研的 PLC × SCARA 柔性分拣线仿真：软 PLC 10 ms 周期跑取放、挡停、料箱与安全互锁；SCARA 覆盖运动学、轨迹与动力学；600 秒 baseline 验收 OEE。往上做到实时数据、订单换型、故障恢复、质量门、PM 周期与经营决策——先压 12.6 分钟停机（1.8 个月回本），再谈 45 万第二台（49.7 个月），顺序错了 ROI 差 27 倍。共 46 个增量、263 项测试、12 页主线 + 2 页复算 + 53 页附录 + 1 页自检，数据由代码复现。不冒充现场验收：参数为公开假设或演示值，重点是“怎么算、怎么验证、怎么把假设说清楚”。
 
 ## 建议阅读顺序
 
@@ -51,9 +53,10 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 | 1 | `docs/主线版.pdf` | 12 分钟 | 三个问题、三个动作：节拍、产能、质量；先读这一份 |
 | 2 | `out/industry40/mainline.html` | 3 分钟 | 主线版网页：三幕卡片、30 天动作、诊断入口 |
 | 3 | `docs/换厂复算.pdf` | 3 分钟 | 四个行业四个答案：结论会翻，规则不变 |
-| 4 | `out/industry40/diagnostic_entry.html` | 30 秒 | 填需求/毛利/换型，得到先改哪件事、风险与 30 天动作 |
-| 5 | `docs/案例说明.pdf` | 20 分钟 | 53 页证据附录：PLC → SCARA → OEE → 故障恢复 → 质量门 → 投资回收 |
-| 6 | `out/industry40/index.html` | 5 分钟 | 数字孪生看板，全部区块可追溯 |
+| 4 | `docs/交付自检.pdf` | 1 分钟 | 7 项机器检查：文件、页数、链接、计数 |
+| 5 | `out/industry40/diagnostic_entry.html` | 30 秒 | 填需求/毛利/换型，得到先改哪件事、风险与 30 天动作 |
+| 6 | `docs/案例说明.pdf` | 20 分钟 | 53 页证据附录：PLC → SCARA → OEE → 故障恢复 → 质量门 → 投资回收 |
+| 7 | `out/industry40/index.html` | 5 分钟 | 数字孪生看板，全部区块可追溯 |
 
 > 在整包解压后，HTML 里的相对链接可直接打开；单独把某个 HTML 拖进浏览器时，跨目录链接会失效，请从本说明进入。
 
@@ -63,9 +66,11 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 - `docs/主线版.pdf`：12 页主线，三个问题、三个动作。
 - `docs/案例说明.pdf`：53 页证据附录，含图表、参数、复现步骤。
 - `docs/换厂复算.pdf`：2 页复算卡，四个行业预设与食品毛利/需求拐点。
+- `docs/交付自检.pdf`：1 页交付自检，7 项机器检查。
 - `docs/上架包/一页案例-中文.pdf`、`One-Pager-EN.pdf`：中英文各一页。
 - `out/industry40/mainline.html`：12 页主线网页。
 - `out/industry40/recompute.html`：换厂复算一屏页。
+- `out/industry40/audit.html`：交付自检一屏页。
 - `out/industry40/overview.html`：3 分钟总览。
 - `out/industry40/diagnostic_entry.html`：远程诊断入口，参数可进 URL、可打印。
 - `out/industry40/cockpit_lab.html`：交互版总控台。
@@ -90,13 +95,15 @@ Python（标准库为主）、pytest、asyncua、paho-mqtt、Playwright/Chromium
 def _check_links() -> None:
     links = {
         "out/industry40/mainline.html": [
-            "diagnostic_entry.html", "recompute.html", "../../docs/主线版.pdf",
-            "../../docs/换厂复算.pdf", "../../docs/案例说明.pdf"],
+            "diagnostic_entry.html", "recompute.html", "audit.html", "../../docs/主线版.pdf",
+            "../../docs/换厂复算.pdf", "../../docs/交付自检.pdf", "../../docs/案例说明.pdf"],
         "out/industry40/overview.html": [
-            "mainline.html", "recompute.html", "diagnostic_entry.html", "cockpit_lab.html",
-            "../../docs/换厂复算.pdf", "../../docs/案例说明.pdf"],
+            "mainline.html", "recompute.html", "audit.html", "diagnostic_entry.html", "cockpit_lab.html",
+            "../../docs/换厂复算.pdf", "../../docs/交付自检.pdf", "../../docs/案例说明.pdf"],
         "out/industry40/recompute.html": [
             "mainline.html", "diagnostic_entry.html", "../../docs/换厂复算.pdf"],
+        "out/industry40/audit.html": [
+            "mainline.html", "recompute.html", "../../docs/交付自检.pdf"],
         "out/industry40/index.html": [
             "overview.html", "mainline.html", "diagnostic_entry.html", "cockpit_lab.html"],
     }
