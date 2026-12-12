@@ -25,8 +25,8 @@ LIGHT = colors.HexColor("#f2f6fb")
 LINE = colors.HexColor("#d5dde7")
 
 styles = getSampleStyleSheet()
-body = ParagraphStyle("body", parent=styles["BodyText"], fontName="CJK", fontSize=8.4,
-                      leading=12.4, textColor=INK, spaceAfter=2.4)
+body = ParagraphStyle("body", parent=styles["BodyText"], fontName="CJK", fontSize=8.2,
+                      leading=11.9, textColor=INK, spaceAfter=2.4)
 small = ParagraphStyle("small", parent=body, fontSize=7.0, leading=9.8, textColor=MUTED)
 h1 = ParagraphStyle("h1", parent=body, fontSize=20.5, leading=24.5, spaceAfter=1)
 sub = ParagraphStyle("sub", parent=body, fontSize=10.4, leading=13.6, textColor=MUTED,
@@ -121,7 +121,7 @@ def make_cn(path: Path) -> None:
         b("P50 节拍 3.55 s；HIL-lite 与 baseline 逐项一致，PLC 扫描 59,999/60,000。"),
         b("AI 层双 provider 真实调用 + 失败回退；本地 5 折与质量门回放，不冒充验收。"),
         b("AOI 质量门回放：626 条 OOF → PASS 527 / REVIEW 42 / REJECT 51 / ESCAPE 6；0.18 只作召回优先工作点，交叉拟合成本 142 不支持普适降本。"),
-        b("工业 4.0 层：7 AAS、104 映射点、historian、追溯、孪生看板/API；订单换型 4 单/5,100 件、OEE 92.2%；双资源预齐套195.6 vs单379.6；交接10min：单389.7/延4.0，双195.6/0；班中急单：单资源 411.2 min/延 25.5，双资源 220.6/0；良品口径需投5,218、单台超20.9min；OEE94.6/TEEP75.7；释放4单平均WIP2,530，开工投放656；第二台49.7个月、先压停机1.8个月（478件封顶于缺口不叠加）；换型门槛143件；损失回收先停机，上限13.5万；看板5s=72件；交互版可改需求/毛利/换型实时重排；诊断入口三数出结论、链接可分享；总览页串联三站；隔离半径2,530→656；插单480牺牲1单139.7min；来料提前到220min准时仅68.4%，仍<90%；BOM1200套安全库存降至82，保200需1318；质量门5,100件复判343，含处置4人。"),
+        b("工业 4.0 层：7 AAS、104 映射点、historian、追溯、孪生看板/API；订单换型 4 单/5,100 件、OEE 92.2%；双资源预齐套195.6 vs单379.6；交接10min：单389.7/延4.0，双195.6/0；班中急单：单资源 411.2 min/延 25.5，双资源 220.6/0；良品口径需投5,218、单台超20.9min；OEE94.6/TEEP75.7；释放4单平均WIP2,530，开工投放656；第二台49.7个月、先压停机1.8个月（478件封顶于缺口不叠加）；换型门槛143件；损失回收先停机，上限13.5万；看板5s=72件；交互版可改需求/毛利/换型实时重排；诊断入口三数出结论、链接可分享；总览页串联三站；插单480牺牲1单139.7min；换型学习4次/日省138h、1次/周仅2h；来料提前到220min准时仅68.4%，仍<90%；BOM1200套安全库存降至82，保200需1318；质量门5,100件复判343，含处置4人。"),
         P("交付物", h2),
         b("5–10 页 PDF 报告：假设、方法、结果、风险、建议。"),
         b("90 秒演示视频 + 可复现代码/脚本。"),
@@ -138,10 +138,10 @@ def make_cn(path: Path) -> None:
         Spacer(1, 4 * mm),
         P("PLC × SCARA 柔性分拣仿真 PoC", h1),
         P("在买设备之前，先把节拍、可达性和 AI 质检跑一遍", sub),
-        P("个人自研仿真案例 · 600 秒 baseline 可复现 · 243 项自动化测试", small),
+        P("个人自研仿真案例 · 600 秒 baseline 可复现 · 247 项自动化测试", small),
         Spacer(1, 2.8 * mm),
         kpi_table([("858", "UPH"), ("94.6%", "OEE"), ("3.55 s", "P50 节拍"),
-                   ("143", "600 s 产出"), ("243", "自动化测试")]),
+                   ("143", "600 s 产出"), ("247", "自动化测试")]),
         Spacer(1, 2.6 * mm),
         two_col(left, right),
         Spacer(1, 2.0 * mm),
@@ -176,10 +176,10 @@ def make_en(path: Path) -> None:
     ]
     right = [
         P("Proof from the build", h2),
-        b("600 s baseline: 143 output / 140 good / 3 rework / 2 scrap; 858 UPH; 94.6% OEE; P50 3.55 s; HIL matches baseline item by item. Dual-cell: pre-kitted 195.6 vs 379.6; handover: 389.7/4.0, dual 195.6/0; rush: single 411.2 min/1 late 25.5, dual 220.6/0; common25: fixed 245.6/15.6, reroute 252.1/22.1, reserve 287.4/0; good 5,100: 5,218 placed/20.9 over; 5% variance: EDD 80.8% vs balanced57.2% on-time; 90% buffer10.4/18.7; 450 due540 57.6%, quote610; rush480 costs1 order139.7min; material220 68.4%<90; rework4m440>384; BOM1200 safety82, 200@1318."),
+        b("600 s baseline: 143 output / 140 good / 3 rework / 2 scrap; 858 UPH; 94.6% OEE; P50 3.55 s; HIL matches baseline item by item. Dual-cell: pre-kitted 195.6 vs 379.6; handover: 389.7/4.0, dual 195.6/0; rush: single 411.2 min/1 late 25.5, dual 220.6/0; common25: fixed 245.6/15.6, reroute 252.1/22.1, reserve 287.4/0; good 5,100: 5,218 placed/20.9 over; 5% variance: EDD 80.8% vs balanced57.2% on-time; 90% buffer10.4/18.7; 450 due540 57.6%, quote610; rush480 costs1 order139.7min; setup learning 4/day saves138h, weekly only2h; material220 68.4%<90; rework4m440>384; BOM1200 safety82, 200@1318."),
         b("AI layer: dual-provider real calls with automatic fallback; local 5-fold and quality-gate replay, not an acceptance metric."),
         b("AOI quality-gate: 626 OOF → 527 PASS / 42 REVIEW / 51 REJECT / 6 ESCAPE; 0.18 is recall-first; cross-fit cost 142 blocks a universal saving claim."),
-        b("Industry 4.0: 5,100 pcs; OEE94.6/TEEP75.7; WIP 2,530→656; 2nd robot 49.7mo vs stop 1.8 (capped, not additive); dashboard 5s=72; lab sliders; diagnostic page with shareable link; overview page; containment 2,530→656."),
+        b("Industry 4.0: 5,100 pcs; OEE94.6/TEEP75.7; WIP 2,530→656; 2nd robot 49.7mo vs stop 1.8 (capped, not additive); dashboard 5s=72; lab sliders; diagnostic page with shareable link; overview page."),
         P("Deliverables", h2),
         b("5–9 page PDF report: assumptions, method, results, risks, recommendation."),
         b("90-second demo video + reproducible code/scripts."),
@@ -196,10 +196,10 @@ def make_en(path: Path) -> None:
         Spacer(1, 4 * mm),
         P("PLC × SCARA Flexible Sorting Simulation PoC", h1),
         P("Validate cycle time, reachability and AI inspection before you buy hardware", sub),
-        P("Self-initiated simulation case · reproducible 600 s baseline · 243 automated tests", small),
+        P("Self-initiated simulation case · reproducible 600 s baseline · 247 automated tests", small),
         Spacer(1, 2.8 * mm),
         kpi_table([("858", "UPH"), ("94.6%", "OEE"), ("3.55 s", "P50 cycle"),
-                   ("143", "600 s output"), ("243", "tests")]),
+                   ("143", "600 s output"), ("247", "tests")]),
         Spacer(1, 2.6 * mm),
         two_col(left, right),
         Spacer(1, 2.0 * mm),

@@ -59,6 +59,7 @@ from .overview_page import build_overview, write_overview
 from .pm_policy import build_pm_policy, write_pm_policy
 from .shift_pattern import build_shift_pattern, write_shift_pattern
 from .incoming_sampling import build_incoming_sampling, write_incoming_sampling
+from .setup_learning import build_setup_learning, write_setup_learning
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -318,6 +319,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_incoming_sampling(sampling, out)
     mes["incoming_sampling"] = sampling
 
+    # 换型学习曲线：频次低，学了也留不住。
+    learning = build_setup_learning()
+    write_setup_learning(learning, out)
+    mes["setup_learning"] = learning
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -498,6 +504,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     print(f"  PM optimal={pm['optimal']['interval_h']}h  current={pm['current']['interval_h']}h  "
           f"save={pm['comparison']['saving_cny_per_year']:.0f}  "
           f"avail={pm['current']['availability_pct']}->{pm['optimal']['availability_pct']}%")
+    sl = learning["scenarios"]
+    print(f"  SETUP 4/day={sl[0]['steady_avg_min']}min save={sl[0]['annual_saved_h']}h  "
+          f"weekly={sl[3]['steady_avg_min']}min save={sl[3]['annual_saved_h']}h")
     sa = sampling["thresholds"]
     print(f"  SAMPLING Pa@1%={sa['pa_at_aql_pct']}%  AOQ={sa['aoq_at_aql_pct']}%  "
           f"LTPD={sa['ltpd_pct']}%  escapes={sa['escapes_at_aql']}")

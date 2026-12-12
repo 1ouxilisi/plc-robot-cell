@@ -1,0 +1,5 @@
+name,per_day,gap_h,annual_changeovers,first_year_avg_min,steady_avg_min,threshold_pcs,annual_saved_h,annual_saved_pcs
+4 次/日,4.0,2.0,1200,3.21,3.08,44.0,138.3,118698.0
+1 次/日,1.0,24.0,300,4.36,3.93,56.0,30.3,26032.0
+2 次/周,0.33,60.0,100,6.06,5.1,73.0,8.2,7004.0
+1 次/周,0.17,168.0,50,8.2,7.42,106.0,2.1,1841.0

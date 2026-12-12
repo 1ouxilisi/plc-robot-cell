@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 243
+    tests = 247
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1872,6 +1872,40 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/incoming_sampling.json / .csv；看板“来料抽检 · AQL 1.0 不是 1% 的保证”区块；只读 /api/v1/incoming-sampling。", small))
 
+    sl = mes.get("setup_learning", {}) if mes else {}
+    if sl.get("scenarios"):
+        story.append(PageBreak())
+        story.append(Paragraph("换型学习曲线：频次低，学了也留不住", h2))
+        story.append(Paragraph(
+            "最小批量只回答“换型 10 min 值多少件”，没回答“第 100 次还是 10 min 吗”。"
+            "单位学习曲线 T_n=max(10·n^b, 3)，b=ln0.85/ln2；间隔 g 小时的遗忘 R=e^(-g/168)，"
+            "有效时间 T_eff=T_n+(10-T_n)(1-R)。", body))
+        rows = [["频次", "次/年", "首年均值", "稳定值", "门槛件", "年省 h"]]
+        for x in sl["scenarios"]:
+            rows.append([x["name"], f"{x['annual_changeovers']:,}", f"{x['first_year_avg_min']:.1f}",
+                         f"{x['steady_avg_min']:.1f}", f"{x['threshold_pcs']:.0f}",
+                         f"{x['annual_saved_h']:.1f}"])
+        story.append(data_table(rows, [34, 26, 30, 26, 22, 22]))
+        story.append(Paragraph("学习与遗忘的赛跑", h3))
+        trows = [["累计次数", "纯学习", "间隔 2 h", "间隔 168 h"]]
+        for x in sl["trajectory"]:
+            if x["n"] in (1, 10, 100, 250, 1200):
+                trows.append([str(x["n"]), f"{x['unit_min']:.1f}", f"{x['gap2h_min']:.1f}",
+                              f"{x['gap168h_min']:.1f}"])
+        story.append(data_table(trows, [34, 34, 34, 34]))
+        story.append(Paragraph(
+            "4 次/日时学习跑赢遗忘，稳定 3.1 min；1 次/周时遗忘把学习拉回 7.4 min，"
+            "累计几百次也到不了 3 min 下限。遗忘常数比学习率更值得投入：τ 从 168 h 缩到 72 h，"
+            "周换型退到 9.3 min、门槛 133 件；拉到 336 h，稳定 5.75 min、门槛 82 件。", body))
+        story.append(Paragraph(
+            "结论：换型频次低时，先做标准化/视频化/换型车，把“遗忘”压下去，再谈学习曲线；"
+            "4 次/日的高频场景，学习曲线才真正值 138 h/年。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 只算换型时间对产能的机会成本；不含换型质量损失、首件报废、人员轮换与多品种交叉学习。", bullet))
+        story.append(Paragraph("• 85% 学习率、3 min 下限、168 h 遗忘常数是演示假设，要用换型录像与工时记录拟合。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/setup_learning.json / .csv；看板“换型学习曲线”区块；只读 /api/v1/setup-learning。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1886,7 +1920,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 185、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 189、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -2046,7 +2080,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：243 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 185、AOI 板级 3）。",
+        "`python -m pytest tests -q`：247 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 189、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

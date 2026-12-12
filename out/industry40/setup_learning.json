@@ -1,0 +1,147 @@
+{
+  "schema": "plc-scara/setup-learning/1.0",
+  "generated_at": "2026-12-12T13:52:51",
+  "assumptions": {
+    "t1_min": 10.0,
+    "learning_rate": 0.85,
+    "floor_min": 3.0,
+    "tau_h": 168.0,
+    "uph": 858.0,
+    "days_per_year": 300,
+    "note": "85% 学习率、3 min 下限、168 h 遗忘常数是演示假设；换型复杂度按同一产品族处理，不含多品种交叉学习。"
+  },
+  "scenarios": [
+    {
+      "name": "4 次/日",
+      "per_day": 4.0,
+      "gap_h": 2.0,
+      "annual_changeovers": 1200,
+      "first_year_avg_min": 3.21,
+      "steady_avg_min": 3.08,
+      "threshold_pcs": 44.0,
+      "annual_saved_min": 8301.0,
+      "annual_saved_h": 138.3,
+      "annual_saved_pcs": 118698.0
+    },
+    {
+      "name": "1 次/日",
+      "per_day": 1.0,
+      "gap_h": 24.0,
+      "annual_changeovers": 300,
+      "first_year_avg_min": 4.36,
+      "steady_avg_min": 3.93,
+      "threshold_pcs": 56.0,
+      "annual_saved_min": 1820.0,
+      "annual_saved_h": 30.3,
+      "annual_saved_pcs": 26032.0
+    },
+    {
+      "name": "2 次/周",
+      "per_day": 0.33,
+      "gap_h": 60.0,
+      "annual_changeovers": 100,
+      "first_year_avg_min": 6.06,
+      "steady_avg_min": 5.1,
+      "threshold_pcs": 73.0,
+      "annual_saved_min": 490.0,
+      "annual_saved_h": 8.2,
+      "annual_saved_pcs": 7004.0
+    },
+    {
+      "name": "1 次/周",
+      "per_day": 0.17,
+      "gap_h": 168.0,
+      "annual_changeovers": 50,
+      "first_year_avg_min": 8.2,
+      "steady_avg_min": 7.42,
+      "threshold_pcs": 106.0,
+      "annual_saved_min": 129.0,
+      "annual_saved_h": 2.1,
+      "annual_saved_pcs": 1841.0
+    }
+  ],
+  "trajectory": [
+    {
+      "n": 1,
+      "unit_min": 10.0,
+      "gap2h_min": 10.0,
+      "gap24h_min": 10.0,
+      "gap168h_min": 10.0
+    },
+    {
+      "n": 5,
+      "unit_min": 6.86,
+      "gap2h_min": 6.89,
+      "gap24h_min": 7.28,
+      "gap168h_min": 8.84
+    },
+    {
+      "n": 10,
+      "unit_min": 5.83,
+      "gap2h_min": 5.88,
+      "gap24h_min": 6.38,
+      "gap168h_min": 8.47
+    },
+    {
+      "n": 25,
+      "unit_min": 4.7,
+      "gap2h_min": 4.76,
+      "gap24h_min": 5.41,
+      "gap168h_min": 8.05
+    },
+    {
+      "n": 50,
+      "unit_min": 4.0,
+      "gap2h_min": 4.07,
+      "gap24h_min": 4.8,
+      "gap168h_min": 7.79
+    },
+    {
+      "n": 100,
+      "unit_min": 3.4,
+      "gap2h_min": 3.47,
+      "gap24h_min": 4.28,
+      "gap168h_min": 7.57
+    },
+    {
+      "n": 250,
+      "unit_min": 3.0,
+      "gap2h_min": 3.08,
+      "gap24h_min": 3.93,
+      "gap168h_min": 7.42
+    },
+    {
+      "n": 500,
+      "unit_min": 3.0,
+      "gap2h_min": 3.08,
+      "gap24h_min": 3.93,
+      "gap168h_min": 7.42
+    },
+    {
+      "n": 1200,
+      "unit_min": 3.0,
+      "gap2h_min": 3.08,
+      "gap24h_min": 3.93,
+      "gap168h_min": 7.42
+    }
+  ],
+  "sensitivity": [
+    {
+      "tau_h": 72.0,
+      "weekly_steady_min": 9.32,
+      "threshold_pcs": 133.0
+    },
+    {
+      "tau_h": 168.0,
+      "weekly_steady_min": 7.42,
+      "threshold_pcs": 106.0
+    },
+    {
+      "tau_h": 336.0,
+      "weekly_steady_min": 5.75,
+      "threshold_pcs": 82.0
+    }
+  ],
+  "finding": "学习曲线不是自动发生的：4 次/日时换型稳定在 3.1 min、门槛 44 件、年省 138 h；1 次/周时长期也停在 7.4 min、门槛 106 件、年省 2.1 h。换型频次低时，先把换型标准化/视频化、拉长遗忘常数，再谈学习率；否则学了也留不住。",
+  "boundary": "只算换型时间对产能的机会成本；不含换型质量损失、首件报废、人员轮换与多品种交叉学习；学习率/遗忘常数要用换型录像与工时记录拟合，不能照抄 85%/168 h。"
+}

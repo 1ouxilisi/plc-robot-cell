@@ -1244,6 +1244,31 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:10px"><tr><th>方案</th><th>样本</th><th>1% 接收</th><th>AOQ</th><th>漏件</th><th>检验 min</th></tr>{pl_rows}</table>
 <p class="note">{html.escape(sa_doc.get('finding', ''))} 4 min/件、2 元/件、200 元/漏件是演示假设；抽检省的是检验班次，不是质量。</p>
 </section>"""
+    sl_html = ""
+    sl_doc = mes.get("setup_learning") or {}
+    if sl_doc.get("scenarios"):
+        sl_rows = "".join(
+            f"<tr><td>{html.escape(x['name'])}</td><td>{x['annual_changeovers']}</td>"
+            f"<td>{x['first_year_avg_min']:.1f}</td><td>{x['steady_avg_min']:.1f}</td>"
+            f"<td>{x['threshold_pcs']:.0f}</td><td>{x['annual_saved_h']:.1f}</td></tr>"
+            for x in sl_doc["scenarios"])
+        fast, slow = sl_doc["scenarios"][0], sl_doc["scenarios"][-1]
+        sens = {x["tau_h"]: x for x in sl_doc["sensitivity"]}
+        sl_html = f"""<section><h2>换型学习曲线 · 4 次/日省 138 h，1 次/周只省 2 h</h2>
+<div class="three">
+<div class="layer"><div class="n">4 次/日 · 稳定换型</div>
+<div class="t">{fast['steady_avg_min']:.1f} min</div>
+<div class="sub">门槛 {fast['threshold_pcs']:.0f} 件 · 年省 {fast['annual_saved_h']:.0f} h</div></div>
+<div class="layer"><div class="n">1 次/周 · 稳定换型</div>
+<div class="t">{slow['steady_avg_min']:.1f} min</div>
+<div class="sub">门槛 {slow['threshold_pcs']:.0f} 件 · 年省 {slow['annual_saved_h']:.1f} h</div></div>
+<div class="layer"><div class="n">遗忘常数 τ</div>
+<div class="t">{sens[72.0]['weekly_steady_min']:.1f} min</div>
+<div class="sub">τ 从 168 h 缩到 72 h，周换型退到 9.3 min</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>换型频次</th><th>次/年</th><th>首年均值</th><th>稳定值</th><th>门槛件</th><th>年省 h</th></tr>{sl_rows}</table>
+<p class="note">{html.escape(sl_doc.get('finding', ''))} 85% 学习率、3 min 下限、168 h 遗忘常数是演示假设；产能收益要在有需求时才算钱。</p>
+</section>"""
     cockpit_html = ""
     cc = mes.get("decision_cockpit") or {}
     if cc.get("levers"):
@@ -1417,6 +1442,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {pm_html}
 {sp_html}
 {sa_html}
+{sl_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

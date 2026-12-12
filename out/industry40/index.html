@@ -60,7 +60,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 </style></head><body><div class="wrap">
 <div style="font-size:12px;margin-bottom:10px"><a href="overview.html" style="color:#8fc4ff;text-decoration:none">← 3 分钟总览 / 三站阅读路径</a></div>
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 13:38:10</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 13:52:51</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -580,6 +580,21 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 <table style="margin-top:12px"><tr><th>来料不良</th><th>接收概率</th><th>AOQ</th><th>批均检验</th><th>每批漏件</th></tr><tr><td>0.2%</td><td>99.9%</td><td>0.19%</td><td>81</td><td>2.2</td></tr><tr><td>0.5%</td><td>99.2%</td><td>0.46%</td><td>89</td><td>5.6</td></tr><tr><td>1.0%</td><td>95.3%</td><td>0.89%</td><td>132</td><td>10.7</td></tr><tr><td>1.5%</td><td>88.1%</td><td>1.23%</td><td>213</td><td>14.8</td></tr><tr><td>2.0%</td><td>78.4%</td><td>1.46%</td><td>321</td><td>17.6</td></tr><tr><td>3.0%</td><td>56.8%</td><td>1.59%</td><td>564</td><td>19.1</td></tr><tr><td>5.0%</td><td>23.1%</td><td>1.08%</td><td>942</td><td>12.9</td></tr></table>
 <table style="margin-top:10px"><tr><th>方案</th><th>样本</th><th>1% 接收</th><th>AOQ</th><th>漏件</th><th>检验 min</th></tr><tr><td>现行 80/Ac2</td><td>80</td><td>95.3%</td><td>0.89%</td><td>10.7</td><td>320</td></tr><tr><td>加严 80/Ac1</td><td>80</td><td>80.9%</td><td>0.76%</td><td>9.1</td><td>320</td></tr><tr><td>加样本 125/Ac3</td><td>125</td><td>96.3%</td><td>0.86%</td><td>10.3</td><td>500</td></tr><tr><td>双加严 200/Ac1</td><td>200</td><td>40.5%</td><td>0.34%</td><td>4.0</td><td>800</td></tr><tr><td>加样本 200/Ac3</td><td>200</td><td>85.8%</td><td>0.72%</td><td>8.6</td><td>800</td></tr></table>
 <p class="note">AQL 1.0 不是 1% 不良的保证：来料 1% 不良时，80/Ac2 仍有 95.3% 接收概率，AOQ 0.89%，每批漏 10.7 件；LTPD（10% 接收）约 6.5%。抽检把全检的 10 个班压到 0.7 个班，省 9.3 个班，但省不出质量：1% 不良时只比免检少漏 1.3 件。 4 min/件、2 元/件、200 元/漏件是演示假设；抽检省的是检验班次，不是质量。</p>
+</section>
+<section><h2>换型学习曲线 · 4 次/日省 138 h，1 次/周只省 2 h</h2>
+<div class="three">
+<div class="layer"><div class="n">4 次/日 · 稳定换型</div>
+<div class="t">3.1 min</div>
+<div class="sub">门槛 44 件 · 年省 138 h</div></div>
+<div class="layer"><div class="n">1 次/周 · 稳定换型</div>
+<div class="t">7.4 min</div>
+<div class="sub">门槛 106 件 · 年省 2.1 h</div></div>
+<div class="layer"><div class="n">遗忘常数 τ</div>
+<div class="t">9.3 min</div>
+<div class="sub">τ 从 168 h 缩到 72 h，周换型退到 9.3 min</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>换型频次</th><th>次/年</th><th>首年均值</th><th>稳定值</th><th>门槛件</th><th>年省 h</th></tr><tr><td>4 次/日</td><td>1200</td><td>3.2</td><td>3.1</td><td>44</td><td>138.3</td></tr><tr><td>1 次/日</td><td>300</td><td>4.4</td><td>3.9</td><td>56</td><td>30.3</td></tr><tr><td>2 次/周</td><td>100</td><td>6.1</td><td>5.1</td><td>73</td><td>8.2</td></tr><tr><td>1 次/周</td><td>50</td><td>8.2</td><td>7.4</td><td>106</td><td>2.1</td></tr></table>
+<p class="note">学习曲线不是自动发生的：4 次/日时换型稳定在 3.1 min、门槛 44 件、年省 138 h；1 次/周时长期也停在 7.4 min、门槛 106 件、年省 2.1 h。换型频次低时，先把换型标准化/视频化、拉长遗忘常数，再谈学习率；否则学了也留不住。 85% 学习率、3 min 下限、168 h 遗忘常数是演示假设；产能收益要在有需求时才算钱。</p>
 </section>
 
 <div class="two">
