@@ -17,6 +17,7 @@ ZIP_PATH = ROOT.parent / f"{NAME}.zip"
 FILES = [
     "README.md",
     "docs/主线版.pdf",
+    "docs/边界与验证.pdf",
     "docs/案例说明.pdf",
     "docs/换厂复算.pdf",
     "docs/交付自检.pdf",
@@ -42,6 +43,7 @@ FILES = [
     "out/industry40/cockpit_lab.html",
     "out/industry40/decision_cockpit.html",
     "out/fig/mainline_page.png",
+    "out/fig/boundary_page.png",
     "out/fig/recompute_page.png",
     "out/fig/overview.png",
     "out/fig/diagnostic_entry.png",
@@ -66,6 +68,7 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 
 | 顺序 | 文件 | 时间 | 看什么 |
 | --- | --- | --- | --- |
+| 0 | `docs/边界与验证.pdf` | 1 分钟 | 先看边界：证明什么、不证明什么、商业状态 |
 | 1 | `docs/主线版.pdf` | 12 分钟 | 三个问题、三个动作：节拍、产能、质量；先读这一份 |
 | 2 | `out/industry40/mainline.html` | 3 分钟 | 主线版网页：三幕卡片、30 天动作、诊断入口 |
 | 3 | `docs/换厂复算.pdf` | 3 分钟 | 四个行业四个答案：结论会翻，规则不变 |
@@ -84,6 +87,7 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 ## 包内文件
 
 - `README.md`：技术版说明（运行方式、指标、边界）。
+- `docs/边界与验证.pdf`：1 页边界卡，证明什么、不证明什么、INC 编号对照、商业状态。
 - `docs/主线版.pdf`：12 页主线，三个问题、三个动作。
 - `docs/案例说明.pdf`：54 页证据附录，含图表、参数、复现步骤。
 - `docs/换厂复算.pdf`：2 页复算卡，四个行业预设与食品毛利/需求拐点。
@@ -102,7 +106,7 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 - `out/industry40/cockpit_lab.html`：交互版总控台。
 - `out/industry40/decision_cockpit.html`：固定版总控台。
 - `out/industry40/index.html`：数字孪生看板。
-- `out/fig/*.png`：总览、诊断、总控台、看板区块截图，含英文简报六页预览。
+- `out/fig/*.png`：总览、诊断、总控台、看板区块截图，含边界卡与英文简报六页预览。
 
 ## 边界（先说清楚）
 
@@ -123,11 +127,13 @@ def _check_links() -> None:
         "out/industry40/mainline.html": [
             "diagnostic_entry.html", "recompute.html", "audit.html", "../../docs/主线版.pdf",
             "../../docs/换厂复算.pdf", "../../docs/交付自检.pdf",
-            "../../docs/Executive-Brief-EN.pdf", "../../docs/案例说明.pdf"],
+            "../../docs/Executive-Brief-EN.pdf", "../../docs/案例说明.pdf",
+            "../../docs/边界与验证.pdf"],
         "out/industry40/overview.html": [
             "mainline.html", "recompute.html", "audit.html", "diagnostic_entry.html", "cockpit_lab.html",
             "../../docs/换厂复算.pdf", "../../docs/交付自检.pdf",
-            "../../docs/Executive-Brief-EN.pdf", "../../docs/案例说明.pdf"],
+            "../../docs/Executive-Brief-EN.pdf", "../../docs/案例说明.pdf",
+            "../../docs/边界与验证.pdf"],
         "out/industry40/recompute.html": [
             "mainline.html", "diagnostic_entry.html", "../../docs/换厂复算.pdf"],
         "out/industry40/api.html": [

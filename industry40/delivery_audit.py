@@ -23,9 +23,11 @@ MAINLINE_PAGES = 12
 RECOMPUTE_PAGES = 2
 APPENDIX_PAGES = 54
 AUDIT_PAGES = 1
+BOUNDARY_PAGES = 1
 
 PDFS = {
     "docs/主线版.pdf": MAINLINE_PAGES,
+    "docs/边界与验证.pdf": BOUNDARY_PAGES,
     "docs/换厂复算.pdf": RECOMPUTE_PAGES,
     "docs/案例说明.pdf": APPENDIX_PAGES,
     "docs/Executive-Brief-EN.pdf": 6,
@@ -66,7 +68,7 @@ def build_audit(root: Path = ROOT) -> dict:
 
     missing = [rel for rel in PDFS if not (root / rel).exists()]
     checks.append(_check("files", "核心 PDF 齐全", not missing,
-                         "6 份 PDF 都在" if not missing else "缺：" + "、".join(missing)))
+                         f"{len(PDFS)} 份 PDF 都在" if not missing else "缺：" + "、".join(missing)))
 
     page_rows = []
     pages_ok = True

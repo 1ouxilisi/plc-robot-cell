@@ -142,6 +142,7 @@ def build_mainline() -> dict:
             "audit_pdf": "../../docs/交付自检.pdf",
             "brief": "../../docs/Executive-Brief-EN.pdf",
             "appendix_pdf": "../../docs/案例说明.pdf",
+            "boundary_pdf": "../../docs/边界与验证.pdf",
             "diagnostic": "diagnostic_entry.html",
             "dashboard": "index.html",
             "overview": "overview.html",
@@ -189,6 +190,7 @@ h2{font-size:23px;margin:0 0 8px}.sub{color:#8ea5bf;font-size:13px;margin-bottom
 <a class="btn ghost" href="{audit}">交付自检</a>
 <a class="btn ghost" href="{brief}">English brief</a>
 <a class="btn ghost" href="{appendix_pdf}">54 页证据附录</a>
+<a class="btn ghost" href="{boundary_pdf}">边界与验证</a>
 </div></div>
 <div class="wrap"><div class="acts">{cards}</div></div>
 <div class="wrap"><section><h2>把三个数变成 30 天动作</h2>
@@ -226,6 +228,7 @@ def render_html(doc: dict) -> str:
         "title": html.escape(doc["title"]), "sub": html.escape(doc["sub"]), "stats": stats,
         "cards": "".join(cards), "plan": plan, "boundary": html.escape(doc["boundary"]),
         "mainline_pdf": doc["links"]["mainline_pdf"], "appendix_pdf": doc["links"]["appendix_pdf"],
+        "boundary_pdf": doc["links"]["boundary_pdf"],
         "diagnostic": doc["links"]["diagnostic"],
         "recompute": doc["links"]["recompute"],
         "audit": doc["links"]["audit"],
