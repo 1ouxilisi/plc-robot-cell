@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/incoming-sampling/1.0",
-  "generated_at": "2026-12-12T14:27:04",
+  "generated_at": "2026-12-12T14:40:35",
   "plan": {
     "lot_size": 1200,
     "sample_size": 80,

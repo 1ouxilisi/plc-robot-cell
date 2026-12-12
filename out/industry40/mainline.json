@@ -1,9 +1,9 @@
 {
   "schema": "plc-scara/mainline/1.0",
-  "generated_at": "2026-12-12T14:27:04",
+  "generated_at": "2026-12-12T14:42:57",
   "stats": {
-    "increments": 44,
-    "tests": 255,
+    "increments": 45,
+    "tests": 259,
     "mainline_pages": 12,
     "appendix_pages": 53
   },
@@ -142,6 +142,8 @@
   "boundary": "设计期仿真，不是现场验收：没有真实 PLC、机器人或产线数据；需求、毛利、capex、缺勤率都是公开/标准假设或演示值，敏感性与复现脚本在仓库里。",
   "links": {
     "mainline_pdf": "../../docs/主线版.pdf",
+    "recompute": "recompute.html",
+    "recompute_pdf": "../../docs/换厂复算.pdf",
     "appendix_pdf": "../../docs/案例说明.pdf",
     "diagnostic": "diagnostic_entry.html",
     "dashboard": "index.html",

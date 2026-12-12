@@ -15,8 +15,8 @@ from typing import Iterable
 from .order_run_parallel import DEFAULT_OUT
 
 SCHEMA = "plc-scara/mainline/1.0"
-INCREMENTS = 44
-TESTS = 255
+INCREMENTS = 45
+TESTS = 259
 MAINLINE_PAGES = 12
 APPENDIX_PAGES = 53
 
@@ -136,6 +136,8 @@ def build_mainline() -> dict:
                      "需求、毛利、capex、缺勤率都是公开/标准假设或演示值，敏感性与复现脚本在仓库里。"),
         "links": {
             "mainline_pdf": "../../docs/主线版.pdf",
+            "recompute": "recompute.html",
+            "recompute_pdf": "../../docs/换厂复算.pdf",
             "appendix_pdf": "../../docs/案例说明.pdf",
             "diagnostic": "diagnostic_entry.html",
             "dashboard": "index.html",
@@ -174,19 +176,24 @@ h2{font-size:23px;margin:0 0 8px}.sub{color:#8ea5bf;font-size:13px;margin-bottom
 @media(max-width:800px){.acts,.plan{grid-template-columns:1fr}h1{font-size:32px}}
 </style></head><body>
 <div class="hero"><div class="wrap">
-<div class="eyebrow">PLC × SCARA / 收口版 v44</div>
+<div class="eyebrow">PLC × SCARA / 收口版 v45</div>
 <h1>{title}</h1>
-<div class="lead">{sub}。43 个增量收成 3 个问题；第 44 个增量只做收口。每个问题只留一个数、一个动作。</div>
+<div class="lead">{sub}。45 个增量收成 3 个问题；第 44 个收口，第 45 个换厂复算。每个问题只留一个数、一个动作。</div>
 <div class="meta">{stats}</div>
 <a class="btn" href="{mainline_pdf}">读 12 页主线版 PDF</a>
 <a class="btn ghost" href="{diagnostic}">用你的三个数跑一遍</a>
+<a class="btn ghost" href="{recompute}">看四个行业复算</a>
 <a class="btn ghost" href="{appendix_pdf}">53 页证据附录</a>
 </div></div>
 <div class="wrap"><div class="acts">{cards}</div></div>
 <div class="wrap"><section><h2>把三个数变成 30 天动作</h2>
 <div class="sub">不靠驻场、不靠外部采数；先把能测的测准，再决定要不要动设备。</div>
 <div class="plan">{plan}</div>
-<div class="note">{boundary}</div></section></div>
+<div class="note">{boundary}</div></section>
+<section><h2>换一个厂，结论会不会翻？</h2>
+<div class="sub">3C 先压停机、汽车直接买、食品先谈毛利、医药先压再买——同一套规则，四个答案。</div>
+<a class="btn ghost" href="{recompute}">打开 2 页复算卡</a>
+</section></div>
 </body></html>"""
 
 
@@ -208,13 +215,14 @@ def render_html(doc: dict) -> str:
         f'<div class="t">{html.escape(t)}</div><p>{html.escape(d)}</p></div>'
         for w, t, d in doc["thirty_days"])
     stats = f'{doc["stats"]["increments"]} 个增量 · {doc["stats"]["tests"]} 项测试 · ' \
-            f'{doc["stats"]["mainline_pages"]} 页主线 + {doc["stats"]["appendix_pages"]} 页附录'
+            f'{doc["stats"]["mainline_pages"]} 页主线 + 2 页复算 + {doc["stats"]["appendix_pages"]} 页附录'
     out = TEMPLATE
     for key, val in {
         "title": html.escape(doc["title"]), "sub": html.escape(doc["sub"]), "stats": stats,
         "cards": "".join(cards), "plan": plan, "boundary": html.escape(doc["boundary"]),
         "mainline_pdf": doc["links"]["mainline_pdf"], "appendix_pdf": doc["links"]["appendix_pdf"],
         "diagnostic": doc["links"]["diagnostic"],
+        "recompute": doc["links"]["recompute"],
     }.items():
         out = out.replace("{" + key + "}", val)
     return out

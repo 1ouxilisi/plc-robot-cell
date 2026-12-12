@@ -1,4 +1,4 @@
-"""生成 12 页主线版 PDF：43 个增量收成三个问题。
+"""生成 12 页主线版 PDF：45 个增量收成三个问题。
 
 只做叙事编排，不新增计算；数字从 out/industry40/twin.json 读取。
 """
@@ -128,10 +128,10 @@ def header_footer(canvas, doc):
     canvas.line(18 * mm, A4[1] - 12 * mm, A4[0] - 18 * mm, A4[1] - 12 * mm)
     canvas.setFont("CJK", 7)
     canvas.setFillColor(MUTED)
-    canvas.drawString(18 * mm, A4[1] - 10 * mm, "PLC × SCARA 柔性分拣线 · 主线版 v44")
+    canvas.drawString(18 * mm, A4[1] - 10 * mm, "PLC × SCARA 柔性分拣线 · 主线版 v45")
     canvas.drawRightString(A4[0] - 18 * mm, A4[1] - 10 * mm, "设计期仿真 · 不是现场验收")
     canvas.line(18 * mm, 12 * mm, A4[0] - 18 * mm, 12 * mm)
-    canvas.drawString(18 * mm, 8.2 * mm, "43 个增量收成 3 个问题 · 12 页主线 + 53 页附录")
+    canvas.drawString(18 * mm, 8.2 * mm, "45 个增量收成 3 个问题 · 12 页主线 + 2 页复算 + 53 页附录")
     canvas.drawRightString(A4[0] - 18 * mm, 8.2 * mm, f"{doc.page} / 12")
     canvas.restoreState()
 
@@ -253,13 +253,13 @@ def build() -> None:
 
     # ---------------- 1 cover ----------------
     story += [Spacer(1, 24 * mm),
-              P("PLC × SCARA / 收口版 v44", kicker),
+              P("PLC × SCARA / 收口版 v45", kicker),
               P("一条柔性分拣线，<br/>先算清三件事", h1),
               P("节拍能不能做到 · 产能划不划算 · 质量稳不稳", sub),
               Spacer(1, 10 * mm),
               kpi_row([("858", "UPH"), ("94.6%", "OEE"), ("181", "件/班缺口"), ("1.8", "个月回本")]),
               Spacer(1, 9 * mm),
-              callout("43 个增量，收成 3 个问题；第 44 个增量只做收口。每个问题只留一个数、一个动作。"
+              callout("45 个增量，收成 3 个问题；第 44 个只做收口，第 45 个做换厂复算。每个问题只留一个数、一个动作。"
                       "这一版没有新增计算器，只把已有的证据排成一条能讲完的主线。"),
               Spacer(1, 4 * mm),
               P("先花 2 万压 12.6 min 停机，1.8 个月回本；买第二台要 45 万、49.7 个月。"
@@ -271,7 +271,7 @@ def build() -> None:
 
     # ---------------- 2 reading path ----------------
     story += [P("这一版只做一件事", kicker),
-              P("把 43 个增量收成一条主线", h2),
+              P("把 43 个工具收成一条主线", h2),
               P("前 43 个增量解决的是“还能算什么”：排产、故障、质量、维护、班次、抽检、技能矩阵。"
               "它们各自成立，但放在一起像 43 个小工具。这一版反过来，只留三个问题：", body),
               callout("01 能不能做到？ → 02 划不划算？ → 03 稳不稳？<br/>"
@@ -569,6 +569,7 @@ def build() -> None:
                   ["食品包装", "5,500", "2.0", "8", "买第二台", "20.5 个月"],
                   ["医药包装", "5,255", "5.5", "15", "压计划停机", "1.0 个月"],
               ], [34 * mm, 24 * mm, 20 * mm, 20 * mm, 42 * mm, 34 * mm], fs=7.8),
+              P("完整四行业复算（食品毛利敏感性、需求拐点）见 2 页《换厂复算》。", small),
               Spacer(1, 3 * mm),
               P("如果只能做一件事：先测两周计划停机，把 96 min 拆成可动/不可动；"
               "这一步不需要 capex，也不需要停线。", small),
@@ -605,7 +606,7 @@ def build() -> None:
     doc = BaseDocTemplate(str(OUT), pagesize=A4,
                           leftMargin=18 * mm, rightMargin=18 * mm,
                           topMargin=16 * mm, bottomMargin=16 * mm,
-                          title="PLC × SCARA 主线版 v44",
+                          title="PLC × SCARA 主线版 v45",
                           author="个人自研仿真案例")
     frame = Frame(18 * mm, 16 * mm, A4[0] - 36 * mm, A4[1] - 32 * mm, id="main")
     doc.addPageTemplates([PageTemplate(id="all", frames=[frame], onPage=header_footer)])

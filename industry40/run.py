@@ -57,6 +57,7 @@ from .cockpit_lab import build_cockpit_lab, write_cockpit_lab
 from .diagnostic_entry import build_diagnostic_entry, write_diagnostic_entry
 from .overview_page import build_overview, write_overview
 from .mainline import build_mainline, write_mainline
+from .recompute import build_recompute, write_recompute
 from .pm_policy import build_pm_policy, write_pm_policy
 from .shift_pattern import build_shift_pattern, write_shift_pattern
 from .incoming_sampling import build_incoming_sampling, write_incoming_sampling
@@ -310,6 +311,10 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_mainline(mainline, out)
     mes["mainline"] = mainline
 
+    recompute = build_recompute()
+    write_recompute(recompute, out)
+    mes["recompute"] = recompute
+
     # PM 周期优化：保养不是越勤越好，按运行小时算总成本。
     pm = build_pm_policy()
     write_pm_policy(pm, out)
@@ -510,6 +515,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
           f"payback={g6000['payback_months']}")
     print(f"  DIAG presets={len(diag['presets'])}  gap={diag['base']['gap_pcs']}  "
           f"headline={diag['base']['headline']}")
+    rc = {x['key']: x for x in recompute['profiles']}
+    print(f"  RECOMPUTE 3C={rc['3c']['top_payback_months']} auto={rc['auto']['top_payback_months']} "
+          f"food={rc['food']['second_payback_months']} pharma={rc['pharma']['top_payback_months']}->{rc['pharma']['second_payback_months']}")
     print(f"  MAINLINE acts={len(mainline['acts'])} gap={mainline['metrics']['gap_pcs']} "
           f"pages={mainline['stats']['mainline_pages']}+{mainline['stats']['appendix_pages']}")
     print(f"  OVERVIEW tests={overview['stats']['tests']}  "

@@ -28,17 +28,22 @@ h2{font-size:23px;margin:0 0 8px}.sub{color:#8ea5bf;font-size:13px;margin-bottom
 @media(max-width:800px){.acts,.plan{grid-template-columns:1fr}h1{font-size:32px}}
 </style></head><body>
 <div class="hero"><div class="wrap">
-<div class="eyebrow">PLC × SCARA / 收口版 v44</div>
+<div class="eyebrow">PLC × SCARA / 收口版 v45</div>
 <h1>一条柔性分拣线，先算清三件事</h1>
-<div class="lead">节拍能不能做到 · 产能划不划算 · 质量稳不稳。43 个增量收成 3 个问题；第 44 个增量只做收口。每个问题只留一个数、一个动作。</div>
-<div class="meta">44 个增量 · 255 项测试 · 12 页主线 + 53 页附录</div>
+<div class="lead">节拍能不能做到 · 产能划不划算 · 质量稳不稳。45 个增量收成 3 个问题；第 44 个收口，第 45 个换厂复算。每个问题只留一个数、一个动作。</div>
+<div class="meta">45 个增量 · 259 项测试 · 12 页主线 + 2 页复算 + 53 页附录</div>
 <a class="btn" href="../../docs/主线版.pdf">读 12 页主线版 PDF</a>
 <a class="btn ghost" href="diagnostic_entry.html">用你的三个数跑一遍</a>
+<a class="btn ghost" href="recompute.html">看四个行业复算</a>
 <a class="btn ghost" href="../../docs/案例说明.pdf">53 页证据附录</a>
 </div></div>
 <div class="wrap"><div class="acts"><div class="act"><div class="no">ACT 01 · 3 分钟</div><div class="q">能不能做到？</div><div class="a">858 UPH、94.6% OEE，但 TEEP 只有 75.7%</div><div class="metrics"><div class="metric"><div class="n">858</div><div class="l">UPH</div></div><div class="metric"><div class="n">94.6%</div><div class="l">OEE</div></div><div class="metric"><div class="n">75.7%</div><div class="l">TEEP</div></div><div class="metric"><div class="n">12.6 min</div><div class="l">可回收计划停机</div></div></div><p>OEE 94.6% 的分母是 384 min 可用时间；按整班 480 min 算，TEEP 只有 75.7%。计划停机 12.6 min 是最大的可回收桶，可用率损失只有 4.1 min，不是主战场。</p><div class="do">→ 先把计划停机当成产能：12.6 min 换 180 件，不先动设备。</div></div><div class="act"><div class="no">ACT 02 · 5 分钟</div><div class="q">划不划算？</div><div class="a">缺口 181 件/班；先花 2 万，1.8 个月回本，不是先花 45 万</div><div class="metrics"><div class="metric"><div class="n">181</div><div class="l">件/班缺口</div></div><div class="metric"><div class="n">13.6 万</div><div class="l">年少赚</div></div><div class="metric"><div class="n">1.8 个月</div><div class="l">压停机回本</div></div><div class="metric"><div class="n">49.7 个月</div><div class="l">第二台回本</div></div></div><p>4,919 件/班对 5,100 件需求，缺 181 件（3.55%），一年少赚 13.6 万。先花 2 万压 12.6 min 停机，1.8 个月回本；45 万第二台在 5,100 件时 49.7 个月。四个产能杠杆的 478 件不能相加，超过缺口的部分卖不掉。</p><div class="do">→ 按缺口封顶、按互斥组去重；5,100 件先压停机，5,500 件才轮到第二台。</div></div><div class="act"><div class="no">ACT 03 · 4 分钟</div><div class="q">稳不稳？</div><div class="a">FPY 97.9%，5,100 件良品要先投 5,218 件；抽检不是保险</div><div class="metrics"><div class="metric"><div class="n">97.9%</div><div class="l">FPY</div></div><div class="metric"><div class="n">5,218</div><div class="l">投料件数</div></div><div class="metric"><div class="n">20.9 min</div><div class="l">单台超时</div></div><div class="metric"><div class="n">95.3%</div><div class="l">1% 不良接收概率</div></div></div><p>5,100 件良品按 FPY 97.9% 要投 5,218 件，单台负荷 404.9 min，超 20.9 min；要么 FPY 提到 98.13%，要么换型压到 4.8 min。AQL 1.0 不是 1% 保证：1% 不良仍有 95.3% 接收概率，每批漏 10.7 件。</p><div class="do">→ 先修一次通过率与返修节拍，再把抽检放在 AQL 附近，不当万能默认。</div></div></div></div>
 <div class="wrap"><section><h2>把三个数变成 30 天动作</h2>
 <div class="sub">不靠驻场、不靠外部采数；先把能测的测准，再决定要不要动设备。</div>
 <div class="plan"><div class="step"><div class="w">第 1 周</div><div class="t">压计划停机</div><p>班前点检并行、班中休息有人值守；把 96 min 压到 83.4 min，补 180 件。</p></div><div class="step"><div class="w">第 2 周</div><div class="t">修一次通过率</div><p>按 FPY 帕累托抓前两项；目标 98.13%，或把换型压到 4.8 min 以下。</p></div><div class="step"><div class="w">第 3 周</div><div class="t">补单点技能</div><p>换型/首件/异常各补到 2 人；4 对交叉培训 0.8 万，0.9 个月回本。</p></div><div class="step"><div class="w">第 4 周</div><div class="t">用实际数复算</div><p>把真实需求、毛利、换型填进诊断入口；需求 &gt;5,255 件再谈第二台。</p></div></div>
-<div class="note">设计期仿真，不是现场验收：没有真实 PLC、机器人或产线数据；需求、毛利、capex、缺勤率都是公开/标准假设或演示值，敏感性与复现脚本在仓库里。</div></section></div>
+<div class="note">设计期仿真，不是现场验收：没有真实 PLC、机器人或产线数据；需求、毛利、capex、缺勤率都是公开/标准假设或演示值，敏感性与复现脚本在仓库里。</div></section>
+<section><h2>换一个厂，结论会不会翻？</h2>
+<div class="sub">3C 先压停机、汽车直接买、食品先谈毛利、医药先压再买——同一套规则，四个答案。</div>
+<a class="btn ghost" href="recompute.html">打开 2 页复算卡</a>
+</section></div>
 </body></html>

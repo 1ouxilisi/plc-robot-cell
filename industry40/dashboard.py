@@ -1295,6 +1295,18 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>状态</th><th>新增培训对</th><th>覆盖 上料/换型/首件/异常/包装</th><th>缺技能概率</th><th>年减产班</th><th>年损失</th><th>回本</th></tr>{sk_rows}</table>
 <p class="note">{html.escape(sk_doc.get('finding', ''))} 4% 缺勤、缺技能减产 30%、2,000 元/对为演示假设；缺勤在节假日会扎堆，尾部风险更高。</p>
 </section>"""
+    rc_html = ""
+    rc_doc = mes.get("recompute") or {}
+    if rc_doc.get("profiles"):
+        rc_rows = "".join(
+            f"<tr><td>{html.escape(x['name'])}</td><td>{x['gap_pcs']:.0f}</td>"
+            f"<td>{html.escape(x['top_label'])}</td><td>{x['top_payback_months']} 月</td>"
+            f"<td>{html.escape(x['step2'])}</td></tr>"
+            for x in rc_doc["profiles"])
+        rc_html = f"""<section><h2>换厂复算 · 结论会翻，规则不变</h2>
+<table><tr><th>行业</th><th>缺口件</th><th>第一动作</th><th>回本</th><th>第二步</th></tr>{rc_rows}</table>
+<p class="note">{html.escape(rc_doc.get('finding', ''))} 预设为演示参数，不是客户报价。</p>
+</section>"""
     cockpit_html = ""
     cc = mes.get("decision_cockpit") or {}
     if cc.get("levers"):
@@ -1470,6 +1482,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {sa_html}
 {sl_html}
 {sk_html}
+{rc_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

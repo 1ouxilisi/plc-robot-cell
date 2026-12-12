@@ -15,11 +15,11 @@ from typing import Iterable
 from .order_run_parallel import DEFAULT_OUT
 
 SCHEMA = "plc-scara/overview/1.0"
-TESTS = 255
-INDUSTRIAL40_TESTS = 197
+TESTS = 259
+INDUSTRIAL40_TESTS = 201
 PAGES = 53
 SCENARIOS = 5
-INCREMENTS = 44
+INCREMENTS = 45
 
 STOPS = [
     {
@@ -87,6 +87,7 @@ def build_overview() -> dict:
         "files": [
             {"name": "README.md", "desc": "运行方式、指标与边界"},
             {"name": "docs/主线版.pdf", "desc": "12 页主线：三个问题、三个动作"},
+            {"name": "docs/换厂复算.pdf", "desc": "2 页复算卡：四个行业、同一套规则"},
             {"name": "docs/案例说明.pdf", "desc": f"{PAGES} 页证据附录"},
             {"name": "out/industry40/index.html", "desc": "数字孪生看板"},
             {"name": "out/industry40/diagnostic_entry.html", "desc": "30 秒诊断入口"},
@@ -145,6 +146,7 @@ footer{color:#6f88a3;font-size:12px;padding:26px 0 50px;border-top:1px solid #16
 <div class="claim">__CLAIM__</div>
 <div class="cta">
 <a class="btn" href="mainline.html">先读 12 页主线</a>
+<a class="btn ghost" href="recompute.html">看换厂复算</a>
 <a class="btn ghost" href="diagnostic_entry.html">30 秒诊断</a>
 <a class="btn ghost" href="cockpit_lab.html">拖参数看结论</a>
 <a class="btn ghost" href="../../docs/案例说明.pdf">下载 53 页案例</a>
