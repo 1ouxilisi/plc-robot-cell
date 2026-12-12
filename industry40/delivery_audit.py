@@ -16,9 +16,9 @@ from typing import Iterable
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out" / "industry40"
 SCHEMA = "plc-scara/delivery-audit/1.0"
-INCREMENTS = 46
-TESTS = 263
-INDUSTRIAL40_TESTS = 205
+INCREMENTS = 47
+TESTS = 267
+INDUSTRIAL40_TESTS = 209
 MAINLINE_PAGES = 12
 RECOMPUTE_PAGES = 2
 APPENDIX_PAGES = 53
@@ -28,6 +28,7 @@ PDFS = {
     "docs/主线版.pdf": MAINLINE_PAGES,
     "docs/换厂复算.pdf": RECOMPUTE_PAGES,
     "docs/案例说明.pdf": APPENDIX_PAGES,
+    "docs/Executive-Brief-EN.pdf": 6,
     "docs/上架包/一页案例-中文.pdf": 1,
     "docs/上架包/One-Pager-EN.pdf": 1,
 }
@@ -65,7 +66,7 @@ def build_audit(root: Path = ROOT) -> dict:
 
     missing = [rel for rel in PDFS if not (root / rel).exists()]
     checks.append(_check("files", "核心 PDF 齐全", not missing,
-                         "5 份 PDF 都在" if not missing else "缺：" + "、".join(missing)))
+                         "6 份 PDF 都在" if not missing else "缺：" + "、".join(missing)))
 
     page_rows = []
     pages_ok = True
@@ -163,7 +164,7 @@ section{padding:26px 0;border-top:1px solid #16263a}h2{font-size:21px;margin:0 0
 .btn.ghost{background:#101d30;border:1px solid #27476b;color:#cfe3fa}
 </style></head><body>
 <div class="hero"><div class="wrap">
-<div class="eyebrow">PLC × SCARA / 交付自检 v46</div>
+<div class="eyebrow">PLC × SCARA / 交付自检 v47</div>
 <h1>发出去之前，先让机器验一遍</h1>
 <div class="lead">{finding}</div>
 <div class="status {cls}">{status} · {passed}/{total}</div><br>

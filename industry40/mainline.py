@@ -15,8 +15,8 @@ from typing import Iterable
 from .order_run_parallel import DEFAULT_OUT
 
 SCHEMA = "plc-scara/mainline/1.0"
-INCREMENTS = 46
-TESTS = 263
+INCREMENTS = 47
+TESTS = 267
 MAINLINE_PAGES = 12
 APPENDIX_PAGES = 53
 
@@ -140,6 +140,7 @@ def build_mainline() -> dict:
             "recompute_pdf": "../../docs/换厂复算.pdf",
             "audit": "audit.html",
             "audit_pdf": "../../docs/交付自检.pdf",
+            "brief": "../../docs/Executive-Brief-EN.pdf",
             "appendix_pdf": "../../docs/案例说明.pdf",
             "diagnostic": "diagnostic_entry.html",
             "dashboard": "index.html",
@@ -178,14 +179,15 @@ h2{font-size:23px;margin:0 0 8px}.sub{color:#8ea5bf;font-size:13px;margin-bottom
 @media(max-width:800px){.acts,.plan{grid-template-columns:1fr}h1{font-size:32px}}
 </style></head><body>
 <div class="hero"><div class="wrap">
-<div class="eyebrow">PLC × SCARA / 收口版 v46</div>
+<div class="eyebrow">PLC × SCARA / 收口版 v47</div>
 <h1>{title}</h1>
-<div class="lead">{sub}。46 个增量收成 3 个问题；第 44 个收口，第 45 个换厂复算，第 46 个交付自检。每个问题只留一个数、一个动作。</div>
+<div class="lead">{sub}。47 个增量收成 3 个问题；第 44 个收口，第 45 个换厂复算，第 46 个交付自检，第 47 个英文简报。每个问题只留一个数、一个动作。</div>
 <div class="meta">{stats}</div>
 <a class="btn" href="{mainline_pdf}">读 12 页主线版 PDF</a>
 <a class="btn ghost" href="{diagnostic}">用你的三个数跑一遍</a>
 <a class="btn ghost" href="{recompute}">看四个行业复算</a>
 <a class="btn ghost" href="{audit}">交付自检</a>
+<a class="btn ghost" href="{brief}">English brief</a>
 <a class="btn ghost" href="{appendix_pdf}">53 页证据附录</a>
 </div></div>
 <div class="wrap"><div class="acts">{cards}</div></div>
@@ -227,6 +229,7 @@ def render_html(doc: dict) -> str:
         "diagnostic": doc["links"]["diagnostic"],
         "recompute": doc["links"]["recompute"],
         "audit": doc["links"]["audit"],
+        "brief": doc["links"]["brief"],
     }.items():
         out = out.replace("{" + key + "}", val)
     return out

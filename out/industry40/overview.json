@@ -1,17 +1,17 @@
 {
   "schema": "plc-scara/overview/1.0",
-  "generated_at": "2026-12-12T15:23:09",
+  "generated_at": "2026-12-12T19:42:11",
   "positioning": "3 分钟总览：三站阅读路径（诊断→总控台→案例）、六项能力证据、边界声明；不改计算口径，只做导航与摘要。",
   "stats": {
-    "tests": 263,
-    "industrial40_tests": 205,
+    "tests": 267,
+    "industrial40_tests": 209,
     "pages": 53,
     "scenarios": 5,
-    "increments": 46
+    "increments": 47
   },
   "headline": {
     "title": "一条柔性分拣线，从 PLC 扫描到经营决策",
-    "sub": "软 PLC + SCARA + 输送/挡停/料箱单元 + 数字孪生看板；12 页主线 + 53 页证据附录；263 项测试、5 个验收场景，全部数据由仓库代码复现。",
+    "sub": "软 PLC + SCARA + 输送/挡停/料箱单元 + 数字孪生看板；12 页主线 + 53 页证据附录；267 项测试、5 个验收场景，全部数据由仓库代码复现。",
     "claim": "这条线只差 181 件/班，却每年少赚 13.6 万；先花 2 万压 12.6 min 停机，1.8 个月回本。买第二台要 49.7 个月——先算账，再动设备。"
   },
   "stops": [
@@ -92,6 +92,10 @@
     {
       "name": "docs/交付自检.pdf",
       "desc": "1 页交付自检：7 项机器检查"
+    },
+    {
+      "name": "docs/Executive-Brief-EN.pdf",
+      "desc": "6 页英文简报：one cell, three questions"
     },
     {
       "name": "docs/案例说明.pdf",

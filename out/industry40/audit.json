@@ -1,10 +1,10 @@
 {
   "schema": "plc-scara/delivery-audit/1.0",
-  "generated_at": "2026-12-12T15:28:23",
+  "generated_at": "2026-12-12T19:42:48",
   "stats": {
-    "increments": 46,
-    "tests": 263,
-    "industrial40_tests": 205,
+    "increments": 47,
+    "tests": 267,
+    "industrial40_tests": 209,
     "mainline_pages": 12,
     "recompute_pages": 2,
     "appendix_pages": 53,
@@ -15,13 +15,13 @@
       "id": "files",
       "label": "核心 PDF 齐全",
       "ok": true,
-      "detail": "5 份 PDF 都在"
+      "detail": "6 份 PDF 都在"
     },
     {
       "id": "pages",
       "label": "PDF 页数正确",
       "ok": true,
-      "detail": "主线版.pdf=12/12；换厂复算.pdf=2/2；案例说明.pdf=53/53；一页案例-中文.pdf=1/1；One-Pager-EN.pdf=1/1"
+      "detail": "主线版.pdf=12/12；换厂复算.pdf=2/2；案例说明.pdf=53/53；Executive-Brief-EN.pdf=6/6；一页案例-中文.pdf=1/1；One-Pager-EN.pdf=1/1"
     },
     {
       "id": "schema",
@@ -33,13 +33,13 @@
       "id": "readme",
       "label": "README 计数",
       "ok": true,
-      "detail": "46 个增量 / 263 项测试"
+      "detail": "47 个增量 / 267 项测试"
     },
     {
       "id": "stats",
       "label": "主线/复算/总览计数",
       "ok": true,
-      "detail": "mainline/recompute/overview = 46/263"
+      "detail": "mainline/recompute/overview = 47/267"
     },
     {
       "id": "links",
@@ -51,7 +51,7 @@
       "id": "accept",
       "label": "验收报告计数",
       "ok": true,
-      "detail": "263 passed / 工业 4.0 205"
+      "detail": "267 passed / 工业 4.0 209"
     }
   ],
   "passed": 7,
@@ -73,6 +73,11 @@
       "file": "docs/案例说明.pdf",
       "expected": 53,
       "actual": 53
+    },
+    {
+      "file": "docs/Executive-Brief-EN.pdf",
+      "expected": 6,
+      "actual": 6
     },
     {
       "file": "docs/上架包/一页案例-中文.pdf",
