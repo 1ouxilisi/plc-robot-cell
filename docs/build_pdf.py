@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 187
+    tests = 191
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1416,6 +1416,33 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/mix_capacity.json / .csv；看板“产品组合产能 · 同样 5,100 件，差 46.2 min”区块；只读 /api/v1/mix-capacity。", small))
 
+    ev = mes.get("evidence_length", {}) if mes else {}
+    if ev.get("sample_scan"):
+        story.append(PageBreak())
+        story.append(Paragraph("验收证据长度：600 s 能把 OEE 94.6% 说到多准", h2))
+        it = ev["interval"]
+        story.append(Paragraph(
+            f"600 s baseline 只做了 {ev['source']['n']} 件、{ev['source']['good']} 良品，"
+            f"FPY {ev['source']['fpy_pct']:.1f}%。Wilson 95% 区间：FPY "
+            f"{it['fpy_low_pct']:.1f}–{it['fpy_high_pct']:.1f}%，半宽 ±{it['fpy_half_width_pp']:.2f} pp；"
+            f"把质量项乘回 OEE，区间 {it['oee_low_pct']:.1f}–{it['oee_high_pct']:.1f}%，"
+            f"半宽 ±{it['oee_half_width_pp']:.2f} pp。", body))
+        rows = [["FPY 误差目标", "样本件数", "分钟", "等效班次"]]
+        for x in ev["sample_scan"]:
+            rows.append([f"±{x['margin_pp']:.2f} pp", f"{x['sample_pcs']:,}",
+                         f"{x['minutes']:.0f}", f"{x['shifts']:.2f}"])
+        story.append(data_table(rows, [45, 40, 30, 34]))
+        story.append(Paragraph(
+            "结论：600 s 验收只能证明“大约 91–96%”，不能证明 94.6% 这个点值。要报一位小数，"
+            "至少 790 件 / 55 min；要 ±0.5 pp 要 3,157 件 / 221 min。项目保留 600 s baseline，"
+            "但报告必须同时给区间，不能拿点值当承诺。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 只对质量项（140/143）做区间；可用率、性能来自时间账，未计入抽样误差。", bullet))
+        story.append(Paragraph("• Wilson 区间假设过程稳定、无趋势、无批次相关性；真实产线要按班次/批次分层。", bullet))
+        story.append(Paragraph("• 样本件数按当前 FPY 与节拍外推，不是承诺；600 s 仍是筛选测试，不替代 FAT/SAT 与 SPC。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/evidence_length.json / .csv；看板“验收证据长度 · 600 s 能把 OEE 94.6% 说到多准”区块；只读 /api/v1/evidence-length。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1430,7 +1457,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 129、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 133、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1590,7 +1617,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：187 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 129、AOI 板级 3）。",
+        "`python -m pytest tests -q`：191 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 133、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

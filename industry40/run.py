@@ -45,6 +45,7 @@ from .material_quantity import build_material_quantity, write_material_quantity
 from .quality_gate_staffing import build_quality_gate_staffing, write_quality_gate_staffing
 from .teep_capacity import build_teep_capacity, write_teep_capacity
 from .mix_capacity import build_mix_capacity, write_mix_capacity
+from .evidence_length import build_evidence_length, write_evidence_length
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -234,6 +235,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_mix_capacity(mix, out)
     mes["mix_capacity"] = mix
 
+    # 验收证据长度：600 s / 143 件能把 FPY 与 OEE 说到多准。
+    evidence = build_evidence_length()
+    write_evidence_length(evidence, out)
+    mes["evidence_length"] = evidence
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -373,6 +379,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     mx = mix
     print(f"  MIX run={mx['range']['run_min_min']}-{mx['range']['run_min_max']}min  "
           f"swing={mx['range']['run_swing_min']}min  all-p02-over={mx['range']['all_p02_over_min']}min")
+    ev = evidence
+    print(f"  EVID n={ev['source']['n']}  fpy={ev['source']['fpy_pct']}%  "
+          f"oee-ci={ev['interval']['oee_low_pct']}-{ev['interval']['oee_high_pct']}%")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

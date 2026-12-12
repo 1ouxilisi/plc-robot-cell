@@ -979,6 +979,29 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>组合</th><th>运行 min</th><th>换型 min</th><th>负荷 min</th><th>余量 min</th><th>超时 min</th><th>单班可行</th></tr>{mrows}</table>
 <p class="note">{html.escape(mx_doc.get("finding", ""))} 组合按最优换型顺序；实际排产还要看 due。</p>
 </section>"""
+    evidence_html = ""
+    ev_doc = mes.get("evidence_length") or {}
+    if ev_doc.get("sample_scan"):
+        it = ev_doc["interval"]
+        erows = "".join(
+            f"<tr><td>±{x['margin_pp']:.2f} pp</td><td>{x['sample_pcs']:,}</td>"
+            f"<td>{x['minutes']:.0f}</td><td>{x['shifts']:.2f}</td></tr>"
+            for x in ev_doc["sample_scan"])
+        evidence_html = f"""<section><h2>验收证据长度 · 600 s 能把 OEE 94.6% 说到多准</h2>
+<div class="three">
+<div class="layer"><div class="n">FPY 95% 区间</div>
+<div class="t">{it['fpy_low_pct']:.1f}–{it['fpy_high_pct']:.1f}%</div>
+<div class="sub">±{it['fpy_half_width_pp']:.2f} pp</div></div>
+<div class="layer"><div class="n">OEE 95% 区间</div>
+<div class="t">{it['oee_low_pct']:.1f}–{it['oee_high_pct']:.1f}%</div>
+<div class="sub">±{it['oee_half_width_pp']:.2f} pp</div></div>
+<div class="layer"><div class="n">当前样本</div>
+<div class="t">{ev_doc['source']['n']} 件</div>
+<div class="sub">600 s / 143 件</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>FPY 误差目标</th><th>样本件数</th><th>分钟</th><th>等效班次</th></tr>{erows}</table>
+<p class="note">{html.escape(ev_doc.get("finding", ""))} 只对质量项做区间；可用率、性能来自时间账，未计入抽样误差。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -1044,6 +1067,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {qgate_html}
 {teep_html}
 {mix_html}
+{evidence_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

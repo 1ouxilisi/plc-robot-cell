@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>验收证据长度 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:30px 22px 42px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub,.note{color:#8ea5bf;font-size:12px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:22px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin:12px 0}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.verdict{background:#132139;border-left:4px solid #ffb020;padding:12px 14px;margin:16px 0;font-size:14px}
+</style></head><body><div class="wrap">
+<h1>600 s 验收，能把 OEE 94.6% 说到多准</h1>
+<div class="sub">143 件 / 140 良品 · FPY 97.9% · 95% Wilson 区间 · 时间账 OEE 94.6%</div>
+<div class="cards">
+<div class="card"><div class="k">FPY 95% 区间</div><div class="v">94.0–99.3%</div><div class="s">±2.64 pp</div></div>
+<div class="card"><div class="k">OEE 95% 区间</div><div class="v">90.8–95.9%</div><div class="s">±2.55 pp</div></div>
+<div class="card"><div class="k">当前样本</div><div class="v">143 件</div><div class="s">600 s / 143 件</div></div>
+</div>
+<div class="verdict">600 s 只做了 143 件、140 件良品，FPY 97.9% 的 95% 区间是 94.0–99.3%；把质量项乘回 OEE，区间是 90.8–95.9%。600 s 验收只能证明“大约 91–96%”，不能证明 94.6% 这个点值。要把 FPY 误差压到 ±1 个百分点，至少 790 件 / 55 min；±0.5 个百分点要 3,157 件 / 221 min。</div>
+<h2>要跑多久</h2>
+<table><tr><th>FPY 误差目标</th><th>样本件数</th><th>分钟</th><th>等效班次</th></tr><tr><td>±2.00 pp</td><td>198</td><td>14</td><td>0.04</td></tr><tr><td>±1.00 pp</td><td>790</td><td>55</td><td>0.14</td></tr><tr><td>±0.50 pp</td><td>3,157</td><td>221</td><td>0.57</td></tr><tr><td>±0.25 pp</td><td>12,625</td><td>883</td><td>2.30</td></tr></table>
+<p class="note">只对质量项做区间；可用率、性能来自时间账，未计入抽样误差。Wilson 区间假设过程稳定、无趋势、无批次相关性。</p>
+</div></body></html>

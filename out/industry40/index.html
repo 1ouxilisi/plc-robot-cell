@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 09:37:00</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 09:42:51</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -379,6 +379,21 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 </div>
 <table style="margin-top:12px"><tr><th>组合</th><th>运行 min</th><th>换型 min</th><th>负荷 min</th><th>余量 min</th><th>超时 min</th><th>单班可行</th></tr><tr><td>当前组合（P02 1,800 + P01 1,500 + P03 1,200 + P02 600）</td><td>365.6</td><td>11.0</td><td>376.6</td><td>7.4</td><td>0.0</td><td>是</td></tr><tr><td>全 PLATE-01 标准板</td><td>356.6</td><td>8.0</td><td>364.6</td><td>19.4</td><td>0.0</td><td>是</td></tr><tr><td>全 PLATE-02 加厚板</td><td>384.8</td><td>0.0</td><td>384.8</td><td>-0.8</td><td>0.8</td><td>否</td></tr><tr><td>全 PLATE-03 薄板</td><td>338.6</td><td>5.0</td><td>343.6</td><td>40.4</td><td>0.0</td><td>是</td></tr><tr><td>三等分（P01/P02/P03 各 1,700）</td><td>360.0</td><td>11.0</td><td>371.0</td><td>13.0</td><td>0.0</td><td>是</td></tr><tr><td>P02 偏重（3,000 / 1,050 / 1,050）</td><td>369.5</td><td>11.0</td><td>380.5</td><td>3.5</td><td>0.0</td><td>是</td></tr></table>
 <p class="note">同样 5,100 件、同样单班 384 min，只换产品组合，纯运行时间就从 338.6 min 摆到 384.8 min，差 46.2 min。当前组合 376.6 min、只余 7.4 min；全 PLATE-02 加厚板即使不换型也要 384.8 min、超 0.8 min。接单不能只看总件数，要先看产品组合。 组合按最优换型顺序；实际排产还要看 due。</p>
+</section>
+<section><h2>验收证据长度 · 600 s 能把 OEE 94.6% 说到多准</h2>
+<div class="three">
+<div class="layer"><div class="n">FPY 95% 区间</div>
+<div class="t">94.0–99.3%</div>
+<div class="sub">±2.64 pp</div></div>
+<div class="layer"><div class="n">OEE 95% 区间</div>
+<div class="t">90.8–95.9%</div>
+<div class="sub">±2.55 pp</div></div>
+<div class="layer"><div class="n">当前样本</div>
+<div class="t">143 件</div>
+<div class="sub">600 s / 143 件</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>FPY 误差目标</th><th>样本件数</th><th>分钟</th><th>等效班次</th></tr><tr><td>±2.00 pp</td><td>198</td><td>14</td><td>0.04</td></tr><tr><td>±1.00 pp</td><td>790</td><td>55</td><td>0.14</td></tr><tr><td>±0.50 pp</td><td>3,157</td><td>221</td><td>0.57</td></tr><tr><td>±0.25 pp</td><td>12,625</td><td>883</td><td>2.30</td></tr></table>
+<p class="note">600 s 只做了 143 件、140 件良品，FPY 97.9% 的 95% 区间是 94.0–99.3%；把质量项乘回 OEE，区间是 90.8–95.9%。600 s 验收只能证明“大约 91–96%”，不能证明 94.6% 这个点值。要把 FPY 误差压到 ±1 个百分点，至少 790 件 / 55 min；±0.5 个百分点要 3,157 件 / 221 min。 只对质量项做区间；可用率、性能来自时间账，未计入抽样误差。</p>
 </section>
 
 <div class="two">

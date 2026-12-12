@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/teep-capacity/1.0",
-  "generated_at": "2026-12-12T09:37:00",
+  "generated_at": "2026-12-12T09:42:51",
   "positioning": "班次日历产能：把 OEE 的可用时间口径扩到整班 480 min，比较 TEEP、计划停机与单台/双台拐点；只算时间账，不做设备价格与 ROI。",
   "source": {
     "shift_min": 480.0,

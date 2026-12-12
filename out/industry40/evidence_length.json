@@ -1,0 +1,57 @@
+{
+  "schema": "plc-scara/evidence-length/1.0",
+  "generated_at": "2026-12-12T09:42:51",
+  "positioning": "验收证据长度：只对质量项做 Wilson 区间，回答 600 s 样本能支持多精确的 OEE；不是设备能力研究，也不是把仿真当现场验收。",
+  "source": {
+    "run_s": 600.0,
+    "n": 143,
+    "good": 140,
+    "fpy_pct": 97.9,
+    "uph": 858.0,
+    "oee_pct": 94.6,
+    "availability_pct": 98.9,
+    "performance_pct": 97.6
+  },
+  "interval": {
+    "confidence_pct": 95.0,
+    "fpy_low_pct": 94.0,
+    "fpy_high_pct": 99.3,
+    "fpy_half_width_pp": 2.64,
+    "oee_low_pct": 90.8,
+    "oee_high_pct": 95.9,
+    "oee_half_width_pp": 2.55
+  },
+  "sample_scan": [
+    {
+      "margin_pp": 2.0,
+      "sample_pcs": 198,
+      "minutes": 13.8,
+      "shifts": 0.04
+    },
+    {
+      "margin_pp": 1.0,
+      "sample_pcs": 790,
+      "minutes": 55.2,
+      "shifts": 0.14
+    },
+    {
+      "margin_pp": 0.5,
+      "sample_pcs": 3157,
+      "minutes": 220.8,
+      "shifts": 0.57
+    },
+    {
+      "margin_pp": 0.25,
+      "sample_pcs": 12625,
+      "minutes": 882.9,
+      "shifts": 2.3
+    }
+  ],
+  "finding": "600 s 只做了 143 件、140 件良品，FPY 97.9% 的 95% 区间是 94.0–99.3%；把质量项乘回 OEE，区间是 90.8–95.9%。600 s 验收只能证明“大约 91–96%”，不能证明 94.6% 这个点值。要把 FPY 误差压到 ±1 个百分点，至少 790 件 / 55 min；±0.5 个百分点要 3,157 件 / 221 min。",
+  "boundaries": [
+    "只对质量项（140/143）做区间；可用率、性能来自时间账，未计入抽样误差。",
+    "Wilson 区间假设过程稳定、无趋势、无批次相关性；真实产线要按班次/批次分层。",
+    "样本件数是按当前 FPY 与节拍外推，不是承诺；换型首件、返修与停机会改变有效样本。",
+    "600 s 验收仍是筛选测试，不是能力验收；不替代 FAT/SAT 与统计过程控制。"
+  ]
+}
