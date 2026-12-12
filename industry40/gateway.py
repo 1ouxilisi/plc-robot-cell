@@ -376,6 +376,9 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if path == "/api/v1/pm-policy":
             self._json(a.twin.get("mes", {}).get("pm_policy", {}))
             return
+        if path == "/api/v1/shift-pattern":
+            self._json(a.twin.get("mes", {}).get("shift_pattern", {}))
+            return
         if path == "/api/v1/reschedule":
             self._json(a.twin.get("mes", {}).get("reschedule", {}))
             return

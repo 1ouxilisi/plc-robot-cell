@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 235
+    tests = 239
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1789,6 +1789,45 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/pm_policy.json / .csv；看板“PM 周期优化 · 72 h 一保不如 135 h”区块；只读 /api/v1/pm-policy。", small))
 
+    sp = mes.get("shift_pattern", {}) if mes else {}
+    if sp.get("patterns"):
+        story.append(PageBreak())
+        story.append(Paragraph("班次模式：三班不是三倍，双班最便宜", h2))
+        story.append(Paragraph(
+            "前面的产能账都按单班 4,919 件算；这一节回答开二班/三班到底多出多少。"
+            "加一个班不是简单乘 2/3：交接 10 min 折 143 件，第三班夜班 -4% 折 197 件/日，"
+            "三班时每周 240 min 维护窗压进生产日折 572 件/日；人工 4 人/班×8 h×30 元/h，"
+            "夜班 +20%，能耗 300 元/班，折旧 300 元/日。", body))
+        rows = [["班次", "净产能", "倍数", "交接损失", "夜班损失", "维护损失", "日成本", "单位成本"]]
+        for x in sp["patterns"]:
+            rows.append([f"{x['shifts']} 班", f"{x['capacity_pcs_per_day']:,.0f}",
+                         f"{x['capacity_ratio_vs_single']:.2f}×",
+                         f"{x['handoff_loss_pcs']:.0f}", f"{x['night_loss_pcs']:.0f}",
+                         f"{x['maintenance_loss_pcs']:.0f}", f"{x['cost_cny_per_day']:,.0f}",
+                         f"{x['unit_cost_at_capacity']:.3f}"])
+        story.append(data_table(rows, [22, 26, 20, 24, 24, 24, 24, 26]))
+        sc = sp["comparison"]
+        story.append(Paragraph(
+            f"三班产能 {sp['patterns'][2]['capacity_pcs_per_day']:,.0f} 件/日，是单班的 "
+            f"{sc['capacity_ratio_3v1']:.2f} 倍，不是 3 倍；第三班边际产出 "
+            f"{sc['third_shift_marginal_pcs']:,.0f} 件/日、边际成本 "
+            f"{sc['third_shift_marginal_cost_cny']:,.0f} 元/日，边际单位成本 "
+            f"{sc['third_shift_marginal_unit_cost']:.3f} 元/件。", body))
+        story.append(Paragraph(
+            "单位成本是 U 形：单班 0.317、双班 0.291、三班 0.312 元/件。双班最低；"
+            "三班因夜班溢价与维护挤压回升 7.2%，它买到的是产能，不是更低的单位成本。", body))
+        story.append(Paragraph("班次跟着需求走，不跟着“想多做”走", h3))
+        story.append(Paragraph(
+            f"• 需求 5,100 件/日却开三班：单位成本 {sc['mismatch_unit_cost']:.2f} 元/件，"
+            f"是单班的 {sc['mismatch_vs_single']:.1f} 倍——需求不变时加班次只是把同一批活摊到更多人身上。", bullet))
+        story.append(Paragraph("• 分档：≤4,919 单班；≤9,695 双班；≤13,702 三班；超过才轮到第二台或外协。", bullet))
+        story.append(Paragraph("• 三班适合“需求已经在那儿、设备一时买不到/没场地”的场景，不适合用来救低需求。", bullet))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 单台单元、单产品族、固定节拍；不含加班/外协/多品种换型、招聘与培训周期、夜班长期健康成本。", bullet))
+        story.append(Paragraph("• 4,919 件/班、4 人/班、30 元/人·时、夜班 +20%、折旧 300 元/日都是演示假设，替换成当地工资与设备报价再算。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/shift_pattern.json / .csv；看板“班次模式 · 三班不是三倍，双班最便宜”区块；只读 /api/v1/shift-pattern。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1803,7 +1842,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 177、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 181、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1963,7 +2002,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：235 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 177、AOI 板级 3）。",
+        "`python -m pytest tests -q`：239 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 181、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

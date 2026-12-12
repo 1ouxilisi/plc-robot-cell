@@ -1,0 +1,4 @@
+shifts,capacity_pcs_per_day,capacity_ratio_vs_single,labor_cny_per_day,energy_cny_per_day,cost_cny_per_day,unit_cost_at_capacity
+1,4919.0,1.0,960.0,300.0,1560.0,0.317
+2,9695.0,1.97,1920.0,600.0,2820.0,0.291
+3,13702.0,2.79,3072.0,900.0,4272.0,0.312

@@ -60,7 +60,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 </style></head><body><div class="wrap">
 <div style="font-size:12px;margin-bottom:10px"><a href="overview.html" style="color:#8fc4ff;text-decoration:none">← 3 分钟总览 / 三站阅读路径</a></div>
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 13:13:46</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 13:23:19</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -549,6 +549,21 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 </div>
 <table style="margin-top:12px"><tr><th>策略</th><th>保养/年</th><th>故障/年</th><th>停机/年</th><th>可用率</th><th>元/h</th><th>年成本</th></tr><tr><td>8 h</td><td>300.0</td><td>0.02</td><td>300.0</td><td>93.75%</td><td>176.57</td><td>423,758</td></tr><tr><td>24 h</td><td>100.0</td><td>0.09</td><td>100.1</td><td>97.90%</td><td>61.76</td><td>148,213</td></tr><tr><td>72 h</td><td>33.3</td><td>0.46</td><td>33.8</td><td>99.23%</td><td>23.52</td><td>56,438</td></tr><tr><td>168 h</td><td>14.3</td><td>1.63</td><td>15.9</td><td>99.43%</td><td>19.03</td><td>45,666</td></tr><tr><td>336 h</td><td>7.1</td><td>4.62</td><td>11.8</td><td>99.08%</td><td>33.03</td><td>79,275</td></tr><tr><td>720 h</td><td>3.3</td><td>14.49</td><td>17.8</td><td>97.52%</td><td>90.40</td><td>216,956</td></tr><tr><td>事后维修</td><td>0.0</td><td>6.76</td><td>6.8</td><td>98.87%</td><td>41.79</td><td>100,305</td></tr></table>
 <p class="note">保养不是越勤越好：现行 72 h 一保，年成本 5.6 万、可用率 99.23%；最优 135 h，年成本 4.4 万、可用率 99.43%，一年省 1.2 万、少停 14.9 次。故障成本越高、磨损越强，周期越短；β 低时先修可靠性，别靠加保养。 β=2.5、η=400 h、故障 1.5 万/次、保养 1,500 元/次是演示假设；真实周期要用维修记录拟合，不能照抄 135 h。</p>
+</section>
+<section><h2>班次模式 · 三班不是三倍，双班最便宜</h2>
+<div class="three">
+<div class="layer"><div class="n">三班产能</div>
+<div class="t">13,702 件/日</div>
+<div class="sub">单班的 2.79 倍，不是 3 倍</div></div>
+<div class="layer"><div class="n">单位成本 单/双/三</div>
+<div class="t">0.317 / 0.291 / 0.312</div>
+<div class="sub">元/件；双班最低，三班回升 7.2%</div></div>
+<div class="layer"><div class="n">需求错配</div>
+<div class="t">0.84 元/件</div>
+<div class="sub">5,100 件/日开三班，是单班的 2.7 倍</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>班次</th><th>净产能</th><th>倍数</th><th>交接损失</th><th>夜班损失</th><th>维护损失</th><th>人工/日</th><th>日成本</th><th>单位成本</th></tr><tr><td>1 班</td><td>4,919</td><td>1.00×</td><td>0</td><td>0</td><td>0</td><td>960</td><td>1,560</td><td>0.317</td></tr><tr><td>2 班</td><td>9,695</td><td>1.97×</td><td>143</td><td>0</td><td>0</td><td>1,920</td><td>2,820</td><td>0.291</td></tr><tr><td>3 班</td><td>13,702</td><td>2.79×</td><td>286</td><td>197</td><td>572</td><td>3,072</td><td>4,272</td><td>0.312</td></tr></table>
+<p class="note">三班产能 13,702 件/日，是单班的 2.79 倍，不是 3 倍；单位成本单班 0.317、双班 0.291、三班 0.312 元/件——双班最低，三班因夜班溢价与维护挤压回升 7.2%。班次只该跟着需求走：5,100 件/日却开三班，单位成本 0.84 元/件，是单班的 2.7 倍。 单班 4,919 件、4 人/班、30 元/人·时、夜班 +20%、折旧 300 元/日均为演示假设；不含加班、外协、招聘周期与夜班长期健康成本。</p>
 </section>
 
 <div class="two">

@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/loss-portfolio/1.0",
-  "generated_at": "2026-12-12T13:13:45",
+  "generated_at": "2026-12-12T13:23:19",
   "positioning": "OEE 损失回收顺序：把计划停机、性能、质量、可用率四块损失折成件数，按 12 个月回本反推改善报价上限；不是报价、预算或改善承诺。",
   "source": {
     "calendar_min": 480.0,

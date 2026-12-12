@@ -1,0 +1,97 @@
+{
+  "schema": "plc-scara/shift-pattern/1.0",
+  "generated_at": "2026-12-12T13:23:19",
+  "assumptions": {
+    "base_pcs_per_shift": 4919.0,
+    "uph": 858.0,
+    "handoff_min": 10.0,
+    "night_perf": 0.96,
+    "maintenance_min_per_week": 240.0,
+    "heads_per_shift": 4,
+    "labor_rate_cny_per_h": 30.0,
+    "night_premium": 0.2,
+    "energy_cny_per_shift": 300.0,
+    "depreciation_cny_per_day": 300.0,
+    "days_per_year": 300,
+    "note": "单班 4,919 件来自 baseline；人工/能耗/折旧为演示单价，不含加班、外协、税与融资。"
+  },
+  "patterns": [
+    {
+      "shifts": 1,
+      "gross_pcs": 4919.0,
+      "handoff_loss_pcs": 0.0,
+      "night_loss_pcs": 0.0,
+      "maintenance_loss_pcs": 0.0,
+      "capacity_pcs_per_day": 4919.0,
+      "capacity_ratio_vs_single": 1.0,
+      "labor_cny_per_day": 960.0,
+      "energy_cny_per_day": 300.0,
+      "depreciation_cny_per_day": 300.0,
+      "cost_cny_per_day": 1560.0,
+      "unit_cost_at_capacity": 0.317,
+      "annual_capacity_pcs": 1475700.0,
+      "annual_cost_cny": 468000.0
+    },
+    {
+      "shifts": 2,
+      "gross_pcs": 9838.0,
+      "handoff_loss_pcs": 143.0,
+      "night_loss_pcs": 0.0,
+      "maintenance_loss_pcs": 0.0,
+      "capacity_pcs_per_day": 9695.0,
+      "capacity_ratio_vs_single": 1.97,
+      "labor_cny_per_day": 1920.0,
+      "energy_cny_per_day": 600.0,
+      "depreciation_cny_per_day": 300.0,
+      "cost_cny_per_day": 2820.0,
+      "unit_cost_at_capacity": 0.291,
+      "annual_capacity_pcs": 2908500.0,
+      "annual_cost_cny": 846000.0
+    },
+    {
+      "shifts": 3,
+      "gross_pcs": 14757.0,
+      "handoff_loss_pcs": 286.0,
+      "night_loss_pcs": 197.0,
+      "maintenance_loss_pcs": 572.0,
+      "capacity_pcs_per_day": 13702.0,
+      "capacity_ratio_vs_single": 2.79,
+      "labor_cny_per_day": 3072.0,
+      "energy_cny_per_day": 900.0,
+      "depreciation_cny_per_day": 300.0,
+      "cost_cny_per_day": 4272.0,
+      "unit_cost_at_capacity": 0.312,
+      "annual_capacity_pcs": 4110672.0,
+      "annual_cost_cny": 1281600.0
+    }
+  ],
+  "comparison": {
+    "capacity_ratio_3v1": 2.79,
+    "unit_cost_gap_3v2_pct": 7.2,
+    "third_shift_marginal_pcs": 4007.0,
+    "third_shift_marginal_cost_cny": 1452.0,
+    "third_shift_marginal_unit_cost": 0.362,
+    "mismatch_demand": 5100.0,
+    "mismatch_unit_cost": 0.838,
+    "mismatch_vs_single": 2.74
+  },
+  "demand_bands": [
+    {
+      "max_demand_pcs_per_day": 4919.0,
+      "shifts": 1,
+      "label": "单班"
+    },
+    {
+      "max_demand_pcs_per_day": 9695.0,
+      "shifts": 2,
+      "label": "双班"
+    },
+    {
+      "max_demand_pcs_per_day": 13702.0,
+      "shifts": 3,
+      "label": "三班"
+    }
+  ],
+  "finding": "三班产能 13,702 件/日，是单班的 2.79 倍，不是 3 倍；单位成本单班 0.317、双班 0.291、三班 0.312 元/件——双班最低，三班因夜班溢价与维护挤压回升 7.2%。班次只该跟着需求走：5,100 件/日却开三班，单位成本 0.84 元/件，是单班的 2.7 倍。",
+  "boundary": "只算单台单元、单产品族、固定节拍；不含加班/外协/多品种换型、招聘与培训周期、夜班长期健康成本；人工与折旧是演示单价，真实决策要替换成当地工资与设备报价。"
+}

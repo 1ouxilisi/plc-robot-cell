@@ -1187,6 +1187,33 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>策略</th><th>保养/年</th><th>故障/年</th><th>停机/年</th><th>可用率</th><th>元/h</th><th>年成本</th></tr>{pm_rows}</table>
 <p class="note">{html.escape(pm_doc.get('finding', ''))} β={pm_doc['assumptions']['beta']}、η={pm_doc['assumptions']['eta_h']:.0f} h、故障 1.5 万/次、保养 1,500 元/次是演示假设；真实周期要用维修记录拟合，不能照抄 135 h。</p>
 </section>"""
+    sp_html = ""
+    sp_doc = mes.get("shift_pattern") or {}
+    if sp_doc.get("patterns"):
+        sp_rows = "".join(
+            f"<tr><td>{x['shifts']} 班</td><td>{x['capacity_pcs_per_day']:,.0f}</td>"
+            f"<td>{x['capacity_ratio_vs_single']:.2f}×</td>"
+            f"<td>{x['handoff_loss_pcs']:.0f}</td><td>{x['night_loss_pcs']:.0f}</td>"
+            f"<td>{x['maintenance_loss_pcs']:.0f}</td>"
+            f"<td>{x['labor_cny_per_day']:,.0f}</td><td>{x['cost_cny_per_day']:,.0f}</td>"
+            f"<td>{x['unit_cost_at_capacity']:.3f}</td></tr>"
+            for x in sp_doc["patterns"])
+        sc = sp_doc["comparison"]
+        sp_html = f"""<section><h2>班次模式 · 三班不是三倍，双班最便宜</h2>
+<div class="three">
+<div class="layer"><div class="n">三班产能</div>
+<div class="t">{sp_doc['patterns'][2]['capacity_pcs_per_day']:,.0f} 件/日</div>
+<div class="sub">单班的 {sc['capacity_ratio_3v1']:.2f} 倍，不是 3 倍</div></div>
+<div class="layer"><div class="n">单位成本 单/双/三</div>
+<div class="t">{sp_doc['patterns'][0]['unit_cost_at_capacity']:.3f} / {sp_doc['patterns'][1]['unit_cost_at_capacity']:.3f} / {sp_doc['patterns'][2]['unit_cost_at_capacity']:.3f}</div>
+<div class="sub">元/件；双班最低，三班回升 {sc['unit_cost_gap_3v2_pct']:.1f}%</div></div>
+<div class="layer"><div class="n">需求错配</div>
+<div class="t">{sc['mismatch_unit_cost']:.2f} 元/件</div>
+<div class="sub">{sc['mismatch_demand']:,.0f} 件/日开三班，是单班的 {sc['mismatch_vs_single']:.1f} 倍</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>班次</th><th>净产能</th><th>倍数</th><th>交接损失</th><th>夜班损失</th><th>维护损失</th><th>人工/日</th><th>日成本</th><th>单位成本</th></tr>{sp_rows}</table>
+<p class="note">{html.escape(sp_doc.get('finding', ''))} 单班 4,919 件、4 人/班、30 元/人·时、夜班 +20%、折旧 300 元/日均为演示假设；不含加班、外协、招聘周期与夜班长期健康成本。</p>
+</section>"""
     cockpit_html = ""
     cc = mes.get("decision_cockpit") or {}
     if cc.get("levers"):
@@ -1358,6 +1385,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {fr_html}
 {we_html}
 {pm_html}
+{sp_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>
