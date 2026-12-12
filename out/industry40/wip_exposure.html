@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>在制暴露 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:30px 22px 42px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub,.note{color:#8ea5bf;font-size:12px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:22px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin:12px 0}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.verdict{background:#132139;border-left:4px solid #ffb020;padding:12px 14px;margin:16px 0;font-size:14px}
+</style></head><body><div class="wrap">
+<h1>在制暴露：WIP 2,530→656，隔离半径也降 74%</h1>
+<div class="sub">平均 WIP 折质量围堵与追溯时间 · 12 元/件、18%/年（演示）</div>
+<div class="cards">
+<div class="card"><div class="k">质量隔离半径</div><div class="v">1,874 件</div><div class="s">push 2,530 → pull 656</div></div>
+<div class="card"><div class="k">追溯时间</div><div class="v">131 min</div><div class="s">177 → 46 min</div></div>
+<div class="card"><div class="k">释放资金</div><div class="v">2.2 万</div><div class="s">年省利息 0.4 万</div></div>
+</div>
+<div class="verdict">平均 WIP 从 2530 降到 656 件，降 74.1%；质量隔离半径也从 2,530 件降到 656 件，往前追的时间从 177 min 降到 46 min。按 12 元/件、18%/年，只释放 2.2 万资金、每年省 0.4 万利息。释放策略的价值主要在质量围堵与异常响应，不在资金占用。</div>
+<h2>三种释放策略的在制暴露</h2>
+<table><tr><th>策略</th><th>平均 WIP</th><th>隔离件数</th><th>追溯 min</th><th>库存价值</th><th>年持有成本</th></tr><tr><td>一次投 4 单（push）</td><td>2,530</td><td>2,530</td><td>177</td><td>30,366</td><td>5,466</td></tr><tr><td>CONWIP=2</td><td>1,477</td><td>1,477</td><td>103</td><td>17,725</td><td>3,191</td></tr><tr><td>逐单开工投放（pull）</td><td>656</td><td>656</td><td>46</td><td>7,876</td><td>1,418</td></tr></table>
+<p class="note">suspect_pcs 按平均 WIP 全量计入，是最坏情况；containment_min 按 858 UPH 折算，不是实际追溯工时。</p>
+</div></body></html>

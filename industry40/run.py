@@ -51,6 +51,7 @@ from .capacity_roi import build_capacity_roi, write_capacity_roi
 from .min_lot import build_min_lot, write_min_lot
 from .loss_portfolio import build_loss_portfolio, write_loss_portfolio
 from .data_freshness import build_data_freshness, write_data_freshness
+from .wip_exposure import build_wip_exposure, write_wip_exposure
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -270,6 +271,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_data_freshness(freshness, out)
     mes["data_freshness"] = freshness
 
+    # 在制暴露：WIP 折质量隔离半径与资金占用。
+    wip_exposure = build_wip_exposure()
+    write_wip_exposure(wip_exposure, out)
+    mes["wip_exposure"] = wip_exposure
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -432,6 +438,10 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     print(f"  FRESH plc={fr['layers'][0]['max_stale_pieces']}  "
           f"mqtt={fr['layers'][2]['max_stale_pieces']}  "
           f"dash={fr['layers'][3]['max_stale_pieces']}")
+    we = wip_exposure
+    print(f"  WIPEXP push={we['policies'][0]['suspect_pcs']}  "
+          f"pull={we['policies'][2]['suspect_pcs']}  "
+          f"freed={we['comparison']['freed_inventory_value_cny']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

@@ -1130,6 +1130,30 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>层</th><th>周期</th><th>可能流过件数</th><th>占整班</th><th>用途</th><th>能停机</th></tr>{fr_rows}</table>
 <p class="note">{html.escape(fr_doc.get("finding", ""))} 件数按 858 UPH 封顶单班 5,100 件；安全功能必须由安全回路/安全 PLC 完成。</p>
 </section>"""
+    we_html = ""
+    we_doc = mes.get("wip_exposure") or {}
+    if we_doc.get("policies"):
+        we_rows = "".join(
+            f"<tr><td>{html.escape(x['label'])}</td><td>{x['avg_wip_pcs']:,.0f}</td>"
+            f"<td>{x['suspect_pcs']:,}</td><td>{x['containment_min']:.0f}</td>"
+            f"<td>{x['inventory_value_cny']:,.0f}</td><td>{x['carrying_cost_cny_per_year']:,.0f}</td></tr>"
+            for x in we_doc["policies"])
+        wc = we_doc["comparison"]
+        we_html = f"""<section><h2>在制暴露 · WIP 2,530→656，隔离半径也降 74%</h2>
+<div class="three">
+<div class="layer"><div class="n">质量隔离半径</div>
+<div class="t">{wc['suspect_reduction_pcs']:,} 件</div>
+<div class="sub">push {we_doc['policies'][0]['suspect_pcs']:,} → pull {we_doc['policies'][2]['suspect_pcs']:,}</div></div>
+<div class="layer"><div class="n">追溯时间</div>
+<div class="t">{wc['containment_reduction_min']:.0f} min</div>
+<div class="sub">{we_doc['policies'][0]['containment_min']:.0f} → {we_doc['policies'][2]['containment_min']:.0f} min</div></div>
+<div class="layer"><div class="n">释放资金</div>
+<div class="t">{wc['freed_inventory_value_cny']/10000:.1f} 万</div>
+<div class="sub">年省利息 {wc['saved_carrying_cost_cny_per_year']/10000:.1f} 万</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>策略</th><th>平均 WIP</th><th>隔离件数</th><th>追溯 min</th><th>库存价值</th><th>年持有成本</th></tr>{we_rows}</table>
+<p class="note">{html.escape(we_doc.get("finding", ""))} 12 元/件、18%/年是演示假设；suspect 按平均 WIP 全量计入，是最坏情况。</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -1201,6 +1225,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {ml_html}
 {lp_html}
 {fr_html}
+{we_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/material-promise/1.0",
-  "generated_at": "2026-12-12T11:58:42",
+  "generated_at": "2026-12-12T12:15:32",
   "positioning": "来料承诺窗口：把供应商到料中心从 220 扫到 340 min，量化来料提前对交期准时率的边际贡献；设计期仿真，不是供应商考核或合同 SLA。",
   "base": {
     "sequence_ids": [

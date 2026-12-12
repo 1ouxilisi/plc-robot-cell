@@ -1,0 +1,4 @@
+﻿name,label,avg_wip_pcs,peak_wip_pcs,suspect_pcs,containment_min,inventory_value_cny,carrying_cost_cny_per_year
+push,一次投 4 单（push）,2530.5,5100,2530,177.0,30366.0,5466.0
+cap2,CONWIP=2,1477.1,2400,1477,103.3,17725.0,3191.0
+pull,逐单开工投放（pull）,656.3,1800,656,45.9,7876.0,1418.0

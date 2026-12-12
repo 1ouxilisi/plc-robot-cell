@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 211
+    tests = 215
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1596,6 +1596,33 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/data_freshness.json / .csv；看板“数据新鲜度 · 看板 5 s = 72 件”区块；只读 /api/v1/data-freshness。", small))
 
+    we = mes.get("wip_exposure", {}) if mes else {}
+    if we.get("policies"):
+        story.append(PageBreak())
+        story.append(Paragraph("在制暴露：WIP 2,530→656，隔离半径也降 74%", h2))
+        story.append(Paragraph(
+            "释放策略把平均 WIP 从 2,530 降到 656 件；同一组 WIP 折成质量围堵、追溯时间与资金占用"
+            "（12 元/件、18%/年，演示假设）。", body))
+        rows = [["策略", "平均 WIP", "隔离件数", "追溯 min", "库存价值", "年持有成本"]]
+        for x in we["policies"]:
+            rows.append([x["label"], f"{x['avg_wip_pcs']:,.0f}", f"{x['suspect_pcs']:,}",
+                         f"{x['containment_min']:.0f}", f"{x['inventory_value_cny']:,.0f}",
+                         f"{x['carrying_cost_cny_per_year']:,.0f}"])
+        story.append(data_table(rows, [68, 32, 30, 28, 32, 34]))
+        story.append(Paragraph(
+            "平均 WIP 降 74.1%，质量隔离半径从 2,530 降到 656 件（少 1,874 件），"
+            "追溯时间从 177 min 降到 46 min；但只释放 2.2 万资金、每年省 0.4 万利息。", body))
+        story.append(Paragraph(
+            "结论：释放策略的价值主要在质量围堵与异常响应，不在资金占用。"
+            "用“省利息”给项目背书会低估它；用“隔离半径”才说到点上。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 12 元/件是演示单位成本（材料+已投入转换），不是财务在制品估值；18%/年是演示持有成本率。", bullet))
+        story.append(Paragraph("• suspect_pcs 按平均 WIP 全量计入，是最坏情况；实际可按批次/时间窗缩小围堵。", bullet))
+        story.append(Paragraph("• containment_min 按 858 UPH 折算的生产时间，不是实际追溯工时或墙钟时间。", bullet))
+        story.append(Paragraph("• 只算在制，不含成品、在途、退货与客户端库存；不建模批次追溯粒度、隔离区容量与放行规则。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/wip_exposure.json / .csv；看板“在制暴露 · WIP 2,530→656，隔离半径也降 74%”区块；只读 /api/v1/wip-exposure。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1610,7 +1637,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 153、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 157、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1770,7 +1797,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：211 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 153、AOI 板级 3）。",
+        "`python -m pytest tests -q`：215 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 157、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",
