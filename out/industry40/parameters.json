@@ -1,0 +1,201 @@
+{
+  "schema": "plc-scara/parameter-ledger/1.0",
+  "generated_at": "2026-12-12T20:09:09",
+  "stats": {
+    "total": 20,
+    "by_type": {
+      "演示参数": 8,
+      "项目假设": 3,
+      "推导值": 2,
+      "仿真结果": 3,
+      "公开数据": 1,
+      "演示假设": 1,
+      "标准公式（简化）": 1,
+      "验收配置": 1
+    }
+  },
+  "positioning": "设计期仿真的参数台账：区分演示参数、项目假设、仿真结果、公开数据与标准公式；不把演示值写成现场承诺。",
+  "parameters": [
+    {
+      "id": "demand",
+      "name": "需求",
+      "value": "5,100",
+      "unit": "件/班",
+      "type": "演示参数",
+      "used_in": "诊断/总控台/复算",
+      "sensitivity": "4,919 件是单台可行线；5,255 件是第二台 24 个月线"
+    },
+    {
+      "id": "margin",
+      "name": "单件毛利",
+      "value": "3.0",
+      "unit": "元/件",
+      "type": "演示参数",
+      "used_in": "产能回收/诊断",
+      "sensitivity": "食品 2.0→20.5 个月；3.0→13.2 个月"
+    },
+    {
+      "id": "setup",
+      "name": "换型时间",
+      "value": "10",
+      "unit": "min",
+      "type": "演示参数",
+      "used_in": "排产/最小批量",
+      "sensitivity": "10 min→最小批量 143 件；压到 5 min 单台可行"
+    },
+    {
+      "id": "shift",
+      "name": "班次时长",
+      "value": "480",
+      "unit": "min",
+      "type": "项目假设",
+      "used_in": "可用产能/人员交接",
+      "sensitivity": "整班 480 min；可用 384 min"
+    },
+    {
+      "id": "downtime",
+      "name": "计划停机",
+      "value": "96（20+36+20+20）",
+      "unit": "min/班",
+      "type": "项目假设",
+      "used_in": "TEEP/产能",
+      "sensitivity": "每压 12.6 min，多 180 件/班"
+    },
+    {
+      "id": "available",
+      "name": "可用产能",
+      "value": "384",
+      "unit": "min/班",
+      "type": "推导值",
+      "used_in": "排产/回收期",
+      "sensitivity": "5,100 件需 396.6 min，超 12.6 min"
+    },
+    {
+      "id": "performance",
+      "name": "性能率",
+      "value": "97.6",
+      "unit": "%",
+      "type": "仿真结果",
+      "used_in": "OEE/产能",
+      "sensitivity": "baseline 97.6%；600 s 性能损失 13.13 s"
+    },
+    {
+      "id": "fpy",
+      "name": "一次通过率",
+      "value": "97.9",
+      "unit": "%",
+      "type": "仿真结果",
+      "used_in": "良品口径/质量门",
+      "sensitivity": "5,100 良品需投 5,218 件"
+    },
+    {
+      "id": "fault_rate",
+      "name": "故障率",
+      "value": "0.4",
+      "unit": "%/循环",
+      "type": "演示参数",
+      "used_in": "baseline/故障场景",
+      "sensitivity": "baseline 2 次/600 s；fault_storm 5 次"
+    },
+    {
+      "id": "defect_rate",
+      "name": "不良率",
+      "value": "1.8",
+      "unit": "%",
+      "type": "演示参数",
+      "used_in": "质量/OEE",
+      "sensitivity": "PLATE-01 1.8%；PLATE-02 2.4%"
+    },
+    {
+      "id": "second_capex",
+      "name": "第二台 capex",
+      "value": "450,000",
+      "unit": "元",
+      "type": "演示参数",
+      "used_in": "第二台回收期",
+      "sensitivity": "5,100 件需求下 49.7 个月"
+    },
+    {
+      "id": "second_maint",
+      "name": "第二台维护",
+      "value": "27,000",
+      "unit": "元/年",
+      "type": "演示参数",
+      "used_in": "第二台回收期",
+      "sensitivity": "已计入 49.7 个月回收期"
+    },
+    {
+      "id": "days",
+      "name": "年工作天",
+      "value": "250",
+      "unit": "天/年",
+      "type": "项目假设",
+      "used_in": "年化收益/回收期",
+      "sensitivity": "年化口径；不是客户合同"
+    },
+    {
+      "id": "handover",
+      "name": "班中交接",
+      "value": "10 min @ 240 min",
+      "unit": "—",
+      "type": "演示参数",
+      "used_in": "人员班次/多交接窗",
+      "sensitivity": "单窗 389.7 min；三窗 409.7 / 延 14.0"
+    },
+    {
+      "id": "min_batch",
+      "name": "最小批量",
+      "value": "≈143",
+      "unit": "件",
+      "type": "推导值",
+      "used_in": "换型经济性",
+      "sensitivity": "14.3×setup；低于门槛的小单不经济"
+    },
+    {
+      "id": "aoi_unique",
+      "name": "AOI 唯一图",
+      "value": "626（569 OK / 57 NG）",
+      "unit": "张",
+      "type": "公开数据",
+      "used_in": "AOI 评估/质量门",
+      "sensitivity": "仅作复核辅助，不是产线精度"
+    },
+    {
+      "id": "aql",
+      "name": "AQL",
+      "value": "1.0",
+      "unit": "—",
+      "type": "演示假设",
+      "used_in": "来料抽检",
+      "sensitivity": "1% 不良时接收 95.3%，每批漏 10.7"
+    },
+    {
+      "id": "safety_distance",
+      "name": "安全距离",
+      "value": "342（围栏 600）",
+      "unit": "mm",
+      "type": "标准公式（简化）",
+      "used_in": "安全评估",
+      "sensitivity": "ISO 13855 简化；未做第三方认证"
+    },
+    {
+      "id": "sim_window",
+      "name": "验收窗口",
+      "value": "600 / seed=7",
+      "unit": "s",
+      "type": "验收配置",
+      "used_in": "baseline/场景对比",
+      "sensitivity": "600 s 产出 143 件；不是 8 小时"
+    },
+    {
+      "id": "joint_speed",
+      "name": "最大关节速度",
+      "value": "271（限值 540）",
+      "unit": "°/s",
+      "type": "仿真结果",
+      "used_in": "运动/安全",
+      "sensitivity": "271 < 540；力矩 71% 限值"
+    }
+  ],
+  "finding": "真正会改变结论的是需求、毛利、换型、第二台 capex 与计划停机；其余是边界条件。演示值没有客户数据背书，复现时请换成自己的数。"
+}

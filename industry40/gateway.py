@@ -377,6 +377,10 @@ class GatewayHandler(BaseHTTPRequestHandler):
             except DiagnosticParamError as e:
                 self._json({"error": "invalid_parameter", "field": e.field, "message": e.message}, 400)
             return
+        if path == "/api/v1/parameters":
+            pp = Path(__file__).resolve().parents[1] / "out/industry40/parameters.json"
+            self._json(json.loads(pp.read_text(encoding="utf-8")) if pp.exists() else {})
+            return
         if path == "/api/v1/openapi.json":
             op = Path(__file__).resolve().parents[1] / "docs/openapi.json"
             self._json(json.loads(op.read_text(encoding="utf-8")) if op.exists() else {})

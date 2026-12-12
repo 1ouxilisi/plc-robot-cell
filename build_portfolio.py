@@ -28,6 +28,9 @@ FILES = [
     "out/industry40/audit.html",
     "out/industry40/api.html",
     "out/industry40/staffing_windows.html",
+    "out/industry40/parameters.html",
+    "out/industry40/parameters.csv",
+    "out/industry40/parameters.json",
     "out/industry40/diagnose_sample.json",
     "docs/openapi.json",
     "out/industry40/overview.html",
@@ -44,6 +47,7 @@ FILES = [
     "out/fig/executive_brief_preview.png",
     "out/fig/api_page.png",
     "out/fig/staffing_windows.png",
+    "out/fig/parameters.png",
 ]
 
 README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
@@ -52,7 +56,7 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 
 ## 200 字简介
 
-个人自研的 PLC × SCARA 柔性分拣线仿真：软 PLC 10 ms 周期跑取放、挡停、料箱与安全互锁；SCARA 覆盖运动学、轨迹与动力学；600 秒 baseline 验收 OEE。往上做到实时数据、订单换型、故障恢复、质量门、PM 周期与经营决策——先压 12.6 分钟停机（1.8 个月回本），再谈 45 万第二台（49.7 个月），顺序错了 ROI 差 27 倍。共 49 个增量、275 项测试、12 页主线 + 2 页复算 + 53 页附录 + 1 页自检 + 6 页英文简报，数据由代码复现。不冒充现场验收：参数为公开假设或演示值，重点是“怎么算、怎么验证、怎么把假设说清楚”。
+个人自研的 PLC × SCARA 柔性分拣线仿真：软 PLC 10 ms 周期跑取放、挡停、料箱与安全互锁；SCARA 覆盖运动学、轨迹与动力学；600 秒 baseline 验收 OEE。往上做到实时数据、订单换型、故障恢复、质量门、PM 周期与经营决策——先压 12.6 分钟停机（1.8 个月回本），再谈 45 万第二台（49.7 个月），顺序错了 ROI 差 27 倍。共 50 个增量、279 项测试、12 页主线 + 2 页复算 + 53 页附录 + 1 页自检 + 6 页英文简报，数据由代码复现。不冒充现场验收：参数为公开假设或演示值，重点是“怎么算、怎么验证、怎么把假设说清楚”。
 
 ## 建议阅读顺序
 
@@ -66,8 +70,9 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 | 6 | `out/industry40/diagnostic_entry.html` | 30 秒 | 填需求/毛利/换型，得到先改哪件事、风险与 30 天动作 |
 | 7 | `out/industry40/api.html` | 1 分钟 | 三个数变成一个 URL：GET /api/v1/diagnose 的请求、字段与四个预设 |
 | 8 | `out/industry40/staffing_windows.html` | 2 分钟 | 交接 1/2/3 次：单资源 389.7→409.7 min，双资源 195.6→205.6 min |
-| 9 | `docs/案例说明.pdf` | 20 分钟 | 53 页证据附录：PLC → SCARA → OEE → 故障恢复 → 质量门 → 投资回收 |
-| 10 | `out/industry40/index.html` | 5 分钟 | 数字孪生看板，全部区块可追溯 |
+| 9 | `out/industry40/parameters.html` | 3 分钟 | 20 个参数：哪些是演示值、哪些是标准、各自敏感边界 |
+| 10 | `docs/案例说明.pdf` | 20 分钟 | 53 页证据附录：PLC → SCARA → OEE → 故障恢复 → 质量门 → 投资回收 |
+| 11 | `out/industry40/index.html` | 5 分钟 | 数字孪生看板，全部区块可追溯 |
 
 > 在整包解压后，HTML 里的相对链接可直接打开；单独把某个 HTML 拖进浏览器时，跨目录链接会失效，请从本说明进入。
 
@@ -87,6 +92,7 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 - `out/industry40/diagnostic_entry.html`：远程诊断入口，参数可进 URL、可打印。
 - `out/industry40/api.html`：诊断 API 一屏卡；`diagnose_sample.json` 是示例响应，`docs/openapi.json` 是 OpenAPI 3.1 契约。
 - `out/industry40/staffing_windows.html`：1/2/3 次交接窗的累积代价对比卡。
+- `out/industry40/parameters.html`：20 个参数的来源、用途与敏感边界；`parameters.csv/json` 可核对。
 - `out/industry40/cockpit_lab.html`：交互版总控台。
 - `out/industry40/decision_cockpit.html`：固定版总控台。
 - `out/industry40/index.html`：数字孪生看板。
@@ -102,7 +108,7 @@ Python（标准库为主）、pytest、asyncua、paho-mqtt、Playwright/Chromium
 
 ## 源码
 
-完整源码与 275 项测试在 Git 仓库；本包只放展示物，不含 50MB+ 的仿真产物与训练数据。
+完整源码与 279 项测试在 Git 仓库；本包只放展示物，不含 50MB+ 的仿真产物与训练数据。
 """
 
 

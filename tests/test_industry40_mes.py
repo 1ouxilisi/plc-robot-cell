@@ -388,7 +388,7 @@ def test_mes_gateway_endpoints(artifacts):
         with urllib.request.urlopen(base + "/api/v1/overview", timeout=5) as resp:
             ov = json.loads(resp.read().decode("utf-8"))
             assert ov["schema"] == "plc-scara/overview/1.0"
-            assert ov["stats"]["tests"] == 275
+            assert ov["stats"]["tests"] == 279
             assert ov["stats"]["pages"] == 53
             assert len(ov["stops"]) == 3 and len(ov["capabilities"]) == 6
         with urllib.request.urlopen(base + "/api/v1/pm-policy", timeout=5) as resp:
@@ -439,6 +439,10 @@ def test_mes_gateway_endpoints(artifacts):
         with pytest.raises(urllib.error.HTTPError) as bad:
             urllib.request.urlopen(base + "/api/v1/diagnose?margin=0", timeout=5)
         assert bad.value.code == 400
+        with urllib.request.urlopen(base + "/api/v1/parameters", timeout=5) as resp:
+            pl = json.loads(resp.read().decode("utf-8"))
+            assert pl["schema"] == "plc-scara/parameter-ledger/1.0"
+            assert pl["stats"]["total"] == 20
         with urllib.request.urlopen(base + "/api/v1/openapi.json", timeout=5) as resp:
             op = json.loads(resp.read().decode("utf-8"))
             assert "/api/v1/diagnose" in op["paths"]

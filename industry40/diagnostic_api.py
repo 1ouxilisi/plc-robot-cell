@@ -97,6 +97,7 @@ def build_openapi() -> dict:
             "/api/v1/mainline": {"get": {"summary": "12-page mainline data", "responses": {"200": {"description": "ok"}}}},
             "/api/v1/recompute": {"get": {"summary": "Cross-industry recompute", "responses": {"200": {"description": "ok"}}}},
             "/api/v1/audit": {"get": {"summary": "Delivery audit", "responses": {"200": {"description": "ok"}}}},
+            "/api/v1/parameters": {"get": {"summary": "Parameter ledger", "responses": {"200": {"description": "ok"}}}},
         },
         "components": {
             "schemas": {

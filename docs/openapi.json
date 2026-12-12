@@ -97,6 +97,16 @@
           }
         }
       }
+    },
+    "/api/v1/parameters": {
+      "get": {
+        "summary": "Parameter ledger",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
     }
   },
   "components": {
