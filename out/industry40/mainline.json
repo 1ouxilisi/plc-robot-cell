@@ -1,11 +1,11 @@
 {
   "schema": "plc-scara/mainline/1.0",
-  "generated_at": "2026-12-12T20:12:51",
+  "generated_at": "2026-12-12T20:18:42",
   "stats": {
     "increments": 51,
     "tests": 283,
     "mainline_pages": 12,
-    "appendix_pages": 53
+    "appendix_pages": 54
   },
   "positioning": "收口版主线：43 个增量收成三个问题、十二页；不改计算口径，只做叙事与入口。",
   "title": "一条柔性分拣线，先算清三件事",

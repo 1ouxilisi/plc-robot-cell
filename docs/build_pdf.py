@@ -1936,6 +1936,32 @@ def build() -> Path:
             "产物：out/industry40/skills_matrix.json / .csv；看板“多能工矩阵”区块；只读 /api/v1/skills-matrix。", small))
 
     story.append(PageBreak())
+    story.append(Paragraph("6.46–6.55 索引：最近五个增量在回答什么", h2))
+    story.append(Paragraph(
+        "54 页里前 53 页以多能工矩阵收尾；最近五个增量——英文简报、诊断 API、多交接窗、参数台账、"
+        "决策边界——在此补一页索引。详细推导分别在 docs/工业4.0升级说明.md 的 6.46–6.50 "
+        "与 docs/案例说明.md 的 6.51–6.55，本页只保留结论和关键数。", body))
+    rows = [["工业 4.0 / 案例", "增量", "一句话结论", "关键数"]]
+    rows += [
+        ["6.46 / 6.51", "英文执行简报", "6 页，把三幕压成海外读者能读完的版本", "858 UPH；94.6% OEE；缺口 181 件；1.8 个月"],
+        ["6.47 / 6.52", "诊断 API", "只读 GET，三参数，越界返回 400 并指出字段", "demand 1,000–10,000；margin 0.1–20；setup 1–60"],
+        ["6.48 / 6.53", "多交接窗", "窗越多，单资源越慢；双资源把影响压到 0–2 单", "389.7→399.7→409.7 min；双资源 195.6→205.6 min"],
+        ["6.49 / 6.54", "参数台账", "20 个参数按来源分四类，维护费是 2.7 万/年不是 2 万", "20 项；2.7 万元/年；最小批量 ≈143 件；FPY 97.9%"],
+        ["6.50 / 6.55", "决策边界图", "156 格里四区域：有余 48、压停机 24、第二台 72、谈毛利 12", "容量线 4,919；损失上限 478；3 元/件边界 5,397"],
+    ]
+    def pcell(text: str):
+        return Paragraph(text, small)
+    rows = [[pcell(c) for c in row] for row in rows]
+    story.append(data_table(rows, [24, 22, 66, 58]))
+    story.append(Paragraph(
+        "为什么前 53 页不逐节展开：证据附录，保持单条主线；这五个增量是同一套 "
+        "evaluate() 的不同切面。把索引放进 PDF，是为了让只看 PDF 的读者知道后面还有哪五件事、"
+        "数字在哪里核对。", body))
+    story.append(Paragraph("边界（必须明说）", h3))
+    story.append(Paragraph("• 五个增量都没有新增现场数据；仍是设计期仿真，现场验证 N/A。", bullet))
+    story.append(Paragraph("• 页面页数、计数与链接由交付自检把关；章节覆盖由本页索引补足，不声称前 53 页已逐节收录。", bullet))
+
+    story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
     for item in summary:

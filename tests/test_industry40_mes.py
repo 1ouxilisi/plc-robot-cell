@@ -389,7 +389,7 @@ def test_mes_gateway_endpoints(artifacts):
             ov = json.loads(resp.read().decode("utf-8"))
             assert ov["schema"] == "plc-scara/overview/1.0"
             assert ov["stats"]["tests"] == 283
-            assert ov["stats"]["pages"] == 53
+            assert ov["stats"]["pages"] == 54
             assert len(ov["stops"]) == 3 and len(ov["capabilities"]) == 6
         with urllib.request.urlopen(base + "/api/v1/pm-policy", timeout=5) as resp:
             pm = json.loads(resp.read().decode("utf-8"))

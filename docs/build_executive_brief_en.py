@@ -162,7 +162,7 @@ def build():
               callout("What this is: a reproducible, parameter-transparent model of cycle, capacity and quality. "
                       "What it is not: a site acceptance test, a vendor quote, or a claim about a specific factory."),
               Spacer(1, 6 * mm),
-              P("Read this with the 12-page mainline and the 53-page evidence appendix. "
+              P("Read this with the 12-page mainline and the 54-page evidence appendix. "
               "Every headline number below is read from a JSON artifact, not typed into the deck.", small),
               PageBreak()]
 
@@ -305,7 +305,7 @@ def build():
               P("Boundaries", h2),
               B("No real PLC, robot, conveyor or site data; parameters are public assumptions or demo values."),
               B("Demand, margin, capex and holding-cost assumptions are illustrative, not vendor quotes."),
-              B("The 12-page mainline and 53-page appendix are design-stage documents, not commissioning records."),
+              B("The 12-page mainline and 54-page appendix are design-stage documents, not commissioning records."),
               B("The delivery audit checks files, page counts, links and counters - not whether the business conclusion is right."),
               Spacer(1, 4 * mm),
               P("Reproduce", h2),
@@ -319,7 +319,7 @@ def build():
               ], [92 * mm, 82 * mm], fs=7.8),
               Spacer(1, 4 * mm),
               P("Read next", h2),
-              P("Start with the 12-page mainline PDF. For evidence, open the 53-page appendix. For the "
+              P("Start with the 12-page mainline PDF. For evidence, open the 54-page appendix. For the "
               "cross-industry check, read the 2-page recompute card. For release integrity, read the "
               "1-page delivery audit. The portfolio zip contains all of them with working relative links.", body),
               callout("If a number cannot be traced to a JSON artifact, it does not belong in the deck."),

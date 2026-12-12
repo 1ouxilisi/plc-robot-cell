@@ -12,7 +12,7 @@ def test_pdf_page_account():
     rows = {x["file"]: x for x in build_audit()["page_rows"]}
     assert rows["docs/主线版.pdf"]["actual"] == 12
     assert rows["docs/换厂复算.pdf"]["actual"] == 2
-    assert rows["docs/案例说明.pdf"]["actual"] == 53
+    assert rows["docs/案例说明.pdf"]["actual"] == 54
     assert rows["docs/Executive-Brief-EN.pdf"]["actual"] == 6
 
 

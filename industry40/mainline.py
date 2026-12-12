@@ -18,7 +18,7 @@ SCHEMA = "plc-scara/mainline/1.0"
 INCREMENTS = 51
 TESTS = 283
 MAINLINE_PAGES = 12
-APPENDIX_PAGES = 53
+APPENDIX_PAGES = 54
 
 ACTS = (
     {
@@ -188,7 +188,7 @@ h2{font-size:23px;margin:0 0 8px}.sub{color:#8ea5bf;font-size:13px;margin-bottom
 <a class="btn ghost" href="{recompute}">看四个行业复算</a>
 <a class="btn ghost" href="{audit}">交付自检</a>
 <a class="btn ghost" href="{brief}">English brief</a>
-<a class="btn ghost" href="{appendix_pdf}">53 页证据附录</a>
+<a class="btn ghost" href="{appendix_pdf}">54 页证据附录</a>
 </div></div>
 <div class="wrap"><div class="acts">{cards}</div></div>
 <div class="wrap"><section><h2>把三个数变成 30 天动作</h2>

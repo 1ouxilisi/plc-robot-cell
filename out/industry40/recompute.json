@@ -1,11 +1,11 @@
 {
   "schema": "plc-scara/recompute/1.0",
-  "generated_at": "2026-12-12T20:12:51",
+  "generated_at": "2026-12-12T20:18:43",
   "stats": {
     "increments": 51,
     "tests": 283,
     "mainline_pages": 12,
-    "appendix_pages": 53,
+    "appendix_pages": 54,
     "recompute_pages": 2
   },
   "positioning": "换厂复算：调用同一套 cockpit_lab.evaluate，把四个行业预设代进去；不新增计算口径，只验证参数变化时结论是否跟着变。",

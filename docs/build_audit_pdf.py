@@ -92,7 +92,7 @@ def build():
              table(rows, [35 * mm, 18 * mm, 121 * mm]),
              Spacer(1, 6 * mm),
              P("这页检查了什么", ParagraphStyle("h2", parent=body, fontSize=13, leading=17)),
-             P("• PDF 是否都在、页数是否等于承诺值（主线 12、复算 2、英文 6、附录 53、一页纸各 1）。", body),
+             P("• PDF 是否都在、页数是否等于承诺值（主线 12、复算 2、英文 6、附录 54、一页纸各 1）。", body),
              P("• 主线/复算 JSON 的 schema 是否正确，README、总览、验收报告的计数是否一致。", body),
              P("• 看板、主线、复算、总览之间的相对链接是否都能落到真实文件。", body),
              P("• 用 `0/1` 结果，不靠“我记得”；任何一项 FAIL 都会在页面上直接露出来。", body),

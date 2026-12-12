@@ -1,13 +1,13 @@
 {
   "schema": "plc-scara/delivery-audit/1.0",
-  "generated_at": "2026-12-12T20:15:49",
+  "generated_at": "2026-12-12T20:22:16",
   "stats": {
     "increments": 51,
     "tests": 283,
     "industrial40_tests": 225,
     "mainline_pages": 12,
     "recompute_pages": 2,
-    "appendix_pages": 53,
+    "appendix_pages": 54,
     "audit_pages": 1
   },
   "checks": [
@@ -21,7 +21,7 @@
       "id": "pages",
       "label": "PDF 页数正确",
       "ok": true,
-      "detail": "主线版.pdf=12/12；换厂复算.pdf=2/2；案例说明.pdf=53/53；Executive-Brief-EN.pdf=6/6；一页案例-中文.pdf=1/1；One-Pager-EN.pdf=1/1"
+      "detail": "主线版.pdf=12/12；换厂复算.pdf=2/2；案例说明.pdf=54/54；Executive-Brief-EN.pdf=6/6；一页案例-中文.pdf=1/1；One-Pager-EN.pdf=1/1"
     },
     {
       "id": "schema",
@@ -71,8 +71,8 @@
     },
     {
       "file": "docs/案例说明.pdf",
-      "expected": 53,
-      "actual": 53
+      "expected": 54,
+      "actual": 54
     },
     {
       "file": "docs/Executive-Brief-EN.pdf",

@@ -23,7 +23,7 @@ def test_html_has_three_acts_and_pdf_links():
     html = render_html(build_mainline())
     assert "一条柔性分拣线" in html
     assert "12 页主线版 PDF" in html
-    assert "53 页证据附录" in html
+    assert "54 页证据附录" in html
     assert html.count('class="act"') == 3
     assert "mainline.html" not in html
 
@@ -31,6 +31,6 @@ def test_html_has_three_acts_and_pdf_links():
 def test_stats_and_thirty_days():
     doc = build_mainline()
     s = doc["stats"]
-    assert s == {"increments": 51, "tests": 283, "mainline_pages": 12, "appendix_pages": 53}
+    assert s == {"increments": 51, "tests": 283, "mainline_pages": 12, "appendix_pages": 54}
     assert len(doc["thirty_days"]) == 4
     assert "设计期仿真" in doc["boundary"]

@@ -17,7 +17,7 @@ from .order_run_parallel import DEFAULT_OUT
 SCHEMA = "plc-scara/overview/1.0"
 TESTS = 283
 INDUSTRIAL40_TESTS = 225
-PAGES = 53
+PAGES = 54
 SCENARIOS = 5
 INCREMENTS = 51
 
@@ -39,8 +39,8 @@ STOPS = [
     {
         "no": "03", "time": "20 分钟", "title": "完整案例",
         "href": "../../docs/案例说明.pdf",
-        "desc": "从 PLC 10 ms 扫描、SCARA 轨迹、OEE 验收，到故障恢复、质量门、投资回收与在制暴露，53 页一条链。",
-        "short": "53 页全链路",
+        "desc": "从 PLC 10 ms 扫描、SCARA 轨迹、OEE 验收，到故障恢复、质量门、投资回收与在制暴露，54 页一条链。",
+        "short": "54 页全链路",
         "cta": "打开案例 PDF",
     },
 ]
@@ -158,7 +158,7 @@ footer{color:#6f88a3;font-size:12px;padding:26px 0 50px;border-top:1px solid #16
 <a class="btn ghost" href="diagnostic_entry.html">30 秒诊断</a>
 <a class="btn ghost" href="api.html">三数 API</a>
 <a class="btn ghost" href="cockpit_lab.html">拖参数看结论</a>
-<a class="btn ghost" href="../../docs/案例说明.pdf">下载 53 页案例</a>
+<a class="btn ghost" href="../../docs/案例说明.pdf">下载 54 页案例</a>
 </div>
 </div></div>
 
