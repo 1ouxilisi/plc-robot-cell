@@ -16,14 +16,17 @@ ZIP_PATH = ROOT.parent / f"{NAME}.zip"
 
 FILES = [
     "README.md",
+    "docs/主线版.pdf",
     "docs/案例说明.pdf",
     "docs/上架包/一页案例-中文.pdf",
     "docs/上架包/One-Pager-EN.pdf",
+    "out/industry40/mainline.html",
     "out/industry40/overview.html",
     "out/industry40/index.html",
     "out/industry40/diagnostic_entry.html",
     "out/industry40/cockpit_lab.html",
     "out/industry40/decision_cockpit.html",
+    "out/fig/mainline_page.png",
     "out/fig/overview.png",
     "out/fig/diagnostic_entry.png",
     "out/fig/cockpit_lab.png",
@@ -36,16 +39,16 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 
 ## 200 字简介
 
-个人自研的 PLC × SCARA 柔性分拣线仿真：软 PLC 10 ms 周期跑取放、挡停、料箱与安全互锁；SCARA 覆盖运动学、轨迹与动力学；600 秒 baseline 验收 OEE。往上做到实时数据、订单换型、故障恢复、质量门、PM 周期与经营决策——先压 12.6 分钟停机（1.8 个月回本），再谈 45 万第二台（49.7 个月），顺序错了 ROI 差 27 倍。共 41 个增量、243 项测试、51 页案例，数据由代码复现。不冒充现场验收：参数为公开假设或演示值，重点是“怎么算、怎么验证、怎么把假设说清楚”。
+个人自研的 PLC × SCARA 柔性分拣线仿真：软 PLC 10 ms 周期跑取放、挡停、料箱与安全互锁；SCARA 覆盖运动学、轨迹与动力学；600 秒 baseline 验收 OEE。往上做到实时数据、订单换型、故障恢复、质量门、PM 周期与经营决策——先压 12.6 分钟停机（1.8 个月回本），再谈 45 万第二台（49.7 个月），顺序错了 ROI 差 27 倍。共 44 个增量、255 项测试、12 页主线 + 53 页附录，数据由代码复现。不冒充现场验收：参数为公开假设或演示值，重点是“怎么算、怎么验证、怎么把假设说清楚”。
 
 ## 建议阅读顺序
 
 | 顺序 | 文件 | 时间 | 看什么 |
 | --- | --- | --- | --- |
-| 1 | `out/industry40/overview.html` | 3 分钟 | 三站入口、六项能力证据、边界声明 |
-| 2 | `out/industry40/diagnostic_entry.html` | 30 秒 | 填需求/毛利/换型，得到先改哪件事、风险与 30 天动作 |
-| 3 | `docs/案例说明.pdf` | 20 分钟 | 51 页完整链路：PLC → SCARA → OEE → 故障恢复 → 质量门 → 投资回收 |
-| 4 | `out/industry40/cockpit_lab.html` | 3 分钟 | 拖三个滑块，8 个杠杆实时重排 |
+| 1 | `docs/主线版.pdf` | 12 分钟 | 三个问题、三个动作：节拍、产能、质量；先读这一份 |
+| 2 | `out/industry40/mainline.html` | 3 分钟 | 主线版网页：三幕卡片、30 天动作、诊断入口 |
+| 3 | `out/industry40/diagnostic_entry.html` | 30 秒 | 填需求/毛利/换型，得到先改哪件事、风险与 30 天动作 |
+| 4 | `docs/案例说明.pdf` | 20 分钟 | 53 页证据附录：PLC → SCARA → OEE → 故障恢复 → 质量门 → 投资回收 |
 | 5 | `out/industry40/index.html` | 5 分钟 | 数字孪生看板，全部区块可追溯 |
 
 > 在整包解压后，HTML 里的相对链接可直接打开；单独把某个 HTML 拖进浏览器时，跨目录链接会失效，请从本说明进入。
@@ -53,8 +56,10 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 ## 包内文件
 
 - `README.md`：技术版说明（运行方式、指标、边界）。
-- `docs/案例说明.pdf`：51 页案例，含图表、参数、复现步骤。
+- `docs/主线版.pdf`：12 页主线，三个问题、三个动作。
+- `docs/案例说明.pdf`：53 页证据附录，含图表、参数、复现步骤。
 - `docs/上架包/一页案例-中文.pdf`、`One-Pager-EN.pdf`：中英文各一页。
+- `out/industry40/mainline.html`：12 页主线网页。
 - `out/industry40/overview.html`：3 分钟总览。
 - `out/industry40/diagnostic_entry.html`：远程诊断入口，参数可进 URL、可打印。
 - `out/industry40/cockpit_lab.html`：交互版总控台。
@@ -72,16 +77,18 @@ Python（标准库为主）、pytest、asyncua、paho-mqtt、Playwright/Chromium
 
 ## 源码
 
-完整源码与 243 项测试在 Git 仓库；本包只放展示物，不含 50MB+ 的仿真产物与训练数据。
+完整源码与 255 项测试在 Git 仓库；本包只放展示物，不含 50MB+ 的仿真产物与训练数据。
 """
 
 
 def _check_links() -> None:
     links = {
+        "out/industry40/mainline.html": [
+            "diagnostic_entry.html", "../../docs/主线版.pdf", "../../docs/案例说明.pdf"],
         "out/industry40/overview.html": [
-            "diagnostic_entry.html", "cockpit_lab.html", "../../docs/案例说明.pdf"],
+            "mainline.html", "diagnostic_entry.html", "cockpit_lab.html", "../../docs/案例说明.pdf"],
         "out/industry40/index.html": [
-            "overview.html", "diagnostic_entry.html", "cockpit_lab.html"],
+            "overview.html", "mainline.html", "diagnostic_entry.html", "cockpit_lab.html"],
     }
     for rel, hrefs in links.items():
         base = PORTFOLIO / rel

@@ -11,7 +11,7 @@ def test_stats_match_readme():
     assert str(TESTS) in text
     assert f"{PAGES} 页" in text
     assert f"{SCENARIOS} 个验收场景" in text
-    assert INCREMENTS == 43
+    assert INCREMENTS == 44
 
 
 def test_claim_matches_cockpit_numbers():

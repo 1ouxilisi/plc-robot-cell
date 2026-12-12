@@ -15,11 +15,11 @@ from typing import Iterable
 from .order_run_parallel import DEFAULT_OUT
 
 SCHEMA = "plc-scara/overview/1.0"
-TESTS = 251
-INDUSTRIAL40_TESTS = 193
+TESTS = 255
+INDUSTRIAL40_TESTS = 197
 PAGES = 53
 SCENARIOS = 5
-INCREMENTS = 43
+INCREMENTS = 44
 
 STOPS = [
     {
@@ -72,7 +72,7 @@ def build_overview() -> dict:
         "headline": {
             "title": "一条柔性分拣线，从 PLC 扫描到经营决策",
             "sub": (f"软 PLC + SCARA + 输送/挡停/料箱单元 + 数字孪生看板；"
-                    f"{TESTS} 项测试、{SCENARIOS} 个验收场景、{PAGES} 页案例说明，"
+                    f"12 页主线 + {PAGES} 页证据附录；{TESTS} 项测试、{SCENARIOS} 个验收场景，"
                     "全部数据由仓库代码复现。"),
             "claim": ("这条线只差 181 件/班，却每年少赚 13.6 万；先花 2 万压 12.6 min 停机，"
                       "1.8 个月回本。买第二台要 49.7 个月——先算账，再动设备。"),
@@ -86,7 +86,8 @@ def build_overview() -> dict:
         ),
         "files": [
             {"name": "README.md", "desc": "运行方式、指标与边界"},
-            {"name": "docs/案例说明.pdf", "desc": f"{PAGES} 页完整案例"},
+            {"name": "docs/主线版.pdf", "desc": "12 页主线：三个问题、三个动作"},
+            {"name": "docs/案例说明.pdf", "desc": f"{PAGES} 页证据附录"},
             {"name": "out/industry40/index.html", "desc": "数字孪生看板"},
             {"name": "out/industry40/diagnostic_entry.html", "desc": "30 秒诊断入口"},
             {"name": "out/industry40/cockpit_lab.html", "desc": "交互版总控台"},
@@ -137,12 +138,14 @@ footer{color:#6f88a3;font-size:12px;padding:26px 0 50px;border-top:1px solid #16
 <div class="stats">
 <div class="stat"><div class="n">__TESTS__</div><div class="l">项自动化测试</div></div>
 <div class="stat"><div class="n">__SCENARIOS__</div><div class="l">个验收场景</div></div>
-<div class="stat"><div class="n">__PAGES__</div><div class="l">页案例说明</div></div>
+<div class="stat"><div class="n">12</div><div class="l">页主线版</div></div>
+<div class="stat"><div class="n">__PAGES__</div><div class="l">页证据附录</div></div>
 <div class="stat"><div class="n">__INCREMENTS__</div><div class="l">个可执行增量</div></div>
 </div>
 <div class="claim">__CLAIM__</div>
 <div class="cta">
-<a class="btn" href="diagnostic_entry.html">30 秒诊断</a>
+<a class="btn" href="mainline.html">先读 12 页主线</a>
+<a class="btn ghost" href="diagnostic_entry.html">30 秒诊断</a>
 <a class="btn ghost" href="cockpit_lab.html">拖参数看结论</a>
 <a class="btn ghost" href="../../docs/案例说明.pdf">下载 53 页案例</a>
 </div>

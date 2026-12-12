@@ -1412,7 +1412,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
     return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>工业 4.0 数字孪生 · PLC × SCARA</title><style>{CSS}</style></head><body><div class="wrap">
-<div style="font-size:12px;margin-bottom:10px"><a href="overview.html" style="color:#8fc4ff;text-decoration:none">← 3 分钟总览 / 三站阅读路径</a></div>
+<div style="font-size:12px;margin-bottom:10px"><a href="overview.html" style="color:#8fc4ff;text-decoration:none">← 3 分钟总览 / 三站阅读路径</a> · <a href="mainline.html" style="color:#8fc4ff;text-decoration:none">12 页主线版</a></div>
 <header><div><h1>工业 4.0 数字孪生</h1>
 <div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>{html.escape(twin["scenario"])}</b> · 生成于 {datetime.now():%Y-%m-%d %H:%M:%S}</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>

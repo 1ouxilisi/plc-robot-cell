@@ -56,6 +56,7 @@ from .decision_cockpit import build_decision_cockpit, write_decision_cockpit
 from .cockpit_lab import build_cockpit_lab, write_cockpit_lab
 from .diagnostic_entry import build_diagnostic_entry, write_diagnostic_entry
 from .overview_page import build_overview, write_overview
+from .mainline import build_mainline, write_mainline
 from .pm_policy import build_pm_policy, write_pm_policy
 from .shift_pattern import build_shift_pattern, write_shift_pattern
 from .incoming_sampling import build_incoming_sampling, write_incoming_sampling
@@ -305,6 +306,10 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_overview(overview, out)
     mes["overview"] = overview
 
+    mainline = build_mainline()
+    write_mainline(mainline, out)
+    mes["mainline"] = mainline
+
     # PM 周期优化：保养不是越勤越好，按运行小时算总成本。
     pm = build_pm_policy()
     write_pm_policy(pm, out)
@@ -505,6 +510,8 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
           f"payback={g6000['payback_months']}")
     print(f"  DIAG presets={len(diag['presets'])}  gap={diag['base']['gap_pcs']}  "
           f"headline={diag['base']['headline']}")
+    print(f"  MAINLINE acts={len(mainline['acts'])} gap={mainline['metrics']['gap_pcs']} "
+          f"pages={mainline['stats']['mainline_pages']}+{mainline['stats']['appendix_pages']}")
     print(f"  OVERVIEW tests={overview['stats']['tests']}  "
           f"pages={overview['stats']['pages']}  stops={len(overview['stops'])}")
     print(f"  PM optimal={pm['optimal']['interval_h']}h  current={pm['current']['interval_h']}h  "

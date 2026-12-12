@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/skills-matrix/1.0",
-  "generated_at": "2026-12-12T14:04:54",
+  "generated_at": "2026-12-12T14:27:04",
   "assumptions": {
     "absence_p": 0.04,
     "shifts_per_year": 300,

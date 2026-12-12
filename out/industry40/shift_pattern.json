@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/shift-pattern/1.0",
-  "generated_at": "2026-12-12T14:04:54",
+  "generated_at": "2026-12-12T14:27:04",
   "assumptions": {
     "base_pcs_per_shift": 4919.0,
     "uph": 858.0,

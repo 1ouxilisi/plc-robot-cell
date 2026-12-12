@@ -142,7 +142,7 @@ def test_mes_gateway_endpoints(artifacts):
                      "/api/v1/recovery-matrix", "/api/v1/split-recovery",
                      "/api/v1/split-overhead", "/api/v1/config-scan",
                      "/api/v1/yield-capacity", "/api/v1/schedule-risk",
-                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity", "/api/v1/quality-gate-staffing", "/api/v1/teep-capacity", "/api/v1/mix-capacity", "/api/v1/evidence-length", "/api/v1/release-policy", "/api/v1/capacity-roi", "/api/v1/min-lot", "/api/v1/loss-portfolio", "/api/v1/data-freshness", "/api/v1/wip-exposure", "/api/v1/decision-cockpit", "/api/v1/cockpit-lab", "/api/v1/diagnostic-entry", "/api/v1/overview", "/api/v1/pm-policy", "/api/v1/shift-pattern", "/api/v1/incoming-sampling", "/api/v1/setup-learning", "/api/v1/skills-matrix",
+                     "/api/v1/promise-buffer", "/api/v1/ctp-quote", "/api/v1/insertion-cost", "/api/v1/material-promise", "/api/v1/rework-promise", "/api/v1/maintenance-window", "/api/v1/material-quantity", "/api/v1/quality-gate-staffing", "/api/v1/teep-capacity", "/api/v1/mix-capacity", "/api/v1/evidence-length", "/api/v1/release-policy", "/api/v1/capacity-roi", "/api/v1/min-lot", "/api/v1/loss-portfolio", "/api/v1/data-freshness", "/api/v1/wip-exposure", "/api/v1/decision-cockpit", "/api/v1/cockpit-lab", "/api/v1/diagnostic-entry", "/api/v1/overview", "/api/v1/pm-policy", "/api/v1/shift-pattern", "/api/v1/incoming-sampling", "/api/v1/setup-learning", "/api/v1/skills-matrix", "/api/v1/mainline",
                      "/api/v1/reschedule",
                      "/api/v1/losses", "/api/v1/inventory"]:
             with urllib.request.urlopen(base + path, timeout=5) as resp:
@@ -387,7 +387,7 @@ def test_mes_gateway_endpoints(artifacts):
         with urllib.request.urlopen(base + "/api/v1/overview", timeout=5) as resp:
             ov = json.loads(resp.read().decode("utf-8"))
             assert ov["schema"] == "plc-scara/overview/1.0"
-            assert ov["stats"]["tests"] == 251
+            assert ov["stats"]["tests"] == 255
             assert ov["stats"]["pages"] == 53
             assert len(ov["stops"]) == 3 and len(ov["capabilities"]) == 6
         with urllib.request.urlopen(base + "/api/v1/pm-policy", timeout=5) as resp:
@@ -417,6 +417,11 @@ def test_mes_gateway_endpoints(artifacts):
             assert sk["schema"] == "plc-scara/skills-matrix/1.0"
             assert len(sk["states"]) == 3
             assert sk["states"][1]["payback_months"] < 12
+        with urllib.request.urlopen(base + "/api/v1/mainline", timeout=5) as resp:
+            ml = json.loads(resp.read().decode("utf-8"))
+            assert ml["schema"] == "plc-scara/mainline/1.0"
+            assert len(ml["acts"]) == 3
+            assert ml["stats"]["mainline_pages"] == 12
         with urllib.request.urlopen(base + "/api/v1/reschedule", timeout=5) as resp:
             rs = json.loads(resp.read().decode("utf-8"))
             assert rs["event"]["freeze_after_order"] == "WO-DEMO-002"
