@@ -1154,6 +1154,44 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>策略</th><th>平均 WIP</th><th>隔离件数</th><th>追溯 min</th><th>库存价值</th><th>年持有成本</th></tr>{we_rows}</table>
 <p class="note">{html.escape(we_doc.get("finding", ""))} 12 元/件、18%/年是演示假设；suspect 按平均 WIP 全量计入，是最坏情况。</p>
 </section>"""
+    cockpit_html = ""
+    cc = mes.get("decision_cockpit") or {}
+    if cc.get("levers"):
+        def _m(v):
+            if v is None:
+                return "—"
+            return f"{v/10000:.1f} 万" if abs(v) >= 10000 else f"{v:,.0f}"
+
+        def _mo(v):
+            return "—" if v is None else f"{v:.1f}"
+
+        unit_cn = {"pcs_per_shift": "件/班", "wip_pcs": "件", "min_lot_pcs": "件", "stale_pcs": "件"}
+        def _g(x):
+            return "—" if x["gain_value"] is None else f"{x['gain_value']} {unit_cn.get(x['gain_unit'], x['gain_unit'])}"
+
+        tier_label = {"now": "立即", "this_year": "本年度", "watch": "观察", "enabler": "使能"}
+        crows = "".join(
+            f"<tr><td>{x['rank']}</td><td>{html.escape(x['label'])}</td>"
+            f"<td>{tier_label.get(x['tier'], x['tier'])}</td><td>{_g(x)}</td>"
+            f"<td>{_m(x['annual_gain_cny'])}</td><td>{_m(x['capex_cny'])}</td>"
+            f"<td>{_mo(x['payback_months'])}</td></tr>"
+            for x in cc["levers"])
+        cst, cta = cc["constraint"], cc["top_action"]
+        cockpit_html = f"""<section><h2>经营决策总控台 · 只差 181 件，先压停机</h2>
+<div class="three">
+<div class="layer"><div class="n">产能缺口</div>
+<div class="t">{cst['gap_pcs']} 件/班</div>
+<div class="sub">{cst['capacity_pcs_per_shift']:,} 对 {cst['demand_pcs_per_shift']:,}，缺 {cst['gap_pct']:.1f}%</div></div>
+<div class="layer"><div class="n">年损失贡献</div>
+<div class="t">{cst['annual_lost_contribution_cny']/10000:.1f} 万</div>
+<div class="sub">3 元/件、250 天/年（演示）</div></div>
+<div class="layer"><div class="n">第一动作</div>
+<div class="t">{cta['payback_months']:.1f} 个月</div>
+<div class="sub">投入 {cta['capex_cny']/10000:.0f} 万，缺口剩 {cta['residual_gap_pcs']} 件</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>#</th><th>杠杆</th><th>档位</th><th>增量</th><th>年收益</th><th>投入</th><th>回收月</th></tr>{crows}</table>
+<p class="note">{html.escape(cc['not_additive'])}</p>
+</section>"""
     loss_colors = {"planned_stop": "#7f97ad", "availability": "#ff5d5d",
                    "performance": "#ffb020", "quality": "#9d8cff"}
     loss_segments = "".join(
@@ -1192,6 +1230,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 </div>
 
 <section><h2>五层架构 · 从控制单元到信息物理系统</h2><div class="three">{layers}</div></section>
+{cockpit_html}
 {mes_html}
 {schedule_html}
 {orun_html}

@@ -52,6 +52,7 @@ from .min_lot import build_min_lot, write_min_lot
 from .loss_portfolio import build_loss_portfolio, write_loss_portfolio
 from .data_freshness import build_data_freshness, write_data_freshness
 from .wip_exposure import build_wip_exposure, write_wip_exposure
+from .decision_cockpit import build_decision_cockpit, write_decision_cockpit
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -276,6 +277,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_wip_exposure(wip_exposure, out)
     mes["wip_exposure"] = wip_exposure
 
+    # 经营决策总控台：把杠杆汇成“只改一件事”的排序。
+    cockpit = build_decision_cockpit()
+    write_decision_cockpit(cockpit, out)
+    mes["decision_cockpit"] = cockpit
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -442,6 +448,10 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     print(f"  WIPEXP push={we['policies'][0]['suspect_pcs']}  "
           f"pull={we['policies'][2]['suspect_pcs']}  "
           f"freed={we['comparison']['freed_inventory_value_cny']}")
+    cp = cockpit
+    print(f"  COCKPIT gap={cp['constraint']['gap_pcs']}  "
+          f"top={cp['top_action']['key']}  "
+          f"payback={cp['top_action']['payback_months']}")
     if xlsx_path:
         print(f"  workbook={xlsx_path}")
 

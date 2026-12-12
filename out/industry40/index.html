@@ -59,7 +59,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}header{display:block}table{font-size:10.5px}th,td{padding:6px 5px}}
 </style></head><body><div class="wrap">
 <header><div><h1>工业 4.0 数字孪生</h1>
-<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 12:15:33</div>
+<div class="sub">PLC × SCARA 柔性分拣单元 · 场景 <b>baseline</b> · 生成于 2026-12-12 12:27:53</div>
 <div class="sub">AAS 风格资产模型 · UNS/OPC UA 映射 · historian · 预测性维护 · 工件谱系 · 能耗</div></div>
 <div style="text-align:right"><span class="badge live">SIMULATION ONLY</span><div class="sub" style="margin-top:7px">纯软件仿真，非真实产线</div></div></header>
 
@@ -73,6 +73,21 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a9c8e5;background:
 </div>
 
 <section><h2>五层架构 · 从控制单元到信息物理系统</h2><div class="three"><div class="layer"><div class="n">资产层</div><div class="t">AAS-inspired asset shells</div><div class="d">7 个资产壳，覆盖 Line/Cell/Robot/PLC/Conveyor/Vision/Safety</div><div class="s">● implemented</div></div><div class="layer"><div class="n">连接层</div><div class="t">UNS + OPC UA NodeSet subset + REST</div><div class="d">104 个映射点，MQTT topic 与 OPC UA NodeId 双映射</div><div class="s">● implemented</div></div><div class="layer"><div class="n">信息层</div><div class="t">SQLite historian + hash chain</div><div class="d">遥测、事件、KPI、工件谱系；事件与谱系带 SHA-256 链</div><div class="s">● implemented</div></div><div class="layer"><div class="n">功能层</div><div class="t">Digital twin / OEE / energy / predictive maintenance</div><div class="d">实时 KPI、能耗强度、健康分、RUL、维护动作建议</div><div class="s">● implemented</div></div><div class="layer"><div class="n">业务层</div><div class="t">KPI dashboard + maintenance work order</div><div class="d">看板、告警、追溯查询、只读 API</div><div class="s">● implemented</div></div></div></section>
+<section><h2>经营决策总控台 · 只差 181 件，先压停机</h2>
+<div class="three">
+<div class="layer"><div class="n">产能缺口</div>
+<div class="t">181 件/班</div>
+<div class="sub">4,919 对 5,100，缺 3.5%</div></div>
+<div class="layer"><div class="n">年损失贡献</div>
+<div class="t">13.6 万</div>
+<div class="sub">3 元/件、250 天/年（演示）</div></div>
+<div class="layer"><div class="n">第一动作</div>
+<div class="t">1.8 个月</div>
+<div class="sub">投入 2 万，缺口剩 1 件</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>#</th><th>杠杆</th><th>档位</th><th>增量</th><th>年收益</th><th>投入</th><th>回收月</th></tr><tr><td>1</td><td>压计划停机 12.6 min</td><td>立即</td><td>180 件/班</td><td>13.5 万</td><td>2.0 万</td><td>1.8</td></tr><tr><td>2</td><td>逐单开工投放（pull）</td><td>立即</td><td>—</td><td>4,048</td><td>0</td><td>0.0</td></tr><tr><td>3</td><td>回收性能损失 8.9 min</td><td>本年度</td><td>128 件/班</td><td>9.6 万</td><td>—</td><td>—</td></tr><tr><td>4</td><td>回收质量损失 7.8 min</td><td>本年度</td><td>111 件/班</td><td>8.3 万</td><td>—</td><td>—</td></tr><tr><td>5</td><td>回收可用率损失 4.1 min</td><td>本年度</td><td>59 件/班</td><td>4.4 万</td><td>—</td><td>—</td></tr><tr><td>6</td><td>买第二台（45 万）</td><td>观察</td><td>181 件/班</td><td>10.9 万</td><td>45.0 万</td><td>49.7</td></tr><tr><td>7</td><td>换型 10→5 min</td><td>观察</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>8</td><td>看板 5 s 新鲜度</td><td>使能</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></table>
+<p class="note">四个产能杠杆的 478 件不能相加折钱：需求只有 5,100 件/班，超出缺口的部分卖不掉；且 plan_stop 与 setup_5min 同属计划停机，capacity_roi 与 loss_portfolio 对同一 12.6 min 重复记账。总控台按缺口封顶、按互斥组去重，只把 plan_stop 计入 top_action。</p>
+</section>
 <section><h2>MES-lite · ISA-95 L3 工单 / 物料 / 质量</h2>
 <div class="three">
 <div class="layer"><div class="n">PRODUCTION ORDER</div><div class="t">WO-DEMO-001 · <span class="pill p-info">IN_PROGRESS</span></div>

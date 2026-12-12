@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>经营决策总控台 · PLC × SCARA</title>
+<style>
+body{background:#0b1220;color:#dbe7f5;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:30px 22px 42px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:26px 0 10px;color:#9fd0ff}
+.sub,.note{color:#8ea5bf;font-size:12px} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:#111d31;border:1px solid #20344f;border-radius:10px;padding:14px 16px}
+.k{color:#8ea5bf;font-size:11px;letter-spacing:.12em} .v{font-size:22px;font-weight:700;margin:4px 0} .s{color:#8ea5bf;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#0f1a2b;border:1px solid #20344f;margin:12px 0}
+th,td{padding:8px 9px;border-bottom:1px solid #1b2b42;text-align:left;font-size:13px}
+th{background:#132139;color:#9fd0ff} tr:last-child td{border-bottom:0}
+.verdict{background:#132139;border-left:4px solid #ffb020;padding:12px 14px;margin:16px 0;font-size:14px}
+ul{margin:8px 0 0 18px;padding:0} li{margin:4px 0;font-size:13px}
+</style></head><body><div class="wrap">
+<h1>经营决策总控台：只差 181 件，先压停机</h1>
+<div class="sub">8 个杠杆 · 按回收期分档 · 同一缺口不重复计</div>
+<div class="cards">
+<div class="card"><div class="k">产能缺口</div><div class="v">181 件/班</div><div class="s">4,919 对 5,100，缺 3.5%</div></div>
+<div class="card"><div class="k">年损失贡献</div><div class="v">13.6 万</div><div class="s">3 元/件、250 天/年（演示）</div></div>
+<div class="card"><div class="k">第一动作</div><div class="v">1.8 个月</div><div class="s">投入 2 万，缺口剩 1 件</div></div>
+</div>
+<div class="verdict">当前只差 181 件/班，却因此每年少赚 13.6 万。先花 2 万压 12.6 min 计划停机，1.8 个月回本，缺口从 181 降到 1 件；买第二台要 49.7 个月，不是第一动作。产能杠杆的收益封顶于缺口——缺口填上后，再抠损失只对冲波动，不再新增贡献。</div>
+<h2>杠杆排序（回收期优先）</h2>
+<table><tr><th>#</th><th>杠杆</th><th>类别</th><th>档位</th><th>增量</th><th>年收益</th><th>投入</th><th>回收月</th></tr><tr><td>1</td><td>压计划停机 12.6 min</td><td>capacity</td><td>now</td><td>180 件/班</td><td>135,000</td><td>20,000</td><td>1.8</td></tr><tr><td>2</td><td>逐单开工投放（pull）</td><td>working_capital</td><td>now</td><td>—</td><td>4,048</td><td>0</td><td>0.0</td></tr><tr><td>3</td><td>回收性能损失 8.9 min</td><td>capacity</td><td>this_year</td><td>128 件/班</td><td>96,000</td><td>—</td><td>—</td></tr><tr><td>4</td><td>回收质量损失 7.8 min</td><td>capacity</td><td>this_year</td><td>111 件/班</td><td>83,250</td><td>—</td><td>—</td></tr><tr><td>5</td><td>回收可用率损失 4.1 min</td><td>capacity</td><td>this_year</td><td>59 件/班</td><td>44,250</td><td>—</td><td>—</td></tr><tr><td>6</td><td>买第二台（45 万）</td><td>capacity</td><td>watch</td><td>181 件/班</td><td>108,750</td><td>450,000</td><td>49.7</td></tr><tr><td>7</td><td>换型 10→5 min</td><td>batch</td><td>watch</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>8</td><td>看板 5 s 新鲜度</td><td>enabler</td><td>enabler</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></table>
+<p class="note">四个产能杠杆的 478 件不能相加折钱：需求只有 5,100 件/班，超出缺口的部分卖不掉；且 plan_stop 与 setup_5min 同属计划停机，capacity_roi 与 loss_portfolio 对同一 12.6 min 重复记账。总控台按缺口封顶、按互斥组去重，只把 plan_stop 计入 top_action。</p>
+<h2>互斥与去重</h2><ul><li><b>capacity_gap</b>：同一个 181 件缺口，只选一个：压停机 1.8 个月 vs 第二台 49.7 个月。</li><li><b>planned_stop</b>：换型时间包含在计划停机 96 min 内；两条年收益不重复计，只取 plan_stop。</li><li><b>capacity_stack</b>：四条都作用于同一班产能，合计 478 件；需求只有 5,100，超出部分卖不掉，年收益按缺口封顶，不能相加。</li></ul>
+<h2>需求情景：什么时候才该买第二台</h2>
+<table><tr><th>需求 件/班</th><th>缺口</th><th>第二台回收月</th><th>判断</th></tr><tr><td>5,100</td><td>181</td><td>49.7</td><td>先压停机：1.8 个月，缺口只剩 1 件；第二台 49.7 个月不划算。</td></tr><tr><td>5,255</td><td>336</td><td>24.0</td><td>第二台刚过 24 个月线；先压停机，再按订单增长评估。</td></tr><tr><td>5,500</td><td>581</td><td>13.2</td><td>四档损失全叠 478 件仍差 103 件；第二台 13.2 个月，进入本年度。</td></tr><tr><td>6,000</td><td>1,081</td><td>6.9</td><td>第二台 6.9 个月，直接买；抠损失已补不上缺口。</td></tr></table>
+<h2>最小可行动作</h2>
+<p>最小可行动作：压停机 + 逐单开工：年化贡献 13.5 万 + 持有成本省 0.4 万，投入 2 万，1.8 个月；一次性释放资金 2.2 万。</p>
+<p class="note">两条不互斥：一条补产能，一条降隔离半径；合计投入 2 万，不把持有成本节省冒充贡献。</p>
+</div></body></html>

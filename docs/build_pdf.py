@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 215
+    tests = 219
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1623,6 +1623,45 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/wip_exposure.json / .csv；看板“在制暴露 · WIP 2,530→656，隔离半径也降 74%”区块；只读 /api/v1/wip-exposure。", small))
 
+    cc = mes.get("decision_cockpit", {}) if mes else {}
+    if cc.get("levers"):
+        story.append(PageBreak())
+        story.append(Paragraph("经营决策总控台：只差 181 件，先压停机", h2))
+        story.append(Paragraph(
+            "前 33 个增量各算各的账，缺一张“到底先改哪个”的总表。总控台先诊断主约束，"
+            "再把 8 个杠杆放进同一张回收期排序表，并显式去重。", body))
+        rows = [["#", "杠杆", "档位", "增量", "年收益", "投入", "回收月"]]
+        tier_label = {"now": "立即", "this_year": "本年度", "watch": "观察", "enabler": "使能"}
+        for x in cc["levers"]:
+            gain = "—" if x["gain_value"] is None else f"{x['gain_value']} {x['gain_unit']}"
+            rows.append([str(x["rank"]), x["label"], tier_label.get(x["tier"], x["tier"]),
+                         gain,
+                         "—" if x["annual_gain_cny"] is None else f"{x['annual_gain_cny']/10000:.1f} 万",
+                         "—" if x["capex_cny"] is None else f"{x['capex_cny']/10000:.1f} 万",
+                         "—" if x["payback_months"] is None else f"{x['payback_months']:.1f}"])
+        story.append(data_table(rows, [8, 52, 18, 40, 20, 20, 16]))
+        story.append(Paragraph("三条去重规则（总控台的核心，不是表格装饰）", h3))
+        story.append(Paragraph("• 同一缺口只选一个：压停机补 180/181、1.8 个月；第二台补 181、49.7 个月。", bullet))
+        story.append(Paragraph("• 同一计划停机不重复计：换型 10→5 min 的 20 min 本就含在计划停机 96 min 内。", bullet))
+        story.append(Paragraph("• 产能收益封顶于缺口：四条合计 478 件，但需求只有 5,100 件，超出卖不掉，不能按 478×3×250 折钱。", bullet))
+        sc_rows = [["需求 件/班", "缺口", "第二台回收月", "判断"]]
+        for x in cc["scenarios"]:
+            sc_rows.append([f"{x['demand_per_shift']:,}", f"{x['gap_pcs']:,}",
+                            f"{x['second_machine_payback_months']:.1f}", x["verdict"]])
+        story.append(Paragraph("需求情景：什么时候才该买第二台", h3))
+        story.append(data_table(sc_rows, [26, 18, 24, 106]))
+        story.append(Paragraph(
+            "结论：先花 2 万压 12.6 min 停机，1.8 个月回本，缺口从 181 降到 1 件；"
+            "买第二台要 49.7 个月，不是第一动作。产能杠杆的收益封顶于缺口——缺口填上后，"
+            "再抠损失只对冲波动，不再新增贡献。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 需求 5,100 件/班、3 元/件毛利、单班 250 天/年是演示口径，换真实订单要重跑。", bullet))
+        story.append(Paragraph("• 478 件是四条损失各自独立折算的上限，不是可叠加的承诺。", bullet))
+        story.append(Paragraph("• 第二台回收期沿用 capacity_roi，不含税/折旧/融资/ramp-up；45 万是演示 capex。", bullet))
+        story.append(Paragraph("• 只做单班、单产品族、无加班/外协/价格弹性；不替代排产器、财务模型或投资决策。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/decision_cockpit.json / .csv；看板“经营决策总控台”区块；只读 /api/v1/decision-cockpit。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -1637,7 +1676,7 @@ def build() -> Path:
     story.append(Paragraph("图 10  来料不足时 UPH 降至 666，说明瓶颈在上游；抖动场景与基线基本一致（145 件 / OEE 95.2%），验证去抖有效。", small))
 
     story.append(Paragraph("复现与交付物", h2))
-    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 157、AOI 板级 3）。", bullet))
+    story.append(Paragraph(f"• 测试：python -m pytest tests -q，{tests} passed（PLC 7、运动学 7、动力学 4、安全 4、单元 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 161、AOI 板级 3）。", bullet))
     story.append(Paragraph("• 场景：python analysis/run_scenarios.py，约 15 s 跑完 5 个 10 分钟场景。", bullet))
     story.append(Paragraph("• 可选 3D：python -m coppeliasim.build_scene 建场景，python -m sim.coppeliasim --scenario baseline --speed 10 回放；仅可视化，不改变验收指标。", bullet))
     story.append(Paragraph("• 可选 HIL-lite：python -m plc.hil --scenario baseline --port 15021 --out out/hil；PLC 线程与单元通过 Modbus TCP 交换 I/O，600 s 143 件 / OEE 94.6%，与本地基线逐项一致。", bullet))
@@ -1797,7 +1836,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：215 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 157、AOI 板级 3）。",
+        "`python -m pytest tests -q`：219 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 161、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

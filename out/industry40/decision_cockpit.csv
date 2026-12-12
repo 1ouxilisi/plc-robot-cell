@@ -1,0 +1,9 @@
+﻿rank,key,label,bucket,tier,gain_value,gain_unit,annual_gain_cny,capex_cny,payback_months,effort,evidence
+1,plan_stop,压计划停机 12.6 min,capacity,now,180,pcs_per_shift,135000.0,20000.0,1.8,低,capacity_roi.recover_plan_stop
+2,release_pull,逐单开工投放（pull）,working_capital,now,,wip_pcs,4048.0,0.0,0.0,低,wip_exposure.pull
+3,performance,回收性能损失 8.9 min,capacity,this_year,128,pcs_per_shift,96000.0,,,中,loss_portfolio.performance
+4,quality_loss,回收质量损失 7.8 min,capacity,this_year,111,pcs_per_shift,83250.0,,,中,loss_portfolio.quality
+5,availability,回收可用率损失 4.1 min,capacity,this_year,59,pcs_per_shift,44250.0,,,中,loss_portfolio.availability
+6,second_machine,买第二台（45 万）,capacity,watch,181,pcs_per_shift,108750.0,450000.0,49.7,高,capacity_roi.buy_second
+7,setup_5min,换型 10→5 min,batch,watch,,min_lot_pcs,,,,中,min_lot.setup_5min
+8,data_freshness,看板 5 s 新鲜度,enabler,enabler,,stale_pcs,,,,低,data_freshness.layers

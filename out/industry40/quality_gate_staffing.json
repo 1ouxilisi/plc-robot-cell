@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/quality-gate-staffing/1.0",
-  "generated_at": "2026-12-12T12:15:33",
+  "generated_at": "2026-12-12T12:27:53",
   "positioning": "AOI 质量门人工产能：把 OOF 回放的 REVIEW/REJECT/ESCAPE 比例外推到批量，算复判与处置工时；不是 AOI 精度评估，也不是实际工时定额。",
   "source": {
     "n": 626,
