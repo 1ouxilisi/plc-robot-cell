@@ -1,17 +1,17 @@
 {
   "schema": "plc-scara/overview/1.0",
-  "generated_at": "2026-12-12T13:52:51",
+  "generated_at": "2026-12-12T14:04:54",
   "positioning": "3 分钟总览：三站阅读路径（诊断→总控台→案例）、六项能力证据、边界声明；不改计算口径，只做导航与摘要。",
   "stats": {
-    "tests": 247,
-    "industrial40_tests": 189,
-    "pages": 52,
+    "tests": 251,
+    "industrial40_tests": 193,
+    "pages": 53,
     "scenarios": 5,
-    "increments": 42
+    "increments": 43
   },
   "headline": {
     "title": "一条柔性分拣线，从 PLC 扫描到经营决策",
-    "sub": "软 PLC + SCARA + 输送/挡停/料箱单元 + 数字孪生看板；247 项测试、5 个验收场景、52 页案例说明，全部数据由仓库代码复现。",
+    "sub": "软 PLC + SCARA + 输送/挡停/料箱单元 + 数字孪生看板；251 项测试、5 个验收场景、53 页案例说明，全部数据由仓库代码复现。",
     "claim": "这条线只差 181 件/班，却每年少赚 13.6 万；先花 2 万压 12.6 min 停机，1.8 个月回本。买第二台要 49.7 个月——先算账，再动设备。"
   },
   "stops": [
@@ -38,8 +38,8 @@
       "time": "20 分钟",
       "title": "完整案例",
       "href": "../../docs/案例说明.pdf",
-      "desc": "从 PLC 10 ms 扫描、SCARA 轨迹、OEE 验收，到故障恢复、质量门、投资回收与在制暴露，52 页一条链。",
-      "short": "52 页全链路",
+      "desc": "从 PLC 10 ms 扫描、SCARA 轨迹、OEE 验收，到故障恢复、质量门、投资回收与在制暴露，53 页一条链。",
+      "short": "53 页全链路",
       "cta": "打开案例 PDF"
     }
   ],
@@ -83,7 +83,7 @@
     },
     {
       "name": "docs/案例说明.pdf",
-      "desc": "52 页完整案例"
+      "desc": "53 页完整案例"
     },
     {
       "name": "out/industry40/index.html",

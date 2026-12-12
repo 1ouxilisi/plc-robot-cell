@@ -1,0 +1,4 @@
+name,added_pairs,training_cost,missing_prob_pct,missing_shifts_year,annual_loss,payback_months
+现状,0,0.0,7.987,23.96,106084.0,
+两深覆盖,4,8000.0,0.32,0.96,4247.0,0.9
+三深覆盖,9,18000.0,0.025,0.07,330.0,30.6

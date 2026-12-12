@@ -113,7 +113,7 @@ def build() -> Path:
     robot = baseline["robot"]
     py_lines = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines())
                    for p in ROOT.rglob("*.py") if ".git" not in p.parts)
-    tests = 247
+    tests = 251
 
     story = []
     story.append(Spacer(1, 2 * mm))
@@ -1906,6 +1906,35 @@ def build() -> Path:
         story.append(Paragraph(
             "产物：out/industry40/setup_learning.json / .csv；看板“换型学习曲线”区块；只读 /api/v1/setup-learning。", small))
 
+    sk = mes.get("skills_matrix", {}) if mes else {}
+    if sk.get("states"):
+        story.append(PageBreak())
+        story.append(Paragraph("多能工矩阵：一个请假，不该让整班减产", h2))
+        story.append(Paragraph(
+            "4 个人、5 个技能。现状换型/首件/异常各只有 1 人会，B 或 C 任一人请假，"
+            "当班就缺关键技能。对 4 人的 16 种缺勤组合精确枚举；缺勤 4%、缺技能减产 30%、"
+            "每件毛利 3 元，单班损失 4,919×30%×3=4,427 元。", body))
+        rows = [["状态", "新增培训对", "覆盖 上料/换型/首件/异常/包装", "缺技能概率", "年减产班", "年损失", "回本"]]
+        for x in sk["states"]:
+            cov = "/".join(str(x["coverage"][k]) for k in
+                           ("loading", "setup", "first_piece", "troubleshooting", "packaging"))
+            rows.append([x["name"], str(x["added_pairs"]), cov, f"{x['missing_prob_pct']:.2f}%",
+                         f"{x['missing_shifts_year']:.1f}", f"{x['annual_loss']/10000:.1f} 万",
+                         "—" if x["payback_months"] is None else f"{x['payback_months']:.1f} 月"])
+        story.append(data_table(rows, [28, 24, 42, 26, 22, 20, 20]))
+        story.append(Paragraph(
+            "两深足够，三深是过度冗余：补 4 对（A 首件、B 异常、C 换型、D 首件）花 0.8 万元，"
+            "年损失从 10.6 万压到 0.4 万，0.9 个月回本；再从两深补到三深，多花 1.0 万元只多省 0.4 万元，"
+            "回本 30.6 个月。", body))
+        story.append(Paragraph(
+            "缺勤率敏感性：2%/4%/6% 时，现状缺技能概率 4.0%/7.99%/11.96%，"
+            "两深 0.08%/0.32%/0.72%——缺勤越高，交叉培训越值。", body))
+        story.append(Paragraph("工程边界（必须明说）", h3))
+        story.append(Paragraph("• 只算缺勤导致的减产，不含招聘/离职/培训期间产量损失与技能退化。", bullet))
+        story.append(Paragraph("• 缺勤在节假日会扎堆，尾部风险更高；4% 缺勤、30% 减产、2,000 元/对都是演示假设。", bullet))
+        story.append(Paragraph(
+            "产物：out/industry40/skills_matrix.json / .csv；看板“多能工矩阵”区块；只读 /api/v1/skills-matrix。", small))
+
     story.append(PageBreak())
     story.append(Paragraph("场景对比", h2))
     rows = [["场景", "产出", "UPH", "OEE", "可用率", "性能", "质量", "故障"]]
@@ -2080,7 +2109,7 @@ def report_md() -> Path:
         "",
         "## 测试",
         "",
-        "`python -m pytest tests -q`：247 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 189、AOI 板级 3）。",
+        "`python -m pytest tests -q`：251 passed（PLC 7、运动学/轨迹 7、动力学 4、安全 4、单元集成 6、HMI 2、AI 16、Coppelia 5、HIL 4、工业 4.0 189、AOI 板级 3）。",
         "",
         "## 口径说明",
         "",

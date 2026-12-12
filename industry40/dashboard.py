@@ -1269,6 +1269,32 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <table style="margin-top:12px"><tr><th>换型频次</th><th>次/年</th><th>首年均值</th><th>稳定值</th><th>门槛件</th><th>年省 h</th></tr>{sl_rows}</table>
 <p class="note">{html.escape(sl_doc.get('finding', ''))} 85% 学习率、3 min 下限、168 h 遗忘常数是演示假设；产能收益要在有需求时才算钱。</p>
 </section>"""
+    sk_html = ""
+    sk_doc = mes.get("skills_matrix") or {}
+    if sk_doc.get("states"):
+        sk_rows = "".join(
+            f"<tr><td>{html.escape(x['name'])}</td><td>{x['added_pairs']}</td>"
+            f"<td>{'/'.join(str(x['coverage'][k]) for k in ('loading','setup','first_piece','troubleshooting','packaging'))}</td>"
+            f"<td>{x['missing_prob_pct']:.2f}%</td><td>{x['missing_shifts_year']:.1f}</td>"
+            f"<td>{x['annual_loss']/10000:.1f} 万</td>"
+            f"<td>{'—' if x['payback_months'] is None else f"{x['payback_months']:.1f} 月"}</td></tr>"
+            for x in sk_doc["states"])
+        cur, two, three = sk_doc["states"][0], sk_doc["states"][1], sk_doc["states"][2]
+        sk_html = f"""<section><h2>多能工矩阵 · 一个请假不该让整班减产</h2>
+<div class="three">
+<div class="layer"><div class="n">现状 · 每班缺技能</div>
+<div class="t">{cur['missing_prob_pct']:.1f}%</div>
+<div class="sub">年 {cur['missing_shifts_year']:.0f} 个班减产 · 损失 {cur['annual_loss']/10000:.1f} 万</div></div>
+<div class="layer"><div class="n">两深覆盖 · 补 4 对</div>
+<div class="t">{two['missing_prob_pct']:.2f}%</div>
+<div class="sub">年损失 {two['annual_loss']/10000:.1f} 万 · 回本 {two['payback_months']:.1f} 个月</div></div>
+<div class="layer"><div class="n">三深覆盖 · 过度冗余</div>
+<div class="t">{three['missing_prob_pct']:.3f}%</div>
+<div class="sub">只多省 {three['annual_saved_vs_prev']/10000:.1f} 万 · 再回本 {three['payback_months']:.0f} 个月</div></div>
+</div>
+<table style="margin-top:12px"><tr><th>状态</th><th>新增培训对</th><th>覆盖 上料/换型/首件/异常/包装</th><th>缺技能概率</th><th>年减产班</th><th>年损失</th><th>回本</th></tr>{sk_rows}</table>
+<p class="note">{html.escape(sk_doc.get('finding', ''))} 4% 缺勤、缺技能减产 30%、2,000 元/对为演示假设；缺勤在节假日会扎堆，尾部风险更高。</p>
+</section>"""
     cockpit_html = ""
     cc = mes.get("decision_cockpit") or {}
     if cc.get("levers"):
@@ -1443,6 +1469,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 {sp_html}
 {sa_html}
 {sl_html}
+{sk_html}
 
 <div class="two">
 <section><h2>OEE 与能耗</h2>

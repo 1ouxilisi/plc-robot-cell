@@ -60,6 +60,7 @@ from .pm_policy import build_pm_policy, write_pm_policy
 from .shift_pattern import build_shift_pattern, write_shift_pattern
 from .incoming_sampling import build_incoming_sampling, write_incoming_sampling
 from .setup_learning import build_setup_learning, write_setup_learning
+from .skills_matrix import build_skills_matrix, write_skills_matrix
 from .split_overhead import build_split_overhead, write_split_overhead
 from .split_recovery import build_split_recovery, write_split_recovery
 from .traceability import build_traceability, export_csv, export_json, summarize
@@ -324,6 +325,11 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     write_setup_learning(learning, out)
     mes["setup_learning"] = learning
 
+    # 多能工：技能单点会让一个请假变成整班减产。
+    skills = build_skills_matrix()
+    write_skills_matrix(skills, out)
+    mes["skills_matrix"] = skills
+
     aoi_gate = build_aoi_gate(out)
     if aoi_gate.get("available"):
         mes["aoi_gate"] = aoi_gate
@@ -504,6 +510,9 @@ def run_scenario(scenario: str = "baseline", out_dir: str | Path | None = None,
     print(f"  PM optimal={pm['optimal']['interval_h']}h  current={pm['current']['interval_h']}h  "
           f"save={pm['comparison']['saving_cny_per_year']:.0f}  "
           f"avail={pm['current']['availability_pct']}->{pm['optimal']['availability_pct']}%")
+    sk = skills["states"]
+    print(f"  SKILLS cur={sk[0]['missing_prob_pct']}% two={sk[1]['missing_prob_pct']}% "
+          f"payback={sk[1]['payback_months']}mo")
     sl = learning["scenarios"]
     print(f"  SETUP 4/day={sl[0]['steady_avg_min']}min save={sl[0]['annual_saved_h']}h  "
           f"weekly={sl[3]['steady_avg_min']}min save={sl[3]['annual_saved_h']}h")
