@@ -58,6 +58,9 @@ def validate_case(case: dict) -> dict:
             raise CaseError(f"缺少或非法的 {key}")
         if not lo <= value <= hi:
             raise CaseError(f"{key} 必须在 {lo:g}–{hi:g} 之间")
+    interval = float(case.get("sample_interval_s", 1.0))
+    if not 0.5 <= interval <= 300:
+        raise CaseError("sample_interval_s 必须在 0.5–300 s 之间")
     days = float(case.get("days_per_year", 250))
     if not 200 <= days <= 365:
         raise CaseError("days_per_year 必须在 200–365 之间")
@@ -70,6 +73,7 @@ def validate_case(case: dict) -> dict:
         "changeover_min": float(case["changeover_min"]),
         "days_per_year": days,
         "data_note": str(case.get("data_note", "")),
+        "sample_interval_s": interval,
         "is_demo": bool(case.get("is_demo", False)),
     }
 
@@ -111,20 +115,45 @@ def sensitivity(case: dict) -> list[dict]:
     return rows
 
 
-def _intake(csv_path: str | Path | None) -> tuple[dict | None, str]:
+def _intake(csv_path: str | Path | None, interval_s: float) -> tuple[dict | None, str]:
     if not csv_path:
         return None, "未提供数据"
-    doc = validate_rows(read_csv(csv_path))
-    return doc, "客户数据"
+    doc = validate_rows(read_csv(csv_path), expected_interval_s=interval_s)
+    return doc, "仿真数据（生成）" if doc.get("simulated") else "客户数据"
 
 
-def build_sprint(case: dict, csv_path: str | Path | None = None, out_dir: str | Path = "out/sprint") -> dict:
+def _detect(doc: dict, truth: list[dict]) -> list[dict]:
+    """把注入清单与质量门报出的错误/告警对齐。"""
+    codes = {}
+    for item in doc.get("errors", []) + doc.get("warnings", []):
+        codes[item["code"]] = codes.get(item["code"], 0) + 1
+    rows = []
+    for t in truth:
+        if t["code"] == "missing":
+            got = doc["stats"]["missing_rate"] > 0.005
+            evidence = f"缺失率 {doc['stats']['missing_rate'] * 100:.1f}%"
+        else:
+            got = codes.get(t["code"], 0) > 0
+            evidence = f"报出 {codes.get(t['code'], 0)} 行"
+        rows.append({"code": t["code"], "injected": t["injected"], "note": t["note"],
+                     "detected": got, "evidence": evidence})
+    return rows
+
+
+def build_sprint(case: dict, csv_path: str | Path | None = None,
+                 out_dir: str | Path = "out/sprint",
+                 truth_path: str | Path | None = None) -> dict:
     case = validate_case(case)
     d = diagnose(case["demand_pcs_per_shift"], case["margin_cny_per_piece"],
                  case["changeover_min"])
     e = evaluate(case["demand_pcs_per_shift"], case["margin_cny_per_piece"],
                  case["changeover_min"])
-    intake, data_status = _intake(csv_path)
+    intake, data_status = _intake(csv_path, case["sample_interval_s"])
+    if case["is_demo"] and intake:
+        data_status = "仿真数据（生成）"
+    truth = None
+    if truth_path:
+        truth = json.loads(Path(truth_path).read_text(encoding="utf-8")).get("truth")
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     base = f"{case['client_code']}"
@@ -155,6 +184,8 @@ def build_sprint(case: dict, csv_path: str | Path | None = None, out_dir: str | 
             "warnings": intake["warnings"] if intake else [],
             "boundary": intake["boundary"] if intake else
             "未收到客户数据；本报告只列接入要求，不做数据结论。",
+            "simulated": bool(intake and data_status == "仿真数据"),
+            "detection": _detect(intake, truth) if (intake and truth) else [],
         },
         "deliverables": {
             "conclusion_pdf": f"诊断结论-{base}.pdf",
@@ -169,7 +200,7 @@ def build_sprint(case: dict, csv_path: str | Path | None = None, out_dir: str | 
             "out_of_scope": ["现场安装与接线", "SAT 现场验收", "安全认证", "设备采购"],
         },
         "boundary": [
-            "结论只基于客户提供的三数与数据；未做现场核实、未测真实节拍。",
+            "结论只基于输入口径的三数与数据；未做现场核实、未测真实节拍。",
             "四类损失口径不可相加；缺口封顶，不承诺产量或收益。",
             "数据只做质量门与诊断用途，不用于安全或验收结论。",
             "本包不含现场、不含改造实施、不含设备采购。",

@@ -129,6 +129,11 @@ def validate_rows(rows: list[dict[str, Any]], expected_interval_s: float = 1.0,
         if value is None or str(value).strip() == "":
             errors.append({"code": "bad_value", "row": idx, "message": "value 为空"})
             continue
+        try:
+            float(str(value).strip().replace(",", ""))
+        except ValueError:
+            errors.append({"code": "bad_value", "row": idx, "message": f"value 不是数字：{value}"})
+            continue
 
         key = (ts, asset, signal)
         if key in seen:
@@ -171,7 +176,9 @@ def validate_rows(rows: list[dict[str, Any]], expected_interval_s: float = 1.0,
     total_expected = 0
     total_missing = 0
     interval = max(float(expected_interval_s), 1e-9)
-    for ts_list in groups.values():
+    for pair, ts_list in groups.items():
+        if pair not in KNOWN_SIGNALS:
+            continue  # 未知信号不参与缺失率，避免稀疏组把整体拉偏
         if not ts_list:
             continue
         unique = sorted(set(ts_list))

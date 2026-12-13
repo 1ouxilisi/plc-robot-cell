@@ -1,16 +1,16 @@
 {
   "schema": "plc-scara/industrial-delivery-readiness/1.0",
-  "generated_at": "2026-12-13T17:13:27",
+  "generated_at": "2026-12-13T17:20:18",
   "stats": {
-    "total": 12,
-    "in_scope": 11,
+    "total": 13,
+    "in_scope": 12,
     "by_status": {
-      "have": 4,
+      "have": 5,
       "partial": 7,
       "gap": 0,
       "na": 1
     },
-    "score": 68.2,
+    "score": 70.8,
     "delivery_ready": false
   },
   "dimensions": [
@@ -27,8 +27,16 @@
       "name": "真实数据接入",
       "status": "partial",
       "evidence": "data_intake.py 可接 CSV/JSON；OPC UA/MQTT 有回放适配器",
-      "exit": "客户给 1 周历史数据，通过 schema/单位/时间戳/缺失/异常质量门",
+      "exit": "客户给 1 周历史数据，通过六道质量门（可先用仿真演练占位，替换文件即复算）",
       "owner": "客户 + 你"
+    },
+    {
+      "id": "drill",
+      "name": "数据演练（仿真替代）",
+      "status": "have",
+      "evidence": "plant_sim 生成 7 天 55,440 行；注入 9 类 3,870 行；门禁 9/9 检出、5.9% 缺失拦下",
+      "exit": "客户数据到位后同一条命令重跑，用真实统计替换演练结论",
+      "owner": "你"
     },
     {
       "id": "plc",
@@ -115,6 +123,6 @@
   "out_of_scope": [
     "SAT 现场验收"
   ],
-  "finding": "结构可交付度 68.2/100（11 个在范围维度）；在范围内无结构缺口。不承接 1 项：SAT 现场验收；缺的是客户实例，不是模块。",
+  "finding": "结构可交付度 70.8/100（12 个在范围维度）；在范围内无结构缺口。不承接 1 项：SAT 现场验收；缺的是客户实例，不是模块。",
   "boundary": "`have` 只表示有对应证据，不表示已通过客户验收；`partial` 表示有方法/样例但缺客户闭环；`gap` 表示范围内没有真实记录；`na` 表示明确不承接（现场、认证），不计入分母。"
 }

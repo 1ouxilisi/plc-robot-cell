@@ -134,8 +134,8 @@ def build_pack(out_dir: str | Path = OUT) -> dict:
     blockers = [
         {"blocker": "首个付费客户", "why": "无客户、无合同、无首付款",
          "owner": "你", "can_be_faked": False},
-        {"blocker": "客户真实数据", "why": "只有演示数据，未过客户口径",
-         "owner": "客户", "can_be_faked": False},
+        {"blocker": "客户真实数据", "why": "已用 7 天仿真演练跑通并 9/9 检出缺陷；仍缺客户口径，签约后替换",
+         "owner": "客户（不阻塞演示）", "can_be_faked": False},
     ]
 
     pack = {

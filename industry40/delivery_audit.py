@@ -26,6 +26,7 @@ AUDIT_PAGES = 1
 BOUNDARY_PAGES = 1
 V52_PAGES = 4
 V55_PAGES = 9
+V56_PAGES = 10
 
 PDFS = {
     "docs/主线版.pdf": MAINLINE_PAGES,
@@ -37,6 +38,7 @@ PDFS = {
     "docs/上架包/One-Pager-EN.pdf": 1,
     "docs/项目升级-v52-投递版.pdf": V52_PAGES,
     "docs/工业交付升级-v55.pdf": V55_PAGES,
+    "docs/工业交付升级-v56.pdf": V56_PAGES,
 }
 
 
@@ -138,7 +140,7 @@ def build_audit(root: Path = ROOT) -> dict:
                   "industrial40_tests": INDUSTRIAL40_TESTS,
                   "mainline_pages": MAINLINE_PAGES, "recompute_pages": RECOMPUTE_PAGES,
                   "appendix_pages": APPENDIX_PAGES, "audit_pages": AUDIT_PAGES,
-                  "v52_pages": V52_PAGES, "v55_pages": V55_PAGES},
+                  "v52_pages": V52_PAGES, "v55_pages": V55_PAGES, "v56_pages": V56_PAGES},
         "checks": checks,
         "passed": passed,
         "total": len(checks),

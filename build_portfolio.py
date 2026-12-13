@@ -1,7 +1,7 @@
 """打包作品集投递包：只放展示物，不带源码与仿真产物。
 
 用法：python3 build_portfolio.py
-输出：../PLC-SCARA-Portfolio-v55-2026-12-13.zip
+输出：../PLC-SCARA-Portfolio-v56-2026-12-13.zip
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PORTFOLIO = ROOT / "portfolio"
-NAME = "PLC-SCARA-Portfolio-v55-2026-12-13"
+NAME = "PLC-SCARA-Portfolio-v56-2026-12-13"
 ZIP_PATH = ROOT.parent / f"{NAME}.zip"
 
 FILES = [
@@ -23,7 +23,7 @@ FILES = [
     "docs/交付自检.pdf",
     "docs/Executive-Brief-EN.pdf",
     "docs/项目升级-v52-投递版.pdf",
-    "docs/工业交付升级-v55.pdf",
+    "docs/工业交付升级-v56.pdf",
     "docs/上架包/一页案例-中文.pdf",
     "docs/上架包/One-Pager-EN.pdf",
     "out/industry40/mainline.html",
@@ -94,17 +94,18 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 
 > 三条线不要同时全速；选一条主投，另外两条每周各花 1 小时跟进。
 
-## 工业交付升级（v55）
+## 工业交付升级（v56）
 
 | 模块 | 看什么 |
 | --- | --- |
-| readiness | 12 维：4 有证据、7 部分、0 缺口、1 不承接；结构分 68.2/100 |
-| data_intake | 客户 CSV/JSON 的六道质量门；样例 36 行全通过 |
+| readiness | 13 维：5 有证据、7 部分、0 缺口、1 不承接；结构分 70.8/100 |
+| data_intake | 客户 CSV/JSON 的六道质量门；样例 36 行全通过；脏数据演练 685 行被拦 |
 | fat_sat | 6 个 FAT 用例，实际值判定 6/6 PASS；SAT 标 0 |
 | safety_gap | 安全生命周期 8 阶段；不声称任何 PL/SIL |
 | traceability | 22 条：20 在范围（9 有证据 / 10 部分 / 1 无证据），2 不承接；覆盖 45% |
 | om_support | SLA 三档（全远程）、P1–P4、8 类备件、移交 12 项 |
 | commercial | SOW 12 条、4 种计价、付款 40/30/30、责任上限 1x |
+| drill | 仿真 7 天 5.3 万行 + 注入 9 类缺陷，门禁 9/9 检出 |
 | pack | 一条命令 `python -m industrial_delivery.pack` 出全部模块 |
 | RACI | 远程交付边界：现场动作归客户/第三方，我方不到场 |
 
@@ -122,7 +123,7 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 - `docs/交付自检.pdf`：1 页交付自检，7 项机器检查。
 - `docs/Executive-Brief-EN.pdf`：6 页英文 Executive Brief。
 - `docs/项目升级-v52-投递版.pdf`：4 页岗位证据包，A Emulate3D 迁移 / B Agent 评测 / C Connector 权限。
-- `docs/工业交付升级-v55.pdf`：9 页工业交付升级包，readiness / data intake / FAT-SAT / safety gap / RACI / 运维与商务 / 追溯与打包 / 30-60-90。
+- `docs/工业交付升级-v56.pdf`：10 页工业交付升级包，readiness / data intake / FAT-SAT / safety gap / RACI / 运维与商务 / 追溯与打包 / 30-60-90 / 仿真数据演练。
 - `docs/上架包/一页案例-中文.pdf`、`One-Pager-EN.pdf`：中英文各一页。
 - `out/industry40/mainline.html`：12 页主线网页。
 - `out/industry40/recompute.html`：换厂复算一屏页。

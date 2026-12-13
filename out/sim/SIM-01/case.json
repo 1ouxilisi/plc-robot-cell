@@ -1,0 +1,12 @@
+{
+  "client_code": "SIM-01",
+  "client_label": "仿真产线（虚拟数据）",
+  "industry": "3C 装配（仿真）",
+  "demand_pcs_per_shift": 5200,
+  "margin_cny_per_piece": 3.0,
+  "changeover_min": 10.0,
+  "days_per_year": 250,
+  "sample_interval_s": 120,
+  "is_demo": true,
+  "data_note": "仿真产线 7 天 / 2 min 采样（生成数据）"
+}

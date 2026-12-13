@@ -11,10 +11,10 @@ from industrial_delivery.readiness import build_readiness, write_readiness
 from industrial_delivery.safety_gap import build_safety_gap, write_safety_gap
 
 
-def test_readiness_has_12_dimensions_and_no_false_delivery_claim():
+def test_readiness_has_13_dimensions_and_no_false_delivery_claim():
     doc = build_readiness()
     assert doc["schema"] == "plc-scara/industrial-delivery-readiness/1.0"
-    assert doc["stats"]["total"] == 12
+    assert doc["stats"]["total"] == 13
     assert 0 <= doc["stats"]["score"] <= 100
     assert doc["stats"]["delivery_ready"] is False
     names = {d["id"]: d["status"] for d in doc["dimensions"]}
@@ -22,11 +22,12 @@ def test_readiness_has_12_dimensions_and_no_false_delivery_claim():
     assert names["support"] == "partial"
     assert names["commercial"] == "partial"
     assert names["acceptance"] == "partial"
+    assert names["drill"] == "have"
     assert doc["hard_gaps"] == []
     assert doc["out_of_scope"] == ["SAT 现场验收"]
-    assert doc["stats"]["in_scope"] == 11
-    assert doc["stats"]["by_status"] == {"have": 4, "partial": 7, "gap": 0, "na": 1}
-    assert doc["stats"]["score"] == 68.2
+    assert doc["stats"]["in_scope"] == 12
+    assert doc["stats"]["by_status"] == {"have": 5, "partial": 7, "gap": 0, "na": 1}
+    assert doc["stats"]["score"] == 70.8
 
 
 def test_readiness_writes_json_and_html(tmp_path: Path):

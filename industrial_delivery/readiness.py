@@ -28,8 +28,14 @@ DIMENSIONS = [
     {
         "id": "data", "name": "真实数据接入", "status": "partial",
         "evidence": "data_intake.py 可接 CSV/JSON；OPC UA/MQTT 有回放适配器",
-        "exit": "客户给 1 周历史数据，通过 schema/单位/时间戳/缺失/异常质量门",
+        "exit": "客户给 1 周历史数据，通过六道质量门（可先用仿真演练占位，替换文件即复算）",
         "owner": "客户 + 你",
+    },
+    {
+        "id": "drill", "name": "数据演练（仿真替代）", "status": "have",
+        "evidence": "plant_sim 生成 7 天 55,440 行；注入 9 类 3,870 行；门禁 9/9 检出、5.9% 缺失拦下",
+        "exit": "客户数据到位后同一条命令重跑，用真实统计替换演练结论",
+        "owner": "你",
     },
     {
         "id": "plc", "name": "PLC 控制逻辑", "status": "have",

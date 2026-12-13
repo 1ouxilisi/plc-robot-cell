@@ -113,7 +113,7 @@ def _page_conclusion(s: dict):
         P(f"{c['client_label']} · {c['industry']} · 生成 {s['generated_at'][:10]} · "
           f"数据状态：{s['data']['status']}", chip),
         Spacer(1, 3 * mm),
-        P("输入（客户提供，未现场核实）", h2),
+        P("输入（仿真口径，未现场核实）" if c["is_demo"] else "输入（客户提供，未现场核实）", h2),
         cell_table([
             ["需求", "单件毛利", "换型时间", "班次 / 年天数"],
             [f"{c['demand_pcs_per_shift']:,.0f} 件/班",
@@ -166,7 +166,7 @@ def _page_conclusion(s: dict):
         Spacer(1, 3 * mm),
         note_box("交付方式：远程交付，不含现场。验收 = 交付物邮件确认或付款；"
                  "现场安装、SAT、安全认证、设备采购均不在范围内。<br/>"
-                 "边界：结论只基于客户提供的三数与数据，未做现场核实、未测真实节拍；"
+                 "边界：结论只基于输入口径的三数与数据，未做现场核实、未测真实节拍；"
                  "四类损失不可相加，缺口封顶；不承诺产量或收益。",
                  bg=PALE_RED, border=colors.HexColor("#f0a8a8")),
         Spacer(1, 2 * mm),
@@ -234,14 +234,23 @@ def _page_data(s: dict):
         gates.append([g["label"], g["status"].upper(), g["detail"]])
     story.append(cell_table(gates, [30 * mm, 20 * mm, 128 * mm], fs=7.4))
     issues = data["errors"] + data["warnings"]
-    story += [Spacer(1, 3 * mm), P("错误与告警", h2)]
+    story += [Spacer(1, 3 * mm), P("错误与告警（按代码汇总）", h2)]
     if issues:
-        rows = [["代码", "行", "信息"]]
+        agg = {}
         for it in issues:
-            rows.append([it["code"], it["row"], it["message"]])
-        story.append(cell_table(rows, [30 * mm, 16 * mm, 112 * mm], fs=7.0))
+            agg[it["code"]] = agg.get(it["code"], 0) + 1
+        story.append(P("；".join(f"{c} × {n}" for c, n in agg.items()), small))
     else:
         story.append(P("无错误、无告警：样例通过全部门。注意“通过门”不等于“数据可用于验收”。"))
+    det = data.get("detection") or []
+    if det:
+        story += [Spacer(1, 3 * mm), P("演练：注入 9 类缺陷，门禁检出几类", h2)]
+        d_rows = [["缺陷", "注入行", "检出", "证据"]]
+        for d in det:
+            d_rows.append([d["code"], d["injected"], "是" if d["detected"] else "否", d["evidence"]])
+        story.append(cell_table(d_rows, [34 * mm, 20 * mm, 16 * mm, 88 * mm], fs=6.8))
+        hit = sum(1 for d in det if d["detected"])
+        story.append(P(f"检出 {hit}/{len(det)} 类；未检出的会在报告里明确标“否”，不掩饰。", small))
     story += [
         Spacer(1, 3 * mm),
         P("需要客户书面确认的三件事", h2),

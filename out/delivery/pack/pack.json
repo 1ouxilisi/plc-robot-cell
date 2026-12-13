@@ -1,14 +1,14 @@
 {
   "schema": "plc-scara/delivery-pack/1.0",
-  "generated_at": "2026-12-13T17:12:19",
+  "generated_at": "2026-12-13T17:20:18",
   "command": "python -m industrial_delivery.pack",
   "modules": [
     {
       "id": "readiness",
       "name": "交付 readiness",
       "status": "partial",
-      "key": "68.2/100 · 在范围 11",
-      "detail": "结构可交付度 68.2/100（11 个在范围维度）；在范围内无结构缺口。不承接 1 项：SAT 现场验收；缺的是客户实例，不是模块。",
+      "key": "70.8/100 · 在范围 12",
+      "detail": "结构可交付度 70.8/100（12 个在范围维度）；在范围内无结构缺口。不承接 1 项：SAT 现场验收；缺的是客户实例，不是模块。",
       "files": [
         "readiness/readiness.json",
         "readiness/readiness.html"
@@ -87,7 +87,7 @@
     "fat_total": 6,
     "sat": 0,
     "trace_coverage": 45.0,
-    "readiness_score": 68.2,
+    "readiness_score": 70.8,
     "gap_dimensions": 0,
     "out_of_scope": 1,
     "blockers": 2
@@ -101,11 +101,11 @@
     },
     {
       "blocker": "客户真实数据",
-      "why": "只有演示数据，未过客户口径",
-      "owner": "客户",
+      "why": "已用 7 天仿真演练跑通并 9/9 检出缺陷；仍缺客户口径，签约后替换",
+      "owner": "客户（不阻塞演示）",
       "can_be_faked": false
     }
   ],
-  "finding": "一条命令出 7 个模块：readiness 68.2/100、FAT 6/6、追溯覆盖 45.0%、在范围硬缺口 0 个；不承接 1 项（SAT 现场、PL/SIL 认证）。结构能补的都补了；剩下只缺一个真实客户和客户数据，不缺模块。",
+  "finding": "一条命令出 7 个模块：readiness 70.8/100、FAT 6/6、追溯覆盖 45.0%、在范围硬缺口 0 个；不承接 1 项（SAT 现场、PL/SIL 认证）。结构能补的都补了；剩下只缺一个真实客户和客户数据，不缺模块。",
   "boundary": "本包证明“交付结构完整”，不证明“已交付产线”。所有状态值来自仓库内代码与数据；现场与认证已划出服务范围。"
 }
