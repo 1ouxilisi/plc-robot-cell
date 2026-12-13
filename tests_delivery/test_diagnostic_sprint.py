@@ -88,3 +88,16 @@ def test_client_csv_is_labelled_customer_data(case_file: Path, tmp_path: Path):
     s = build_sprint(validate_case(case), csv_path, tmp_path / "out")
     assert s["data"]["status"] == "客户数据"
     assert s["data"]["stats"]["rows_valid"] == 36
+
+
+def test_zip_contains_five_deliverables(case_file: Path, tmp_path: Path):
+    from diagnostic_sprint.__main__ import run
+    import zipfile
+    s = run(str(case_file), str(write_demo_csv(tmp_path / "d.csv")),
+            str(tmp_path / "out"), make_zip=True)
+    zpath = s["paths"]["zip"]
+    with zipfile.ZipFile(zpath) as zf:
+        names = zf.namelist()
+    assert len(names) == 5
+    assert all(n.startswith("DEMO-01/") for n in names)
+    assert any(n.endswith("recompute-DEMO-01.py") for n in names)

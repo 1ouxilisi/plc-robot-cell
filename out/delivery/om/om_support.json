@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/om-support/1.0",
-  "generated_at": "2026-12-13T18:11:03",
+  "generated_at": "2026-12-13T18:14:39",
   "sla_tiers": [
     {
       "id": "remote",

@@ -95,9 +95,10 @@ def page1():
         ], [18 * mm, 95 * mm, 65 * mm]),
         Spacer(1, 2 * mm),
         P("1  建 case 与跑数（本机一条命令）", h2),
-        code("python -m diagnostic_sprint --case out/sprint/CLIENT-01/case.json --simulate --out out/sprint/CLIENT-01"),
-        code("python -m diagnostic_sprint --case out/sprint/CLIENT-01/case.json --csv telemetry.csv --out out/sprint/CLIENT-01"),
-        P("case.json 最少五个字段：client_code（匿名代号）、demand_pcs_per_shift、"
+        code("python -m diagnostic_sprint --case CLIENT-01/case.json --simulate --out CLIENT-01 --zip"),
+        code("python -m diagnostic_sprint --case CLIENT-01/case.json --csv telemetry.csv --out CLIENT-01 --zip"),
+        P("产出 CLIENT-01/CLIENT-01-诊断包.zip（五个文件，解压即可复算）。"
+          "case.json 最少五个字段：client_code（匿名代号）、demand_pcs_per_shift、"
           "margin_cny_per_piece、changeover_min、sample_interval_s。", small),
         Spacer(1, 2 * mm),
         P("2  五天时间线", h2),
