@@ -46,10 +46,11 @@
 | om_support | SLA 三档（全远程）、P1–P4、8 类备件、远程只读边界、PM 与移交 | `out/delivery/om/om_support.json` |
 | commercial | SOW 12 条、4 种计价、3 个付款节点（40/30/30）、变更单、责任上限 | `out/delivery/commercial/commercial.json` |
 | drill | 仿真 7 天 5.3 万行、注入 9 类缺陷；门禁 9/9 检出、685 行拦截 | `python -m diagnostic_sprint.plant_sim` |
+| 零数据 | `--simulate` 按三数生成匹配节拍的数据：4,800 产能有余 / 5,200 压停机 / 5,600 第二台 | `python -m diagnostic_sprint --case ... --simulate` |
 | RACI | 远程交付边界：现场安装/点检/SAT 归客户或第三方，我方不派人到场 | `docs/工业交付升级-v56.pdf` 第 7 页 |
 | pack | 一条命令跑完以上模块，输出 `pack.json` / `pack.html` | `python -m industrial_delivery.pack` |
 
-> 交付包测试：`python -m pytest tests_delivery -q`，26 项；不计入原 283 项核心测试。  
+> 交付包测试：`python -m pytest tests_delivery -q`，27 项；不计入原 283 项核心测试。  
 > 边界：**远程交付、不含现场**；SAT 与 PL/SIL 认证不承接；验收为邮件确认或付款；SLA/SOW 是模板，不是已签合同。
 
 ## 诊断 sprint 交付包（v55.1 · 2026-12-13）

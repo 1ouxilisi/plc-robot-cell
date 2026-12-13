@@ -515,6 +515,20 @@ def page8():
     return story
 
 
+def _three_cases():
+    rows = []
+    for code in ("DEMO-02", "SIM-01", "DEMO-03"):
+        path = ROOT / "out" / "sim" / code / "sprint.json"
+        if not path.exists():
+            continue
+        d = json.loads(path.read_text(encoding="utf-8"))
+        dg = d["diagnosis"]
+        head = "产能有余，不买设备" if dg["gap_pcs"] < 0 else dg["headline"]
+        rows.append([f"{d['case']['demand_pcs_per_shift']:,}",
+                     f"{dg['gap_pcs']:+.0f} 件（{dg['gap_pct']:+.1f}%）", head])
+    return rows
+
+
 def page9_sim():
     sim = json.loads((ROOT / "out" / "sim" / "SIM-01" / "sprint.json").read_text(encoding="utf-8"))
     truth = json.loads((ROOT / "out" / "sim" / "SIM-01" / "sim-truth.json").read_text(encoding="utf-8"))
@@ -544,6 +558,10 @@ def page9_sim():
           f"结论页仍是同一组数：缺口 281 件、1.8 个月回本——数据换了，结论不变才是重点。", small),
         P("现场数据：不索取、不采集、不等；客户主动给 CSV/JSON 才按六道门处理。", small),
         Spacer(1, 3 * mm),
+        P("三种需求，三条结论（零数据：只给三个数）", h2),
+        cell_table([["需求（件/班）", "缺口", "判定 / 首选动作"]] + _three_cases(),
+                   [26 * mm, 28 * mm, 124 * mm], fs=7.0),
+        Spacer(1, 3 * mm),
         P("这一步解决了什么", h2),
         cell_table([
             ["之前", "现在"],
@@ -557,8 +575,8 @@ def page9_sim():
                  "并且把每一类脏数据的检出结果留成证据。",
                  bg=PALE_GREEN, border=colors.HexColor("#8fd3bd")),
         Spacer(1, 2 * mm),
-        P("复现：`python -m diagnostic_sprint.plant_sim --out out/sim/SIM-01` 生成数据，"
-          "再 `python -m diagnostic_sprint --case ... --csv ... --truth ...` 出包。", tiny),
+        P("复现：`python -m diagnostic_sprint --case case.json --simulate --out out/sim/SIM-01` "
+          "一条命令生成数据并出包；有客户数据时换成 `--csv` 即可。", tiny),
     ]
     return story
 

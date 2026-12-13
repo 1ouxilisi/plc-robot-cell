@@ -1,0 +1,12 @@
+{
+  "client_code": "DEMO-02",
+  "client_label": "需求 4800 演示（零数据）",
+  "industry": "3C 装配（仿真）",
+  "demand_pcs_per_shift": 4800,
+  "margin_cny_per_piece": 3.0,
+  "changeover_min": 10.0,
+  "days_per_year": 250,
+  "sample_interval_s": 120,
+  "is_demo": true,
+  "data_note": "按需求折算节拍生成的 7 天仿真遥测"
+}

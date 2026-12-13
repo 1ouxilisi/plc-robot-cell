@@ -34,7 +34,8 @@ def _signals():
     ]
 
 
-def generate_clean(days: float = 7.0, interval_s: float = 120.0, seed: int = 11):
+def generate_clean(days: float = 7.0, interval_s: float = 120.0, seed: int = 11,
+                   rate_pcs_per_s: float | None = None):
     """生成干净遥测：状态机 16 min 运行 / 2 min 待机，计数连续累加。"""
     rnd = random.Random(seed)
     steps = int(days * 24 * 3600 / interval_s)
@@ -49,7 +50,8 @@ def generate_clean(days: float = 7.0, interval_s: float = 120.0, seed: int = 11)
         t = start + i * interval_s
         phase = i % cycle_steps
         running = phase < run_steps
-        rate = 143 / 600.0 if running else 0.0     # 件/秒
+        nominal = 143 / 600.0 if rate_pcs_per_s is None else float(rate_pcs_per_s)
+        rate = nominal if running else 0.0     # 件/秒
         count += rate * interval_s + rnd.uniform(-0.1, 0.1)
         if rnd.random() < 0.004 and running:
             rework += 1
@@ -148,10 +150,10 @@ def write_csv(rows: list[dict], path: str | Path) -> str:
 
 
 def build(out_dir: str | Path = OUT, days: float = 7.0, interval_s: float = 120.0,
-          seed: int = 11) -> dict:
+          seed: int = 11, rate_pcs_per_s: float | None = None) -> dict:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    clean = generate_clean(days, interval_s, seed)
+    clean = generate_clean(days, interval_s, seed, rate_pcs_per_s)
     dirty, truth = inject(clean)
     raw = write_csv(dirty, out / "plant-raw.csv")
     cleaned = write_csv(clean, out / "plant-clean.csv")
@@ -159,6 +161,7 @@ def build(out_dir: str | Path = OUT, days: float = 7.0, interval_s: float = 120.
         "schema": SCHEMA,
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "days": days, "interval_s": interval_s,
+        "rate_pcs_per_s": round(rate_pcs_per_s, 4) if rate_pcs_per_s else None,
         "stats": {"clean_rows": len(clean), "raw_rows": len(dirty),
                   "injected_types": len(truth),
                   "injected_rows": sum(t["injected"] for t in truth)},
@@ -176,8 +179,13 @@ def main(argv: Iterable[str] | None = None) -> None:
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--days", type=float, default=7.0)
     ap.add_argument("--interval", type=float, default=120.0)
+    ap.add_argument("--case", default=None, help="按 case 的需求折算节拍生成")
     args = ap.parse_args(list(argv) if argv is not None else None)
-    doc = build(args.out, args.days, args.interval)
+    rate = None
+    if args.case:
+        case = json.loads(Path(args.case).read_text(encoding="utf-8"))
+        rate = float(case["demand_pcs_per_shift"]) / 28800.0
+    doc = build(args.out, args.days, args.interval, rate_pcs_per_s=rate)
     print(f"[plant-sim] clean={doc['stats']['clean_rows']} raw={doc['stats']['raw_rows']} "
           f"injected={doc['stats']['injected_rows']}")
 

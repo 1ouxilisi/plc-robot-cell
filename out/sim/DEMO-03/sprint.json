@@ -1,0 +1,3844 @@
+{
+  "schema": "plc-scara/diagnostic-sprint/1.0",
+  "generated_at": "2026-12-13T17:36:49",
+  "case": {
+    "client_code": "DEMO-03",
+    "client_label": "需求 5600 演示（零数据）",
+    "industry": "3C 装配（仿真）",
+    "demand_pcs_per_shift": 5600.0,
+    "margin_cny_per_piece": 3.0,
+    "changeover_min": 10.0,
+    "days_per_year": 250.0,
+    "data_note": "按需求折算节拍生成的 7 天仿真遥测",
+    "sample_interval_s": 120.0,
+    "is_demo": true
+  },
+  "diagnosis": {
+    "headline": "缺口 681 件超出损失可补范围，第二台 11.2 个月",
+    "verdict": "缺口 681 件超出损失可补范围，第二台 11.2 个月",
+    "gap_pcs": 681.0,
+    "gap_pct": 12.2,
+    "annual_lost_contribution_cny": 510750.0,
+    "top_action": {
+      "key": "second_machine",
+      "label": "买第二台（45 万）",
+      "payback_months": 11.2,
+      "annual_gain_cny": 483750.0,
+      "capex_cny": 450000.0,
+      "residual_gap_pcs": 0,
+      "reason": "四档损失全叠也补不上，第二台进入 24 个月线"
+    },
+    "thresholds": {
+      "second_24m_margin_cny": 1.48,
+      "plan_12m_margin_cny": 0.44,
+      "demand_at_margin3_pcs": 5255,
+      "note": "第二台 24 个月线对应毛利；压停机 12 个月线对应毛利；margin3 下第二台进 24 个月的需求拐点。"
+    },
+    "risks": [
+      {
+        "level": "warn",
+        "text": "四档损失全叠 478 件也补不上缺口；第二台是主选项，但要先确认订单可持续。"
+      },
+      {
+        "level": "high",
+        "text": "45 万 capex 不是小数；需求掉回 5,100，回收期会拉到 49.7 个月。"
+      }
+    ],
+    "next_30d": [
+      "锁定未来 3 个月订单，确认缺口不是临时波动。",
+      "拿第二台报价、维护合同与占地/电/气条件。",
+      "按 1.48 元/件毛利线复核；低于它先别买。"
+    ]
+  },
+  "levers": [
+    {
+      "key": "plan_stop",
+      "label": "压计划停机 12.6 min",
+      "tier": "now",
+      "gain_value": 180.0,
+      "gain_unit": "pcs_per_shift",
+      "annual_gain_cny": 135000.0,
+      "capex_cny": 20000.0,
+      "payback_months": 1.8,
+      "note": "补 180/681，差 501 件",
+      "rank": 1
+    },
+    {
+      "key": "release_pull",
+      "label": "逐单开工投放（pull）",
+      "tier": "now",
+      "gain_value": null,
+      "gain_unit": "wip_pcs",
+      "annual_gain_cny": 4048.0,
+      "capex_cny": 0.0,
+      "payback_months": 0.0,
+      "note": "不解决产能缺口；零投入，价值在质量围堵",
+      "rank": 2
+    },
+    {
+      "key": "second_machine",
+      "label": "买第二台（45 万）",
+      "tier": "this_year",
+      "gain_value": 681.0,
+      "gain_unit": "pcs_per_shift",
+      "annual_gain_cny": 483750.0,
+      "capex_cny": 450000.0,
+      "payback_months": 11.2,
+      "note": "补 681 件/班，扣维护 2.7 万/年",
+      "rank": 3
+    },
+    {
+      "key": "performance",
+      "label": "回收性能损失 8.9 min",
+      "tier": "this_year",
+      "gain_value": 128.0,
+      "gain_unit": "pcs_per_shift",
+      "annual_gain_cny": 96000.0,
+      "capex_cny": null,
+      "payback_months": null,
+      "note": "独立口径、缺口封顶；四条不可相加",
+      "rank": 4
+    },
+    {
+      "key": "quality",
+      "label": "回收质量损失 7.8 min",
+      "tier": "this_year",
+      "gain_value": 111.0,
+      "gain_unit": "pcs_per_shift",
+      "annual_gain_cny": 83250.0,
+      "capex_cny": null,
+      "payback_months": null,
+      "note": "独立口径、缺口封顶；四条不可相加",
+      "rank": 5
+    },
+    {
+      "key": "availability",
+      "label": "回收可用率损失 4.1 min",
+      "tier": "this_year",
+      "gain_value": 59.0,
+      "gain_unit": "pcs_per_shift",
+      "annual_gain_cny": 44250.0,
+      "capex_cny": null,
+      "payback_months": null,
+      "note": "独立口径、缺口封顶；四条不可相加",
+      "rank": 6
+    },
+    {
+      "key": "setup_5min",
+      "label": "换型 10 min",
+      "tier": "watch",
+      "gain_value": 143.0,
+      "gain_unit": "min_lot_pcs",
+      "annual_gain_cny": null,
+      "capex_cny": null,
+      "payback_months": null,
+      "note": "最小批量门槛约 143 件（P01，近似）",
+      "rank": 7
+    },
+    {
+      "key": "data_freshness",
+      "label": "看板 5 s 新鲜度",
+      "tier": "enabler",
+      "gain_value": 72.0,
+      "gain_unit": "stale_pcs",
+      "annual_gain_cny": null,
+      "capex_cny": null,
+      "payback_months": null,
+      "note": "只做监督/追溯，不做急停/质量门",
+      "rank": 8
+    }
+  ],
+  "sensitivity": [
+    {
+      "demand": 5200.0,
+      "gap_pcs": 281.0,
+      "verdict_key": "plan",
+      "verdict": "先压停机",
+      "top_action": "压计划停机 12.6 min",
+      "payback_months": 1.8,
+      "annual_lost_cny": 210750.0
+    },
+    {
+      "demand": 5600.0,
+      "gap_pcs": 681.0,
+      "verdict_key": "second",
+      "verdict": "买第二台",
+      "top_action": "买第二台（45 万）",
+      "payback_months": 11.2,
+      "annual_lost_cny": 510750.0
+    },
+    {
+      "demand": 6000.0,
+      "gap_pcs": 1081.0,
+      "verdict_key": "second",
+      "verdict": "买第二台",
+      "top_action": "买第二台（45 万）",
+      "payback_months": 6.9,
+      "annual_lost_cny": 810750.0
+    }
+  ],
+  "data": {
+    "status": "仿真数据（生成）",
+    "accepted": false,
+    "stats": {
+      "rows_total": 52940,
+      "rows_valid": 52255,
+      "rows_rejected": 685,
+      "assets": 4,
+      "signals": 15,
+      "time_span_s": 606600.0,
+      "expected_interval_s": 120.0,
+      "missing_rate": 0.059215,
+      "outliers": 35
+    },
+    "gates": [
+      {
+        "id": "schema",
+        "label": "必需列",
+        "status": "pass",
+        "detail": "ts / asset_id / signal / value"
+      },
+      {
+        "id": "timestamps",
+        "label": "时间戳",
+        "status": "fail",
+        "detail": "期望间隔 120s"
+      },
+      {
+        "id": "duplicates",
+        "label": "重复键",
+        "status": "warn",
+        "detail": "重复键已去重，保留首行"
+      },
+      {
+        "id": "units",
+        "label": "单位",
+        "status": "warn",
+        "detail": "未知单位只告警，不拒绝"
+      },
+      {
+        "id": "missing",
+        "label": "缺失率",
+        "status": "warn",
+        "detail": "5.9%"
+      },
+      {
+        "id": "outliers",
+        "label": "异常值",
+        "status": "warn",
+        "detail": "35 个 |z|>4"
+      }
+    ],
+    "errors": [
+      {
+        "code": "bad_value",
+        "row": 2,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 196,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 429,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 472,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 872,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 1015,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 1104,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 1119,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 1188,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 1388,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 1825,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 2110,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 2124,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 2155,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 2183,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 2205,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 2305,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 2459,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 2531,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 2552,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 2656,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 2680,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 2853,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 2867,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 2955,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 3554,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 3643,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 3829,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 3900,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 3956,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 3959,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 4017,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 4207,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 4433,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 4871,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 4956,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 4957,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "empty_key",
+        "row": 5080,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 5119,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 5624,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 5756,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 6189,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 6374,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 6921,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "empty_key",
+        "row": 7021,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 7200,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 7305,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 7486,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 7552,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 7981,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 8041,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 8234,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 8346,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 8471,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 8662,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 8725,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 8745,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 8898,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 8937,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 8938,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 9062,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 9102,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 9124,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 9562,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 9846,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 9961,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 9977,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 10070,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 10408,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 10498,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 10562,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 10713,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 10776,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 11010,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 11227,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 11310,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 11367,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 11844,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 12283,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 12335,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 12826,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 12829,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 12896,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 12982,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 13000,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 13093,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 13106,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 13337,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 13590,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 13659,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 13759,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 13849,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 15309,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 15654,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 15848,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 16140,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 16254,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "empty_key",
+        "row": 16511,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 16642,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "empty_key",
+        "row": 16774,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 16987,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 16994,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 17159,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 17757,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 17886,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 18244,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 18335,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 18366,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 18440,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 18441,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 19201,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 19268,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 19391,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 19412,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 19434,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 19626,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 19651,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 19662,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 20347,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 20393,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "empty_key",
+        "row": 21121,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 21612,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 21803,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 21804,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 21820,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 22122,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 22198,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 22365,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 22482,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 22549,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 22816,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 22866,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 23661,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 23807,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 24139,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 24310,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 24365,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 24591,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 24633,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 24823,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 25322,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 25325,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 25792,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 26227,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 26311,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 26334,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "empty_key",
+        "row": 26347,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 26361,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 26552,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 26602,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 26620,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 26754,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 26781,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 26881,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 26900,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 27142,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 27398,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 27728,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 28414,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 28538,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 28893,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 29185,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 29412,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 29456,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 29788,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 30549,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 30596,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 30812,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 31013,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 31044,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 31682,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 31687,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 31766,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "empty_key",
+        "row": 31960,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 32031,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 32377,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 32646,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 33088,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 33093,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 33198,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 33307,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 33387,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 33551,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 33768,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 33847,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "empty_key",
+        "row": 34017,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "empty_key",
+        "row": 34100,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 34860,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 34914,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 35100,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 35105,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 35185,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 35467,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 35584,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "empty_key",
+        "row": 35778,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 35829,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 36380,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 36460,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 36489,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 36525,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 36536,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 36605,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 36683,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 36811,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 37086,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 37493,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 37509,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 37514,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 37528,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 37544,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 37659,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 37748,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 37863,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 38022,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 38032,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 38254,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 38365,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 38569,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 38632,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 38718,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 38783,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 38885,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 39295,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 39473,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 39475,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 39656,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 39676,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 39726,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 39785,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 39928,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 40184,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 40383,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "empty_key",
+        "row": 40395,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 40461,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 40509,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 40537,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 40756,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 41064,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 41066,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 41075,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 41143,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 41295,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 41431,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 41609,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 41671,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 41752,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 41780,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 41811,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 41841,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 41928,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 42293,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 42329,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 42344,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 42512,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 42732,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 43055,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 43349,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 43512,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "empty_key",
+        "row": 43959,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 44121,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 44137,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 44769,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 44899,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "empty_key",
+        "row": 44970,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 45076,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 45558,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 45750,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 45809,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 45880,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 45950,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 45954,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 46043,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 46098,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 46147,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 46163,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 46361,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 46415,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 46697,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 46743,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 46759,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 47030,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 47076,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 47153,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 47200,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 47298,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 47416,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 47458,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 47468,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 47974,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 48128,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 48178,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 48556,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 48727,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 48732,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 48773,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "empty_key",
+        "row": 49199,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "empty_key",
+        "row": 49376,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "empty_key",
+        "row": 49399,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 49480,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 49688,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 49712,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 49750,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 49827,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 49897,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 50047,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 50244,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 50285,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 50517,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 50518,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 50615,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 50619,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 50656,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 50947,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 51143,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 51150,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_ts",
+        "row": 51225,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 51287,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 51288,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 51466,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "empty_key",
+        "row": 51681,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_ts",
+        "row": 51728,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "empty_key",
+        "row": 51807,
+        "message": "asset_id/signal 为空"
+      },
+      {
+        "code": "bad_value",
+        "row": 52043,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 52127,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 52237,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_ts",
+        "row": 52299,
+        "message": "ts 不是数字"
+      },
+      {
+        "code": "bad_value",
+        "row": 52354,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 52432,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 52471,
+        "message": "value 不是数字：n/a"
+      },
+      {
+        "code": "bad_value",
+        "row": 52600,
+        "message": "value 不是数字：n/a"
+      }
+    ],
+    "warnings": [
+      {
+        "code": "duplicate_key",
+        "row": 1187,
+        "message": "重复键，保留第 874 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 1317,
+        "message": "重复键，保留第 1003 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 1369,
+        "message": "重复键，保留第 1056 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 1394,
+        "message": "重复键，保留第 1081 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 4662,
+        "message": "重复键，保留第 4349 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 4859,
+        "message": "重复键，保留第 4546 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 4945,
+        "message": "重复键，保留第 4632 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 5074,
+        "message": "重复键，保留第 4761 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 5145,
+        "message": "重复键，保留第 4831 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 5592,
+        "message": "重复键，保留第 5278 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 7223,
+        "message": "重复键，保留第 6910 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 7291,
+        "message": "重复键，保留第 6978 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 7370,
+        "message": "重复键，保留第 7056 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 8073,
+        "message": "重复键，保留第 7759 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 8383,
+        "message": "重复键，保留第 8070 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 8966,
+        "message": "重复键，保留第 8652 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 9095,
+        "message": "重复键，保留第 8782 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 9406,
+        "message": "重复键，保留第 9093 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 9523,
+        "message": "重复键，保留第 9210 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 10183,
+        "message": "重复键，保留第 9870 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 11665,
+        "message": "重复键，保留第 11352 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 12089,
+        "message": "重复键，保留第 11776 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 13304,
+        "message": "重复键，保留第 12991 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 14416,
+        "message": "重复键，保留第 14103 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 14666,
+        "message": "重复键，保留第 14353 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 14840,
+        "message": "重复键，保留第 14527 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 15000,
+        "message": "重复键，保留第 14687 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 16203,
+        "message": "重复键，保留第 15889 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 17295,
+        "message": "重复键，保留第 16982 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 17776,
+        "message": "重复键，保留第 17463 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 18820,
+        "message": "重复键，保留第 18506 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 19152,
+        "message": "重复键，保留第 18839 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 19766,
+        "message": "重复键，保留第 19452 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 20142,
+        "message": "重复键，保留第 19828 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 21655,
+        "message": "重复键，保留第 21341 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 21757,
+        "message": "重复键，保留第 21444 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 22212,
+        "message": "重复键，保留第 21899 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 22378,
+        "message": "重复键，保留第 22065 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 22387,
+        "message": "重复键，保留第 22073 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 22853,
+        "message": "重复键，保留第 22540 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 22917,
+        "message": "重复键，保留第 22603 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 24146,
+        "message": "重复键，保留第 23832 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 24332,
+        "message": "重复键，保留第 24018 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 24354,
+        "message": "重复键，保留第 24040 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 24865,
+        "message": "重复键，保留第 24551 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 25915,
+        "message": "重复键，保留第 25601 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 25990,
+        "message": "重复键，保留第 25676 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 26135,
+        "message": "重复键，保留第 25822 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 26295,
+        "message": "重复键，保留第 25981 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 26663,
+        "message": "重复键，保留第 26350 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 27389,
+        "message": "重复键，保留第 27075 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 28900,
+        "message": "重复键，保留第 28587 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 29552,
+        "message": "重复键，保留第 29239 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 30561,
+        "message": "重复键，保留第 30248 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 34783,
+        "message": "重复键，保留第 34470 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 35739,
+        "message": "重复键，保留第 35426 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 36001,
+        "message": "重复键，保留第 35688 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 36076,
+        "message": "重复键，保留第 35762 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 37391,
+        "message": "重复键，保留第 37077 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 37489,
+        "message": "重复键，保留第 37176 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 39364,
+        "message": "重复键，保留第 39051 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 39559,
+        "message": "重复键，保留第 39245 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 40387,
+        "message": "重复键，保留第 40073 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 40804,
+        "message": "重复键，保留第 40491 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 42165,
+        "message": "重复键，保留第 41852 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 42317,
+        "message": "重复键，保留第 42004 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 43624,
+        "message": "重复键，保留第 43311 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 43667,
+        "message": "重复键，保留第 43353 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 43819,
+        "message": "重复键，保留第 43506 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 44320,
+        "message": "重复键，保留第 44007 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 44508,
+        "message": "重复键，保留第 44195 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 44585,
+        "message": "重复键，保留第 44272 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 44587,
+        "message": "重复键，保留第 44274 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 44857,
+        "message": "重复键，保留第 44543 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 46056,
+        "message": "重复键，保留第 45743 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 46534,
+        "message": "重复键，保留第 46221 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 46616,
+        "message": "重复键，保留第 46302 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 47352,
+        "message": "重复键，保留第 47039 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 47354,
+        "message": "重复键，保留第 47041 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 47573,
+        "message": "重复键，保留第 47259 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 50936,
+        "message": "重复键，保留第 50623 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 51004,
+        "message": "重复键，保留第 50690 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 51334,
+        "message": "重复键，保留第 51020 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 51375,
+        "message": "重复键，保留第 51061 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 51415,
+        "message": "重复键，保留第 51102 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52657,
+        "message": "重复键，保留第 48513 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52658,
+        "message": "重复键，保留第 18047 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52659,
+        "message": "重复键，保留第 51642 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52660,
+        "message": "重复键，保留第 5200 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52661,
+        "message": "重复键，保留第 1063 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52662,
+        "message": "重复键，保留第 36851 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52663,
+        "message": "重复键，保留第 19094 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52664,
+        "message": "重复键，保留第 26376 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52666,
+        "message": "重复键，保留第 22290 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52667,
+        "message": "重复键，保留第 8110 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52668,
+        "message": "重复键，保留第 11951 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52669,
+        "message": "重复键，保留第 16645 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52670,
+        "message": "重复键，保留第 27673 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52671,
+        "message": "重复键，保留第 876 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52672,
+        "message": "重复键，保留第 13760 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52673,
+        "message": "重复键，保留第 38602 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52674,
+        "message": "重复键，保留第 28324 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52675,
+        "message": "重复键，保留第 1542 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52676,
+        "message": "重复键，保留第 6592 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52677,
+        "message": "重复键，保留第 5339 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52680,
+        "message": "重复键，保留第 26221 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52681,
+        "message": "重复键，保留第 1219 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52682,
+        "message": "重复键，保留第 39069 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52683,
+        "message": "重复键，保留第 45702 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52684,
+        "message": "重复键，保留第 26846 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52685,
+        "message": "重复键，保留第 22347 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52687,
+        "message": "重复键，保留第 3582 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52688,
+        "message": "重复键，保留第 12799 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52689,
+        "message": "重复键，保留第 48745 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52690,
+        "message": "重复键，保留第 2198 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52691,
+        "message": "重复键，保留第 36670 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52692,
+        "message": "重复键，保留第 22976 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52693,
+        "message": "重复键，保留第 40953 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52694,
+        "message": "重复键，保留第 10702 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52695,
+        "message": "重复键，保留第 38654 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52696,
+        "message": "重复键，保留第 45763 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52697,
+        "message": "重复键，保留第 22582 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52698,
+        "message": "重复键，保留第 35202 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52699,
+        "message": "重复键，保留第 47294 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52700,
+        "message": "重复键，保留第 22950 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52702,
+        "message": "重复键，保留第 17509 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52703,
+        "message": "重复键，保留第 41116 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52704,
+        "message": "重复键，保留第 19570 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52705,
+        "message": "重复键，保留第 35666 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52706,
+        "message": "重复键，保留第 5336 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52707,
+        "message": "重复键，保留第 50685 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52708,
+        "message": "重复键，保留第 29508 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52709,
+        "message": "重复键，保留第 11057 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52710,
+        "message": "重复键，保留第 44687 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52711,
+        "message": "重复键，保留第 36763 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52712,
+        "message": "重复键，保留第 49268 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52713,
+        "message": "重复键，保留第 27852 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52714,
+        "message": "重复键，保留第 42062 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52716,
+        "message": "重复键，保留第 10182 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52717,
+        "message": "重复键，保留第 11331 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52718,
+        "message": "重复键，保留第 49735 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52719,
+        "message": "重复键，保留第 11114 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52720,
+        "message": "重复键，保留第 33214 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52721,
+        "message": "重复键，保留第 20132 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52722,
+        "message": "重复键，保留第 41915 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52723,
+        "message": "重复键，保留第 50785 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52724,
+        "message": "重复键，保留第 32372 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52725,
+        "message": "重复键，保留第 12176 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52726,
+        "message": "重复键，保留第 36245 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52727,
+        "message": "重复键，保留第 7115 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52728,
+        "message": "重复键，保留第 5124 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52729,
+        "message": "重复键，保留第 6137 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52730,
+        "message": "重复键，保留第 26526 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52731,
+        "message": "重复键，保留第 2423 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52732,
+        "message": "重复键，保留第 17154 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52733,
+        "message": "重复键，保留第 35656 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52734,
+        "message": "重复键，保留第 17467 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52735,
+        "message": "重复键，保留第 51082 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52736,
+        "message": "重复键，保留第 36722 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52737,
+        "message": "重复键，保留第 20592 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52738,
+        "message": "重复键，保留第 6788 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52739,
+        "message": "重复键，保留第 23010 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52740,
+        "message": "重复键，保留第 17959 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52741,
+        "message": "重复键，保留第 33747 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52742,
+        "message": "重复键，保留第 18973 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52743,
+        "message": "重复键，保留第 48401 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52744,
+        "message": "重复键，保留第 28305 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52745,
+        "message": "重复键，保留第 34172 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52746,
+        "message": "重复键，保留第 13588 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52747,
+        "message": "重复键，保留第 16087 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52748,
+        "message": "重复键，保留第 9308 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52749,
+        "message": "重复键，保留第 6668 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52750,
+        "message": "重复键，保留第 38570 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52751,
+        "message": "重复键，保留第 48789 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52752,
+        "message": "重复键，保留第 7431 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52753,
+        "message": "重复键，保留第 44017 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52754,
+        "message": "重复键，保留第 49491 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52755,
+        "message": "重复键，保留第 51574 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52756,
+        "message": "重复键，保留第 30688 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52757,
+        "message": "重复键，保留第 20433 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52758,
+        "message": "重复键，保留第 33953 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52759,
+        "message": "重复键，保留第 8867 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52760,
+        "message": "重复键，保留第 46392 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52761,
+        "message": "重复键，保留第 36892 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52762,
+        "message": "重复键，保留第 6246 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52763,
+        "message": "重复键，保留第 23843 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52764,
+        "message": "重复键，保留第 10411 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52766,
+        "message": "重复键，保留第 2102 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52767,
+        "message": "重复键，保留第 39267 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52768,
+        "message": "重复键，保留第 25908 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52769,
+        "message": "重复键，保留第 24487 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52770,
+        "message": "重复键，保留第 1454 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52771,
+        "message": "重复键，保留第 10120 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52772,
+        "message": "重复键，保留第 50392 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52773,
+        "message": "重复键，保留第 14046 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52774,
+        "message": "重复键，保留第 42776 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52775,
+        "message": "重复键，保留第 792 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52776,
+        "message": "重复键，保留第 13832 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52777,
+        "message": "重复键，保留第 50106 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52778,
+        "message": "重复键，保留第 46096 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52779,
+        "message": "重复键，保留第 3540 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52780,
+        "message": "重复键，保留第 33525 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52781,
+        "message": "重复键，保留第 27704 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52782,
+        "message": "重复键，保留第 46623 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52783,
+        "message": "重复键，保留第 5776 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52784,
+        "message": "重复键，保留第 21546 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52787,
+        "message": "重复键，保留第 30537 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52788,
+        "message": "重复键，保留第 12034 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52789,
+        "message": "重复键，保留第 2302 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52790,
+        "message": "重复键，保留第 4722 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52791,
+        "message": "重复键，保留第 16454 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52792,
+        "message": "重复键，保留第 34127 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52793,
+        "message": "重复键，保留第 12241 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52794,
+        "message": "重复键，保留第 46993 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52795,
+        "message": "重复键，保留第 28570 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52796,
+        "message": "重复键，保留第 18404 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52797,
+        "message": "重复键，保留第 13442 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52798,
+        "message": "重复键，保留第 5704 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52799,
+        "message": "重复键，保留第 6442 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52800,
+        "message": "重复键，保留第 34629 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52801,
+        "message": "重复键，保留第 32926 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52802,
+        "message": "重复键，保留第 40429 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52804,
+        "message": "重复键，保留第 42988 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52805,
+        "message": "重复键，保留第 33840 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52806,
+        "message": "重复键，保留第 34732 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52807,
+        "message": "重复键，保留第 50596 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52808,
+        "message": "重复键，保留第 14855 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52809,
+        "message": "重复键，保留第 15753 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52810,
+        "message": "重复键，保留第 6225 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52811,
+        "message": "重复键，保留第 26252 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52812,
+        "message": "重复键，保留第 10266 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52814,
+        "message": "重复键，保留第 27680 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52815,
+        "message": "重复键，保留第 47426 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52816,
+        "message": "重复键，保留第 21337 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52817,
+        "message": "重复键，保留第 40871 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52818,
+        "message": "重复键，保留第 25798 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52819,
+        "message": "重复键，保留第 50653 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52820,
+        "message": "重复键，保留第 10276 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52821,
+        "message": "重复键，保留第 38406 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52822,
+        "message": "重复键，保留第 42810 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52823,
+        "message": "重复键，保留第 50449 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52824,
+        "message": "重复键，保留第 25684 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52825,
+        "message": "重复键，保留第 4330 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52826,
+        "message": "重复键，保留第 43138 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52827,
+        "message": "重复键，保留第 51653 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52828,
+        "message": "重复键，保留第 46420 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52829,
+        "message": "重复键，保留第 14841 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52830,
+        "message": "重复键，保留第 33973 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52831,
+        "message": "重复键，保留第 18379 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52832,
+        "message": "重复键，保留第 26461 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52833,
+        "message": "重复键，保留第 25497 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52834,
+        "message": "重复键，保留第 18603 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52835,
+        "message": "重复键，保留第 48032 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52836,
+        "message": "重复键，保留第 34676 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52837,
+        "message": "重复键，保留第 37957 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52838,
+        "message": "重复键，保留第 34230 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52839,
+        "message": "重复键，保留第 3207 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52840,
+        "message": "重复键，保留第 51449 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52842,
+        "message": "重复键，保留第 1575 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52843,
+        "message": "重复键，保留第 39291 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52844,
+        "message": "重复键，保留第 8665 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52845,
+        "message": "重复键，保留第 20698 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52846,
+        "message": "重复键，保留第 34816 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52847,
+        "message": "重复键，保留第 45361 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52848,
+        "message": "重复键，保留第 51997 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52849,
+        "message": "重复键，保留第 26794 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52850,
+        "message": "重复键，保留第 15460 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52851,
+        "message": "重复键，保留第 10291 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52852,
+        "message": "重复键，保留第 41122 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52853,
+        "message": "重复键，保留第 21033 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52854,
+        "message": "重复键，保留第 34983 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52855,
+        "message": "重复键，保留第 42859 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52856,
+        "message": "重复键，保留第 33726 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52857,
+        "message": "重复键，保留第 7074 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52858,
+        "message": "重复键，保留第 14634 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52859,
+        "message": "重复键，保留第 34910 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52860,
+        "message": "重复键，保留第 29300 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52861,
+        "message": "重复键，保留第 49768 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52862,
+        "message": "重复键，保留第 27985 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52863,
+        "message": "重复键，保留第 44716 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52864,
+        "message": "重复键，保留第 16939 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52865,
+        "message": "重复键，保留第 245 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52866,
+        "message": "重复键，保留第 21051 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52867,
+        "message": "重复键，保留第 23478 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52868,
+        "message": "重复键，保留第 1471 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52869,
+        "message": "重复键，保留第 48901 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52870,
+        "message": "重复键，保留第 8831 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52871,
+        "message": "重复键，保留第 46633 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52872,
+        "message": "重复键，保留第 25008 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52873,
+        "message": "重复键，保留第 12673 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52874,
+        "message": "重复键，保留第 49398 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52875,
+        "message": "重复键，保留第 42398 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52876,
+        "message": "重复键，保留第 1878 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52877,
+        "message": "重复键，保留第 10779 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52878,
+        "message": "重复键，保留第 40748 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52879,
+        "message": "重复键，保留第 52765 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52880,
+        "message": "重复键，保留第 46426 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52881,
+        "message": "重复键，保留第 26302 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52882,
+        "message": "重复键，保留第 5090 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52883,
+        "message": "重复键，保留第 43548 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52884,
+        "message": "重复键，保留第 17260 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52885,
+        "message": "重复键，保留第 29888 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52886,
+        "message": "重复键，保留第 37182 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52887,
+        "message": "重复键，保留第 42888 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52888,
+        "message": "重复键，保留第 33558 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52889,
+        "message": "重复键，保留第 44845 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52890,
+        "message": "重复键，保留第 34600 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52891,
+        "message": "重复键，保留第 11058 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52892,
+        "message": "重复键，保留第 32749 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52893,
+        "message": "重复键，保留第 18538 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52894,
+        "message": "重复键，保留第 16522 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52895,
+        "message": "重复键，保留第 5376 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52896,
+        "message": "重复键，保留第 14099 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52897,
+        "message": "重复键，保留第 3871 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52898,
+        "message": "重复键，保留第 30987 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52900,
+        "message": "重复键，保留第 48362 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52901,
+        "message": "重复键，保留第 1110 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52902,
+        "message": "重复键，保留第 41915 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52903,
+        "message": "重复键，保留第 28436 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52904,
+        "message": "重复键，保留第 37663 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52905,
+        "message": "重复键，保留第 25637 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52906,
+        "message": "重复键，保留第 18154 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52907,
+        "message": "重复键，保留第 42405 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52908,
+        "message": "重复键，保留第 19898 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52909,
+        "message": "重复键，保留第 25357 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52910,
+        "message": "重复键，保留第 21748 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52911,
+        "message": "重复键，保留第 50092 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52912,
+        "message": "重复键，保留第 18810 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52913,
+        "message": "重复键，保留第 17037 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52914,
+        "message": "重复键，保留第 21243 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52915,
+        "message": "重复键，保留第 9988 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52916,
+        "message": "重复键，保留第 24124 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52917,
+        "message": "重复键，保留第 2663 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52918,
+        "message": "重复键，保留第 26116 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52919,
+        "message": "重复键，保留第 50823 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52920,
+        "message": "重复键，保留第 41574 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52921,
+        "message": "重复键，保留第 29738 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52922,
+        "message": "重复键，保留第 47052 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52924,
+        "message": "重复键，保留第 33538 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52925,
+        "message": "重复键，保留第 17310 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52926,
+        "message": "重复键，保留第 43015 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52927,
+        "message": "重复键，保留第 5544 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52928,
+        "message": "重复键，保留第 23905 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52929,
+        "message": "重复键，保留第 13524 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52930,
+        "message": "重复键，保留第 16427 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52931,
+        "message": "重复键，保留第 9104 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52932,
+        "message": "重复键，保留第 31276 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52933,
+        "message": "重复键，保留第 23097 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52934,
+        "message": "重复键，保留第 6871 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52935,
+        "message": "重复键，保留第 38620 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52936,
+        "message": "重复键，保留第 28803 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52937,
+        "message": "重复键，保留第 7527 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52938,
+        "message": "重复键，保留第 17277 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52939,
+        "message": "重复键，保留第 35233 行"
+      },
+      {
+        "code": "duplicate_key",
+        "row": 52940,
+        "message": "重复键，保留第 47909 行"
+      },
+      {
+        "code": "unknown_signal",
+        "row": 0,
+        "message": "未知信号：Cell-01 / Misc/Unknown"
+      },
+      {
+        "code": "unknown_signal",
+        "row": 0,
+        "message": "未知信号：Line-01 / Misc/Unknown"
+      },
+      {
+        "code": "unknown_signal",
+        "row": 0,
+        "message": "未知信号：PLC-01 / Misc/Unknown"
+      },
+      {
+        "code": "unknown_signal",
+        "row": 0,
+        "message": "未知信号：Robot-01 / Misc/Unknown"
+      },
+      {
+        "code": "unit_mismatch",
+        "row": 0,
+        "message": "单位不一致：Cell-01 / OperationalData/PartsOnBelt = ms，期望 count"
+      },
+      {
+        "code": "unit_mismatch",
+        "row": 0,
+        "message": "单位不一致：Line-01 / OperationalData/Count = ms，期望 count"
+      },
+      {
+        "code": "unit_mismatch",
+        "row": 0,
+        "message": "单位不一致：Line-01 / OperationalData/Rework = ms，期望 count"
+      },
+      {
+        "code": "unit_mismatch",
+        "row": 0,
+        "message": "单位不一致：Line-01 / OperationalData/State = ms，期望 state"
+      },
+      {
+        "code": "unit_mismatch",
+        "row": 0,
+        "message": "单位不一致：PLC-01 / Program/ScanCount = ms，期望 count"
+      },
+      {
+        "code": "unit_mismatch",
+        "row": 0,
+        "message": "单位不一致：Robot-01 / Kinematics/Q1 = ms，期望 deg"
+      },
+      {
+        "code": "unit_mismatch",
+        "row": 0,
+        "message": "单位不一致：Robot-01 / Kinematics/Q2 = ms，期望 deg"
+      },
+      {
+        "code": "unit_mismatch",
+        "row": 0,
+        "message": "单位不一致：Robot-01 / Kinematics/X = ms，期望 mm"
+      },
+      {
+        "code": "unit_mismatch",
+        "row": 0,
+        "message": "单位不一致：Robot-01 / Kinematics/Y = ms，期望 mm"
+      },
+      {
+        "code": "unit_mismatch",
+        "row": 0,
+        "message": "单位不一致：Robot-01 / Kinematics/Z = ms，期望 mm"
+      },
+      {
+        "code": "unit_mismatch",
+        "row": 0,
+        "message": "单位不一致：Robot-01 / OperationalData/State = ms，期望 state"
+      },
+      {
+        "code": "out_of_order",
+        "row": 0,
+        "message": "16 行时间戳倒退；已按 ts 排序"
+      },
+      {
+        "code": "outlier",
+        "row": 0,
+        "message": "35 个数值点 |z|>4.0；先确认量程/单位，不要直接删"
+      }
+    ],
+    "boundary": "样例数据只用于演示接入；通过质量门不等于数据可用于安全/验收。缺失率、异常值和单位映射必须由客户确认。",
+    "simulated": false,
+    "detection": [
+      {
+        "code": "duplicate_key",
+        "injected": 300,
+        "note": "整行重复（同 ts+asset+signal）",
+        "detected": true,
+        "evidence": "报出 355 行"
+      },
+      {
+        "code": "bad_ts",
+        "injected": 200,
+        "note": "时间戳写成日期字符串",
+        "detected": true,
+        "evidence": "报出 190 行"
+      },
+      {
+        "code": "empty_key",
+        "injected": 50,
+        "note": "asset_id 为空",
+        "detected": true,
+        "evidence": "报出 50 行"
+      },
+      {
+        "code": "bad_value",
+        "injected": 100,
+        "note": "value 写成 n/a",
+        "detected": true,
+        "evidence": "报出 90 行"
+      },
+      {
+        "code": "unknown_signal",
+        "injected": 80,
+        "note": "信号不在对照表",
+        "detected": true,
+        "evidence": "报出 4 行"
+      },
+      {
+        "code": "unit_mismatch",
+        "injected": 500,
+        "note": "单位写成 ms",
+        "detected": true,
+        "evidence": "报出 11 行"
+      },
+      {
+        "code": "out_of_order",
+        "injected": 100,
+        "note": "时间戳回退 1 小时",
+        "detected": true,
+        "evidence": "报出 1 行"
+      },
+      {
+        "code": "outlier",
+        "injected": 40,
+        "note": "数值 99999",
+        "detected": true,
+        "evidence": "报出 1 行"
+      },
+      {
+        "code": "missing",
+        "injected": 2800,
+        "note": "Line-01 Count 断档约 4 天",
+        "detected": true,
+        "evidence": "缺失率 5.9%"
+      }
+    ]
+  },
+  "deliverables": {
+    "conclusion_pdf": "诊断结论-DEMO-03.pdf",
+    "data_pdf": "数据质量报告-DEMO-03.pdf",
+    "trail_json": "计算轨迹-DEMO-03.json",
+    "recompute_py": "recompute-DEMO-03.py",
+    "readme_md": "交付说明-DEMO-03.md"
+  },
+  "scope": {
+    "mode": "远程交付（不含现场）",
+    "acceptance": "交付物邮件确认或付款视为验收；不含现场签字",
+    "out_of_scope": [
+      "现场安装与接线",
+      "SAT 现场验收",
+      "安全认证",
+      "设备采购"
+    ]
+  },
+  "boundary": [
+    "结论只基于输入口径的三数与数据；未做现场核实、未测真实节拍。",
+    "四类损失口径不可相加；缺口封顶，不承诺产量或收益。",
+    "数据只做质量门与诊断用途，不用于安全或验收结论。",
+    "本包不含现场、不含改造实施、不含设备采购。"
+  ],
+  "paths": {
+    "conclusion_pdf": "out/sim/DEMO-03/诊断结论-DEMO-03.pdf",
+    "data_pdf": "out/sim/DEMO-03/数据质量报告-DEMO-03.pdf",
+    "trail_json": "out/sim/DEMO-03/计算轨迹-DEMO-03.json",
+    "recompute_py": "out/sim/DEMO-03/recompute-DEMO-03.py",
+    "readme_md": "out/sim/DEMO-03/交付说明-DEMO-03.md"
+  }
+}

@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 from .engine import build_sprint, load_case, write_case_template, write_demo_csv
+from .plant_sim import build as build_sim
 from .pdf import build_pdfs
 from .readme import write_readme
 from .recompute import write_recompute
@@ -39,6 +40,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--out", default="out/sprint/DEMO-01")
     ap.add_argument("--init-demo", action="store_true", help="生成演示 case 与演示数据")
     ap.add_argument("--template", default=None, help="只生成 case 模板到指定路径")
+    ap.add_argument("--simulate", action="store_true",
+                    help="零数据：按 case 三数生成 7 天遥测并注入 9 类缺陷")
     args = ap.parse_args(argv)
 
     if args.template:
@@ -52,7 +55,15 @@ def main(argv: list[str] | None = None) -> None:
     if args.init_demo or not case_path:
         case_path = write_case_template(out / "case.json")
         csv_path = write_demo_csv(out / "demo-telemetry.csv")
-    sprint = run(case_path, csv_path, str(out), args.truth)
+    truth_path = args.truth
+    if args.simulate and case_path:
+        case = load_case(case_path)
+        sim_dir = out / "sim-data"
+        sim = build_sim(sim_dir, days=7, interval_s=case["sample_interval_s"],
+                        rate_pcs_per_s=case["demand_pcs_per_shift"] / 28800.0)
+        csv_path = sim["files"]["raw"]
+        truth_path = str(sim_dir / "sim-truth.json")
+    sprint = run(case_path, csv_path, str(out), truth_path)
     print(f"[sprint] {sprint['case']['client_code']} · {sprint['diagnosis']['headline']}")
     for k, v in sprint["paths"].items():
         print(f"  {k}={v}")

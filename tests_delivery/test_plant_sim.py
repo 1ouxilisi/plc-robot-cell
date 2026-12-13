@@ -36,6 +36,15 @@ def test_clean_passes_and_raw_is_caught(tmp_path: Path):
     assert raw["stats"]["missing_rate"] > 0.005
 
 
+def test_case_rate_scales_output():
+    fast = generate_clean(days=1, interval_s=120)
+    slow = generate_clean(days=1, interval_s=120, rate_pcs_per_s=4800 / 28800)
+    def last(rows):
+        return max(float(r["value"]) for r in rows
+                   if r["asset_id"] == "Line-01" and r["signal"] == "OperationalData/Count")
+    assert last(slow) < last(fast) * 0.8
+
+
 def test_detection_maps_all_nine(tmp_path: Path):
     doc = build(tmp_path, days=1, interval_s=120)
     from diagnostic_sprint.engine import _detect
