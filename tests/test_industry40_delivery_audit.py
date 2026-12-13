@@ -14,6 +14,8 @@ def test_pdf_page_account():
     assert rows["docs/换厂复算.pdf"]["actual"] == 2
     assert rows["docs/案例说明.pdf"]["actual"] == 54
     assert rows["docs/Executive-Brief-EN.pdf"]["actual"] == 6
+    assert rows["docs/项目升级-v52-投递版.pdf"]["actual"] == 4
+    assert rows["docs/工业交付升级-v55.pdf"]["actual"] == 9
 
 
 def test_no_broken_links():

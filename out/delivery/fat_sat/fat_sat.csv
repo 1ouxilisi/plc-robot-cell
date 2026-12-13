@@ -1,0 +1,7 @@
+﻿id,scenario,type,objective,preconditions,steps,expected,tolerance,evidence
+FAT-01,baseline,FAT,600 s baseline：节拍、OEE、质量口径可复现,仿真/测试台、seed=7、演示参数、10 ms 扫描,清空计数 | 运行 600 s | 导出 counts/oee JSON | 核对 UPH 与 OEE,"{""placed"": 143, ""uph"": 858, ""oee"": 0.946}","{""placed"": 0, ""uph"": 1, ""oee"": 0.001}",out/scenarios/baseline/result.json
+FAT-02,starved,FAT,来料不足时，瓶颈从机器人切到上游供料,supply_interval 4.8–5.8 s/件，其余同 baseline,设置来料间隔 | 运行 600 s | 核对 UPH/OEE 下降方向,"{""uph"": 666, ""oee"": 0.743}","{""uph"": 2, ""oee"": 0.002}",out/scenarios/starved/result.json
+FAT-03,chatter,FAT,传感器抖动注入后，120 ms 去抖仍保持产出,chatter_per_s=0.2，其余同 baseline,注入 127 次抖动 | 运行 600 s | 核对产出与 OEE,"{""placed"": 145, ""oee"": 0.952}","{""placed"": 2, ""oee"": 0.003}",out/scenarios/chatter/result.json
+FAT-04,fault_storm,FAT,故障率 3% 时，故障可恢复、可用率不崩,fault_rate=0.03，seed=17,设置故障率 | 运行 600 s | 核对故障次数/恢复/可用率,"{""faults"": 5, ""availability"": 0.973}","{""faults"": 1, ""availability"": 0.003}",out/scenarios/fault_storm/result.json
+FAT-05,estop,FAT,180 s 急停 5 s：安全回路切断、故障锁存、复位后恢复,estop_at=180.0，estop_hold=5.0,运行到 180 s | 触发急停 | 确认输出切断/锁存 | 复位 | 确认恢复,"{""estop_tripped"": true, ""reset_ok"": true}",{},out/scenarios/estop/result.json
+FAT-06,data_intake,FAT,客户数据先过六道质量门，再进入复算,1 周 CSV/JSON，字段 ts/asset_id/signal/value,跑 data_intake | 核对 schema/时间戳/单位/缺失/异常 | 签字确认数据口径,"{""accepted"": true}",{},out/delivery/intake/intake.json

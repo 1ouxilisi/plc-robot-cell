@@ -1,0 +1,80 @@
+"""诊断 sprint 交付包测试：数字、边界、PDF 页数、独立复算。"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from pypdf import PdfReader
+
+from diagnostic_sprint.engine import (CaseError, build_sprint, load_case, sensitivity,
+                                      validate_case, write_case_template, write_demo_csv)
+from diagnostic_sprint.pdf import build_pdfs
+from diagnostic_sprint.readme import write_readme
+from diagnostic_sprint.recompute import write_recompute
+
+
+@pytest.fixture()
+def case_file(tmp_path: Path) -> Path:
+    return Path(write_case_template(tmp_path / "case.json"))
+
+
+def test_case_validation_rejects_bad_code_and_range(case_file: Path):
+    case = json.loads(case_file.read_text(encoding="utf-8"))
+    bad = dict(case, client_code="客户甲")
+    with pytest.raises(CaseError):
+        validate_case(bad)
+    bad = dict(case, demand_pcs_per_shift=200)
+    with pytest.raises(CaseError):
+        validate_case(bad)
+
+
+def test_sprint_numbers_match_diagnose(case_file: Path, tmp_path: Path):
+    s = build_sprint(load_case(case_file), None, tmp_path / "out")
+    assert s["schema"] == "plc-scara/diagnostic-sprint/1.0"
+    assert s["diagnosis"]["gap_pcs"] == 281.0
+    assert s["diagnosis"]["annual_lost_contribution_cny"] == 210750.0
+    assert s["diagnosis"]["top_action"]["payback_months"] == 1.8
+    second = next(x for x in s["levers"] if x["key"] == "second_machine")
+    assert second["payback_months"] == 29.4
+    assert s["data"]["status"] == "未提供数据"
+    assert len(s["boundary"]) == 4
+
+
+def test_sensitivity_switches_verdict(case_file: Path):
+    case = load_case(case_file)
+    rows = sensitivity(case)
+    assert [r["demand"] for r in rows] == [4800.0, 5200.0, 5600.0]
+    assert rows[0]["verdict_key"] == "idle"
+    assert rows[1]["verdict_key"] == "plan"
+    assert rows[2]["verdict_key"] == "second"
+
+
+def test_sprint_pdfs_are_one_page_each(case_file: Path, tmp_path: Path):
+    s = build_sprint(load_case(case_file), write_demo_csv(tmp_path / "d.csv"), tmp_path / "out")
+    paths = build_pdfs(s, tmp_path / "out")
+    for key in ("conclusion_pdf", "data_pdf"):
+        reader = PdfReader(paths[key])
+        assert len(reader.pages) == 1
+    assert s["data"]["stats"]["rows_valid"] == 36
+
+
+def test_recompute_script_runs_standalone(case_file: Path, tmp_path: Path):
+    s = build_sprint(load_case(case_file), None, tmp_path)
+    write_recompute("DEMO-01", str(tmp_path / "recompute-DEMO-01.py"))
+    r = subprocess.run([sys.executable, str(tmp_path / "recompute-DEMO-01.py")],
+                       capture_output=True, text=True, cwd=tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert "数字一致" in r.stdout
+
+
+def test_readme_lists_five_files_and_boundary(case_file: Path, tmp_path: Path):
+    s = build_sprint(load_case(case_file), None, tmp_path)
+    path = write_readme(s, tmp_path)
+    text = Path(path).read_text(encoding="utf-8")
+    for name in s["deliverables"].values():
+        assert name in text
+    assert "未做现场核实" in text
+    assert "不代表任何真实企业" in text

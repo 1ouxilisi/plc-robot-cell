@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>真实数据接入 · 六道质量门</title>
+<style>
+*{box-sizing:border-box}body{background:#08101d;color:#e6f0fb;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:42px 22px 44px}
+.eyebrow{color:#7fb2e6;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:34px;line-height:1.22;margin:10px 0 8px;letter-spacing:-.4px}
+.lead{color:#a9bfd6;max-width:860px}
+.stats{display:flex;gap:22px;margin:20px 0 8px;flex-wrap:wrap}
+.stat .n{font-size:26px;font-weight:800;color:#ffd166}.stat .l{color:#8ea5bf;font-size:11px}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:12.5px}
+th{background:#0b6bcb;color:#fff;text-align:left;padding:8px}
+td{padding:8px;border-bottom:1px solid #1d314a;color:#cfe3fa;vertical-align:top}
+td.name{color:#fff;font-weight:600}
+.badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700}
+.pass{background:#0f3d33;color:#6ee7b7;border:1px solid #1f6f5c}
+.warn{background:#3d2f0f;color:#fcd34d;border:1px solid #7a5b16}
+.fail{background:#4a1d1d;color:#fca5a5;border:1px solid #7f1d1d}
+.note{color:#8ea5bf;font-size:12.5px;border-left:3px solid #27476b;padding-left:12px;margin-top:18px}
+</style></head><body><div class="wrap">
+<div class="eyebrow">PLC × SCARA / DATA INTAKE / V54</div>
+<h1>真实数据接入：六道质量门</h1>
+<div class="lead">通过质量门，可进入复算</div>
+<div class="stats"><div class="stat"><div class="n">36</div><div class="l">总行数</div></div><div class="stat"><div class="n">36</div><div class="l">有效行</div></div><div class="stat"><div class="n">0</div><div class="l">拒绝行</div></div><div class="stat"><div class="n">0.0</div><div class="l">缺失率</div></div><div class="stat"><div class="n">0</div><div class="l">异常值</div></div></div>
+<table><tr><th>质量门</th><th>状态</th><th>说明</th></tr><tr><td class="name">必需列</td><td><span class="badge pass">PASS</span></td><td>ts / asset_id / signal / value</td></tr><tr><td class="name">时间戳</td><td><span class="badge pass">PASS</span></td><td>期望间隔 1s</td></tr><tr><td class="name">重复键</td><td><span class="badge pass">PASS</span></td><td>重复键已去重，保留首行</td></tr><tr><td class="name">单位</td><td><span class="badge pass">PASS</span></td><td>未知单位只告警，不拒绝</td></tr><tr><td class="name">缺失率</td><td><span class="badge pass">PASS</span></td><td>0.0%</td></tr><tr><td class="name">异常值</td><td><span class="badge pass">PASS</span></td><td>0 个 |z|&gt;4</td></tr></table>
+<table><tr><th>错误 / 告警</th><th>行</th><th>信息</th></tr><tr><td colspan="3">无错误 / 告警</td></tr></table>
+<p class="note">样例数据只用于演示接入；通过质量门不等于数据可用于安全/验收。缺失率、异常值和单位映射必须由客户确认。</p>
+</div></body></html>

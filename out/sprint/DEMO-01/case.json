@@ -1,0 +1,11 @@
+{
+  "client_code": "DEMO-01",
+  "client_label": "演示客户（虚拟，非真实）",
+  "industry": "3C 装配（示例）",
+  "demand_pcs_per_shift": 5200,
+  "margin_cny_per_piece": 3.0,
+  "changeover_min": 10.0,
+  "days_per_year": 250,
+  "is_demo": true,
+  "data_note": "演示遥测 36 行 / 1 s 间隔，仅用于展示接入格式"
+}

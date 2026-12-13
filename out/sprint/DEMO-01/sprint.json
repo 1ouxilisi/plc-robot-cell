@@ -1,0 +1,265 @@
+{
+  "schema": "plc-scara/diagnostic-sprint/1.0",
+  "generated_at": "2026-12-13T17:14:27",
+  "case": {
+    "client_code": "DEMO-01",
+    "client_label": "演示客户（虚拟，非真实）",
+    "industry": "3C 装配（示例）",
+    "demand_pcs_per_shift": 5200.0,
+    "margin_cny_per_piece": 3.0,
+    "changeover_min": 10.0,
+    "days_per_year": 250.0,
+    "data_note": "演示遥测 36 行 / 1 s 间隔，仅用于展示接入格式",
+    "is_demo": true
+  },
+  "diagnosis": {
+    "headline": "先压停机：1.8 个月，缺口剩 101 件",
+    "verdict": "先压停机：1.8 个月，缺口剩 101 件",
+    "gap_pcs": 281.0,
+    "gap_pct": 5.4,
+    "annual_lost_contribution_cny": 210750.0,
+    "top_action": {
+      "key": "plan_stop",
+      "label": "压计划停机 12.6 min",
+      "payback_months": 1.8,
+      "annual_gain_cny": 135000.0,
+      "capex_cny": 20000.0,
+      "residual_gap_pcs": 101.0,
+      "reason": "缺口在四条损失的可补范围内，先做投入最小的压停机"
+    },
+    "thresholds": {
+      "second_24m_margin_cny": 3.59,
+      "plan_12m_margin_cny": 0.44,
+      "demand_at_margin3_pcs": 5255,
+      "note": "第二台 24 个月线对应毛利；压停机 12 个月线对应毛利；margin3 下第二台进 24 个月的需求拐点。"
+    },
+    "risks": [
+      {
+        "level": "warn",
+        "text": "压停机补 180 件，仍差 101 件；用性能/质量微调补，不再上设备。"
+      },
+      {
+        "level": "info",
+        "text": "四条产能杠杆不可相加；缺口填上后，再抠损失只对冲波动。"
+      }
+    ],
+    "next_30d": [
+      "拆 12.6 min 计划停机：点检、休息、换型各占多少。",
+      "做班前点检并行与班中休息值守，两周后复测班产。",
+      "同步把投放改为逐单，降质量隔离半径。"
+    ]
+  },
+  "levers": [
+    {
+      "key": "plan_stop",
+      "label": "压计划停机 12.6 min",
+      "tier": "now",
+      "gain_value": 180.0,
+      "gain_unit": "pcs_per_shift",
+      "annual_gain_cny": 135000.0,
+      "capex_cny": 20000.0,
+      "payback_months": 1.8,
+      "note": "补 180/281，差 101 件",
+      "rank": 1
+    },
+    {
+      "key": "release_pull",
+      "label": "逐单开工投放（pull）",
+      "tier": "now",
+      "gain_value": null,
+      "gain_unit": "wip_pcs",
+      "annual_gain_cny": 4048.0,
+      "capex_cny": 0.0,
+      "payback_months": 0.0,
+      "note": "不解决产能缺口；零投入，价值在质量围堵",
+      "rank": 2
+    },
+    {
+      "key": "performance",
+      "label": "回收性能损失 8.9 min",
+      "tier": "this_year",
+      "gain_value": 128.0,
+      "gain_unit": "pcs_per_shift",
+      "annual_gain_cny": 96000.0,
+      "capex_cny": null,
+      "payback_months": null,
+      "note": "独立口径、缺口封顶；四条不可相加",
+      "rank": 3
+    },
+    {
+      "key": "quality",
+      "label": "回收质量损失 7.8 min",
+      "tier": "this_year",
+      "gain_value": 111.0,
+      "gain_unit": "pcs_per_shift",
+      "annual_gain_cny": 83250.0,
+      "capex_cny": null,
+      "payback_months": null,
+      "note": "独立口径、缺口封顶；四条不可相加",
+      "rank": 4
+    },
+    {
+      "key": "availability",
+      "label": "回收可用率损失 4.1 min",
+      "tier": "this_year",
+      "gain_value": 59.0,
+      "gain_unit": "pcs_per_shift",
+      "annual_gain_cny": 44250.0,
+      "capex_cny": null,
+      "payback_months": null,
+      "note": "独立口径、缺口封顶；四条不可相加",
+      "rank": 5
+    },
+    {
+      "key": "second_machine",
+      "label": "买第二台（45 万）",
+      "tier": "watch",
+      "gain_value": 281.0,
+      "gain_unit": "pcs_per_shift",
+      "annual_gain_cny": 183750.0,
+      "capex_cny": 450000.0,
+      "payback_months": 29.4,
+      "note": "补 281 件/班，扣维护 2.7 万/年",
+      "rank": 6
+    },
+    {
+      "key": "setup_5min",
+      "label": "换型 10 min",
+      "tier": "watch",
+      "gain_value": 143.0,
+      "gain_unit": "min_lot_pcs",
+      "annual_gain_cny": null,
+      "capex_cny": null,
+      "payback_months": null,
+      "note": "最小批量门槛约 143 件（P01，近似）",
+      "rank": 7
+    },
+    {
+      "key": "data_freshness",
+      "label": "看板 5 s 新鲜度",
+      "tier": "enabler",
+      "gain_value": 72.0,
+      "gain_unit": "stale_pcs",
+      "annual_gain_cny": null,
+      "capex_cny": null,
+      "payback_months": null,
+      "note": "只做监督/追溯，不做急停/质量门",
+      "rank": 8
+    }
+  ],
+  "sensitivity": [
+    {
+      "demand": 4800.0,
+      "gap_pcs": -119.0,
+      "verdict_key": "idle",
+      "verdict": "产能有余",
+      "top_action": "逐单开工投放（pull）",
+      "payback_months": 0.0,
+      "annual_lost_cny": 0.0
+    },
+    {
+      "demand": 5200.0,
+      "gap_pcs": 281.0,
+      "verdict_key": "plan",
+      "verdict": "先压停机",
+      "top_action": "压计划停机 12.6 min",
+      "payback_months": 1.8,
+      "annual_lost_cny": 210750.0
+    },
+    {
+      "demand": 5600.0,
+      "gap_pcs": 681.0,
+      "verdict_key": "second",
+      "verdict": "买第二台",
+      "top_action": "买第二台（45 万）",
+      "payback_months": 11.2,
+      "annual_lost_cny": 510750.0
+    }
+  ],
+  "data": {
+    "status": "客户数据",
+    "accepted": true,
+    "stats": {
+      "rows_total": 36,
+      "rows_valid": 36,
+      "rows_rejected": 0,
+      "assets": 2,
+      "signals": 3,
+      "time_span_s": 11.0,
+      "expected_interval_s": 1.0,
+      "missing_rate": 0.0,
+      "outliers": 0
+    },
+    "gates": [
+      {
+        "id": "schema",
+        "label": "必需列",
+        "status": "pass",
+        "detail": "ts / asset_id / signal / value"
+      },
+      {
+        "id": "timestamps",
+        "label": "时间戳",
+        "status": "pass",
+        "detail": "期望间隔 1s"
+      },
+      {
+        "id": "duplicates",
+        "label": "重复键",
+        "status": "pass",
+        "detail": "重复键已去重，保留首行"
+      },
+      {
+        "id": "units",
+        "label": "单位",
+        "status": "pass",
+        "detail": "未知单位只告警，不拒绝"
+      },
+      {
+        "id": "missing",
+        "label": "缺失率",
+        "status": "pass",
+        "detail": "0.0%"
+      },
+      {
+        "id": "outliers",
+        "label": "异常值",
+        "status": "pass",
+        "detail": "0 个 |z|>4"
+      }
+    ],
+    "errors": [],
+    "warnings": [],
+    "boundary": "样例数据只用于演示接入；通过质量门不等于数据可用于安全/验收。缺失率、异常值和单位映射必须由客户确认。"
+  },
+  "deliverables": {
+    "conclusion_pdf": "诊断结论-DEMO-01.pdf",
+    "data_pdf": "数据质量报告-DEMO-01.pdf",
+    "trail_json": "计算轨迹-DEMO-01.json",
+    "recompute_py": "recompute-DEMO-01.py",
+    "readme_md": "交付说明-DEMO-01.md"
+  },
+  "scope": {
+    "mode": "远程交付（不含现场）",
+    "acceptance": "交付物邮件确认或付款视为验收；不含现场签字",
+    "out_of_scope": [
+      "现场安装与接线",
+      "SAT 现场验收",
+      "安全认证",
+      "设备采购"
+    ]
+  },
+  "boundary": [
+    "结论只基于客户提供的三数与数据；未做现场核实、未测真实节拍。",
+    "四类损失口径不可相加；缺口封顶，不承诺产量或收益。",
+    "数据只做质量门与诊断用途，不用于安全或验收结论。",
+    "本包不含现场、不含改造实施、不含设备采购。"
+  ],
+  "paths": {
+    "conclusion_pdf": "out/sprint/DEMO-01/诊断结论-DEMO-01.pdf",
+    "data_pdf": "out/sprint/DEMO-01/数据质量报告-DEMO-01.pdf",
+    "trail_json": "out/sprint/DEMO-01/计算轨迹-DEMO-01.json",
+    "recompute_py": "out/sprint/DEMO-01/recompute-DEMO-01.py",
+    "readme_md": "out/sprint/DEMO-01/交付说明-DEMO-01.md"
+  }
+}

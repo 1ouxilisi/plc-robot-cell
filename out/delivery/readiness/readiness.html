@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>工业交付 readiness · 12 个维度</title>
+<style>
+*{box-sizing:border-box}body{background:#08101d;color:#e6f0fb;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:42px 22px 44px}
+.eyebrow{color:#7fb2e6;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:34px;line-height:1.22;margin:10px 0 8px;letter-spacing:-.4px}
+.lead{color:#a9bfd6;max-width:880px}
+.stats{display:flex;gap:22px;margin:20px 0 8px;flex-wrap:wrap}
+.stat .n{font-size:26px;font-weight:800;color:#ffd166}.stat .l{color:#8ea5bf;font-size:11px}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:12.5px}
+th{background:#0b6bcb;color:#fff;text-align:left;padding:8px;position:sticky;top:0}
+td{padding:8px;border-bottom:1px solid #1d314a;color:#cfe3fa;vertical-align:top}
+td.name{color:#fff;font-weight:600}
+.badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700}
+.have{background:#0f3d33;color:#6ee7b7;border:1px solid #1f6f5c}
+.partial{background:#3d2f0f;color:#fcd34d;border:1px solid #7a5b16}
+.gap{background:#4a1d1d;color:#fca5a5;border:1px solid #7f1d1d}
+.na{background:#1e293b;color:#94a3b8;border:1px solid #334155}
+.note{color:#8ea5bf;font-size:12.5px;border-left:3px solid #27476b;padding-left:12px;margin-top:18px}
+</style></head><body><div class="wrap">
+<div class="eyebrow">PLC × SCARA / INDUSTRIAL DELIVERY / V55</div>
+<h1>工业交付 readiness：12 个维度</h1>
+<div class="lead">结构可交付度 68.2/100（11 个在范围维度）；在范围内无结构缺口。不承接 1 项：SAT 现场验收；缺的是客户实例，不是模块。</div>
+<div class="stats"><div class="stat"><div class="n">4</div><div class="l">有证据</div></div><div class="stat"><div class="n">7</div><div class="l">部分</div></div><div class="stat"><div class="n">0</div><div class="l">缺口</div></div><div class="stat"><div class="n">1</div><div class="l">不承接</div></div><div class="stat"><div class="n">68.2</div><div class="l">readiness / 100</div></div></div>
+<table><tr><th>维度</th><th>状态</th><th>现有证据</th><th>关闭条件</th><th>责任</th></tr><tr><td class="name">范围与验收口径</td><td><span class="badge have">有证据</span></td><td>边界卡、5 个验收场景、FAT/SAT 模板、参数台账</td><td>客户书面确认范围、节拍/OEE 口径、验收边界</td><td>项目经理 + 客户</td></tr><tr><td class="name">真实数据接入</td><td><span class="badge partial">部分</span></td><td>data_intake.py 可接 CSV/JSON；OPC UA/MQTT 有回放适配器</td><td>客户给 1 周历史数据，通过 schema/单位/时间戳/缺失/异常质量门</td><td>客户 + 你</td></tr><tr><td class="name">PLC 控制逻辑</td><td><span class="badge have">有证据</span></td><td>10 ms 软 PLC、I/O 清单、挡停/料箱/互锁、故障注入</td><td>在客户 PLC 或授权仿真器上复现 I/O 与扫描周期</td><td>控制工程师</td></tr><tr><td class="name">机器人运动与节拍</td><td><span class="badge have">有证据</span></td><td>SCARA 运动学/轨迹/动力学、P50/P95 3.55 s、关节限位</td><td>用客户机器人型号/负载/工具坐标复算，误差 &lt;10%</td><td>机器人工程师</td></tr><tr><td class="name">安全生命周期</td><td><span class="badge partial">部分</span></td><td>急停/安全互锁仿真、ISO 13855 简化距离计算；认证由客户/第三方负责</td><td>客户风险评估、PL/SIL 目标、安全回路验证、第三方认证（均不在本方范围）</td><td>安全工程师 + 客户</td></tr><tr><td class="name">MES/IT 集成</td><td><span class="badge partial">部分</span></td><td>AAS/UNS、OPC UA 快照、MQTT 104 点、只读 REST 网关</td><td>客户 MES/历史库接口、网络分区、账号权限、数据保留策略</td><td>IT/OT 工程师</td></tr><tr><td class="name">FAT 工厂验收</td><td><span class="badge have">有证据</span></td><td>v53 FAT/SAT 计划：6 个用例、判据、证据、punch list 模板</td><td>客户在仿真/测试台执行 FAT，签字确认偏差</td><td>项目经理 + 客户</td></tr><tr><td class="name">SAT 现场验收</td><td><span class="badge na">不承接</span></td><td>不在服务范围：现场安装/调试/SAT 由客户或第三方执行；我方只出远程支持包与记录模板</td><td>客户或第三方现场执行并签字；我方不派人到场</td><td>客户 / 第三方</td></tr><tr><td class="name">培训与移交</td><td><span class="badge partial">部分</span></td><td>README、参数台账、演示脚本、边界卡</td><td>客户操作/维护培训、备份恢复、报警/故障处理、移交清单</td><td>交付工程师</td></tr><tr><td class="name">运维与支持</td><td><span class="badge partial">部分</span></td><td>v55 om_support：SLA 3 档、P1–P4、8 类备件、远程只读边界、PM 计划</td><td>签下 SLA 档位、备件库存落地、客户账号与接入授权</td><td>服务经理</td></tr><tr><td class="name">商务与合同</td><td><span class="badge partial">部分</span></td><td>v55 commercial：SOW 12 条、4 种计价、3 个付款节点、变更单流程、责任上限</td><td>按客户法务定稿并签字、首笔付款、发票与结算通道确认</td><td>商务 + 客户</td></tr><tr><td class="name">客户验收与确认</td><td><span class="badge partial">部分</span></td><td>远程书面验收已定义：结论页邮件确认 + 付款节点视为验收；无客户实例</td><td>客户书面（邮件）确认交付物并付款；无现场签字环节</td><td>客户 + 项目经理</td></tr></table>
+<p class="note">`have` 只表示有对应证据，不表示已通过客户验收；`partial` 表示有方法/样例但缺客户闭环；`gap` 表示范围内没有真实记录；`na` 表示明确不承接（现场、认证），不计入分母。</p>
+</div></body></html>

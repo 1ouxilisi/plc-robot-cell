@@ -1,7 +1,7 @@
 """打包作品集投递包：只放展示物，不带源码与仿真产物。
 
 用法：python3 build_portfolio.py
-输出：../PLC-SCARA-Portfolio-2026-12-12.zip
+输出：../PLC-SCARA-Portfolio-v55-2026-12-13.zip
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PORTFOLIO = ROOT / "portfolio"
-NAME = "PLC-SCARA-Portfolio-2026-12-12"
+NAME = "PLC-SCARA-Portfolio-v55-2026-12-13"
 ZIP_PATH = ROOT.parent / f"{NAME}.zip"
 
 FILES = [
@@ -22,6 +22,8 @@ FILES = [
     "docs/换厂复算.pdf",
     "docs/交付自检.pdf",
     "docs/Executive-Brief-EN.pdf",
+    "docs/项目升级-v52-投递版.pdf",
+    "docs/工业交付升级-v55.pdf",
     "docs/上架包/一页案例-中文.pdf",
     "docs/上架包/One-Pager-EN.pdf",
     "out/industry40/mainline.html",
@@ -82,6 +84,32 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 | 11 | `docs/案例说明.pdf` | 20 分钟 | 54 页证据附录：PLC → SCARA → OEE → 故障恢复 → 质量门 → 投资回收 |
 | 12 | `out/industry40/index.html` | 5 分钟 | 数字孪生看板，全部区块可追溯 |
 
+## 投递入口（v52）
+
+| 岗位线 | 先看 | 用途 |
+| --- | --- | --- |
+| 工业仿真 / 数字孪生 | `docs/项目升级-v52-投递版.pdf` 第 2 页 | 第一附件；技术面讲 10 分钟 |
+| 工业 AI / Agent | 第 3–4 页 | B 线简历；技术面 demo |
+| Python 后端 / AI 平台 | 第 1、3 页 | 简历 bullet；作品集附件 |
+
+> 三条线不要同时全速；选一条主投，另外两条每周各花 1 小时跟进。
+
+## 工业交付升级（v55）
+
+| 模块 | 看什么 |
+| --- | --- |
+| readiness | 12 维：4 有证据、7 部分、0 缺口、1 不承接；结构分 68.2/100 |
+| data_intake | 客户 CSV/JSON 的六道质量门；样例 36 行全通过 |
+| fat_sat | 6 个 FAT 用例，实际值判定 6/6 PASS；SAT 标 0 |
+| safety_gap | 安全生命周期 8 阶段；不声称任何 PL/SIL |
+| traceability | 22 条：20 在范围（9 有证据 / 10 部分 / 1 无证据），2 不承接；覆盖 45% |
+| om_support | SLA 三档（全远程）、P1–P4、8 类备件、移交 12 项 |
+| commercial | SOW 12 条、4 种计价、付款 40/30/30、责任上限 1x |
+| pack | 一条命令 `python -m industrial_delivery.pack` 出全部模块 |
+| RACI | 远程交付边界：现场动作归客户/第三方，我方不到场 |
+
+> 边界：**远程交付，不含现场**；SAT 与 PL/SIL 认证不承接；验收为邮件确认或付款；SLA/SOW 是模板，不是已签合同。
+
 > 在整包解压后，HTML 里的相对链接可直接打开；单独把某个 HTML 拖进浏览器时，跨目录链接会失效，请从本说明进入。
 
 ## 包内文件
@@ -93,6 +121,8 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 - `docs/换厂复算.pdf`：2 页复算卡，四个行业预设与食品毛利/需求拐点。
 - `docs/交付自检.pdf`：1 页交付自检，7 项机器检查。
 - `docs/Executive-Brief-EN.pdf`：6 页英文 Executive Brief。
+- `docs/项目升级-v52-投递版.pdf`：4 页岗位证据包，A Emulate3D 迁移 / B Agent 评测 / C Connector 权限。
+- `docs/工业交付升级-v55.pdf`：9 页工业交付升级包，readiness / data intake / FAT-SAT / safety gap / RACI / 运维与商务 / 追溯与打包 / 30-60-90。
 - `docs/上架包/一页案例-中文.pdf`、`One-Pager-EN.pdf`：中英文各一页。
 - `out/industry40/mainline.html`：12 页主线网页。
 - `out/industry40/recompute.html`：换厂复算一屏页。

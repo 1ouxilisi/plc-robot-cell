@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>FAT/SAT 计划 · 6 个用例</title>
+<style>
+*{box-sizing:border-box}body{background:#08101d;color:#e6f0fb;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:42px 22px 44px}
+.eyebrow{color:#7fb2e6;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:34px;line-height:1.22;margin:10px 0 8px;letter-spacing:-.4px}
+.lead{color:#a9bfd6;max-width:880px}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:12.5px}
+th{background:#0b6bcb;color:#fff;text-align:left;padding:8px}
+td{padding:8px;border-bottom:1px solid #1d314a;color:#cfe3fa;vertical-align:top}
+td.name{color:#fff;font-weight:600}
+.note{color:#8ea5bf;font-size:12.5px;border-left:3px solid #27476b;padding-left:12px;margin-top:18px}
+</style></head><body><div class="wrap">
+<div class="eyebrow">PLC × SCARA / FAT-SAT / V54</div>
+<h1>FAT/SAT：6 个用例，先写死判据</h1>
+<div class="lead">FAT 可以在仿真/测试台先跑；SAT 没有现场，不能签字。这张表把“能验什么、不能验什么”先写死，避免拿 FAT 冒充 SAT。</div>
+<table><tr><th>ID</th><th>场景</th><th>目标</th><th>期望</th><th>证据</th></tr><tr><td class="name">FAT-01</td><td>baseline</td><td>600 s baseline：节拍、OEE、质量口径可复现</td><td>{&quot;placed&quot;: 143, &quot;uph&quot;: 858, &quot;oee&quot;: 0.946}</td><td>out/scenarios/baseline/result.json</td></tr><tr><td class="name">FAT-02</td><td>starved</td><td>来料不足时，瓶颈从机器人切到上游供料</td><td>{&quot;uph&quot;: 666, &quot;oee&quot;: 0.743}</td><td>out/scenarios/starved/result.json</td></tr><tr><td class="name">FAT-03</td><td>chatter</td><td>传感器抖动注入后，120 ms 去抖仍保持产出</td><td>{&quot;placed&quot;: 145, &quot;oee&quot;: 0.952}</td><td>out/scenarios/chatter/result.json</td></tr><tr><td class="name">FAT-04</td><td>fault_storm</td><td>故障率 3% 时，故障可恢复、可用率不崩</td><td>{&quot;faults&quot;: 5, &quot;availability&quot;: 0.973}</td><td>out/scenarios/fault_storm/result.json</td></tr><tr><td class="name">FAT-05</td><td>estop</td><td>180 s 急停 5 s：安全回路切断、故障锁存、复位后恢复</td><td>{&quot;estop_tripped&quot;: true, &quot;reset_ok&quot;: true}</td><td>out/scenarios/estop/result.json</td></tr><tr><td class="name">FAT-06</td><td>data_intake</td><td>客户数据先过六道质量门，再进入复算</td><td>{&quot;accepted&quot;: true}</td><td>out/delivery/intake/intake.json</td></tr></table>
+<p class="note">FAT 可在仿真/测试台执行；SAT 必须有真实产线与客户签字。</p>
+</div></body></html>

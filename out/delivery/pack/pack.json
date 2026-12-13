@@ -1,0 +1,111 @@
+{
+  "schema": "plc-scara/delivery-pack/1.0",
+  "generated_at": "2026-12-13T17:12:19",
+  "command": "python -m industrial_delivery.pack",
+  "modules": [
+    {
+      "id": "readiness",
+      "name": "交付 readiness",
+      "status": "partial",
+      "key": "68.2/100 · 在范围 11",
+      "detail": "结构可交付度 68.2/100（11 个在范围维度）；在范围内无结构缺口。不承接 1 项：SAT 现场验收；缺的是客户实例，不是模块。",
+      "files": [
+        "readiness/readiness.json",
+        "readiness/readiness.html"
+      ]
+    },
+    {
+      "id": "intake",
+      "name": "真实数据接入",
+      "status": "partial",
+      "key": "36/36 行通过",
+      "detail": "通过质量门，可进入复算",
+      "files": [
+        "intake/intake.json",
+        "intake/intake.html"
+      ]
+    },
+    {
+      "id": "fat_sat",
+      "name": "FAT / SAT",
+      "status": "partial",
+      "key": "FAT 6/6 PASS · SAT 0",
+      "detail": "FAT 可在仿真/测试台执行；SAT 没有现场，不能签字。",
+      "files": [
+        "fat_sat/fat_sat.json",
+        "fat_sat/fat_sat.html"
+      ]
+    },
+    {
+      "id": "safety_gap",
+      "name": "安全生命周期",
+      "status": "partial",
+      "key": "本方验证 0/8 · 客户侧缺口 3",
+      "detail": "安全生命周期 8 个阶段：0 个已验证、5 个部分、3 个缺口。3 个缺口（风险评估、PL/SIL 目标、安全确认）由客户/第三方关闭，不在本方服务范围。",
+      "files": [
+        "safety_gap/safety_gap.json",
+        "safety_gap/safety_gap.html"
+      ]
+    },
+    {
+      "id": "traceability",
+      "name": "需求追溯",
+      "status": "partial",
+      "key": "45.0% 有证据（9/22）",
+      "detail": "22 条需求，20 条在范围内：9 条有可复现证据、10 条只有方法或样例、1 条没有证据（REQ-11）；2 条明确不承接（SAT、PL/SIL 认证）。覆盖 {coverage:.1f}%；范围外的责任已摘出去，剩下的缺口只有 STO/SS1 建模。",
+      "files": [
+        "traceability/traceability.json",
+        "traceability/traceability.html"
+      ]
+    },
+    {
+      "id": "om",
+      "name": "运维与支持",
+      "status": "partial",
+      "key": "SLA 3 档 · 备件 8 类 · 移交 12 项",
+      "detail": "SLA 3 档、P1–P4 四级、8 类备件（A 类 3 项）、4 级 PM、12 项移交清单。结构齐了，缺的是合同和客户现场；所有档位都只做远程，现场动作由客户现场团队执行。",
+      "files": [
+        "om/om_support.json",
+        "om/om_support.html"
+      ]
+    },
+    {
+      "id": "commercial",
+      "name": "商务与合同",
+      "status": "partial",
+      "key": "SOW 12 条 · 付款 100%",
+      "detail": "SOW 12 条：7 条已写死、5 条待按客户法务细化、0 条缺；付款 3 节点合计 100%；验收改为远程书面（邮件/付款），现场 SAT 与认证明确不承接。",
+      "files": [
+        "commercial/commercial.json",
+        "commercial/commercial.html"
+      ]
+    }
+  ],
+  "stats": {
+    "modules": 7,
+    "fat_pass": 6,
+    "fat_total": 6,
+    "sat": 0,
+    "trace_coverage": 45.0,
+    "readiness_score": 68.2,
+    "gap_dimensions": 0,
+    "out_of_scope": 1,
+    "blockers": 2
+  },
+  "blockers": [
+    {
+      "blocker": "首个付费客户",
+      "why": "无客户、无合同、无首付款",
+      "owner": "你",
+      "can_be_faked": false
+    },
+    {
+      "blocker": "客户真实数据",
+      "why": "只有演示数据，未过客户口径",
+      "owner": "客户",
+      "can_be_faked": false
+    }
+  ],
+  "finding": "一条命令出 7 个模块：readiness 68.2/100、FAT 6/6、追溯覆盖 45.0%、在范围硬缺口 0 个；不承接 1 项（SAT 现场、PL/SIL 认证）。结构能补的都补了；剩下只缺一个真实客户和客户数据，不缺模块。",
+  "boundary": "本包证明“交付结构完整”，不证明“已交付产线”。所有状态值来自仓库内代码与数据；现场与认证已划出服务范围。"
+}

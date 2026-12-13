@@ -1,0 +1,321 @@
+{
+  "schema": "plc-scara/data-intake/1.0",
+  "generated_at": "2026-12-13T17:12:19",
+  "accepted": true,
+  "stats": {
+    "rows_total": 36,
+    "rows_valid": 36,
+    "rows_rejected": 0,
+    "assets": 2,
+    "signals": 3,
+    "time_span_s": 11.0,
+    "expected_interval_s": 1.0,
+    "missing_rate": 0.0,
+    "outliers": 0
+  },
+  "assets": [
+    "Line-01",
+    "Robot-01"
+  ],
+  "signals": [
+    "Line-01/OperationalData/Count",
+    "Robot-01/Kinematics/Q1",
+    "Robot-01/Kinematics/X"
+  ],
+  "quality_gates": [
+    {
+      "id": "schema",
+      "label": "必需列",
+      "status": "pass",
+      "detail": "ts / asset_id / signal / value"
+    },
+    {
+      "id": "timestamps",
+      "label": "时间戳",
+      "status": "pass",
+      "detail": "期望间隔 1s"
+    },
+    {
+      "id": "duplicates",
+      "label": "重复键",
+      "status": "pass",
+      "detail": "重复键已去重，保留首行"
+    },
+    {
+      "id": "units",
+      "label": "单位",
+      "status": "pass",
+      "detail": "未知单位只告警，不拒绝"
+    },
+    {
+      "id": "missing",
+      "label": "缺失率",
+      "status": "pass",
+      "detail": "0.0%"
+    },
+    {
+      "id": "outliers",
+      "label": "异常值",
+      "status": "pass",
+      "detail": "0 个 |z|>4"
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "rows": [
+    {
+      "ts": 0.0,
+      "asset_id": "Line-01",
+      "signal": "OperationalData/Count",
+      "value": 0,
+      "unit": "count"
+    },
+    {
+      "ts": 0.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/Q1",
+      "value": 10.0,
+      "unit": "deg"
+    },
+    {
+      "ts": 0.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/X",
+      "value": 420.0,
+      "unit": "mm"
+    },
+    {
+      "ts": 1.0,
+      "asset_id": "Line-01",
+      "signal": "OperationalData/Count",
+      "value": 12,
+      "unit": "count"
+    },
+    {
+      "ts": 1.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/Q1",
+      "value": 10.5,
+      "unit": "deg"
+    },
+    {
+      "ts": 1.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/X",
+      "value": 419.8,
+      "unit": "mm"
+    },
+    {
+      "ts": 2.0,
+      "asset_id": "Line-01",
+      "signal": "OperationalData/Count",
+      "value": 24,
+      "unit": "count"
+    },
+    {
+      "ts": 2.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/Q1",
+      "value": 11.0,
+      "unit": "deg"
+    },
+    {
+      "ts": 2.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/X",
+      "value": 419.6,
+      "unit": "mm"
+    },
+    {
+      "ts": 3.0,
+      "asset_id": "Line-01",
+      "signal": "OperationalData/Count",
+      "value": 36,
+      "unit": "count"
+    },
+    {
+      "ts": 3.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/Q1",
+      "value": 11.5,
+      "unit": "deg"
+    },
+    {
+      "ts": 3.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/X",
+      "value": 419.4,
+      "unit": "mm"
+    },
+    {
+      "ts": 4.0,
+      "asset_id": "Line-01",
+      "signal": "OperationalData/Count",
+      "value": 48,
+      "unit": "count"
+    },
+    {
+      "ts": 4.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/Q1",
+      "value": 12.0,
+      "unit": "deg"
+    },
+    {
+      "ts": 4.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/X",
+      "value": 419.2,
+      "unit": "mm"
+    },
+    {
+      "ts": 5.0,
+      "asset_id": "Line-01",
+      "signal": "OperationalData/Count",
+      "value": 60,
+      "unit": "count"
+    },
+    {
+      "ts": 5.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/Q1",
+      "value": 12.5,
+      "unit": "deg"
+    },
+    {
+      "ts": 5.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/X",
+      "value": 419.0,
+      "unit": "mm"
+    },
+    {
+      "ts": 6.0,
+      "asset_id": "Line-01",
+      "signal": "OperationalData/Count",
+      "value": 72,
+      "unit": "count"
+    },
+    {
+      "ts": 6.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/Q1",
+      "value": 13.0,
+      "unit": "deg"
+    },
+    {
+      "ts": 6.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/X",
+      "value": 418.8,
+      "unit": "mm"
+    },
+    {
+      "ts": 7.0,
+      "asset_id": "Line-01",
+      "signal": "OperationalData/Count",
+      "value": 84,
+      "unit": "count"
+    },
+    {
+      "ts": 7.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/Q1",
+      "value": 13.5,
+      "unit": "deg"
+    },
+    {
+      "ts": 7.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/X",
+      "value": 418.6,
+      "unit": "mm"
+    },
+    {
+      "ts": 8.0,
+      "asset_id": "Line-01",
+      "signal": "OperationalData/Count",
+      "value": 96,
+      "unit": "count"
+    },
+    {
+      "ts": 8.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/Q1",
+      "value": 14.0,
+      "unit": "deg"
+    },
+    {
+      "ts": 8.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/X",
+      "value": 418.4,
+      "unit": "mm"
+    },
+    {
+      "ts": 9.0,
+      "asset_id": "Line-01",
+      "signal": "OperationalData/Count",
+      "value": 108,
+      "unit": "count"
+    },
+    {
+      "ts": 9.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/Q1",
+      "value": 14.5,
+      "unit": "deg"
+    },
+    {
+      "ts": 9.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/X",
+      "value": 418.2,
+      "unit": "mm"
+    },
+    {
+      "ts": 10.0,
+      "asset_id": "Line-01",
+      "signal": "OperationalData/Count",
+      "value": 120,
+      "unit": "count"
+    },
+    {
+      "ts": 10.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/Q1",
+      "value": 15.0,
+      "unit": "deg"
+    },
+    {
+      "ts": 10.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/X",
+      "value": 418.0,
+      "unit": "mm"
+    },
+    {
+      "ts": 11.0,
+      "asset_id": "Line-01",
+      "signal": "OperationalData/Count",
+      "value": 132,
+      "unit": "count"
+    },
+    {
+      "ts": 11.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/Q1",
+      "value": 15.5,
+      "unit": "deg"
+    },
+    {
+      "ts": 11.0,
+      "asset_id": "Robot-01",
+      "signal": "Kinematics/X",
+      "value": 417.8,
+      "unit": "mm"
+    }
+  ],
+  "finding": "通过质量门，可进入复算",
+  "boundary": "样例数据只用于演示接入；通过质量门不等于数据可用于安全/验收。缺失率、异常值和单位映射必须由客户确认。"
+}

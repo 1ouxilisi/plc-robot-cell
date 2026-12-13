@@ -1,0 +1,295 @@
+{
+  "schema": "plc-scara/om-support/1.0",
+  "generated_at": "2026-12-13T17:12:19",
+  "sla_tiers": [
+    {
+      "id": "remote",
+      "name": "远程诊断（轻量）",
+      "window": "工作日 8×5",
+      "response": "4 工作小时",
+      "p1_mitigation": "4 工作小时给临时规避",
+      "p1_recovery": "1 个工作日内给恢复方案",
+      "includes": [
+        "只读远程诊断",
+        "月度健康报告",
+        "参数/版本核对"
+      ],
+      "excludes": [
+        "现场",
+        "备件实物",
+        "7×24"
+      ],
+      "price_anchor": "1,500–3,000 元/月"
+    },
+    {
+      "id": "standard",
+      "name": "标准支持",
+      "window": "8×5 + 约定维护窗口",
+      "response": "2 工作小时",
+      "p1_mitigation": "2 工作小时",
+      "p1_recovery": "8 工作小时（远程可控范围内）",
+      "includes": [
+        "远程诊断",
+        "变更协助",
+        "季度复盘",
+        "备件寄售可选"
+      ],
+      "excludes": [
+        "现场",
+        "7×24"
+      ],
+      "price_anchor": "4,000–8,000 元/月"
+    },
+    {
+      "id": "critical",
+      "name": "关键产线",
+      "window": "7×24 远程值守",
+      "response": "1 小时",
+      "p1_mitigation": "1 小时",
+      "p1_recovery": "4 小时（远程可控范围内）",
+      "includes": [
+        "7×24 值守",
+        "事件复盘",
+        "备件清单共管",
+        "月度评审"
+      ],
+      "excludes": [
+        "现场",
+        "安全认证责任"
+      ],
+      "price_anchor": "12,000–20,000 元/月（不含备件）"
+    }
+  ],
+  "severity": [
+    {
+      "level": "P1",
+      "name": "全线停机 / 安全事件",
+      "response": "1 小时内响应",
+      "update": "每 2 小时同步",
+      "recovery": "4–8 小时恢复目标（远程可控）",
+      "escalate": "值班 → 控制/机器人 → 架构；同步客户生产负责人"
+    },
+    {
+      "level": "P2",
+      "name": "单站降级 / 节拍损失 > 20%",
+      "response": "2 工作小时",
+      "update": "每班次同步",
+      "recovery": "1 个工作日内方案",
+      "escalate": "值班 → 控制/机器人"
+    },
+    {
+      "level": "P3",
+      "name": "局部功能异常 / 不影响产出",
+      "response": "1 工作日",
+      "update": "每周同步",
+      "recovery": "3 个工作日内修复计划",
+      "escalate": "值班 → 责任人"
+    },
+    {
+      "level": "P4",
+      "name": "咨询 / 变更请求",
+      "response": "3 工作日",
+      "update": "按变更单",
+      "recovery": "进入变更流程，不承诺日期",
+      "escalate": "服务经理"
+    }
+  ],
+  "spares": [
+    {
+      "name": "安全继电器",
+      "criticality": "A",
+      "lead_time": "2–4 周",
+      "min_stock": "1",
+      "note": "停机即全线不可用；与安全回路型号绑定"
+    },
+    {
+      "name": "急停按钮 / 触点",
+      "criticality": "A",
+      "lead_time": "1–2 周",
+      "min_stock": "2",
+      "note": "现场易损；更换后必须做回路验证"
+    },
+    {
+      "name": "伺服驱动器",
+      "criticality": "A",
+      "lead_time": "4–8 周",
+      "min_stock": "0（寄售）",
+      "note": "金额高；建议客户寄售或原厂次日达协议"
+    },
+    {
+      "name": "SCARA 减速机润滑包",
+      "criticality": "B",
+      "lead_time": "2–3 周",
+      "min_stock": "1",
+      "note": "按 PM 周期更换，不按故障更换"
+    },
+    {
+      "name": "光电传感器",
+      "criticality": "B",
+      "lead_time": "1 周",
+      "min_stock": "4",
+      "note": "抖动/污染是常见误停源；备件要同型号同光斑"
+    },
+    {
+      "name": "挡停气缸 / 缓冲",
+      "criticality": "B",
+      "lead_time": "1–2 周",
+      "min_stock": "2",
+      "note": "高频动作件，按动作次数换"
+    },
+    {
+      "name": "工业交换机",
+      "criticality": "B",
+      "lead_time": "2–4 周",
+      "min_stock": "0（寄售）",
+      "note": "网络分区后单点故障会影响 MES 采集"
+    },
+    {
+      "name": "线缆 / 接头 / 端子",
+      "criticality": "C",
+      "lead_time": "3 天",
+      "min_stock": "1 套",
+      "note": "现场耗材，按柜内标准配一套"
+    }
+  ],
+  "remote_policy": {
+    "allowed": [
+      "只读日志、报警与诊断快照",
+      "参数版本核对与差异比对",
+      "远程指导客户人员操作与复位",
+      "离线数据包分析（客户导出后上传）"
+    ],
+    "forbidden": [
+      "直接写入 PLC 逻辑或强制 I/O",
+      "修改安全参数、旁路互锁或屏蔽急停",
+      "采集工艺配方、人员信息或其他非诊断数据",
+      "未经书面授权的时段接入"
+    ],
+    "controls": [
+      "书面授权时段 + 单次工单号",
+      "VPN / 跳板机接入，账号最小权限",
+      "会话录屏与操作日志留存 90 天",
+      "高风险动作双人复核（客户 + 我方）",
+      "客户可随时一键撤销接入"
+    ]
+  },
+  "pm_plan": [
+    {
+      "period": "周检",
+      "effort": "10 min/单元",
+      "items": [
+        "报警与故障计数",
+        "传感器污染检查",
+        "气压/真空值",
+        "备份是否最新"
+      ]
+    },
+    {
+      "period": "月检",
+      "effort": "30 min/单元",
+      "items": [
+        "节拍与 OEE 趋势",
+        "关节异响/温升",
+        "线缆与接头",
+        "安全回路点检（不旁路）"
+      ]
+    },
+    {
+      "period": "季检",
+      "effort": "2 h/单元",
+      "items": [
+        "润滑与皮带张紧",
+        "备份恢复演练",
+        "备件库存盘点",
+        "参数台账与现场一致性"
+      ]
+    },
+    {
+      "period": "年检",
+      "effort": "1 班",
+      "items": [
+        "减速机润滑更换",
+        "安全功能复核",
+        "接地与绝缘",
+        "整线连续运行考核"
+      ]
+    }
+  ],
+  "handover": [
+    {
+      "item": "电气图纸与 I/O 点表",
+      "status": "have",
+      "note": "仓库内版本，需按现场改动更新"
+    },
+    {
+      "item": "参数台账（20 项）",
+      "status": "have",
+      "note": "含敏感边界"
+    },
+    {
+      "item": "PLC / 机器人程序与备份",
+      "status": "have",
+      "note": "需客户介质与版本签收"
+    },
+    {
+      "item": "HMI 操作说明",
+      "status": "partial",
+      "note": "有界面说明，无客户语言版本"
+    },
+    {
+      "item": "报警代码与处理手册",
+      "status": "partial",
+      "note": "覆盖主要报警，未按客户报警表映射"
+    },
+    {
+      "item": "备件清单与最小库存",
+      "status": "have",
+      "note": "v54 om_support 输出"
+    },
+    {
+      "item": "PM 计划与点检表",
+      "status": "have",
+      "note": "v54 om_support 输出"
+    },
+    {
+      "item": "应急预案（断电/急停/网络中断）",
+      "status": "partial",
+      "note": "有步骤，未做演练"
+    },
+    {
+      "item": "培训记录与考核",
+      "status": "none",
+      "note": "无客户人员培训"
+    },
+    {
+      "item": "远程接入授权与账号清单",
+      "status": "partial",
+      "note": "有边界策略，无客户账号"
+    },
+    {
+      "item": "验收记录与偏差关闭表",
+      "status": "partial",
+      "note": "远程验收模板已有；无客户确认实例"
+    },
+    {
+      "item": "联系人矩阵与升级路径",
+      "status": "partial",
+      "note": "有角色定义，无客户名单"
+    }
+  ],
+  "stats": {
+    "sla": 3,
+    "severity": 4,
+    "spares": 8,
+    "spares_critical_a": 3,
+    "pm": 4,
+    "handover": 12,
+    "handover_by_status": {
+      "have": 5,
+      "partial": 6,
+      "none": 1
+    }
+  },
+  "finding": "SLA 3 档、P1–P4 四级、8 类备件（A 类 3 项）、4 级 PM、12 项移交清单。结构齐了，缺的是合同和客户现场；所有档位都只做远程，现场动作由客户现场团队执行。",
+  "boundary": "报价为未成交锚点，不构成承诺；SLA 时限按远程可控范围定义，不承诺产线产出或停线损失；不承担安全认证责任。"
+}

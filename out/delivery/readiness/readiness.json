@@ -1,0 +1,120 @@
+{
+  "schema": "plc-scara/industrial-delivery-readiness/1.0",
+  "generated_at": "2026-12-13T17:13:27",
+  "stats": {
+    "total": 12,
+    "in_scope": 11,
+    "by_status": {
+      "have": 4,
+      "partial": 7,
+      "gap": 0,
+      "na": 1
+    },
+    "score": 68.2,
+    "delivery_ready": false
+  },
+  "dimensions": [
+    {
+      "id": "scope",
+      "name": "范围与验收口径",
+      "status": "have",
+      "evidence": "边界卡、5 个验收场景、FAT/SAT 模板、参数台账",
+      "exit": "客户书面确认范围、节拍/OEE 口径、验收边界",
+      "owner": "项目经理 + 客户"
+    },
+    {
+      "id": "data",
+      "name": "真实数据接入",
+      "status": "partial",
+      "evidence": "data_intake.py 可接 CSV/JSON；OPC UA/MQTT 有回放适配器",
+      "exit": "客户给 1 周历史数据，通过 schema/单位/时间戳/缺失/异常质量门",
+      "owner": "客户 + 你"
+    },
+    {
+      "id": "plc",
+      "name": "PLC 控制逻辑",
+      "status": "have",
+      "evidence": "10 ms 软 PLC、I/O 清单、挡停/料箱/互锁、故障注入",
+      "exit": "在客户 PLC 或授权仿真器上复现 I/O 与扫描周期",
+      "owner": "控制工程师"
+    },
+    {
+      "id": "robot",
+      "name": "机器人运动与节拍",
+      "status": "have",
+      "evidence": "SCARA 运动学/轨迹/动力学、P50/P95 3.55 s、关节限位",
+      "exit": "用客户机器人型号/负载/工具坐标复算，误差 <10%",
+      "owner": "机器人工程师"
+    },
+    {
+      "id": "safety",
+      "name": "安全生命周期",
+      "status": "partial",
+      "evidence": "急停/安全互锁仿真、ISO 13855 简化距离计算；认证由客户/第三方负责",
+      "exit": "客户风险评估、PL/SIL 目标、安全回路验证、第三方认证（均不在本方范围）",
+      "owner": "安全工程师 + 客户"
+    },
+    {
+      "id": "mes_it",
+      "name": "MES/IT 集成",
+      "status": "partial",
+      "evidence": "AAS/UNS、OPC UA 快照、MQTT 104 点、只读 REST 网关",
+      "exit": "客户 MES/历史库接口、网络分区、账号权限、数据保留策略",
+      "owner": "IT/OT 工程师"
+    },
+    {
+      "id": "fat",
+      "name": "FAT 工厂验收",
+      "status": "have",
+      "evidence": "v53 FAT/SAT 计划：6 个用例、判据、证据、punch list 模板",
+      "exit": "客户在仿真/测试台执行 FAT，签字确认偏差",
+      "owner": "项目经理 + 客户"
+    },
+    {
+      "id": "sat",
+      "name": "SAT 现场验收",
+      "status": "na",
+      "evidence": "不在服务范围：现场安装/调试/SAT 由客户或第三方执行；我方只出远程支持包与记录模板",
+      "exit": "客户或第三方现场执行并签字；我方不派人到场",
+      "owner": "客户 / 第三方"
+    },
+    {
+      "id": "handover",
+      "name": "培训与移交",
+      "status": "partial",
+      "evidence": "README、参数台账、演示脚本、边界卡",
+      "exit": "客户操作/维护培训、备份恢复、报警/故障处理、移交清单",
+      "owner": "交付工程师"
+    },
+    {
+      "id": "support",
+      "name": "运维与支持",
+      "status": "partial",
+      "evidence": "v55 om_support：SLA 3 档、P1–P4、8 类备件、远程只读边界、PM 计划",
+      "exit": "签下 SLA 档位、备件库存落地、客户账号与接入授权",
+      "owner": "服务经理"
+    },
+    {
+      "id": "commercial",
+      "name": "商务与合同",
+      "status": "partial",
+      "evidence": "v55 commercial：SOW 12 条、4 种计价、3 个付款节点、变更单流程、责任上限",
+      "exit": "按客户法务定稿并签字、首笔付款、发票与结算通道确认",
+      "owner": "商务 + 客户"
+    },
+    {
+      "id": "acceptance",
+      "name": "客户验收与确认",
+      "status": "partial",
+      "evidence": "远程书面验收已定义：结论页邮件确认 + 付款节点视为验收；无客户实例",
+      "exit": "客户书面（邮件）确认交付物并付款；无现场签字环节",
+      "owner": "客户 + 项目经理"
+    }
+  ],
+  "hard_gaps": [],
+  "out_of_scope": [
+    "SAT 现场验收"
+  ],
+  "finding": "结构可交付度 68.2/100（11 个在范围维度）；在范围内无结构缺口。不承接 1 项：SAT 现场验收；缺的是客户实例，不是模块。",
+  "boundary": "`have` 只表示有对应证据，不表示已通过客户验收；`partial` 表示有方法/样例但缺客户闭环；`gap` 表示范围内没有真实记录；`na` 表示明确不承接（现场、认证），不计入分母。"
+}

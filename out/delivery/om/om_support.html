@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>运维与支持结构 · SLA / 备件 / 远程边界</title>
+<style>
+*{box-sizing:border-box}body{background:#08101d;color:#e6f0fb;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:42px 22px 44px}
+.eyebrow{color:#7fb2e6;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:34px;line-height:1.22;margin:10px 0 8px;letter-spacing:-.4px}
+h2{font-size:18px;margin:26px 0 8px;color:#ffd166;letter-spacing:.02em}
+.lead{color:#a9bfd6;max-width:900px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px}
+th{background:#0b6bcb;color:#fff;text-align:left;padding:8px}
+td{padding:7px 8px;border-bottom:1px solid #1d314a;color:#cfe3fa;vertical-align:top}
+.badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700}
+.have{background:#0f3d33;color:#6ee7b7;border:1px solid #1f6f5c}
+.partial{background:#3d2f0f;color:#fcd34d;border:1px solid #7a5b16}
+.none{background:#4a1d1d;color:#fca5a5;border:1px solid #7f1d1d}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:#0d1826;border:1px solid #1d314a;border-radius:10px;padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:14px;color:#7fb2e6}
+.card ul{margin:0;padding-left:18px;color:#cfe3fa;font-size:12.5px}
+.note{color:#8ea5bf;font-size:12.5px;border-left:3px solid #27476b;padding-left:12px;margin-top:18px}
+</style></head><body><div class="wrap">
+<div class="eyebrow">PLC × SCARA / O&amp;M SUPPORT / V55</div>
+<h1>运维与支持：把“交付之后”写成可报价的结构</h1>
+<div class="lead">SLA 3 档、P1–P4 四级、8 类备件（A 类 3 项）、4 级 PM、12 项移交清单。结构齐了，缺的是合同和客户现场；所有档位都只做远程，现场动作由客户现场团队执行。</div>
+<h2>SLA 三档（全部远程）</h2>
+<table><tr><th>档位</th><th>服务窗口</th><th>响应</th><th>P1 恢复目标</th><th>包含</th><th>不含</th><th>报价锚点</th></tr><tr><td>远程诊断（轻量）</td><td>工作日 8×5</td><td>4 工作小时</td><td>1 个工作日内给恢复方案</td><td>只读远程诊断、月度健康报告、参数/版本核对</td><td>现场、备件实物、7×24</td><td>1,500–3,000 元/月</td></tr><tr><td>标准支持</td><td>8×5 + 约定维护窗口</td><td>2 工作小时</td><td>8 工作小时（远程可控范围内）</td><td>远程诊断、变更协助、季度复盘、备件寄售可选</td><td>现场、7×24</td><td>4,000–8,000 元/月</td></tr><tr><td>关键产线</td><td>7×24 远程值守</td><td>1 小时</td><td>4 小时（远程可控范围内）</td><td>7×24 值守、事件复盘、备件清单共管、月度评审</td><td>现场、安全认证责任</td><td>12,000–20,000 元/月（不含备件）</td></tr></table>
+<h2>故障分级</h2>
+<table><tr><th>级别</th><th>定义</th><th>响应</th><th>同步</th><th>恢复目标</th><th>升级路径</th></tr><tr><td>P1</td><td>全线停机 / 安全事件</td><td>1 小时内响应</td><td>每 2 小时同步</td><td>4–8 小时恢复目标（远程可控）</td><td>值班 → 控制/机器人 → 架构；同步客户生产负责人</td></tr><tr><td>P2</td><td>单站降级 / 节拍损失 &gt; 20%</td><td>2 工作小时</td><td>每班次同步</td><td>1 个工作日内方案</td><td>值班 → 控制/机器人</td></tr><tr><td>P3</td><td>局部功能异常 / 不影响产出</td><td>1 工作日</td><td>每周同步</td><td>3 个工作日内修复计划</td><td>值班 → 责任人</td></tr><tr><td>P4</td><td>咨询 / 变更请求</td><td>3 工作日</td><td>按变更单</td><td>进入变更流程，不承诺日期</td><td>服务经理</td></tr></table>
+<h2>备件清单</h2>
+<table><tr><th>备件</th><th>关键度</th><th>采购周期</th><th>最小库存</th><th>说明</th></tr><tr><td>安全继电器</td><td>A</td><td>2–4 周</td><td>1</td><td>停机即全线不可用；与安全回路型号绑定</td></tr><tr><td>急停按钮 / 触点</td><td>A</td><td>1–2 周</td><td>2</td><td>现场易损；更换后必须做回路验证</td></tr><tr><td>伺服驱动器</td><td>A</td><td>4–8 周</td><td>0（寄售）</td><td>金额高；建议客户寄售或原厂次日达协议</td></tr><tr><td>SCARA 减速机润滑包</td><td>B</td><td>2–3 周</td><td>1</td><td>按 PM 周期更换，不按故障更换</td></tr><tr><td>光电传感器</td><td>B</td><td>1 周</td><td>4</td><td>抖动/污染是常见误停源；备件要同型号同光斑</td></tr><tr><td>挡停气缸 / 缓冲</td><td>B</td><td>1–2 周</td><td>2</td><td>高频动作件，按动作次数换</td></tr><tr><td>工业交换机</td><td>B</td><td>2–4 周</td><td>0（寄售）</td><td>网络分区后单点故障会影响 MES 采集</td></tr><tr><td>线缆 / 接头 / 端子</td><td>C</td><td>3 天</td><td>1 套</td><td>现场耗材，按柜内标准配一套</td></tr></table>
+<h2>远程诊断边界</h2>
+<div class="two"><div class="card"><h3>可以</h3><ul><li>只读日志、报警与诊断快照</li><li>参数版本核对与差异比对</li><li>远程指导客户人员操作与复位</li><li>离线数据包分析（客户导出后上传）</li></ul></div><div class="card"><h3>不可以</h3><ul><li>直接写入 PLC 逻辑或强制 I/O</li><li>修改安全参数、旁路互锁或屏蔽急停</li><li>采集工艺配方、人员信息或其他非诊断数据</li><li>未经书面授权的时段接入</li></ul></div><div class="card"><h3>控制措施</h3><ul><li>书面授权时段 + 单次工单号</li><li>VPN / 跳板机接入，账号最小权限</li><li>会话录屏与操作日志留存 90 天</li><li>高风险动作双人复核（客户 + 我方）</li><li>客户可随时一键撤销接入</li></ul></div></div>
+<h2>PM 计划</h2>
+<table><tr><th>周期</th><th>工时</th><th>项目</th></tr><tr><td>周检</td><td>10 min/单元</td><td>报警与故障计数、传感器污染检查、气压/真空值、备份是否最新</td></tr><tr><td>月检</td><td>30 min/单元</td><td>节拍与 OEE 趋势、关节异响/温升、线缆与接头、安全回路点检（不旁路）</td></tr><tr><td>季检</td><td>2 h/单元</td><td>润滑与皮带张紧、备份恢复演练、备件库存盘点、参数台账与现场一致性</td></tr><tr><td>年检</td><td>1 班</td><td>减速机润滑更换、安全功能复核、接地与绝缘、整线连续运行考核</td></tr></table>
+<h2>移交清单</h2>
+<table><tr><th>项目</th><th>状态</th><th>说明</th></tr><tr><td>电气图纸与 I/O 点表</td><td><span class="badge have">已有</span></td><td>仓库内版本，需按现场改动更新</td></tr><tr><td>参数台账（20 项）</td><td><span class="badge have">已有</span></td><td>含敏感边界</td></tr><tr><td>PLC / 机器人程序与备份</td><td><span class="badge have">已有</span></td><td>需客户介质与版本签收</td></tr><tr><td>HMI 操作说明</td><td><span class="badge partial">部分</span></td><td>有界面说明，无客户语言版本</td></tr><tr><td>报警代码与处理手册</td><td><span class="badge partial">部分</span></td><td>覆盖主要报警，未按客户报警表映射</td></tr><tr><td>备件清单与最小库存</td><td><span class="badge have">已有</span></td><td>v54 om_support 输出</td></tr><tr><td>PM 计划与点检表</td><td><span class="badge have">已有</span></td><td>v54 om_support 输出</td></tr><tr><td>应急预案（断电/急停/网络中断）</td><td><span class="badge partial">部分</span></td><td>有步骤，未做演练</td></tr><tr><td>培训记录与考核</td><td><span class="badge none">缺口</span></td><td>无客户人员培训</td></tr><tr><td>远程接入授权与账号清单</td><td><span class="badge partial">部分</span></td><td>有边界策略，无客户账号</td></tr><tr><td>验收记录与偏差关闭表</td><td><span class="badge partial">部分</span></td><td>远程验收模板已有；无客户确认实例</td></tr><tr><td>联系人矩阵与升级路径</td><td><span class="badge partial">部分</span></td><td>有角色定义，无客户名单</td></tr></table>
+<p class="note">报价为未成交锚点，不构成承诺；SLA 时限按远程可控范围定义，不承诺产线产出或停线损失；不承担安全认证责任。</p>
+</div></body></html>
