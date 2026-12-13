@@ -130,9 +130,13 @@ def validate_rows(rows: list[dict[str, Any]], expected_interval_s: float = 1.0,
             errors.append({"code": "bad_value", "row": idx, "message": "value 为空"})
             continue
         try:
-            float(str(value).strip().replace(",", ""))
+            numeric = float(str(value).strip().replace(",", ""))
         except ValueError:
             errors.append({"code": "bad_value", "row": idx, "message": f"value 不是数字：{value}"})
+            continue
+        if not math.isfinite(numeric):
+            errors.append({"code": "bad_value", "row": idx,
+                           "message": f"value 不是有限数：{value}"})
             continue
 
         key = (ts, asset, signal)

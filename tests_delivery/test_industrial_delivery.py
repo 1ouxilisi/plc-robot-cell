@@ -218,7 +218,19 @@ def test_pack_runs_seven_modules_and_reads_fat_actuals():
     assert len(pack["blockers"]) == 1
     assert "不索取现场数据" in pack["data_policy"]
     out = Path("/tmp/_pack_test")
-    for name in ("pack.json", "pack.html", "readiness/readiness.json",
+    for name in ("pack/pack.json", "pack/pack.html", "readiness/readiness.json",
                  "traceability/traceability.json", "om/om_support.json",
                  "commercial/commercial.json"):
         assert (out / name).exists()
+
+
+def test_nan_and_inf_are_rejected():
+    rows = [{"ts": 0, "asset_id": "Line-01", "signal": "OperationalData/Count",
+             "value": "NaN", "unit": "count"},
+            {"ts": 1, "asset_id": "Line-01", "signal": "OperationalData/Count",
+             "value": "inf", "unit": "count"},
+            {"ts": 2, "asset_id": "Line-01", "signal": "OperationalData/Count",
+             "value": 12, "unit": "count"}]
+    doc = validate_rows(rows)
+    assert doc["stats"]["rows_rejected"] == 2
+    assert doc["stats"]["rows_valid"] == 1
