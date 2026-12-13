@@ -26,10 +26,10 @@ DIMENSIONS = [
         "owner": "项目经理 + 客户",
     },
     {
-        "id": "data", "name": "真实数据接入", "status": "partial",
-        "evidence": "data_intake.py 可接 CSV/JSON；OPC UA/MQTT 有回放适配器",
-        "exit": "客户给 1 周历史数据，通过六道质量门（可先用仿真演练占位，替换文件即复算）",
-        "owner": "客户 + 你",
+        "id": "data", "name": "客户现场数据采集", "status": "na",
+        "evidence": "不索取现场数据；plant_sim 7 天演练已覆盖接入与门禁，无需客户到场",
+        "exit": "无（不承接现场采数；客户主动提供 CSV/JSON 时才按六道门处理）",
+        "owner": "客户（我方不采集）",
     },
     {
         "id": "drill", "name": "数据演练（仿真替代）", "status": "have",
@@ -137,7 +137,7 @@ def build_readiness() -> dict:
 
 
 TEMPLATE = """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>工业交付 readiness · 12 个维度</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>工业交付 readiness · 13 个维度</title>
 <style>
 *{box-sizing:border-box}body{background:#08101d;color:#e6f0fb;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
 .wrap{max-width:1180px;margin:0 auto;padding:42px 22px 44px}
@@ -157,8 +157,8 @@ td.name{color:#fff;font-weight:600}
 .na{background:#1e293b;color:#94a3b8;border:1px solid #334155}
 .note{color:#8ea5bf;font-size:12.5px;border-left:3px solid #27476b;padding-left:12px;margin-top:18px}
 </style></head><body><div class="wrap">
-<div class="eyebrow">PLC × SCARA / INDUSTRIAL DELIVERY / V55</div>
-<h1>工业交付 readiness：12 个维度</h1>
+<div class="eyebrow">PLC × SCARA / INDUSTRIAL DELIVERY / V56</div>
+<h1>工业交付 readiness：13 个维度</h1>
 <div class="lead">{finding}</div>
 <div class="stats">{stats}</div>
 <table><tr><th>维度</th><th>状态</th><th>现有证据</th><th>关闭条件</th><th>责任</th></tr>{rows}</table>

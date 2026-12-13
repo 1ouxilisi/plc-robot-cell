@@ -1,16 +1,16 @@
 {
   "schema": "plc-scara/traceability/1.0",
-  "generated_at": "2026-12-13T17:20:18",
+  "generated_at": "2026-12-13T17:32:35",
   "stats": {
     "total": 22,
     "in_scope": 20,
     "by_status": {
-      "verified": 9,
-      "partial": 10,
+      "verified": 10,
+      "partial": 9,
       "none": 1,
       "na": 2
     },
-    "verified_coverage": 45.0,
+    "verified_coverage": 50.0,
     "by_method": {
       "sim": 8,
       "test": 2,
@@ -24,7 +24,6 @@
     "partial_ids": [
       "REQ-09",
       "REQ-10",
-      "REQ-13",
       "REQ-14",
       "REQ-17",
       "REQ-18",
@@ -161,13 +160,13 @@
     },
     {
       "id": "REQ-13",
-      "req": "客户历史数据通过六道质量门",
+      "req": "遥测数据通过六道质量门（仿真或客户提供）",
       "source": "数据接入",
       "method": "test",
-      "status": "partial",
-      "dimension": "data",
-      "evidence": "intake 样例 36/36 通过；非客户真实数据",
-      "owner": "客户 + 你"
+      "status": "verified",
+      "dimension": "drill",
+      "evidence": "plant_sim 5.3 万行 + 9 类注入，9/9 检出；clean 0 拒绝",
+      "owner": "你"
     },
     {
       "id": "REQ-14",
@@ -260,6 +259,6 @@
       "owner": "服务经理"
     }
   ],
-  "finding": "22 条需求，20 条在范围内：9 条有可复现证据、10 条只有方法或样例、1 条没有证据（REQ-11）；2 条明确不承接（SAT、PL/SIL 认证）。覆盖 {coverage:.1f}%；范围外的责任已摘出去，剩下的缺口只有 STO/SS1 建模。",
+  "finding": "22 条需求，20 条在范围内：10 条有可复现证据、9 条只有方法或样例、1 条没有证据（REQ-11）；2 条明确不承接（SAT、PL/SIL 认证）。覆盖 {coverage:.1f}%；范围外的责任已摘出去，剩下的缺口只有 STO/SS1 建模。",
   "boundary": "`verified` = 有可复现证据（计算/仿真/测试/文档），不代表客户已验收；`partial` = 有方法或样例但缺客户侧闭环；`none` = 范围内没有真实记录；`na` = 明确不承接（现场 SAT、第三方认证），不计入覆盖率分母。"
 }

@@ -134,8 +134,7 @@ def build_pack(out_dir: str | Path = OUT) -> dict:
     blockers = [
         {"blocker": "首个付费客户", "why": "无客户、无合同、无首付款",
          "owner": "你", "can_be_faked": False},
-        {"blocker": "客户真实数据", "why": "已用 7 天仿真演练跑通并 9/9 检出缺陷；仍缺客户口径，签约后替换",
-         "owner": "客户（不阻塞演示）", "can_be_faked": False},
+
     ]
 
     pack = {
@@ -155,6 +154,7 @@ def build_pack(out_dir: str | Path = OUT) -> dict:
             "blockers": len(blockers),
         },
         "blockers": blockers,
+        "data_policy": "不索取现场数据：plant_sim 仿真演练 9/9 检出；客户主动提供才替换。",
         "finding": (
             f"一条命令出 {len(modules)} 个模块：readiness "
             f"{readiness['stats']['score']}/100、FAT {fat['stats']['pass']}/{sum(fat['stats'].values())}、"

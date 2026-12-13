@@ -1,14 +1,14 @@
 {
   "schema": "plc-scara/delivery-pack/1.0",
-  "generated_at": "2026-12-13T17:20:18",
+  "generated_at": "2026-12-13T17:32:35",
   "command": "python -m industrial_delivery.pack",
   "modules": [
     {
       "id": "readiness",
       "name": "交付 readiness",
       "status": "partial",
-      "key": "70.8/100 · 在范围 12",
-      "detail": "结构可交付度 70.8/100（12 个在范围维度）；在范围内无结构缺口。不承接 1 项：SAT 现场验收；缺的是客户实例，不是模块。",
+      "key": "72.7/100 · 在范围 11",
+      "detail": "结构可交付度 72.7/100（11 个在范围维度）；在范围内无结构缺口。不承接 2 项：客户现场数据采集、SAT 现场验收；缺的是客户实例，不是模块。",
       "files": [
         "readiness/readiness.json",
         "readiness/readiness.html"
@@ -51,8 +51,8 @@
       "id": "traceability",
       "name": "需求追溯",
       "status": "partial",
-      "key": "45.0% 有证据（9/22）",
-      "detail": "22 条需求，20 条在范围内：9 条有可复现证据、10 条只有方法或样例、1 条没有证据（REQ-11）；2 条明确不承接（SAT、PL/SIL 认证）。覆盖 {coverage:.1f}%；范围外的责任已摘出去，剩下的缺口只有 STO/SS1 建模。",
+      "key": "50.0% 有证据（10/22）",
+      "detail": "22 条需求，20 条在范围内：10 条有可复现证据、9 条只有方法或样例、1 条没有证据（REQ-11）；2 条明确不承接（SAT、PL/SIL 认证）。覆盖 {coverage:.1f}%；范围外的责任已摘出去，剩下的缺口只有 STO/SS1 建模。",
       "files": [
         "traceability/traceability.json",
         "traceability/traceability.html"
@@ -86,11 +86,11 @@
     "fat_pass": 6,
     "fat_total": 6,
     "sat": 0,
-    "trace_coverage": 45.0,
-    "readiness_score": 70.8,
+    "trace_coverage": 50.0,
+    "readiness_score": 72.7,
     "gap_dimensions": 0,
-    "out_of_scope": 1,
-    "blockers": 2
+    "out_of_scope": 2,
+    "blockers": 1
   },
   "blockers": [
     {
@@ -98,14 +98,9 @@
       "why": "无客户、无合同、无首付款",
       "owner": "你",
       "can_be_faked": false
-    },
-    {
-      "blocker": "客户真实数据",
-      "why": "已用 7 天仿真演练跑通并 9/9 检出缺陷；仍缺客户口径，签约后替换",
-      "owner": "客户（不阻塞演示）",
-      "can_be_faked": false
     }
   ],
-  "finding": "一条命令出 7 个模块：readiness 70.8/100、FAT 6/6、追溯覆盖 45.0%、在范围硬缺口 0 个；不承接 1 项（SAT 现场、PL/SIL 认证）。结构能补的都补了；剩下只缺一个真实客户和客户数据，不缺模块。",
+  "data_policy": "不索取现场数据：plant_sim 仿真演练 9/9 检出；客户主动提供才替换。",
+  "finding": "一条命令出 7 个模块：readiness 72.7/100、FAT 6/6、追溯覆盖 50.0%、在范围硬缺口 0 个；不承接 2 项（SAT 现场、PL/SIL 认证）。结构能补的都补了；剩下只缺一个真实客户和客户数据，不缺模块。",
   "boundary": "本包证明“交付结构完整”，不证明“已交付产线”。所有状态值来自仓库内代码与数据；现场与认证已划出服务范围。"
 }

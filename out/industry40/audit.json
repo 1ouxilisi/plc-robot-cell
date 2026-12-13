@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/delivery-audit/1.0",
-  "generated_at": "2026-12-13T17:22:55",
+  "generated_at": "2026-12-13T17:34:39",
   "stats": {
     "increments": 51,
     "tests": 283,

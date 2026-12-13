@@ -38,11 +38,11 @@
 
 | 模块 | 解决什么问题 | 入口 |
 | --- | --- | --- |
-| readiness | 13 维：5 有证据、7 部分、0 缺口、1 不承接；结构分 70.8/100 | `out/delivery/readiness/readiness.json` |
+| readiness | 13 维：5 有证据、6 部分、0 缺口、2 不承接；结构分 72.7/100 | `out/delivery/readiness/readiness.json` |
 | data_intake | 客户 CSV/JSON 先过 schema、时间戳、重复、单位、缺失、异常六道门 | `python -m industrial_delivery.data_intake --csv plant.csv` |
 | fat_sat | 6 个 FAT 用例、判据、证据、punch list；实际值直接读场景产物 | `out/delivery/fat_sat/fat_sat.json` |
 | safety_gap | 安全生命周期 8 阶段；明确不能声称 PL/SIL | `out/delivery/safety_gap/safety_gap.json` |
-| traceability | 22 条：20 在范围（9 有证据 / 10 部分 / 1 无证据），2 不承接(SAT/认证)；覆盖 45% | `out/delivery/traceability/traceability.json` |
+| traceability | 22 条：20 在范围（10 有证据 / 9 部分 / 1 无证据），2 不承接(SAT/认证)；覆盖 50% | `out/delivery/traceability/traceability.json` |
 | om_support | SLA 三档（全远程）、P1–P4、8 类备件、远程只读边界、PM 与移交 | `out/delivery/om/om_support.json` |
 | commercial | SOW 12 条、4 种计价、3 个付款节点（40/30/30）、变更单、责任上限 | `out/delivery/commercial/commercial.json` |
 | drill | 仿真 7 天 5.3 万行、注入 9 类缺陷；门禁 9/9 检出、685 行拦截 | `python -m diagnostic_sprint.plant_sim` |

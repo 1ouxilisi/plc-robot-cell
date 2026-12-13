@@ -173,9 +173,9 @@ def page2():
     story = [Spacer(1, 5 * mm)]
     story += [
         P("READINESS / 13 DIMENSIONS", kicker),
-        P(f"交付 readiness：{d['stats']['by_status']['have']} 个有证据、"
-          f"{d['stats']['by_status']['partial']} 个部分、{d['stats']['by_status']['gap']} 个缺口、"
-          f"{d['stats']['by_status']['na']} 个不承接", h1),
+        P(f"交付 readiness：{d['stats']['by_status']['have']} 有证据 / "
+          f"{d['stats']['by_status']['partial']} 部分 / {d['stats']['by_status']['gap']} 缺口 / "
+          f"{d['stats']['by_status']['na']} 不承接", h1),
         P(f"结构分 {d['stats']['score']}/100。`have` 只表示有对应证据，不表示已通过客户验收。", body),
         Spacer(1, 2 * mm),
         cell_table(rows, [30 * mm, 15 * mm, 68 * mm, 65 * mm], fs=6.9),
@@ -189,7 +189,7 @@ def page2():
             ["不承接 na", "不计分", "明确不承接（SAT、认证）；不计入分母"],
         ], [38 * mm, 16 * mm, 124 * mm], fs=7.2),
         Spacer(1, 3 * mm),
-        note_box(f"v56 把 SAT 与 PL/SIL 认证标为 na（不承接，不计分）：在范围 "
+        note_box(f"v56 把 SAT、PL/SIL 认证与客户现场数据采集标为 na（不承接，不计分）：在范围 "
                  f"{d['stats']['in_scope']} 维里 {d['stats']['by_status']['have']} 有证据、"
                  f"{d['stats']['by_status']['partial']} 部分、"
                  f"{d['stats']['by_status']['gap']} 缺口。<br/>"
@@ -542,13 +542,14 @@ def page9_sim():
         Spacer(1, 2 * mm),
         P(f"检出 {hit}/{len(det)} 类；未检出会在报告里标“否”，不掩饰。"
           f"结论页仍是同一组数：缺口 281 件、1.8 个月回本——数据换了，结论不变才是重点。", small),
+        P("现场数据：不索取、不采集、不等；客户主动给 CSV/JSON 才按六道门处理。", small),
         Spacer(1, 3 * mm),
         P("这一步解决了什么", h2),
         cell_table([
             ["之前", "现在"],
             ["演示只有 36 行样例，看不出门禁真的会拦", "7 天 5.3 万行、9 类真实脏法，门禁全接住"],
             ["“等客户给数据”才能演示接入", "一条命令生成演练包，首访即可现场跑"],
-            ["客户数据缺失 = 阻塞项", "签约前用仿真占位；签约后替换文件即复算"],
+            ["不索取、不采集现场数据", "仿真即输入；客户主动给才替换，不再当阻塞项"],
         ], [89 * mm, 89 * mm], fs=7.0),
         Spacer(1, 3 * mm),
         note_box("边界：仿真演练不等于客户数据，也不等于 SAT。<br/>"

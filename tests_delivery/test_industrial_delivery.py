@@ -24,10 +24,10 @@ def test_readiness_has_13_dimensions_and_no_false_delivery_claim():
     assert names["acceptance"] == "partial"
     assert names["drill"] == "have"
     assert doc["hard_gaps"] == []
-    assert doc["out_of_scope"] == ["SAT 现场验收"]
-    assert doc["stats"]["in_scope"] == 12
-    assert doc["stats"]["by_status"] == {"have": 5, "partial": 7, "gap": 0, "na": 1}
-    assert doc["stats"]["score"] == 70.8
+    assert doc["out_of_scope"] == ["客户现场数据采集", "SAT 现场验收"]
+    assert doc["stats"]["in_scope"] == 11
+    assert doc["stats"]["by_status"] == {"have": 5, "partial": 6, "gap": 0, "na": 2}
+    assert doc["stats"]["score"] == 72.7
 
 
 def test_readiness_writes_json_and_html(tmp_path: Path):
@@ -213,8 +213,9 @@ def test_pack_runs_seven_modules_and_reads_fat_actuals():
     assert pack["stats"]["fat_pass"] == 6
     assert pack["stats"]["sat"] == 0
     assert pack["stats"]["gap_dimensions"] == 0
-    assert pack["stats"]["out_of_scope"] == 1
-    assert len(pack["blockers"]) == 2
+    assert pack["stats"]["out_of_scope"] == 2
+    assert len(pack["blockers"]) == 1
+    assert "不索取现场数据" in pack["data_policy"]
     out = Path("/tmp/_pack_test")
     for name in ("pack.json", "pack.html", "readiness/readiness.json",
                  "traceability/traceability.json", "om/om_support.json",
