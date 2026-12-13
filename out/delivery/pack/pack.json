@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/delivery-pack/1.0",
-  "generated_at": "2026-12-13T17:48:17",
+  "generated_at": "2026-12-13T18:11:03",
   "command": "python -m industrial_delivery.pack",
   "modules": [
     {

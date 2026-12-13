@@ -78,3 +78,13 @@ def test_readme_lists_five_files_and_boundary(case_file: Path, tmp_path: Path):
         assert name in text
     assert "未做现场核实" in text
     assert "不代表任何真实企业" in text
+
+
+def test_client_csv_is_labelled_customer_data(case_file: Path, tmp_path: Path):
+    """标准档走客户 CSV 时，不得再标“仿真数据”。"""
+    case = json.loads(case_file.read_text(encoding="utf-8"))
+    case.update(client_code="CLIENT-01", is_demo=False, client_label="匿名客户")
+    csv_path = write_demo_csv(tmp_path / "client.csv")
+    s = build_sprint(validate_case(case), csv_path, tmp_path / "out")
+    assert s["data"]["status"] == "客户数据"
+    assert s["data"]["stats"]["rows_valid"] == 36
