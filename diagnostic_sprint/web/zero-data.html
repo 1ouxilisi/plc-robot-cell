@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>零数据诊断 · 三个数看产能缺口</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  --ink:#16202b; --muted:#66748a; --line:#dbe4ef; --bg:#f5f8fb; --card:#fff;
+  --accent:#0b6bcb; --accent-soft:#e8f1fd; --green:#0f766e; --amber:#a16207;
+  --red:#b91c1c; --pale-green:#ecfdf5; --pale-amber:#fffbeb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.mono{font-family:"JetBrains Mono","SF Mono",Consolas,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 56px}
+header{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;
+  border-bottom:1px solid var(--line);padding-bottom:18px;flex-wrap:wrap}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:700}
+h1{font-size:34px;line-height:1.2;margin:8px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px;max-width:640px;line-height:1.7}
+.badge{background:var(--accent-soft);color:var(--accent);border-radius:999px;
+  padding:7px 12px;font-size:12px;font-weight:600;white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:18px 18px 16px;margin-top:18px;box-shadow:0 6px 24px rgba(20,40,70,.05)}
+.panel h2{font-size:15px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.panel h2 span{font-size:11px;color:var(--muted);font-weight:500}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.field label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:8px}
+.field label b{color:var(--accent);font-family:"JetBrains Mono",monospace}
+.field .hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+input[type=range]{width:100%;accent-color:var(--accent);height:22px}
+.presets{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.preset{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 11px;
+  font-size:12.5px;cursor:pointer;color:var(--ink)}
+.preset:hover{border-color:var(--accent);color:var(--accent)}
+.preset.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:#fbfdff}
+.kpi .l{font-size:12px;color:var(--muted);margin-bottom:8px}
+.kpi .v{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.kpi .s{font-size:11.5px;color:var(--muted);margin-top:6px}
+.kpi.good .v{color:var(--green)} .kpi.warn .v{color:var(--amber)} .kpi.bad .v{color:var(--red)}
+.verdict{margin-top:16px;border-left:4px solid var(--accent);background:var(--accent-soft);
+  border-radius:0 10px 10px 0;padding:14px 16px}
+.verdict .t{font-size:16px;font-weight:700;margin-bottom:6px}
+.verdict .d{font-size:13px;color:#33506f;line-height:1.7}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--accent);color:#fff;text-align:left;padding:9px 10px;font-weight:600;font-size:12px}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num{font-family:"JetBrains Mono",monospace;white-space:nowrap}
+tr.top td{background:var(--pale-green)}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.tag.now{background:#e7f7f1;color:var(--green)} .tag.year{background:var(--pale-amber);color:var(--amber)}
+.tag.watch{background:#f1f4f8;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.75}
+.boundary{background:var(--pale-amber);border:1px solid #f3d9a4;border-radius:10px;
+  padding:13px 15px;font-size:12.5px;line-height:1.75;color:#6b4b12}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{cursor:pointer;border:none;border-radius:9px;padding:11px 16px;font-size:13px;font-weight:700;
+  background:var(--accent);color:#fff}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.btn:active{transform:translateY(1px)}
+.foot{margin-top:22px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;
+  color:var(--muted);line-height:1.8}
+@media (max-width:840px){
+  .grid3,.grid2{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  h1{font-size:27px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">PLC × SCARA · 零数据诊断 · 2026</div>
+      <h1>三个数，看你的产能缺口</h1>
+      <p class="sub">不用给数据、不用进场、不用装采集盒。输入每班需求、单件毛利、换型时间，直接看缺口、损失、首选动作和回收期。</p>
+    </div>
+    <div class="badge">零数据 · 全远程 · 可复算</div>
+  </header>
+
+  <!-- ===== 输入 ===== -->
+  <section class="panel">
+    <h2>输入 <span>拖动滑块或直接改数，结果实时重算</span></h2>
+    <div class="grid3">
+      <div class="field">
+        <label>每班需求 <b id="demandVal">5,200 件</b></label>
+        <input type="range" id="demand" min="1000" max="10000" step="50" value="5200">
+        <div class="hint">一条线一个班要交多少件；不含返工。</div>
+      </div>
+      <div class="field">
+        <label>单件毛利 <b id="marginVal">3.0 元</b></label>
+        <input type="range" id="margin" min="0.5" max="12" step="0.1" value="3">
+        <div class="hint">只算边际贡献；用来把“件”换算成钱。</div>
+      </div>
+      <div class="field">
+        <label>换型时间 <b id="setupVal">10 min</b></label>
+        <input type="range" id="setup" min="1" max="60" step="1" value="10">
+        <div class="hint">两次产品切换之间的停机分钟数。</div>
+      </div>
+    </div>
+    <div class="presets" id="presets">
+      <button class="preset" data-d="4800">4,800（产能有余）</button>
+      <button class="preset on" data-d="5200">5,200（压停机）</button>
+      <button class="preset" data-d="5600">5,600（第二台）</button>
+    </div>
+  </section>
+
+  <!-- ===== 结论 ===== -->
+  <section class="panel">
+    <h2>结论 <span>按当前输入实时计算</span></h2>
+    <div class="kpis">
+      <div class="kpi" id="kpiGap"><div class="l">产能缺口</div><div class="v">+281 件</div><div class="s">每班 · 占需求 5.4%</div></div>
+      <div class="kpi warn" id="kpiLoss"><div class="l">年损失贡献</div><div class="v">210,750 元</div><div class="s">缺口 × 毛利 × 250 天</div></div>
+      <div class="kpi" id="kpiAction"><div class="l">首选动作</div><div class="v" style="font-size:20px">压计划停机</div><div class="s">投入 2 万，回收 1.8 个月</div></div>
+      <div class="kpi" id="kpiResidual"><div class="l">做完还剩</div><div class="v">101 件</div><div class="s">残留缺口</div></div>
+    </div>
+    <div class="verdict">
+      <div class="t" id="verdictTitle">先压停机：1.8 个月，缺口剩 101 件</div>
+      <div class="d" id="verdictDesc">缺口在四条损失的可补范围内，先做投入最小的压停机。</div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="copyBtn">复制结论</button>
+      <button class="btn ghost" id="resetBtn">重置为 5,200</button>
+    </div>
+  </section>
+
+  <!-- ===== 杠杆表 ===== -->
+  <section class="panel">
+    <h2>四条杠杆 <span>独立口径，各自封顶，不可相加</span></h2>
+    <table>
+      <thead><tr><th>动作</th><th>能补多少</th><th>年化收益</th><th>投入</th><th>回收</th><th>说明</th></tr></thead>
+      <tbody id="leverBody"></tbody>
+    </table>
+    <p class="note" style="margin-top:10px">四条损失各自按“缺口 vs 自身可补上限”单独计算，数字不可相加；第二台按扣维护后的净增毛利算回收。</p>
+  </section>
+
+  <!-- ===== 敏感性 ===== -->
+  <section class="panel">
+    <h2>需求变 ±400 件，结论会不会翻</h2>
+    <table>
+      <thead><tr><th>每班需求</th><th>缺口</th><th>判定</th><th>首选动作</th><th>回收</th><th>年损失</th></tr></thead>
+      <tbody id="sensBody"></tbody>
+    </table>
+  </section>
+
+  <!-- ===== 方法与边界 ===== -->
+  <section class="panel">
+    <div class="grid2">
+      <div>
+        <h2>这套数怎么来的</h2>
+        <p class="note">
+          基准产能按一条线一个班 <b class="mono">4,919 件</b>（含 10 ms 扫描、3.55 s 节拍、OEE 0.9457 的仿真基线）；
+          缺口 = 需求 − 4,919。四条损失上限分别是计划停机 180、性能 128、质量 111、可用率 59 件/班。
+          压停机投入 2 万，第二台 45 万、年维护 2.7 万，一年按 250 个班算。
+        </p>
+        <p class="note">
+          页面上是快算版；正式交付会给同样的数字附上计算轨迹 JSON、独立复算脚本和两页 PDF，
+          对方可以拿计算器自己核一遍。
+        </p>
+      </div>
+      <div class="boundary">
+        <b>边界写清楚：</b><br>
+        ① 只基于你给的三个数，未做现场核实、未测真实节拍；<br>
+        ② 不索取现场数据：演示用 7 天仿真遥测（5.3 万行、9 类缺陷注入，门禁 9/9 检出）；<br>
+        ③ 不承接现场安装、SAT、安全认证，也不承诺产量或收益；<br>
+        ④ 结论是决策参考，不是报价或验收依据。
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    零数据诊断 · 单页快算 · 与交付包同一套模型常量（4,919 / 250 天 / 2 万 / 45 万 / 2.7 万）。
+    数据为示例口径，换成你的三个数即可。
+  </div>
+</div>
+
+<script>
+(function(){
+  const CAP = 4919, DAYS = 250, PLAN_CAPEX = 20000, SECOND_CAPEX = 450000, SECOND_MAINT = 27000;
+  const LOSS = [
+    {key:'plan_stop', name:'压计划停机 12.6 min', cap:180, invest:PLAN_CAPEX, annualPer:true},
+    {key:'performance', name:'回收性能损失 8.9 min', cap:128, invest:0},
+    {key:'quality', name:'回收质量损失 7.8 min', cap:111, invest:0},
+    {key:'availability', name:'回收可用率损失 4.1 min', cap:59, invest:0}
+  ];
+
+  const fmt = n => Number(n).toLocaleString('zh-CN', {maximumFractionDigits:0});
+  const fmt1 = n => Number(n).toLocaleString('zh-CN', {minimumFractionDigits:1, maximumFractionDigits:1});
+  const pct = n => (n*100).toFixed(1) + '%';
+
+  function calc(d, m, s){
+    const gap = d - CAP;
+    const levers = LOSS.map(l=>{
+      const take = Math.min(Math.max(gap,0), l.cap);
+      const annual = take * m * DAYS;
+      const pay = (l.annualPer && annual > 0) ? PLAN_CAPEX / annual * 12 : null;
+      return {...l, take, annual, payback: pay};
+    });
+    const secondGain = Math.min(Math.max(gap,0), CAP);
+    const secondNet = secondGain > 0 ? secondGain * m * DAYS - SECOND_MAINT : null;
+    const secondPay = (secondNet && secondNet > 0) ? SECOND_CAPEX / secondNet * 12 : null;
+    const setupLot = Math.round(14.3 * s);
+
+    let verdict, action, payback, residual;
+    if (gap <= 0){
+      verdict = '产能够，先做释放与质量围堵，不买设备';
+      action = '逐单开工投放（pull）'; payback = null; residual = 0;
+    } else if (gap <= 478){
+      verdict = '先压停机：' + fmt1(PLAN_CAPEX/(Math.min(180, gap)*m*DAYS)*12) + ' 个月，缺口剩 ' + fmt(Math.max(gap-180,0)) + ' 件';
+      action = '压计划停机 12.6 min'; payback = PLAN_CAPEX/(Math.min(180, gap)*m*DAYS)*12;
+      residual = Math.max(gap-180,0);
+    } else if (secondPay !== null && secondPay <= 24){
+      verdict = '缺口 ' + fmt(gap) + ' 件超出损失可补范围，第二台 ' + fmt1(secondPay) + ' 个月';
+      action = '买第二台（45 万）'; payback = secondPay; residual = 0;
+    } else {
+      verdict = '缺口 ' + fmt(gap) + ' 件且第二台回收 ' + (secondPay===null?'—':fmt1(secondPay)) + ' 个月，先压停机止损';
+      action = '压计划停机 12.6 min'; payback = PLAN_CAPEX/(Math.min(180, gap)*m*DAYS)*12;
+      residual = Math.max(gap-180,0);
+    }
+
+    const topKey = (gap > 478 && secondPay !== null && secondPay <= 24) ? 'second_machine' : (gap <= 0 ? 'release_pull' : 'plan_stop');
+    const rows = levers.concat([
+      {key:'second_machine', name:'买第二台（45 万）', take: secondGain, annual: secondNet, invest: SECOND_CAPEX, payback: secondPay},
+      {key:'release_pull', name:'逐单开工投放（pull）', take: null, annual: 4048, invest: 0, payback: 0},
+      {key:'setup', name:'换型 ' + s + ' min', take: setupLot, annual: null, invest: null, payback: null, note: '最小批量门槛 ' + setupLot + ' 件（近似）'}
+    ]);
+
+    const sens = [-400, 0, 400].map(delta=>{
+      const dd = Math.max(1000, d + delta);
+      const g = dd - CAP;
+      let v, a, p;
+      if (g <= 0){ v='产能有余'; a='逐单开工投放'; p=null; }
+      else if (g <= 478){ v='先压停机'; a='压计划停机'; p=PLAN_CAPEX/(Math.min(180,g)*m*DAYS)*12; }
+      else {
+        const net = g*m*DAYS - SECOND_MAINT;
+        const sp = net>0 ? SECOND_CAPEX/net*12 : null;
+        if (sp !== null && sp <= 24){ v='买第二台'; a='买第二台（45 万）'; p=sp; }
+        else { v='先压停机'; a='压计划停机'; p=PLAN_CAPEX/(Math.min(180,g)*m*DAYS)*12; }
+      }
+      return {d:dd, gap:g, v, a, p, loss: Math.max(g,0)*m*DAYS};
+    });
+
+    return {gap, levers: rows, verdict, action, payback, residual, secondPay, sens, margin:m, setup:s, demand:d};
+  }
+
+  const $ = id => document.getElementById(id);
+  const els = {demand:$('demand'), margin:$('margin'), setup:$('setup')};
+
+  function tierTag(pay){
+    if (pay === null || pay === undefined) return '<span class="tag watch">观察</span>';
+    if (pay <= 6) return '<span class="tag now">现在</span>';
+    if (pay <= 24) return '<span class="tag year">今年</span>';
+    return '<span class="tag watch">观察</span>';
+  }
+
+  function render(){
+    const d = +els.demand.value, m = +els.margin.value, s = +els.setup.value;
+    $('demandVal').textContent = fmt(d) + ' 件';
+    $('marginVal').textContent = fmt1(m) + ' 元';
+    $('setupVal').textContent = s + ' min';
+
+    document.querySelectorAll('.preset').forEach(b=>{
+      b.classList.toggle('on', +b.dataset.d === d);
+    });
+
+    const r = calc(d, m, s);
+    const gapAbs = Math.abs(r.gap);
+    $('kpiGap').className = 'kpi ' + (r.gap > 0 ? (r.gap > 478 ? 'bad' : 'warn') : 'good');
+    $('kpiGap').innerHTML = '<div class="l">产能缺口</div><div class="v">' +
+      (r.gap>0?'+':'') + fmt(r.gap) + ' 件</div><div class="s">每班 · ' + (r.gap > 0 ? '占需求 ' + pct(r.gap/d) : '富余 ' + pct(Math.abs(r.gap)/d)) + '</div>';
+
+    const loss = Math.max(r.gap,0) * m * DAYS;
+    $('kpiLoss').className = 'kpi ' + (loss>0?'warn':'good');
+    $('kpiLoss').innerHTML = '<div class="l">年损失贡献</div><div class="v">' + fmt(loss) +
+      ' 元</div><div class="s">缺口 × 毛利 × 250 天</div>';
+
+    const shortAction = r.action.indexOf('第二台') >= 0 ? '买第二台'
+      : (r.action.indexOf('压') >= 0 ? '压计划停机' : '逐单开工');
+    const investTxt = r.action.indexOf('第二台') >= 0 ? '投入 45 万'
+      : (r.action.indexOf('压') >= 0 ? '投入 2 万' : '零投入');
+    $('kpiAction').className = 'kpi';
+    $('kpiAction').innerHTML = '<div class="l">首选动作</div><div class="v" style="font-size:20px">' +
+      shortAction + '</div><div class="s">' + investTxt +
+      (r.payback ? ('，回收 ' + fmt1(r.payback) + ' 个月') : '，不买设备') + '</div>';
+
+    $('kpiResidual').className = 'kpi ' + (r.residual>0?'warn':'good');
+    $('kpiResidual').innerHTML = '<div class="l">做完还剩</div><div class="v">' + fmt(r.residual) +
+      ' 件</div><div class="s">残留缺口</div>';
+
+    $('verdictTitle').textContent = r.verdict;
+    $('verdictDesc').textContent = r.gap <= 0
+      ? '需求低于 4,919 件/班，产能不是约束；先做释放与质量围堵，别加设备折旧。'
+      : (r.gap > 478 && r.secondPay !== null && r.secondPay <= 24)
+        ? '四档损失全叠也补不上，第二台进入 24 个月线；先核对维护与场地。'
+        : '缺口在四条损失的可补范围内，先做投入最小的压停机，再谈设备。';
+
+    $('leverBody').innerHTML = r.levers.map(l=>{
+      const top = (l.key==='plan_stop' && r.action.indexOf('压')>=0) || (l.key==='second_machine' && r.action.indexOf('第二台')>=0) || (l.key==='release_pull' && r.action.indexOf('pull')>=0);
+      const take = l.take === null ? '—' : (l.key==='setup' ? fmt(l.take)+' 件' : fmt(l.take)+' 件');
+      return '<tr class="'+(top?'top':'')+'"><td><span>'+l.name+'</span><br>'+tierTag(l.payback)+'</td>' +
+        '<td class="num">'+take+'</td>' +
+        '<td class="num">'+(l.annual==null?'—':fmt(l.annual)+' 元')+'</td>' +
+        '<td class="num">'+(l.invest==null?'—':(l.invest===0?'0':fmt(l.invest)+' 元'))+'</td>' +
+        '<td class="num">'+(l.payback==null?'—':(l.payback===0?'0':fmt1(l.payback)+' 个月'))+'</td>' +
+        '<td><span class="note">'+(l.note || (r.gap>0?'独立口径、封顶':'产能已够，无增量'))+'</span></td></tr>';
+    }).join('');
+
+    $('sensBody').innerHTML = r.sens.map((x,i)=>{
+      return '<tr class="'+(i===1?'top':'')+'"><td class="num">'+fmt(x.d)+' 件</td>' +
+        '<td class="num">'+(x.gap>0?'+':'')+fmt(x.gap)+' 件</td>' +
+        '<td><span>'+x.v+'</span></td><td><span>'+x.a+'</span></td>' +
+        '<td class="num">'+(x.p==null?'—':fmt1(x.p)+' 个月')+'</td>' +
+        '<td class="num">'+fmt(x.loss)+' 元</td></tr>';
+    }).join('');
+  }
+
+  function reset(){ els.demand.value = 5200; els.margin.value = 3; els.setup.value = 10; render(); }
+
+  ['input','change'].forEach(ev=>{
+    Object.values(els).forEach(el=>el.addEventListener(ev, render));
+  });
+  document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click', ()=>{
+    els.demand.value = +b.dataset.d; render();
+  }));
+  $('resetBtn').addEventListener('click', reset);
+
+  $('copyBtn').addEventListener('click', ()=>{
+    const r = calc(+els.demand.value, +els.margin.value, +els.setup.value);
+    const txt = '零数据诊断（只给三个数）\n' +
+      '需求 ' + fmt(r.demand) + ' 件/班，毛利 ' + fmt1(r.margin) + ' 元/件，换型 ' + r.setup + ' min\n' +
+      '缺口 ' + (r.gap>0?'+':'') + fmt(r.gap) + ' 件，年损失 ' + fmt(Math.max(r.gap,0)*r.margin*DAYS) + ' 元\n' +
+      '结论：' + r.verdict + '\n' +
+      '边界：未做现场核实、不索取现场数据，结论不构成产量或收益承诺。';
+    navigator.clipboard.writeText(txt).then(()=>{
+      $('copyBtn').textContent = '已复制';
+      setTimeout(()=>{$('copyBtn').textContent='复制结论';}, 1600);
+    }).catch(()=>{
+      $('copyBtn').textContent = '复制失败，请手动选中';
+      setTimeout(()=>{$('copyBtn').textContent='复制结论';}, 2000);
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
