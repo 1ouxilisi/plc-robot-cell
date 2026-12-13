@@ -156,9 +156,10 @@ def test_traceability_covers_all_requirements_with_counts():
     assert doc["schema"] == "plc-scara/traceability/1.0"
     assert doc["stats"]["total"] == 22
     assert sum(doc["stats"]["by_status"].values()) == 22
-    assert doc["stats"]["by_status"]["none"] == 1
+    assert doc["stats"]["by_status"]["none"] == 0
+    assert doc["stats"]["by_status"]["verified"] == 11
     assert doc["stats"]["by_status"]["na"] == 2
-    assert doc["stats"]["gap_ids"] == ["REQ-11"]
+    assert doc["stats"]["gap_ids"] == []
     assert doc["stats"]["na_ids"] == ["REQ-12", "REQ-16"]
     expected = round(doc["stats"]["by_status"]["verified"] / doc["stats"]["in_scope"] * 100, 1)
     assert doc["stats"]["verified_coverage"] == expected

@@ -96,7 +96,7 @@ tr.top td{background:var(--pale-green)}
       </div>
       <div class="field">
         <label>单件毛利 <b id="marginVal">3.0 元</b></label>
-        <input type="range" id="margin" min="0.5" max="12" step="0.1" value="3">
+        <input type="range" id="margin" min="0.1" max="12" step="0.1" value="3">
         <div class="hint">只算边际贡献；用来把“件”换算成钱。</div>
       </div>
       <div class="field">
@@ -109,6 +109,7 @@ tr.top td{background:var(--pale-green)}
       <button class="preset" data-d="4800">4,800（产能有余）</button>
       <button class="preset on" data-d="5200">5,200（压停机）</button>
       <button class="preset" data-d="5600">5,600（第二台）</button>
+      <button class="preset" data-d="5200" data-m="0.3">5,200 / 毛利 0.3（先谈毛利）</button>
     </div>
   </section>
 
@@ -212,6 +213,9 @@ tr.top td{background:var(--pale-green)}
     if (gap <= 0){
       verdict = '产能够，先做释放与质量围堵，不买设备';
       action = '逐单开工投放（pull）'; payback = null; residual = 0;
+    } else if (m < PLAN_CAPEX / (Math.min(180, gap) * DAYS)){
+      verdict = '毛利太薄，连 2 万的压停机都不划算';
+      action = '先谈价 / 降本'; payback = null; residual = gap;
     } else if (gap <= 478){
       verdict = '先压停机：' + fmt1(PLAN_CAPEX/(Math.min(180, gap)*m*DAYS)*12) + ' 个月，缺口剩 ' + fmt(Math.max(gap-180,0)) + ' 件';
       action = '压计划停机 12.6 min'; payback = PLAN_CAPEX/(Math.min(180, gap)*m*DAYS)*12;
@@ -237,6 +241,7 @@ tr.top td{background:var(--pale-green)}
       const g = dd - CAP;
       let v, a, p;
       if (g <= 0){ v='产能有余'; a='逐单开工投放'; p=null; }
+      else if (m < PLAN_CAPEX / (Math.min(180,g) * DAYS)){ v='先谈毛利'; a='先谈价 / 降本'; p=null; }
       else if (g <= 478){ v='先压停机'; a='压计划停机'; p=PLAN_CAPEX/(Math.min(180,g)*m*DAYS)*12; }
       else {
         const net = g*m*DAYS - SECOND_MAINT;
@@ -267,7 +272,7 @@ tr.top td{background:var(--pale-green)}
     $('setupVal').textContent = s + ' min';
 
     document.querySelectorAll('.preset').forEach(b=>{
-      b.classList.toggle('on', +b.dataset.d === d);
+      b.classList.toggle('on', +b.dataset.d === d && (!b.dataset.m || +b.dataset.m === m));
     });
 
     const r = calc(d, m, s);
@@ -282,13 +287,14 @@ tr.top td{background:var(--pale-green)}
       ' 元</div><div class="s">缺口 × 毛利 × 250 天</div>';
 
     const shortAction = r.action.indexOf('第二台') >= 0 ? '买第二台'
-      : (r.action.indexOf('压') >= 0 ? '压计划停机' : '逐单开工');
+      : (r.action.indexOf('谈') >= 0 ? '先谈毛利' : (r.action.indexOf('压') >= 0 ? '压计划停机' : '逐单开工'));
     const investTxt = r.action.indexOf('第二台') >= 0 ? '投入 45 万'
-      : (r.action.indexOf('压') >= 0 ? '投入 2 万' : '零投入');
+      : (r.action.indexOf('谈') >= 0 ? '先谈价，不买设备' : (r.action.indexOf('压') >= 0 ? '投入 2 万' : '零投入'));
     $('kpiAction').className = 'kpi';
     $('kpiAction').innerHTML = '<div class="l">首选动作</div><div class="v" style="font-size:20px">' +
       shortAction + '</div><div class="s">' + investTxt +
-      (r.payback ? ('，回收 ' + fmt1(r.payback) + ' 个月') : '，不买设备') + '</div>';
+      (r.payback ? ('，回收 ' + fmt1(r.payback) + ' 个月')
+        : (r.action.indexOf('谈') >= 0 ? '' : '，不买设备')) + '</div>';
 
     $('kpiResidual').className = 'kpi ' + (r.residual>0?'warn':'good');
     $('kpiResidual').innerHTML = '<div class="l">做完还剩</div><div class="v">' + fmt(r.residual) +
@@ -297,6 +303,8 @@ tr.top td{background:var(--pale-green)}
     $('verdictTitle').textContent = r.verdict;
     $('verdictDesc').textContent = r.gap <= 0
       ? '需求低于 4,919 件/班，产能不是约束；先做释放与质量围堵，别加设备折旧。'
+      : (r.margin < PLAN_CAPEX / (Math.min(180, Math.max(r.gap,1)) * DAYS))
+        ? '毛利低于压停机 12 个月线，先谈价或降本；这时候买设备只会放大亏损。'
       : (r.gap > 478 && r.secondPay !== null && r.secondPay <= 24)
         ? '四档损失全叠也补不上，第二台进入 24 个月线；先核对维护与场地。'
         : '缺口在四条损失的可补范围内，先做投入最小的压停机，再谈设备。';
@@ -327,7 +335,9 @@ tr.top td{background:var(--pale-green)}
     Object.values(els).forEach(el=>el.addEventListener(ev, render));
   });
   document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click', ()=>{
-    els.demand.value = +b.dataset.d; render();
+    els.demand.value = +b.dataset.d;
+    if (b.dataset.m) els.margin.value = +b.dataset.m;
+    render();
   }));
   $('resetBtn').addEventListener('click', reset);
 

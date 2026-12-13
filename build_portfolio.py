@@ -102,7 +102,7 @@ README_TEXT = """# PLC × SCARA 柔性分拣线 · 作品集
 | data_intake | 客户 CSV/JSON 的六道质量门；样例 36 行全通过；脏数据演练 685 行被拦 |
 | fat_sat | 6 个 FAT 用例，实际值判定 6/6 PASS；SAT 标 0 |
 | safety_gap | 安全生命周期 8 阶段；不声称任何 PL/SIL |
-| traceability | 22 条：20 在范围（10 有证据 / 9 部分 / 1 无证据），2 不承接；覆盖 50% |
+| traceability | 22 条：20 在范围（11 有证据 / 9 部分 / 0 无证据），2 不承接；覆盖 55% |
 | om_support | SLA 三档（全远程）、P1–P4、8 类备件、移交 12 项 |
 | commercial | SOW 12 条、4 种计价、付款 40/30/30、责任上限 1x |
 | drill | 仿真 7 天 5.3 万行 + 注入 9 类缺陷，门禁 9/9 检出 |

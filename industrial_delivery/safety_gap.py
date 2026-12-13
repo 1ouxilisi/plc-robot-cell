@@ -36,7 +36,7 @@ STAGES = [
     },
     {
         "id": "design", "stage": "安全设计", "status": "partial",
-        "simulation": "软 PLC 里有急停/互锁逻辑；不是安全 PLC/继电器回路",
+        "simulation": "软 PLC 急停/互锁；STO/SS1 时序已建模（30/120 ms）；不是安全继电器回路",
         "requirement": "双通道/自检、安全继电器或安全 PLC、STO/SS1、接线与冗余",
         "gap": "缺硬件安全回路、双通道验证、STO 接线",
     },

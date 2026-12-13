@@ -139,7 +139,7 @@ def page1():
             ["data_intake", "客户 CSV/JSON 先过 schema/时间戳/重复/单位/缺失/异常六道门", "intake.json / csv / html"],
             ["fat_sat", "把 5 个仿真场景写成 FAT 用例；SAT 单独标“没有现场”", "fat_sat.json / csv / html"],
             ["safety_gap", "安全生命周期 8 阶段，明确不能声称 PL/SIL", "safety_gap.json / html"],
-            ["traceability", "22 条需求：20 条在范围，2 条不承接；仅 1 条无证据（STO）", "traceability.json / html"],
+            ["traceability", "22 条需求：20 条在范围，2 条不承接；0 条无证据", "traceability.json / html"],
             ["om_support", "SLA 三档、P1–P4、8 类备件、远程只读边界、PM 与移交", "om_support.json / html"],
             ["commercial", "SOW 12 条、4 种计价、3 个付款节点、变更单、责任上限", "commercial.json / html"],
             ["pack", "一条命令跑完 7 个模块，FAT 实际值直接读场景产物", "pack.json / html"],
@@ -314,7 +314,7 @@ def page5():
             ["急停 E-stop", "有逻辑/锁存/复位", "安全继电器或安全 PLC + 实测响应时间"],
             ["防护门互锁", "有逻辑/故障注入", "双通道/自检 + 门锁硬件"],
             ["安全速度/限速", "未建模", "安全 PLC + 速度监控 + 验证"],
-            ["STO / SS1", "未建模", "驱动器 STO 接线 + 安全确认"],
+            ["STO / SS1", "时序已建模（30/120 ms）", "接线、双通道验证与认证仍归客户/第三方"],
             ["手动复位", "有逻辑", "现场复位点 + 防误复位 + 培训"],
         ], [34 * mm, 52 * mm, 92 * mm], fs=7.0),
         Spacer(1, 3 * mm),
@@ -467,7 +467,7 @@ def page8():
     tr = load("traceability/traceability.json")
     pk = load("pack/pack.json")
     ts = tr["stats"]
-    rows = [["ID", "需求", "为什么没有证据"]]
+    rows = [["ID", "需求", "为什么不在范围 / 由谁补"]]
     why = {
         "REQ-11": "未建模；需安全 PLC 与驱动器接线",
         "REQ-12": "无风险评估、无认证机构",
@@ -475,42 +475,42 @@ def page8():
         "REQ-20": "无客户、无合同、无签字",
     }
     for r in tr["requirements"]:
-        if r["status"] == "none":
+        if r["status"] == "na":
             rows.append([r["id"], r["req"], why.get(r["id"], r["evidence"])])
     mods = [["模块", "关键数"]]
     for m in pk["modules"]:
         mods.append([m["name"], m["key"]])
-    delta = [["项", "v53", "v54"]]
+    delta = [["项", "v53", "v56"]]
     delta += [
         ["交付模块", "4 个", "7 个（+追溯 / 运维 / 商务）+ 1 个入口"],
         ["结构分", "50.0 / 100", f"{pk['stats']['readiness_score']} / 100"],
-        ["硬缺口", "4 个", f"{pk['stats']['gap_dimensions']} 个（SAT、签字）"],
+        ["硬缺口", "4 个", f"{pk['stats']['gap_dimensions']} 个（SAT、认证、现场数据已划出）"],
         ["FAT 执行", "计划", f"实际值判定 {pk['stats']['fat_pass']}/{pk['stats']['fat_total']}"],
-        ["交付包测试", "12 项", "16 项"],
+        ["交付包测试", "12 项", "32 项"],
     ]
     story = [Spacer(1, 5 * mm)]
     story += [
-        P("TRACEABILITY + PACK / V54", kicker),
+        P("TRACEABILITY + PACK / V56", kicker),
         P("22 条需求，1 个入口：证据在哪，一眼能看到", h1),
         P(f"{ts['total']} 条需求：{ts['by_status']['verified']} 条有可复现证据、"
           f"{ts['by_status']['partial']} 条只有方法或样例、{ts['by_status']['none']} 条没有任何证据；"
           f"有证据覆盖 {ts['verified_coverage']}%。", body),
         Spacer(1, 2 * mm),
-        P("4 条没有证据的，正好是现场、认证和签字", h2),
+        P("没有证据的已归零；不承接的 2 条写清归谁", h2),
         cell_table(rows, [16 * mm, 62 * mm, 100 * mm], fs=7.0),
         Spacer(1, 2.5 * mm),
         P("一条命令跑 7 个模块", h2),
         cell_table(mods, [46 * mm, 132 * mm], fs=6.9),
         Spacer(1, 2.5 * mm),
-        P("v53 → v54 变了什么", h2),
+        P("v53 → v56 变了什么", h2),
         cell_table(delta, [30 * mm, 56 * mm, 92 * mm], fs=7.0),
         Spacer(1, 2.5 * mm),
         note_box("下一步不是再加模块，是找一个客户跑诊断 sprint。<br/>"
                  "SAT、认证、签字这三件事，代码写得再漂亮也长不出来；"
-                 "v54 的价值是把“缺什么、谁能补、怎么补”写成对方能直接看的单据。",
+                 "v56 把能补的都补了（含 STO/SS1 时序），剩下的都写清了归谁。",
                  bg=PALE_GREEN, border=colors.HexColor("#8fd3bd")),
         Spacer(1, 2 * mm),
-        P("附：本包新增 4 项测试（追溯 / 运维 / 商务 / 打包），合计 16 项；原 283 项核心测试不变。", tiny),
+        P("附：交付包测试 32 项（含 STO/SS1 5 项）；原 283 项核心测试不变。", tiny),
     ]
     return story
 

@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/delivery-pack/1.0",
-  "generated_at": "2026-12-13T17:32:35",
+  "generated_at": "2026-12-13T17:48:17",
   "command": "python -m industrial_delivery.pack",
   "modules": [
     {
@@ -16,9 +16,9 @@
     },
     {
       "id": "intake",
-      "name": "真实数据接入",
+      "name": "数据接入（仿真演练）",
       "status": "partial",
-      "key": "36/36 行通过",
+      "key": "演练 9/9 检出 · 现场数据不承接",
       "detail": "通过质量门，可进入复算",
       "files": [
         "intake/intake.json",
@@ -51,8 +51,8 @@
       "id": "traceability",
       "name": "需求追溯",
       "status": "partial",
-      "key": "50.0% 有证据（10/22）",
-      "detail": "22 条需求，20 条在范围内：10 条有可复现证据、9 条只有方法或样例、1 条没有证据（REQ-11）；2 条明确不承接（SAT、PL/SIL 认证）。覆盖 {coverage:.1f}%；范围外的责任已摘出去，剩下的缺口只有 STO/SS1 建模。",
+      "key": "55.0% 有证据（11/22）",
+      "detail": "22 条需求，20 条在范围内：11 条有可复现证据、9 条只有方法或样例、0 条没有证据（无）；2 条明确不承接（SAT、PL/SIL 认证）。覆盖 55.0%；范围外责任已摘出，范围内无未建模项。",
       "files": [
         "traceability/traceability.json",
         "traceability/traceability.html"
@@ -86,7 +86,7 @@
     "fat_pass": 6,
     "fat_total": 6,
     "sat": 0,
-    "trace_coverage": 50.0,
+    "trace_coverage": 55.0,
     "readiness_score": 72.7,
     "gap_dimensions": 0,
     "out_of_scope": 2,
@@ -101,6 +101,6 @@
     }
   ],
   "data_policy": "不索取现场数据：plant_sim 仿真演练 9/9 检出；客户主动提供才替换。",
-  "finding": "一条命令出 7 个模块：readiness 72.7/100、FAT 6/6、追溯覆盖 50.0%、在范围硬缺口 0 个；不承接 2 项（SAT 现场、PL/SIL 认证）。结构能补的都补了；剩下只缺一个真实客户和客户数据，不缺模块。",
+  "finding": "一条命令出 7 个模块：readiness 72.7/100、FAT 6/6、追溯覆盖 55.0%、在范围硬缺口 0 个；不承接 2 项（SAT 现场、PL/SIL 认证）。结构能补的都补了；剩下只缺一个真实客户和客户数据，不缺模块。",
   "boundary": "本包证明“交付结构完整”，不证明“已交付产线”。所有状态值来自仓库内代码与数据；现场与认证已划出服务范围。"
 }

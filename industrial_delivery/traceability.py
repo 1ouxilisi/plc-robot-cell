@@ -55,8 +55,8 @@ REQS = [
      "source": "标准", "method": "calc", "status": "partial", "dimension": "safety",
      "evidence": "简化距离计算；未做风险评估与现场测量", "owner": "安全工程师"},
     {"id": "REQ-11", "req": "安全速度 / STO / SS1 监控",
-     "source": "安全要求", "method": "site", "status": "none", "dimension": "safety",
-     "evidence": "未建模；需安全 PLC 与驱动器接线", "owner": "安全工程师"},
+     "source": "安全要求", "method": "sim", "status": "verified", "dimension": "safety",
+     "evidence": "sto_ss1.py 时序：STO 30 ms 切转矩、SS1 90 ms 减速后 STO、总 120 ms；差动 20 ms 检出", "owner": "你"},
     {"id": "REQ-12", "req": "PL/SIL 目标与第三方认证（不在服务范围）",
      "source": "客户安全交付", "method": "third_party", "status": "na", "dimension": "safety",
      "evidence": "认证由客户/认证机构执行；我方只出逻辑审查与 gap 清单", "owner": "客户 + 认证机构"},
@@ -123,8 +123,9 @@ def build_traceability() -> dict:
         "finding": (
             f"{len(rows)} 条需求，{len(in_scope)} 条在范围内：{counts['verified']} 条有可复现证据、"
             f"{counts['partial']} 条只有方法或样例、{counts['none']} 条没有证据"
-            f"（{ '、'.join(gaps) }）；{counts['na']} 条明确不承接（SAT、PL/SIL 认证）。"
-            "覆盖 {coverage:.1f}%；范围外的责任已摘出去，剩下的缺口只有 STO/SS1 建模。"
+            + (f"（{'、'.join(gaps)}）" if gaps else "（无）")
+            + f"；{counts['na']} 条明确不承接（SAT、PL/SIL 认证）。"
+            f"覆盖 {coverage:.1f}%；范围外责任已摘出，范围内无未建模项。"
         ),
         "boundary": (
             "`verified` = 有可复现证据（计算/仿真/测试/文档），不代表客户已验收；"

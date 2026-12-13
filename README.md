@@ -42,7 +42,7 @@
 | data_intake | 客户 CSV/JSON 先过 schema、时间戳、重复、单位、缺失、异常六道门 | `python -m industrial_delivery.data_intake --csv plant.csv` |
 | fat_sat | 6 个 FAT 用例、判据、证据、punch list；实际值直接读场景产物 | `out/delivery/fat_sat/fat_sat.json` |
 | safety_gap | 安全生命周期 8 阶段；明确不能声称 PL/SIL | `out/delivery/safety_gap/safety_gap.json` |
-| traceability | 22 条：20 在范围（10 有证据 / 9 部分 / 1 无证据），2 不承接(SAT/认证)；覆盖 50% | `out/delivery/traceability/traceability.json` |
+| traceability | 22 条：20 在范围（11 有证据 / 9 部分 / 0 无证据），2 不承接(SAT/认证)；覆盖 55% | `out/delivery/traceability/traceability.json` |
 | om_support | SLA 三档（全远程）、P1–P4、8 类备件、远程只读边界、PM 与移交 | `out/delivery/om/om_support.json` |
 | commercial | SOW 12 条、4 种计价、3 个付款节点（40/30/30）、变更单、责任上限 | `out/delivery/commercial/commercial.json` |
 | drill | 仿真 7 天 5.3 万行、注入 9 类缺陷；门禁 9/9 检出、685 行拦截 | `python -m diagnostic_sprint.plant_sim` |
@@ -50,7 +50,7 @@
 | RACI | 远程交付边界：现场安装/点检/SAT 归客户或第三方，我方不派人到场 | `docs/工业交付升级-v56.pdf` 第 7 页 |
 | pack | 一条命令跑完以上模块，输出 `pack.json` / `pack.html` | `python -m industrial_delivery.pack` |
 
-> 交付包测试：`python -m pytest tests_delivery -q`，27 项；不计入原 283 项核心测试。  
+> 交付包测试：`python -m pytest tests_delivery -q`，32 项；不计入原 283 项核心测试。  
 > 边界：**远程交付、不含现场**；SAT 与 PL/SIL 认证不承接；验收为邮件确认或付款；SLA/SOW 是模板，不是已签合同。
 
 ## 诊断 sprint 交付包（v55.1 · 2026-12-13）

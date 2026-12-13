@@ -1,0 +1,48 @@
+{
+  "schema": "plc-scara/safety-stop/1.0",
+  "cases": [
+    {
+      "case": "STO 自由停车",
+      "mode": "sto",
+      "torque_off_ms": 120.0,
+      "stop_ms": 120.0,
+      "within_120ms": true,
+      "discrepancy_detected": false,
+      "safe_state": true
+    },
+    {
+      "case": "SS1 受控减速",
+      "mode": "ss1",
+      "torque_off_ms": 120.0,
+      "stop_ms": 120.0,
+      "within_120ms": true,
+      "discrepancy_detected": false,
+      "safe_state": true
+    },
+    {
+      "case": "双通道差动 20 ms",
+      "mode": "ss1",
+      "torque_off_ms": 120.0,
+      "stop_ms": 140.0,
+      "within_120ms": false,
+      "discrepancy_detected": true,
+      "safe_state": true
+    },
+    {
+      "case": "减速超时 130 ms",
+      "mode": "ss1",
+      "torque_off_ms": 160.0,
+      "stop_ms": 160.0,
+      "within_120ms": false,
+      "discrepancy_detected": false,
+      "safe_state": true
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "within_120ms": 2,
+    "discrepancy_detected": 1,
+    "all_stopped": true
+  },
+  "boundary": "全部为时序仿真；没有接线、没有安全继电器、没有认证。"
+}
