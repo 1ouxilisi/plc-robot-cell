@@ -120,3 +120,22 @@ def test_recompute_matches_at_long_changeover(case_file: Path, tmp_path: Path):
     r = subprocess.run([sys.executable, path], capture_output=True, text=True, cwd=tmp_path)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "数字一致" in r.stdout
+
+
+def test_xlsx_input_matches_csv(case_file: Path, tmp_path: Path):
+    from openpyxl import Workbook
+
+    csv_path = Path(write_demo_csv(tmp_path / "d.csv"))
+    import csv as _csv
+    rows = list(_csv.DictReader(csv_path.open(encoding="utf-8-sig")))
+    wb = Workbook(); ws = wb.active
+    ws.append(["ts", "asset_id", "signal", "value", "unit"])
+    for r in rows:
+        ws.append([float(r["ts"]), r["asset_id"], r["signal"], float(r["value"]), r["unit"]])
+    xlsx_path = tmp_path / "d.xlsx"
+    wb.save(xlsx_path)
+
+    a = build_sprint(load_case(case_file), str(csv_path), tmp_path / "a")
+    b = build_sprint(load_case(case_file), str(xlsx_path), tmp_path / "b")
+    assert a["data"]["stats"] == b["data"]["stats"]
+    assert b["data"]["stats"]["rows_valid"] == 36

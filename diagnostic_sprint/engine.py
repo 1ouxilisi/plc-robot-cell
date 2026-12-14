@@ -21,7 +21,7 @@ from typing import Any
 from industry40.cockpit_lab import evaluate
 from industry40.diagnostic_entry import diagnose
 
-from industrial_delivery.data_intake import read_csv, validate_rows
+from industrial_delivery.data_intake import read_table, validate_rows
 
 SCHEMA = "plc-scara/diagnostic-sprint/1.0"
 CODE_RE = re.compile(r"^[A-Z]{2,8}-\d{2,4}[A-Z]?$")
@@ -170,7 +170,7 @@ def sensitivity_rank(case: dict, pct: float = 0.10) -> list[dict]:
 def _intake(csv_path: str | Path | None, interval_s: float) -> tuple[dict | None, str]:
     if not csv_path:
         return None, "未提供数据"
-    doc = validate_rows(read_csv(csv_path), expected_interval_s=interval_s)
+    doc = validate_rows(read_table(csv_path), expected_interval_s=interval_s)
     return doc, "仿真数据（生成）" if doc.get("simulated") else "客户数据"
 
 

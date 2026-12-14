@@ -38,7 +38,7 @@ def run(case_path: str, csv_path: str | None, out_dir: str,
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="诊断 sprint 交付包")
     ap.add_argument("--case", help="客户 case JSON")
-    ap.add_argument("--csv", default=None, help="客户遥测 CSV")
+    ap.add_argument("--csv", default=None, help="客户遥测 CSV 或 XLSX（长表：ts/asset_id/signal/value/unit）")
     ap.add_argument("--truth", default=None, help="缺陷注入清单（演练用）")
     ap.add_argument("--out", default="out/sprint/DEMO-01")
     ap.add_argument("--init-demo", action="store_true", help="生成演示 case 与演示数据")

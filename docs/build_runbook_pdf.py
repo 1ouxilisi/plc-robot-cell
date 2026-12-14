@@ -89,14 +89,14 @@ def page1():
         table([
             ["项", "确认什么", "不确认的后果"],
             ["三数", "每班需求、单件毛利、换型时间", "算出来的结论不是对方口径"],
-            ["档位", "基础 / 标准 / 深入；是否给 CSV", "交付物与报价对不上"],
+            ["档位", "基础 / 标准 / 深入；是否给 CSV 或 Excel", "交付物与报价对不上"],
             ["接口人", "一个能拍板的人 + 收件邮箱", "初版发出去没人回"],
             ["付款", "40% 首付款到账再排期", "干完收不到钱"],
         ], [18 * mm, 95 * mm, 65 * mm]),
         Spacer(1, 2 * mm),
         P("1  建 case 与跑数（本机一条命令）", h2),
         code("python -m diagnostic_sprint --case CLIENT-01/case.json --simulate --out CLIENT-01 --zip"),
-        code("python -m diagnostic_sprint --case CLIENT-01/case.json --csv telemetry.csv --out CLIENT-01 --zip"),
+        code("python -m diagnostic_sprint --case CLIENT-01/case.json --csv telemetry.xlsx --out CLIENT-01 --zip"),
         P("产出 CLIENT-01/CLIENT-01-诊断包.zip（五个文件，解压即可复算）。"
           "case.json 最少五个字段：client_code（匿名代号）、demand_pcs_per_shift、"
           "margin_cny_per_piece、changeover_min、sample_interval_s。", small),

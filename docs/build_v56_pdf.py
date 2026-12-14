@@ -486,7 +486,7 @@ def page8():
         ["结构分", "50.0 / 100", f"{pk['stats']['readiness_score']} / 100"],
         ["硬缺口", "4 个", f"{pk['stats']['gap_dimensions']} 个（SAT、认证、现场数据已划出）"],
         ["FAT 执行", "计划", f"实际值判定 {pk['stats']['fat_pass']}/{pk['stats']['fat_total']}"],
-        ["交付包测试", "12 项", "37 项"],
+        ["交付包测试", "12 项", "38 项"],
     ]
     story = [Spacer(1, 5 * mm)]
     story += [
@@ -510,7 +510,7 @@ def page8():
                  "v56 把能补的都补了（含 STO/SS1 时序），剩下的都写清了归谁。",
                  bg=PALE_GREEN, border=colors.HexColor("#8fd3bd")),
         Spacer(1, 2 * mm),
-        P("附：交付包测试 37 项（含 STO/SS1 5 项、CSV 标签、zip、NaN/Inf、换型产能 2 项）；原 283 项核心测试不变。", tiny),
+        P("附：交付包测试 38 项（含 STO/SS1 5 项、CSV 标签、zip、NaN/Inf、换型产能 2 项、Excel 输入）；原 283 项核心测试不变。", tiny),
     ]
     return story
 

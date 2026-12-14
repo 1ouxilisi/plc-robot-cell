@@ -68,6 +68,39 @@ def read_csv(path: str | Path) -> list[dict[str, Any]]:
         return [dict(row) for row in csv.DictReader(fh)]
 
 
+def read_xlsx(path: str | Path) -> list[dict[str, Any]]:
+    """读第一个工作表：首行表头，其余为数据行。"""
+    from openpyxl import load_workbook
+
+    wb = load_workbook(Path(path), read_only=True, data_only=True)
+    ws = wb.worksheets[0]
+    rows_iter = ws.iter_rows(values_only=True)
+    header = next(rows_iter, None)
+    if not header:
+        return []
+    keys = [str(h).strip() if h is not None else "" for h in header]
+    out = []
+    for values in rows_iter:
+        if values is None or all(v is None for v in values):
+            continue
+        row = {}
+        for key, value in zip(keys, values):
+            if not key:
+                continue
+            row[key] = "" if value is None else value
+        out.append(row)
+    wb.close()
+    return out
+
+
+def read_table(path: str | Path) -> list[dict[str, Any]]:
+    """按后缀派发：.xlsx/.xlsm 走 Excel，其余按 CSV。"""
+    suffix = Path(path).suffix.lower()
+    if suffix in (".xlsx", ".xlsm"):
+        return read_xlsx(path)
+    return read_csv(path)
+
+
 def read_json(path: str | Path) -> list[dict[str, Any]]:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if isinstance(data, dict) and isinstance(data.get("rows"), list):
