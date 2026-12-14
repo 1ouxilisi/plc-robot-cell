@@ -157,8 +157,9 @@ tr.top td{background:var(--pale-green)}
       <div>
         <h2>这套数怎么来的</h2>
         <p class="note">
-          基准产能按一条线一个班 <b class="mono">4,919 件</b>（含 10 ms 扫描、3.55 s 节拍、OEE 0.9457 的仿真基线）；
-          缺口 = 需求 − 4,919。四条损失上限分别是计划停机 180、性能 128、质量 111、可用率 59 件/班。
+          基准产能按一条线一个班 <b class="mono">4,919 件</b>（10 min 换型、10 ms 扫描、3.55 s 节拍、OEE 0.9457 的仿真基线）；
+          换型按 480 min/班线性折算（每多 1 min 约少 10.5 件），缺口 = 需求 − 当班产能。
+          四条损失上限分别是计划停机 180、性能 128、质量 111、可用率 59 件/班。
           压停机投入 2 万，第二台 45 万、年维护 2.7 万，一年按 250 个班算。
         </p>
         <p class="note">
@@ -303,7 +304,7 @@ tr.top td{background:var(--pale-green)}
 
     $('verdictTitle').textContent = r.verdict;
     $('verdictDesc').textContent = r.gap <= 0
-      ? '需求低于 4,919 件/班，产能不是约束；先做释放与质量围堵，别加设备折旧。'
+      ? '需求低于当班产能，产能不是约束；先做释放与质量围堵，别加设备折旧。'
       : (r.margin < PLAN_CAPEX / (Math.min(180, Math.max(r.gap,1)) * DAYS))
         ? '毛利低于压停机 12 个月线，先谈价或降本；这时候买设备只会放大亏损。'
       : (r.gap > 478 && r.secondPay !== null && r.secondPay <= 24)

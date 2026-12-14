@@ -1721,7 +1721,7 @@ def build() -> Path:
             "diagnostic_entry.json；看板“对外诊断入口”区块；只读 /api/v1/diagnostic-entry。", small))
         story.append(Paragraph("工程边界（必须明说）", h3))
         story.append(Paragraph("• 行业预设是演示值，不是行业基准；真实诊断要替换成客户自己的需求、毛利与换型。", bullet))
-        story.append(Paragraph("• 容量固定 4,919 件/班、单班 250 天；多班、加班、外协不在模型内。", bullet))
+        story.append(Paragraph("• 容量按换型折算（10 min 基准 4,919 件/班）、单班 250 天；多班、加班、外协不在模型内。", bullet))
         story.append(Paragraph("• 诊断卡只做量级判断与行动排序，不替代现场调研、正式报价与投资评审。", bullet))
 
     ov = mes.get("overview", {}) if mes else {}
