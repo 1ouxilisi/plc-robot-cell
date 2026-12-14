@@ -139,3 +139,14 @@ def test_xlsx_input_matches_csv(case_file: Path, tmp_path: Path):
     b = build_sprint(load_case(case_file), str(xlsx_path), tmp_path / "b")
     assert a["data"]["stats"] == b["data"]["stats"]
     assert b["data"]["stats"]["rows_valid"] == 36
+
+
+def test_new_case_cli_builds_from_three_numbers(tmp_path: Path):
+    from diagnostic_sprint.__main__ import main
+    out = tmp_path / "CLIENT-09"
+    main(["--new-case", "CLIENT-09", "--demand", "5400", "--margin", "2.5",
+          "--setup", "15", "--out", str(out), "--simulate", "--zip"])
+    case = json.loads((out / "case.json").read_text(encoding="utf-8"))
+    assert case["client_code"] == "CLIENT-09"
+    assert case["is_demo"] is False
+    assert (out / "CLIENT-09-诊断包.zip").exists()

@@ -10,7 +10,8 @@ import argparse
 import json
 from pathlib import Path
 
-from .engine import build_sprint, load_case, write_case_template, write_demo_csv
+from .engine import (build_sprint, load_case, validate_case, write_case_template,
+                     write_demo_csv)
 from .plant_sim import build as build_sim
 from .package import build_zip
 from .pdf import build_pdfs
@@ -46,6 +47,14 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--simulate", action="store_true",
                     help="零数据：按 case 三数生成 7 天遥测并注入 9 类缺陷")
     ap.add_argument("--zip", action="store_true", help="把五个交付文件打成一个客户 zip")
+    ap.add_argument("--new-case", default=None,
+                    help="用三个数直接建 case（如 CLIENT-01），配合 --demand/--margin/--setup")
+    ap.add_argument("--demand", type=float, default=None, help="每班需求（件）")
+    ap.add_argument("--margin", type=float, default=None, help="单件毛利（元/件）")
+    ap.add_argument("--setup", type=float, default=None, help="换型时间（min）")
+    ap.add_argument("--label", default="匿名客户", help="客户标签（仅本机显示，不写公司真名）")
+    ap.add_argument("--industry", default="未填", help="行业（写进结论页）")
+    ap.add_argument("--interval", type=float, default=120.0, help="采样间隔（s），默认 120")
     args = ap.parse_args(argv)
 
     if args.template:
@@ -54,7 +63,23 @@ def main(argv: list[str] | None = None) -> None:
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    case_path = args.case
+    if args.new_case:
+        if None in (args.demand, args.margin, args.setup):
+            raise SystemExit("--new-case 需要同时给 --demand / --margin / --setup")
+        case = validate_case({
+            "client_code": args.new_case,
+            "client_label": args.label,
+            "industry": args.industry,
+            "demand_pcs_per_shift": args.demand,
+            "margin_cny_per_piece": args.margin,
+            "changeover_min": args.setup,
+            "sample_interval_s": args.interval,
+            "is_demo": False,
+        })
+        case_path = out / "case.json"
+        case_path.write_text(json.dumps(case, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"[case] {case_path}")
+    case_path = args.case if not args.new_case else str(case_path)
     csv_path = args.csv
     if args.init_demo or not case_path:
         case_path = write_case_template(out / "case.json")
