@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/diagnostic-sprint/1.0",
-  "generated_at": "2026-12-13T17:23:12",
+  "generated_at": "2026-12-14T21:44:34",
   "case": {
     "client_code": "SIM-01",
     "client_label": "仿真产线（虚拟数据）",
@@ -16,6 +16,7 @@
   "diagnosis": {
     "headline": "先压停机：1.8 个月，缺口剩 101 件",
     "verdict": "先压停机：1.8 个月，缺口剩 101 件",
+    "capacity_pcs_per_shift": 4919.0,
     "gap_pcs": 281.0,
     "gap_pct": 5.4,
     "annual_lost_contribution_cny": 210750.0,
@@ -31,7 +32,7 @@
     "thresholds": {
       "second_24m_margin_cny": 3.59,
       "plan_12m_margin_cny": 0.44,
-      "demand_at_margin3_pcs": 5255,
+      "demand_at_margin3_pcs": 5255.0,
       "note": "第二台 24 个月线对应毛利；压停机 12 个月线对应毛利；margin3 下第二台进 24 个月的需求拐点。"
     },
     "risks": [
@@ -132,7 +133,7 @@
       "annual_gain_cny": null,
       "capex_cny": null,
       "payback_months": null,
-      "note": "最小批量门槛约 143 件（P01，近似）",
+      "note": "最小批量门槛约 143 件；换型每多 10 min 少约 105 件/班（P01，近似）",
       "rank": 7
     },
     {
@@ -175,6 +176,83 @@
       "top_action": "买第二台（45 万）",
       "payback_months": 11.2,
       "annual_lost_cny": 510750.0
+    }
+  ],
+  "sensitivity_rank": [
+    {
+      "key": "demand_pcs_per_shift",
+      "label": "每班需求",
+      "unit": "件/班",
+      "base": 5200.0,
+      "low": 4680.0,
+      "high": 5720.0,
+      "impact_cny": 390000.0,
+      "flips_verdict": true,
+      "sides": [
+        {
+          "value": 4680.0,
+          "gap_pcs": -239.0,
+          "annual_lost_cny": 0.0,
+          "verdict_key": "idle"
+        },
+        {
+          "value": 5720.000000000001,
+          "gap_pcs": 801.0,
+          "annual_lost_cny": 600750.0,
+          "verdict_key": "second"
+        }
+      ],
+      "rank": 1
+    },
+    {
+      "key": "margin_cny_per_piece",
+      "label": "单件毛利",
+      "unit": "元/件",
+      "base": 3.0,
+      "low": 2.7,
+      "high": 3.3,
+      "impact_cny": 21075.0,
+      "flips_verdict": false,
+      "sides": [
+        {
+          "value": 2.7,
+          "gap_pcs": 281.0,
+          "annual_lost_cny": 189675.0,
+          "verdict_key": "plan"
+        },
+        {
+          "value": 3.3000000000000003,
+          "gap_pcs": 281.0,
+          "annual_lost_cny": 231825.0,
+          "verdict_key": "plan"
+        }
+      ],
+      "rank": 2
+    },
+    {
+      "key": "changeover_min",
+      "label": "换型时间",
+      "unit": "min",
+      "base": 10.0,
+      "low": 9.0,
+      "high": 11.0,
+      "impact_cny": 7849.0,
+      "flips_verdict": false,
+      "sides": [
+        {
+          "value": 9.0,
+          "gap_pcs": 271.0,
+          "annual_lost_cny": 202901.0,
+          "verdict_key": "plan"
+        },
+        {
+          "value": 11.0,
+          "gap_pcs": 291.0,
+          "annual_lost_cny": 218599.0,
+          "verdict_key": "plan"
+        }
+      ],
+      "rank": 3
     }
   ],
   "data": {
@@ -3839,6 +3917,7 @@
     "data_pdf": "out/sim/SIM-01/数据质量报告-SIM-01.pdf",
     "trail_json": "out/sim/SIM-01/计算轨迹-SIM-01.json",
     "recompute_py": "out/sim/SIM-01/recompute-SIM-01.py",
-    "readme_md": "out/sim/SIM-01/交付说明-SIM-01.md"
+    "readme_md": "out/sim/SIM-01/交付说明-SIM-01.md",
+    "zip": "out/sim/SIM-01/SIM-01-诊断包.zip"
   }
 }

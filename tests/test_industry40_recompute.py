@@ -15,9 +15,9 @@ def test_answers_flip_by_industry():
     assert rows["auto"]["top_key"] == "second_machine"
     assert rows["auto"]["top_payback_months"] == 4.5
     assert rows["food"]["top_key"] == "second_machine"
-    assert rows["food"]["second_payback_months"] == 20.5
+    assert rows["food"]["second_payback_months"] == 21.3
     assert rows["pharma"]["top_key"] == "plan_stop"
-    assert rows["pharma"]["second_payback_months"] == 12.4
+    assert rows["pharma"]["second_payback_months"] == 10.7
 
 
 def test_food_margin_and_demand_curves():

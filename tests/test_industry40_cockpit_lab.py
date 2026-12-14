@@ -39,3 +39,12 @@ def test_thresholds_and_lab_html():
     assert 'type="range"' in html and "function evaluate" in html
     assert 'id="thresholds"' in html
     assert "SECOND_CAPEX/2 + SECOND_MAINT" in html
+
+
+def test_setup_time_eats_capacity():
+    from industry40.cockpit_lab import capacity_pcs
+    assert capacity_pcs(10) == 4919
+    assert round(capacity_pcs(40), 1) == 4605.0
+    e = evaluate(5200, 3.0, 40.0)
+    assert e["constraint"]["gap_pcs"] == 595
+    assert e["top_action"]["key"] == "second_machine"

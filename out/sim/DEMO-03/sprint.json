@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/diagnostic-sprint/1.0",
-  "generated_at": "2026-12-13T17:36:49",
+  "generated_at": "2026-12-14T21:44:32",
   "case": {
     "client_code": "DEMO-03",
     "client_label": "需求 5600 演示（零数据）",
@@ -16,6 +16,7 @@
   "diagnosis": {
     "headline": "缺口 681 件超出损失可补范围，第二台 11.2 个月",
     "verdict": "缺口 681 件超出损失可补范围，第二台 11.2 个月",
+    "capacity_pcs_per_shift": 4919.0,
     "gap_pcs": 681.0,
     "gap_pct": 12.2,
     "annual_lost_contribution_cny": 510750.0,
@@ -31,7 +32,7 @@
     "thresholds": {
       "second_24m_margin_cny": 1.48,
       "plan_12m_margin_cny": 0.44,
-      "demand_at_margin3_pcs": 5255,
+      "demand_at_margin3_pcs": 5255.0,
       "note": "第二台 24 个月线对应毛利；压停机 12 个月线对应毛利；margin3 下第二台进 24 个月的需求拐点。"
     },
     "risks": [
@@ -132,7 +133,7 @@
       "annual_gain_cny": null,
       "capex_cny": null,
       "payback_months": null,
-      "note": "最小批量门槛约 143 件（P01，近似）",
+      "note": "最小批量门槛约 143 件；换型每多 10 min 少约 105 件/班（P01，近似）",
       "rank": 7
     },
     {
@@ -175,6 +176,83 @@
       "top_action": "买第二台（45 万）",
       "payback_months": 6.9,
       "annual_lost_cny": 810750.0
+    }
+  ],
+  "sensitivity_rank": [
+    {
+      "key": "demand_pcs_per_shift",
+      "label": "每班需求",
+      "unit": "件/班",
+      "base": 5600.0,
+      "low": 5040.0,
+      "high": 6160.0,
+      "impact_cny": 420000.0,
+      "flips_verdict": true,
+      "sides": [
+        {
+          "value": 5040.0,
+          "gap_pcs": 121.0,
+          "annual_lost_cny": 90750.0,
+          "verdict_key": "plan"
+        },
+        {
+          "value": 6160.000000000001,
+          "gap_pcs": 1241.0,
+          "annual_lost_cny": 930750.0,
+          "verdict_key": "second"
+        }
+      ],
+      "rank": 1
+    },
+    {
+      "key": "margin_cny_per_piece",
+      "label": "单件毛利",
+      "unit": "元/件",
+      "base": 3.0,
+      "low": 2.7,
+      "high": 3.3,
+      "impact_cny": 51075.0,
+      "flips_verdict": false,
+      "sides": [
+        {
+          "value": 2.7,
+          "gap_pcs": 681.0,
+          "annual_lost_cny": 459675.0,
+          "verdict_key": "second"
+        },
+        {
+          "value": 3.3000000000000003,
+          "gap_pcs": 681.0,
+          "annual_lost_cny": 561825.0,
+          "verdict_key": "second"
+        }
+      ],
+      "rank": 2
+    },
+    {
+      "key": "changeover_min",
+      "label": "换型时间",
+      "unit": "min",
+      "base": 10.0,
+      "low": 9.0,
+      "high": 11.0,
+      "impact_cny": 7849.0,
+      "flips_verdict": false,
+      "sides": [
+        {
+          "value": 9.0,
+          "gap_pcs": 671.0,
+          "annual_lost_cny": 502901.0,
+          "verdict_key": "second"
+        },
+        {
+          "value": 11.0,
+          "gap_pcs": 691.0,
+          "annual_lost_cny": 518599.0,
+          "verdict_key": "second"
+        }
+      ],
+      "rank": 3
     }
   ],
   "data": {
@@ -3839,6 +3917,7 @@
     "data_pdf": "out/sim/DEMO-03/数据质量报告-DEMO-03.pdf",
     "trail_json": "out/sim/DEMO-03/计算轨迹-DEMO-03.json",
     "recompute_py": "out/sim/DEMO-03/recompute-DEMO-03.py",
-    "readme_md": "out/sim/DEMO-03/交付说明-DEMO-03.md"
+    "readme_md": "out/sim/DEMO-03/交付说明-DEMO-03.md",
+    "zip": "out/sim/DEMO-03/DEMO-03-诊断包.zip"
   }
 }

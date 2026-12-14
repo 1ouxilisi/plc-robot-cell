@@ -1,0 +1,65 @@
+{
+  "schema": "plc-scara/plant-sim/1.0",
+  "generated_at": "2026-12-14T21:44:33",
+  "days": 7,
+  "interval_s": 120.0,
+  "rate_pcs_per_s": 0.1806,
+  "stats": {
+    "clean_rows": 55440,
+    "raw_rows": 52940,
+    "injected_types": 9,
+    "injected_rows": 4170
+  },
+  "truth": [
+    {
+      "code": "duplicate_key",
+      "injected": 300,
+      "note": "整行重复（同 ts+asset+signal）"
+    },
+    {
+      "code": "bad_ts",
+      "injected": 200,
+      "note": "时间戳写成日期字符串"
+    },
+    {
+      "code": "empty_key",
+      "injected": 50,
+      "note": "asset_id 为空"
+    },
+    {
+      "code": "bad_value",
+      "injected": 100,
+      "note": "value 写成 n/a"
+    },
+    {
+      "code": "unknown_signal",
+      "injected": 80,
+      "note": "信号不在对照表"
+    },
+    {
+      "code": "unit_mismatch",
+      "injected": 500,
+      "note": "单位写成 ms"
+    },
+    {
+      "code": "out_of_order",
+      "injected": 100,
+      "note": "时间戳回退 1 小时"
+    },
+    {
+      "code": "outlier",
+      "injected": 40,
+      "note": "数值 99999"
+    },
+    {
+      "code": "missing",
+      "injected": 2800,
+      "note": "Line-01 Count 断档约 4 天"
+    }
+  ],
+  "files": {
+    "raw": "out/sim/SIM-01/sim-data/plant-raw.csv",
+    "clean": "out/sim/SIM-01/sim-data/plant-clean.csv"
+  },
+  "boundary": "全部为生成数据，不对应任何真实产线；只用于演练接入与门禁。"
+}

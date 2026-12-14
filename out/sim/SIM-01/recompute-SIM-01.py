@@ -16,7 +16,9 @@ import sys
 from pathlib import Path
 
 # 与交付方一致的模型常量（来自 600 s baseline 与投资口径）
-CAPACITY_PCS = 4919.0        # 单班可用产能（件/班）
+CAPACITY_AT_10MIN = 4919.0   # 换型 10 min 时的单班净产能（件/班）
+SHIFT_MIN = 480.0            # 单班可用时间
+SETUP_REF_MIN = 10.0         # 基准换型时间
 PLAN_GAIN_PCS = 180.0        # 压计划停机可回收（件/班）
 PLAN_CAPEX_CNY = 20000.0     # 压停机投入（元）
 SECOND_CAPEX_CNY = 450000.0  # 第二台设备（元）
@@ -27,13 +29,17 @@ def recompute(case: dict) -> dict:
     demand = float(case["demand_pcs_per_shift"])
     margin = float(case["margin_cny_per_piece"])
     days = float(case["days_per_year"])
-    gap = max(0.0, demand - CAPACITY_PCS)
+    setup = float(case["changeover_min"])
+    capacity = max(CAPACITY_AT_10MIN * (SHIFT_MIN - setup) / (SHIFT_MIN - SETUP_REF_MIN),
+                   CAPACITY_AT_10MIN * 0.3)
+    gap = max(0.0, demand - capacity)
     annual_lost = gap * margin * days
     plan_gain = min(gap, PLAN_GAIN_PCS)
     plan_pay = (PLAN_CAPEX_CNY / (plan_gain * margin * days) * 12.0) if plan_gain > 0 else None
     second_net = gap * margin * days - SECOND_MAINT_CNY
     second_pay = (SECOND_CAPEX_CNY / second_net * 12.0) if second_net > 0 else None
     return {
+        "capacity_pcs": round(capacity, 1),
         "gap_pcs": round(gap, 1),
         "annual_lost_cny": round(annual_lost, 0),
         "plan_payback_months": round(plan_pay, 1) if plan_pay else None,
@@ -48,13 +54,17 @@ def main() -> int:
     trail = json.loads(Path(args.trail).read_text(encoding="utf-8"))
     got = recompute(trail["case"])
     rec = {
+        "capacity_pcs": trail["diagnosis"].get("capacity_pcs_per_shift"),
         "gap_pcs": trail["diagnosis"]["gap_pcs"],
         "annual_lost_cny": trail["diagnosis"]["annual_lost_contribution_cny"],
-        "plan_payback_months": trail["diagnosis"]["top_action"].get("payback_months"),
+        "plan_payback_months": next(
+            (x.get("payback_months") for x in trail["levers"] if x["key"] == "plan_stop"),
+            None),
         "second_payback_months": next(
             (x.get("payback_months") for x in trail["levers"] if x["key"] == "second_machine"),
             None),
     }
+    print(f"首选动作：{trail['diagnosis']['top_action']['label']}")
     print(f"{'项':<24}{'复算':>12}{'记录':>12}")
     ok = True
     for key, value in got.items():

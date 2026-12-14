@@ -115,6 +115,58 @@ def sensitivity(case: dict) -> list[dict]:
     return rows
 
 
+INPUT_LABELS = {
+    "demand_pcs_per_shift": ("每班需求", "件/班"),
+    "margin_cny_per_piece": ("单件毛利", "元/件"),
+    "changeover_min": ("换型时间", "min"),
+}
+
+
+def sensitivity_rank(case: dict, pct: float = 0.10) -> list[dict]:
+    """单因子 ±pct 扰动：哪个输入最值得先确认（按年损失变化排序）。"""
+    base = evaluate(case["demand_pcs_per_shift"], case["margin_cny_per_piece"],
+                    case["changeover_min"])
+    base_gap = base["constraint"]["gap_pcs"]
+    base_loss = base["constraint"]["annual_lost_contribution_cny"]
+    base_key = _verdict_key(base, base_gap, case["margin_cny_per_piece"])
+
+    rows = []
+    for key, (label, unit) in INPUT_LABELS.items():
+        value = float(case[key])
+        low = max(1.0, value * (1 - pct))
+        high = value * (1 + pct)
+        sides = []
+        for v in (low, high):
+            kw = {"demand_pcs_per_shift": case["demand_pcs_per_shift"],
+                  "margin_cny_per_piece": case["margin_cny_per_piece"],
+                  "changeover_min": case["changeover_min"]}
+            kw[key] = v
+            e = evaluate(kw["demand_pcs_per_shift"], kw["margin_cny_per_piece"],
+                         kw["changeover_min"])
+            gap = e["constraint"]["gap_pcs"]
+            sides.append({"value": v,
+                          "gap_pcs": round(gap, 1),
+                          "annual_lost_cny": round(e["constraint"]["annual_lost_contribution_cny"], 0),
+                          "verdict_key": _verdict_key(e, gap, kw["margin_cny_per_piece"])})
+        impact = max(abs(x["annual_lost_cny"] - base_loss) for x in sides)
+        flips = any(x["verdict_key"] != base_key for x in sides)
+        rows.append({
+            "key": key,
+            "label": label,
+            "unit": unit,
+            "base": round(value, 1),
+            "low": round(low, 1),
+            "high": round(high, 1),
+            "impact_cny": round(impact, 0),
+            "flips_verdict": flips,
+            "sides": sides,
+        })
+    rows.sort(key=lambda r: r["impact_cny"], reverse=True)
+    for i, r in enumerate(rows, 1):
+        r["rank"] = i
+    return rows
+
+
 def _intake(csv_path: str | Path | None, interval_s: float) -> tuple[dict | None, str]:
     if not csv_path:
         return None, "未提供数据"
@@ -165,6 +217,7 @@ def build_sprint(case: dict, csv_path: str | Path | None = None,
         "diagnosis": {
             "headline": d["headline"],
             "verdict": d["verdict"],
+            "capacity_pcs_per_shift": e["constraint"]["capacity_pcs_per_shift"],
             "gap_pcs": round(d["gap_pcs"], 1),
             "gap_pct": round(e["constraint"]["gap_pct"], 1),
             "annual_lost_contribution_cny": round(d["annual_lost_contribution_cny"], 0),
@@ -175,6 +228,7 @@ def build_sprint(case: dict, csv_path: str | Path | None = None,
         },
         "levers": e["levers"],
         "sensitivity": sensitivity(case),
+        "sensitivity_rank": sensitivity_rank(case),
         "data": {
             "status": data_status,
             "accepted": intake["accepted"] if intake else None,
@@ -248,5 +302,5 @@ def write_demo_csv(path: str | Path) -> str:
     return str(p)
 
 
-__all__ = ["build_sprint", "load_case", "validate_case", "sensitivity",
+__all__ = ["build_sprint", "load_case", "validate_case", "sensitivity", "sensitivity_rank",
            "write_case_template", "write_demo_csv", "CaseError"]

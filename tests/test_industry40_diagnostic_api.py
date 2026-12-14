@@ -18,9 +18,9 @@ def test_default_diagnosis():
 
 def test_food_preset_flips_to_second_machine():
     r = build_diagnostic_response({"demand": ["5500"], "margin": ["2"], "setup": ["8"]})
-    assert r["gap_pcs"] == 581
+    assert r["gap_pcs"] == 560          # 换型 8 min → 产能 4,940 件/班
     assert r["top_action"]["key"] == "second_machine"
-    assert r["top_action"]["payback_months"] == 20.5
+    assert r["top_action"]["payback_months"] == 21.3
 
 
 def test_invalid_parameters():

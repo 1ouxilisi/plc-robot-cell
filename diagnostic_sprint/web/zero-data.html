@@ -184,7 +184,7 @@ tr.top td{background:var(--pale-green)}
 
 <script>
 (function(){
-  const CAP = 4919, DAYS = 250, PLAN_CAPEX = 20000, SECOND_CAPEX = 450000, SECOND_MAINT = 27000;
+  const CAP10 = 4919, SHIFT = 480, SETUP_REF = 10, DAYS = 250, PLAN_CAPEX = 20000, SECOND_CAPEX = 450000, SECOND_MAINT = 27000;
   const LOSS = [
     {key:'plan_stop', name:'压计划停机 12.6 min', cap:180, invest:PLAN_CAPEX, annualPer:true},
     {key:'performance', name:'回收性能损失 8.9 min', cap:128, invest:0},
@@ -197,6 +197,7 @@ tr.top td{background:var(--pale-green)}
   const pct = n => (n*100).toFixed(1) + '%';
 
   function calc(d, m, s){
+    const CAP = Math.max(CAP10*(SHIFT-s)/(SHIFT-SETUP_REF), CAP10*0.3);
     const gap = d - CAP;
     const levers = LOSS.map(l=>{
       const take = Math.min(Math.max(gap,0), l.cap);

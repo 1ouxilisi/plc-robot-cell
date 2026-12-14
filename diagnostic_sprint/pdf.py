@@ -156,6 +156,14 @@ def _page_conclusion(s: dict):
                      r["top_action"], f"{r['payback_months']}" if r["payback_months"] else "—",
                      _fmt_money(r["annual_lost_cny"])])
     story.append(cell_table(sens, [30 * mm, 26 * mm, 26 * mm, 50 * mm, 22 * mm, 30 * mm], fs=7.0))
+    rank = s.get("sensitivity_rank") or []
+    if rank:
+        parts = [f"{r['label']} ±{r['impact_cny']/10000:.1f} 万" for r in rank]
+        flip = next((r for r in rank if r["flips_verdict"]), None)
+        line = "先确认哪个数（单因子 ±10%，按年损失影响排序）：" + " ＞ ".join(parts) + "。"
+        if flip:
+            line += f"其中{flip['label']}一变，结论会翻。"
+        story.append(P(line, small))
     story += [
         Spacer(1, 3 * mm),
         P("30 天动作（不改设备，先验证）", h2),

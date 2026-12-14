@@ -101,3 +101,22 @@ def test_zip_contains_five_deliverables(case_file: Path, tmp_path: Path):
     assert len(names) == 5
     assert all(n.startswith("DEMO-01/") for n in names)
     assert any(n.endswith("recompute-DEMO-01.py") for n in names)
+
+
+def test_sensitivity_rank_orders_inputs(case_file: Path):
+    from diagnostic_sprint.engine import sensitivity_rank
+    rows = sensitivity_rank(load_case(case_file))
+    assert [r["rank"] for r in rows] == [1, 2, 3]
+    assert rows[0]["impact_cny"] >= rows[1]["impact_cny"] >= rows[2]["impact_cny"]
+    assert rows[0]["key"] == "demand_pcs_per_shift"
+    assert any(r["flips_verdict"] for r in rows)
+
+
+def test_recompute_matches_at_long_changeover(case_file: Path, tmp_path: Path):
+    case = json.loads(case_file.read_text(encoding="utf-8"))
+    case.update(client_code="SETUP-40", changeover_min=40.0)
+    s = build_sprint(validate_case(case), None, tmp_path)
+    path = write_recompute("SETUP-40", str(tmp_path / "recompute-SETUP-40.py"))
+    r = subprocess.run([sys.executable, path], capture_output=True, text=True, cwd=tmp_path)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "数字一致" in r.stdout

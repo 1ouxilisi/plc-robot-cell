@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/diagnostic-sprint/1.0",
-  "generated_at": "2026-12-13T17:36:47",
+  "generated_at": "2026-12-14T21:44:30",
   "case": {
     "client_code": "DEMO-02",
     "client_label": "需求 4800 演示（零数据）",
@@ -16,6 +16,7 @@
   "diagnosis": {
     "headline": "产能够，先做释放与质量围堵，别买设备",
     "verdict": "产能够，先做释放与质量围堵，不买设备",
+    "capacity_pcs_per_shift": 4919.0,
     "gap_pcs": -119.0,
     "gap_pct": -2.5,
     "annual_lost_contribution_cny": 0.0,
@@ -31,7 +32,7 @@
     "thresholds": {
       "second_24m_margin_cny": null,
       "plan_12m_margin_cny": null,
-      "demand_at_margin3_pcs": 5255,
+      "demand_at_margin3_pcs": 5255.0,
       "note": "第二台 24 个月线对应毛利；压停机 12 个月线对应毛利；margin3 下第二台进 24 个月的需求拐点。"
     },
     "risks": [
@@ -132,7 +133,7 @@
       "annual_gain_cny": null,
       "capex_cny": null,
       "payback_months": null,
-      "note": "最小批量门槛约 143 件（P01，近似）",
+      "note": "最小批量门槛约 143 件；换型每多 10 min 少约 105 件/班（P01，近似）",
       "rank": 7
     },
     {
@@ -175,6 +176,83 @@
       "top_action": "压计划停机 12.6 min",
       "payback_months": 1.8,
       "annual_lost_cny": 210750.0
+    }
+  ],
+  "sensitivity_rank": [
+    {
+      "key": "demand_pcs_per_shift",
+      "label": "每班需求",
+      "unit": "件/班",
+      "base": 4800.0,
+      "low": 4320.0,
+      "high": 5280.0,
+      "impact_cny": 270750.0,
+      "flips_verdict": true,
+      "sides": [
+        {
+          "value": 4320.0,
+          "gap_pcs": -599.0,
+          "annual_lost_cny": 0.0,
+          "verdict_key": "idle"
+        },
+        {
+          "value": 5280.0,
+          "gap_pcs": 361.0,
+          "annual_lost_cny": 270750.0,
+          "verdict_key": "plan"
+        }
+      ],
+      "rank": 1
+    },
+    {
+      "key": "margin_cny_per_piece",
+      "label": "单件毛利",
+      "unit": "元/件",
+      "base": 3.0,
+      "low": 2.7,
+      "high": 3.3,
+      "impact_cny": 0.0,
+      "flips_verdict": false,
+      "sides": [
+        {
+          "value": 2.7,
+          "gap_pcs": -119.0,
+          "annual_lost_cny": 0.0,
+          "verdict_key": "idle"
+        },
+        {
+          "value": 3.3000000000000003,
+          "gap_pcs": -119.0,
+          "annual_lost_cny": 0.0,
+          "verdict_key": "idle"
+        }
+      ],
+      "rank": 2
+    },
+    {
+      "key": "changeover_min",
+      "label": "换型时间",
+      "unit": "min",
+      "base": 10.0,
+      "low": 9.0,
+      "high": 11.0,
+      "impact_cny": 0.0,
+      "flips_verdict": false,
+      "sides": [
+        {
+          "value": 9.0,
+          "gap_pcs": -129.0,
+          "annual_lost_cny": 0.0,
+          "verdict_key": "idle"
+        },
+        {
+          "value": 11.0,
+          "gap_pcs": -109.0,
+          "annual_lost_cny": 0.0,
+          "verdict_key": "idle"
+        }
+      ],
+      "rank": 3
     }
   ],
   "data": {

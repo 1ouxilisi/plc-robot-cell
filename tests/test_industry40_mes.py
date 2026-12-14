@@ -434,7 +434,7 @@ def test_mes_gateway_endpoints(artifacts):
         with urllib.request.urlopen(base + "/api/v1/diagnose?demand=5500&margin=2&setup=8", timeout=5) as resp:
             dg = json.loads(resp.read().decode("utf-8"))
             assert dg["schema"] == "plc-scara/diagnose/1.0"
-            assert dg["gap_pcs"] == 581
+            assert dg["gap_pcs"] == 560
             assert dg["top_action"]["key"] == "second_machine"
         with pytest.raises(urllib.error.HTTPError) as bad:
             urllib.request.urlopen(base + "/api/v1/diagnose?margin=0", timeout=5)

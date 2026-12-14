@@ -1692,7 +1692,7 @@ def build() -> Path:
             "交互页 out/industry40/cockpit_lab.html 是自包含单页，三个滑块在前端重算并重排表格，"
             "默认 5,100/3.0/10 与 Python 总控台同口径；只读 API /api/v1/cockpit-lab 返回 7×6=42 格决策网格。", small))
         story.append(Paragraph("工程边界（必须明说）", h3))
-        story.append(Paragraph("• 容量固定 4,919 件/班，换型只改最小批量门槛、不改产能账。", bullet))
+        story.append(Paragraph("• 容量按换型折算：10 min 基准 4,919 件/班，480 min/班线性扣减。", bullet))
         story.append(Paragraph("• 第二台增量按缺口封顶、年净扣 2.7 万维护；不含税/折旧/融资/ramp-up。", bullet))
         story.append(Paragraph("• 毛利 1–6 元/件是演示区间；交互页只做量级判断，不替代正式报价与投资评审。", bullet))
 

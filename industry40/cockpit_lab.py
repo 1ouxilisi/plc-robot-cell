@@ -19,7 +19,9 @@ from typing import Iterable
 from .order_run_parallel import DEFAULT_OUT
 
 SCHEMA = "plc-scara/cockpit-lab/1.0"
-CAPACITY_PCS = 4919
+CAPACITY_PCS = 4919          # 换型 10 min 时的单班净产能
+SETUP_REF_MIN = 10.0         # 基准换型时间
+SHIFT_MIN = 480.0            # 单班可用时间
 DAYS_PER_YEAR = 250
 PLAN_CAPEX_CNY = 20000.0
 SECOND_CAPEX_CNY = 450000.0
@@ -43,12 +45,20 @@ def _payback(capex: float, annual: float | None):
     return _r(capex / annual * 12.0, 1)
 
 
+def capacity_pcs(setup_min: float) -> float:
+    """换型时间直接吃产能：以 10 min / 4919 件为基准线性折算。"""
+    setup = max(0.0, float(setup_min))
+    cap = CAPACITY_PCS * (SHIFT_MIN - setup) / (SHIFT_MIN - SETUP_REF_MIN)
+    return max(cap, CAPACITY_PCS * 0.3)
+
+
 def evaluate(demand: float = 5100, margin: float = 3.0, setup_min: float = 10.0) -> dict:
     """按需求/毛利/换型时间重算杠杆。默认值与 decision_cockpit 完全一致。"""
     demand = float(demand)
     margin = float(margin)
     setup_min = float(setup_min)
-    gap = demand - CAPACITY_PCS
+    cap = capacity_pcs(setup_min)
+    gap = demand - cap
 
     levers = []
 
@@ -63,14 +73,14 @@ def evaluate(demand: float = 5100, margin: float = 3.0, setup_min: float = 10.0)
             "note": note,
         })
 
-    for key, cap in LOSS_PCS:
+    for key, loss_cap in LOSS_PCS:
         # 独立口径：每条都按“缺口 vs 自身可补上限”算，互不扣减；表格下方声明不可相加。
-        take = min(max(gap, 0.0), float(cap))
+        take = min(max(gap, 0.0), float(loss_cap))
         annual = take * margin * DAYS_PER_YEAR if take > 0 else 0.0
         if key == "plan":
             pay = _payback(PLAN_CAPEX_CNY, annual)
             tier = "now" if pay is not None and pay <= 6 else ("this_year" if pay is not None else "watch")
-            note = f"补 {take:.0f}/{gap:.0f}，差 {max(gap - cap, 0):.0f} 件" if gap > 0 else "产能已够，无增量"
+            note = f"补 {take:.0f}/{gap:.0f}，差 {max(gap - loss_cap, 0):.0f} 件" if gap > 0 else "产能已够，无增量"
             add("plan_stop", "压计划停机 12.6 min", tier, take, "pcs_per_shift",
                 annual, PLAN_CAPEX_CNY, pay, note)
         else:
@@ -81,7 +91,7 @@ def evaluate(demand: float = 5100, margin: float = 3.0, setup_min: float = 10.0)
             note = "独立口径、缺口封顶；四条不可相加" if take > 0 else "无产能缺口，边际为 0"
             add(key, label, tier, take, "pcs_per_shift", annual, None, None, note)
 
-    second_gain = min(max(gap, 0.0), float(CAPACITY_PCS))
+    second_gain = min(max(gap, 0.0), float(cap))
     second_net = second_gain * margin * DAYS_PER_YEAR - SECOND_MAINT_CNY if second_gain > 0 else 0.0
     second_pay = _payback(SECOND_CAPEX_CNY, second_net)
     if second_pay is not None and second_pay <= 6:
@@ -98,7 +108,9 @@ def evaluate(demand: float = 5100, margin: float = 3.0, setup_min: float = 10.0)
         4048.0, 0.0, 0.0, "不解决产能缺口；零投入，价值在质量围堵")
     setup_lot = int(round(14.3 * setup_min))
     add("setup_5min", f"换型 {setup_min:.0f} min", "watch", setup_lot, "min_lot_pcs",
-        None, None, None, f"最小批量门槛约 {setup_lot} 件（P01，近似）")
+        None, None, None,
+        f"最小批量门槛约 {setup_lot} 件；换型每多 10 min 少约 "
+        f"{CAPACITY_PCS * 10 / (SHIFT_MIN - SETUP_REF_MIN):.0f} 件/班（P01，近似）")
     add("data_freshness", "看板 5 s 新鲜度", "enabler", 72, "stale_pcs",
         None, None, None, "只做监督/追溯，不做急停/质量门")
 
@@ -138,19 +150,22 @@ def evaluate(demand: float = 5100, margin: float = 3.0, setup_min: float = 10.0)
     plan_12m_margin = None
     if gap > 0:
         plan_12m_margin = _r(PLAN_CAPEX_CNY / (min(180.0, gap) * DAYS_PER_YEAR), 2)
-    demand_at_margin3 = CAPACITY_PCS + int(
+    demand_at_margin3 = cap + int(
         -(-(SECOND_CAPEX_CNY / 2.0 + SECOND_MAINT_CNY) // (3.0 * DAYS_PER_YEAR)))
 
     return {
         "schema": SCHEMA,
         "inputs": {"demand_pcs_per_shift": demand, "margin_cny_per_pc": margin,
-                   "setup_min": setup_min, "capacity_pcs_per_shift": CAPACITY_PCS,
+                   "setup_min": setup_min, "capacity_pcs_per_shift": round(cap, 1),
+                   "setup_ref_min": SETUP_REF_MIN, "shift_min": SHIFT_MIN,
                    "days_per_year": DAYS_PER_YEAR},
         "constraint": {
+            "capacity_pcs_per_shift": _r(cap, 1),
+            "setup_min": _r(setup_min, 1),
             "gap_pcs": _r(gap, 0),
             "gap_pct": _r(gap / demand * 100.0, 2) if demand else 0.0,
             "annual_lost_contribution_cny": _r(max(gap, 0.0) * margin * DAYS_PER_YEAR, 0),
-            "statement": (f"{CAPACITY_PCS:,} 件/班对 {demand:,.0f} 件需求，"
+            "statement": (f"{cap:,.0f} 件/班对 {demand:,.0f} 件需求，"
                           f"缺 {max(gap, 0):.0f} 件；按 {margin:.1f} 元/件、{DAYS_PER_YEAR} 天/年，"
                           f"一年 {'少赚' if gap > 0 else '无损失'} "
                           f"{abs(max(gap, 0.0) * margin * DAYS_PER_YEAR)/10000:.1f} 万。"),
@@ -204,7 +219,7 @@ def build_cockpit_lab() -> dict:
             "毛利低于 0.44 元/件时，连 2 万的压停机都不值得做。"
         ),
         "boundaries": [
-            "容量固定 4,919 件/班，换型时间只改最小批量门槛，不改产能账；换真实产线要重跑容量模型。",
+            "容量按换型折算（10 min 基准 4,919 件/班，480 min/班线性扣减）；换真实产线要重跑容量模型。",
             "第二台增量按缺口封顶，年净扣 2.7 万维护；不含税/折旧/融资/ramp-up。",
             "毛利 1–6 元/件是演示区间，不是报价；需求 4,500–7,000 件/班是单班口径。",
             "交互页的 JS 与 Python 共用同一组公式，但只做量级判断，不替代正式报价与投资评审。",
@@ -253,7 +268,7 @@ th{background:#132139;color:#9fd0ff}tr:last-child td{border-bottom:0}
 </div>
 <script>
 const BASE = __DATA__;
-const CAP = BASE.capacity, DAYS = BASE.days, PLAN_CAPEX = BASE.plan_capex,
+const CAP10 = BASE.capacity, SHIFT = 480, SETUP_REF = 10, DAYS = BASE.days, PLAN_CAPEX = BASE.plan_capex,
       SECOND_CAPEX = BASE.second_capex, SECOND_MAINT = BASE.second_maint;
 const TIER_CN = {now:"立即", this_year:"本年度", watch:"观察", enabler:"使能"};
 const UNIT_CN = {pcs_per_shift:"件/班", wip_pcs:"件", min_lot_pcs:"件", stale_pcs:"件"};
@@ -261,6 +276,7 @@ const fmtW = v => v === null || v === undefined ? "—" : (Math.abs(v) >= 10000 
 const fmtM = v => v === null || v === undefined ? "—" : v.toFixed(1);
 function payback(capex, annual){ return (!annual || annual <= 0) ? null : +(capex/annual*12).toFixed(1); }
 function evaluate(demand, margin, setup){
+  const CAP = Math.max(CAP10*(SHIFT-setup)/(SHIFT-SETUP_REF), CAP10*0.3);
   let gap = demand - CAP, levers = [];
   const push = (key,label,tier,gain,unit,annual,capex,pay,note) => levers.push({key,label,tier,gain,unit,annual,capex,pay,note});
   const loss = [["plan_stop","压计划停机 12.6 min",180,PLAN_CAPEX,true],
@@ -323,7 +339,7 @@ function render(){
     `<tr><td>第二台 24 个月线</td><td>${r.s24 === null ? "—" : r.s24 + " 元/件"}</td><td>毛利低于它，第二台 24 个月回不了本</td></tr>` +
     `<tr><td>压停机 12 个月线</td><td>${r.p12 === null ? "—" : r.p12 + " 元/件"}</td><td>毛利低于它，连 2 万的压停机都不值得</td></tr>` +
     `<tr><td>第二台需求拐点（3 元/件）</td><td>${r.d3.toLocaleString()} 件/班</td><td>需求低于它，先压停机不买第二台</td></tr>`;
-  document.getElementById("note").textContent = "默认 5,100 件/班、3 元/件、10 min 换型与 Python 总控台同口径；四条产能杠杆按缺口封顶、不可相加；换型只改最小批量门槛，不改产能账。";
+  document.getElementById("note").textContent = "默认 5,100 件/班、3 元/件、10 min 换型与 Python 总控台同口径；四条产能杠杆按缺口封顶、不可相加；换型按 10 min / 4,919 件基准线性折算产能（480 min/班）。";
 }
 document.querySelectorAll("input[type=range]").forEach(el=>el.addEventListener("input", render));
 render();
@@ -332,7 +348,7 @@ render();
 
 def render_lab_html(doc: dict) -> str:
     data = {
-        "capacity": CAPACITY_PCS,
+        "capacity": doc.get("capacity", CAPACITY_PCS),
         "days": DAYS_PER_YEAR,
         "plan_capex": PLAN_CAPEX_CNY,
         "second_capex": SECOND_CAPEX_CNY,

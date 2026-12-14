@@ -1372,7 +1372,7 @@ def render(twin: dict, shells, integration, trace_summary: dict,
 <div class="sub">3 元/件下，低于它先压停机</div></div>
 </div>
 <table style="margin-top:12px"><tr><th>需求 件/班</th><th>缺口</th><th>第一动作</th><th>回收月</th></tr>{lab_rows}</table>
-<p class="note">毛利固定 3 元/件；完整交互页 <a href="cockpit_lab.html" style="color:#8fc4ff">cockpit_lab.html</a> 可拖动需求/毛利/换型三个滑块实时重排。换型只改最小批量门槛，不改产能账。</p>
+<p class="note">毛利固定 3 元/件；完整交互页 <a href="cockpit_lab.html" style="color:#8fc4ff">cockpit_lab.html</a> 可拖动需求/毛利/换型三个滑块实时重排。换型按 10 min 基准线性扣产能（480 min/班）。</p>
 </section>"""
     diag_html = ""
     dg = mes.get("diagnostic_entry") or {}
