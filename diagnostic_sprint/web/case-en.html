@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does This SCARA Line Actually Need a Second Machine?</title>
+<meta name="description" content="Capacity diagnostics from three inputs: shift demand, unit margin, changeover time. Remote delivery, no plant data, fully reproducible.">
+<meta name="theme-color" content="#0b6bcb">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Does This SCARA Line Actually Need a Second Machine?">
+<meta property="og:description" content="Three inputs, one page: the gap, the annual cost, and what to fix first. Reproducible.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6bcb'/%3E%3Cpath d='M8 21l5-6 4 3 7-9' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Inter:wght@400;500;600;800&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  --ink:#16202b; --muted:#66748a; --line:#dbe4ef; --bg:#f5f8fb; --card:#fff;
+  --accent:#0b6bcb; --soft:#e8f1fd; --green:#0f766e; --pale:#ecfdf5; --amber:#a16207;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Inter","Noto Sans SC",-apple-system,"Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.mono{font-family:"JetBrains Mono",Consolas,monospace}
+.wrap{max-width:920px;margin:0 auto;padding:26px 20px 64px}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:700;text-transform:uppercase}
+h1{font-size:clamp(24px,5vw,38px);line-height:1.22;margin:10px 0 10px;letter-spacing:-.02em}
+h1 span{display:block;font-size:clamp(13px,3.2vw,15px);color:var(--muted);font-weight:500;
+  letter-spacing:0;margin-top:10px}
+.lead{color:var(--muted);font-size:clamp(13px,3.4vw,15px);line-height:1.8;max-width:640px}
+.hero{border-bottom:1px solid var(--line);padding-bottom:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;
+  margin-top:16px;box-shadow:0 6px 24px rgba(20,40,70,.05)}
+.panel h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel h2 span{font-size:11px;color:var(--muted);font-weight:500}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cell{background:var(--soft);border-radius:10px;padding:12px}
+.cell b{display:block;font-size:clamp(17px,4.6vw,22px);letter-spacing:-.01em}
+.cell i{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:4px}
+.res{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.res div{border:1px solid var(--line);border-radius:10px;padding:12px}
+.res b{display:block;font-size:clamp(18px,5vw,26px);letter-spacing:-.02em}
+.res small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.tag{display:inline-block;background:var(--pale);color:var(--green);border-radius:999px;
+  padding:3px 9px;font-size:11px;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.steps div{border-top:2px solid var(--accent);padding-top:9px;font-size:12.5px;line-height:1.7}
+.steps div b{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--accent);
+  display:block;margin-bottom:3px}
+.evi{display:flex;flex-wrap:wrap;gap:8px}
+.evi span{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px}
+.bounds{background:#fffbeb;border:1px solid #f3e2b8;border-radius:12px;padding:16px;margin-top:16px}
+.bounds h3{margin:0 0 8px;font-size:13px;color:var(--amber)}
+.bounds ul{margin:0;padding-left:18px;color:#6b5a2e;font-size:12.5px;line-height:1.85}
+.cta{margin-top:20px;background:var(--ink);color:#fff;border-radius:14px;padding:20px}
+.cta b{font-size:clamp(15px,4vw,19px);display:block;margin-bottom:6px}
+.cta p{margin:0;color:#c8d3e0;font-size:12.5px;line-height:1.8}
+.cta em{font-style:normal;color:#8fd3c6}
+footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.8}
+@media (max-width:560px){
+  .grid3{grid-template-columns:1fr}
+  .res{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">Remote capacity diagnostic · sample</div>
+    <h1>Does This SCARA Line<br>Actually Need a Second Machine?
+      <span>Three inputs from the client. One page back. No plant visit, no MES export, no production data.</span>
+    </h1>
+    <p class="lead">This page is the full derivation behind a two-page verdict. Every number can be recomputed by the client with the script that ships with the delivery.</p>
+    <p style="margin-top:12px"><span class="tag">Simulated data · not a client line</span>
+      <span class="tag" style="background:#eef2f7;color:#5b6b80">10-min changeover baseline</span></p>
+  </header>
+
+  <section class="panel">
+    <h2>Input <span>Three answers, nothing else</span></h2>
+    <div class="grid3">
+      <div class="cell"><b class="mono">5,200</b><i>Demand per shift (pcs)</i></div>
+      <div class="cell"><b class="mono">3.0</b><i>Gross margin per unit (CNY)</i></div>
+      <div class="cell"><b class="mono">10</b><i>Changeover time (min)</i></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Output <span>Four numbers on one page</span></h2>
+    <div class="res">
+      <div><b class="mono">4,919</b><small>Current capacity per shift (pcs)</small></div>
+      <div><b class="mono" style="color:#b91c1c">281</b><small>Gap (5.4%)</small></div>
+      <div><b class="mono">210,750</b><small>Annual loss (CNY)</small></div>
+      <div><b class="mono" style="color:var(--green)">1.8</b><small>Payback on downtime reduction (months)</small></div>
+    </div>
+    <p class="lead" style="margin-top:12px">Closing this gap does not require a second robot. Recovering 12.6 minutes of planned downtime covers it, at roughly CNY 20k of investment and a 1.8-month payback. A second machine costs CNY 450k and pays back in 29.4 months.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Method <span>Four steps, no black box</span></h2>
+    <div class="steps">
+      <div><b>01</b>Capacity scales with run time: <span class="mono">4919 × (480 − setup) / (480 − 10)</span>. Each extra minute of changeover costs ~10.5 pcs.</div>
+      <div><b>02</b>Gap = demand − capacity; multiply by 250 working days.</div>
+      <div><b>03</b>Annual loss = annual shortfall × unit margin, capped by the four loss categories.</div>
+      <div><b>04</b>Compare recovering downtime against buying a second machine, then rank by payback.</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Evidence <span>Not a slide deck</span></h2>
+    <div class="evi">
+      <span>55,440 simulated units</span>
+      <span>9 fault classes injected — 9/9 detected</span>
+      <span>284 core tests</span>
+      <span>45 delivery tests</span>
+      <span>7/7 delivery audit checks</span>
+      <span>Recompute script included</span>
+    </div>
+    <p class="lead" style="margin-top:12px">Every delivery contains five files: the conclusion page, a data-quality note, the JSON calculation trace, an independent recompute script and a written handover. If the script and the conclusion disagree, the client rejects the delivery.</p>
+  </section>
+
+  <div class="bounds">
+    <h3>Boundaries, stated up front</h3>
+    <ul>
+      <li>Fully remote: no site visit, no data collection, no SAT, no certification</li>
+      <li>Simulated figures, not a client's line — directional judgement, not metrology</li>
+      <li>No promises about output or revenue; only the gap, the loss estimate and the order of actions</li>
+      <li>All figures assume a 10-minute changeover baseline; a different baseline changes the verdict</li>
+    </ul>
+  </div>
+
+  <div class="cta">
+    <b>Send three numbers, get a one-page call in 48 hours</b>
+    <p>Shift demand, unit margin, changeover time. First pass is free: <em>whether a second machine is justified, and how big the gap is</em>. If it is not useful, ignore it. The full version takes 3–5 working days and includes the action list and recompute script.</p>
+  </div>
+
+  <footer>
+    Zhang Hongxin (张鸿鑫) · remote industrial diagnostics · independent<br>
+    Figures come from simulation exercise SIM-01, not from a client production line. This page describes a method, not a verdict about any specific plant.
+  </footer>
+
+</div>
+</body>
+</html>
