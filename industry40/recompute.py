@@ -14,10 +14,11 @@ from typing import Iterable
 
 from .cockpit_lab import evaluate
 from .order_run_parallel import DEFAULT_OUT
+from .counts import CORE_TESTS
 
 SCHEMA = "plc-scara/recompute/1.0"
 INCREMENTS = 51
-TESTS = 283
+TESTS = CORE_TESTS
 MAINLINE_PAGES = 12
 APPENDIX_PAGES = 54
 RECOMPUTE_PAGES = 2

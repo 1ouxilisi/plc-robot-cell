@@ -18,7 +18,7 @@ Mapping Intelligence 做的事，和你做的项目是同一条链路：
 
 | 他们要的 | 你有什么 | 缺口 | 怎么补 |
 | --- | --- | --- | --- |
-| MCP / Connector：接 API、数据库、UI，做 schema、错误处理、权限 | Python / FastAPI / JSON、诊断 API、参数台账、283 项测试 | 没做过 PLM/MES/ERP 的企业级 Connector；没上过 MCP 生产 | 提出“2 周付费试点：一个只读 Connector + 3 个评测用例” |
+| MCP / Connector：接 API、数据库、UI，做 schema、错误处理、权限 | Python / FastAPI / JSON、诊断 API、参数台账、284 项测试 | 没做过 PLM/MES/ERP 的企业级 Connector；没上过 MCP 生产 | 提出“2 周付费试点：一个只读 Connector + 3 个评测用例” |
 | Domain Agent：ALM / PLM / MES 的领域 agent | OEE、节拍、换型、维护、capex 回本的决策模型；四行业复算 | 没在 ALM/PLM 产品里做过 BOM/ECO/需求追溯 | 用“BOM 变更 → 影响分析 → ECO 草稿”做一张 Connector 样例 |
 | Orchestrator：多 agent、工具调用、审计 | Agent Skill、工具调用、JSON 证据链、7/7 交付自检 | 没做过多租户/权限/审计 | 先做只读 + 人工确认 + 审计日志的最小闭环 |
 | 英语协作 | 6 页英文简报、英文一页、能写技术文档 | 口语需要练 | 面试前练 90 秒英文 pitch |
@@ -33,7 +33,7 @@ Mapping Intelligence 做的事，和你做的项目是同一条链路：
 >
 > 我是张鸿鑫，6 年 AI 应用工程经验，方向是把工业约束变成可运行的工具。看到 Mapping Intelligence 在做 ALM/PLM/MES/ERP 的 AI 中间层，这和我过去一年做的项目是同一条链路。
 >
-> 我做了一个设计期 PLC × SCARA 分拣单元：10 ms 软 PLC 扫描、输送/挡停/料箱/安全互锁、节拍/产能/OEE 一套模型。600 秒 baseline 是 **143 件 / UPH 858 / OEE 94.6%**，**283 项测试、7/7 交付自检**。更重要的是，我把模型输出做成了**诊断 API、参数台账和 156 格决策边界图**：输入三个数，输出“先改哪件事、要不要买第二台”。这跟你们把老旧工业软件接上 Agent、让数据变成决策，是同一种工作。
+> 我做了一个设计期 PLC × SCARA 分拣单元：10 ms 软 PLC 扫描、输送/挡停/料箱/安全互锁、节拍/产能/OEE 一套模型。600 秒 baseline 是 **143 件 / UPH 858 / OEE 94.6%**，**284 项测试、7/7 交付自检**。更重要的是，我把模型输出做成了**诊断 API、参数台账和 156 格决策边界图**：输入三个数，输出“先改哪件事、要不要买第二台”。这跟你们把老旧工业软件接上 Agent、让数据变成决策，是同一种工作。
 >
 > 我有的：Python、LLM/RAG/QLoRA、Agent Skill、FastAPI/JSON、测试与交付自检；工业 domain 不是包装，是能跑的数字。
 > 我缺的：企业级 Connector（PLM/MES/ERP）、MCP 生产经验、多租户权限。这些我没做过，不冒充。给我一个只读接口和两个场景，我可以在两周内做一版 **Connector + 3 个评测用例的付费试点**。
@@ -54,7 +54,7 @@ Mapping Intelligence 做的事，和你做的项目是同一条链路：
 >
 > I’m an AI application engineer focused on turning industrial constraints into tools. Your work on an AI middleware layer for ALM/PLM/MES/ERP is the same chain I’ve been building.
 >
-> I built a design-stage PLC × SCARA cell: 10 ms soft-PLC scan, conveyor/stop/box/safety interlock, and one `evaluate()` for cycle, capacity, quality and payback. The 600 s baseline is **143 units / UPH 858 / OEE 94.6%**, with **283 tests** and a **7/7 release audit**. I also turned the model into a diagnostic API, a parameter ledger and a **156-cell decision map**: three inputs, then “what to fix first / whether a second cell pays back”.
+> I built a design-stage PLC × SCARA cell: 10 ms soft-PLC scan, conveyor/stop/box/safety interlock, and one `evaluate()` for cycle, capacity, quality and payback. The 600 s baseline is **143 units / UPH 858 / OEE 94.6%**, with **284 tests** and a **7/7 release audit**. I also turned the model into a diagnostic API, a parameter ledger and a **156-cell decision map**: three inputs, then “what to fix first / whether a second cell pays back”.
 >
 > What I bring: Python, LLM/RAG/QLoRA, Agent Skills, FastAPI/JSON, evaluation-first delivery, and real industrial domain. What I don’t bring: production connectors for PLM/MES/ERP, MCP at enterprise scale, multi-tenant permissions. I won’t pretend otherwise. With one read-only API and two scenarios, I can deliver a connector plus three eval cases in a **two-week paid pilot**.
 >
@@ -82,7 +82,7 @@ Mapping Intelligence 做的事，和你做的项目是同一条链路：
 **五条 bullet**
 
 - 设计并实现设计期 **PLC × SCARA** 分拣单元：10 ms 软 PLC 扫描、输送/挡停/料箱/安全互锁；600 秒 baseline **143 件 / UPH 858 / OEE 94.6%**。
-- 用同一个 `evaluate()` 统一节拍、产能、质量、投资四笔账；**283 项自动化测试**、**7/7 交付自检**，所有对外数字由 JSON 产物读取。
+- 用同一个 `evaluate()` 统一节拍、产能、质量、投资四笔账；**284 项自动化测试**、**7/7 交付自检**，所有对外数字由 JSON 产物读取。
 - 把模型输出做成 **诊断 API + 20 参数台账 + 156 格需求×毛利决策图**：三个输入，输出“先压停机 / 先谈毛利 / 买第二台”的先后顺序。
 - 完成 **3C / 汽车 / 食品 / 医药** 四行业复算，识别产能缺口 **181 / 1,081 / 581 / 336**，证明模型可迁移、不是单厂硬编码。
 - 具备 LLM / RAG / QLoRA / Agent Skill 实践；用 **225 项工业 4.0 检查**把 AI 层、数据层、看板层纳入同一套验收。
@@ -93,11 +93,11 @@ Mapping Intelligence 做的事，和你做的项目是同一条链路：
 
 **中文**
 
-> 我是张鸿鑫，做 AI 应用工程，重点是把工业约束变成工具。这个案例里，我把一条 PLC × SCARA 分拣单元拆成三个问题：节拍能不能做到、产能划不划算、质量稳不稳。用同一套 `evaluate()` 做参数敏感性、四个行业复算和 156 格决策边界；283 项测试、7/7 自检，所有数字可复现。我能帮团队把“先改哪件事、要不要买第二台”算清楚，而不是只交一份报告。
+> 我是张鸿鑫，做 AI 应用工程，重点是把工业约束变成工具。这个案例里，我把一条 PLC × SCARA 分拣单元拆成三个问题：节拍能不能做到、产能划不划算、质量稳不稳。用同一套 `evaluate()` 做参数敏感性、四个行业复算和 156 格决策边界；284 项测试、7/7 自检，所有数字可复现。我能帮团队把“先改哪件事、要不要买第二台”算清楚，而不是只交一份报告。
 
 **English**
 
-> I’m Zhang Hongxin, an AI application engineer focused on turning industrial constraints into tools. In this case, I broke a PLC × SCARA cell into three questions: can we hit the cycle, does capacity pay back, and is quality stable? One `evaluate()` drives sensitivity, cross-industry recompute, and a 156-cell decision map — with 283 tests and a 7/7 release audit. I help teams decide what to fix first and whether a second line pays back, with assumptions made explicit.
+> I’m Zhang Hongxin, an AI application engineer focused on turning industrial constraints into tools. In this case, I broke a PLC × SCARA cell into three questions: can we hit the cycle, does capacity pay back, and is quality stable? One `evaluate()` drives sensitivity, cross-industry recompute, and a 156-cell decision map — with 284 tests and a 7/7 release audit. I help teams decide what to fix first and whether a second line pays back, with assumptions made explicit.
 
 ## 6. 六个必问问题的答法
 
@@ -107,7 +107,7 @@ Mapping Intelligence 做的事，和你做的项目是同一条链路：
 
 **Q2：你怎么保证 Agent 不胡说？**
 
-> 三条：数字只从工具返回，不让 LLM 生成；每个结论带 `source_id` 和证据链；评测先行，283 项测试和 7/7 自检就是同一套思路。Agent 可以解释，但不能发明数字。
+> 三条：数字只从工具返回，不让 LLM 生成；每个结论带 `source_id` 和证据链；评测先行，284 项测试和 7/7 自检就是同一套思路。Agent 可以解释，但不能发明数字。
 
 **Q3：你和普通后端有什么区别？**
 

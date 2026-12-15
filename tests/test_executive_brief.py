@@ -38,6 +38,6 @@ def test_quality_numbers():
 def test_cross_industry_and_boundaries():
     text = _text()
     assert "Food packaging" in text
-    assert "20.5" in text
-    assert "13.2" in text
-    assert "283 tests" in text
+    assert "21.3" in text
+    assert "13.7" in text
+    assert "284 tests" in text

@@ -13,9 +13,10 @@ from pathlib import Path
 from typing import Iterable
 
 from .order_run_parallel import DEFAULT_OUT
+from .counts import CORE_TESTS
 
 SCHEMA = "plc-scara/overview/1.0"
-TESTS = 283
+TESTS = CORE_TESTS
 INDUSTRIAL40_TESTS = 225
 PAGES = 54
 SCENARIOS = 5

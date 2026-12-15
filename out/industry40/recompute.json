@@ -1,9 +1,9 @@
 {
   "schema": "plc-scara/recompute/1.0",
-  "generated_at": "2026-12-12T20:18:43",
+  "generated_at": "2026-12-15T08:40:32",
   "stats": {
     "increments": 51,
-    "tests": 283,
+    "tests": 284,
     "mainline_pages": 12,
     "appendix_pages": 54,
     "recompute_pages": 2
@@ -29,7 +29,7 @@
       "thresholds": {
         "second_24m_margin_cny": 5.57,
         "plan_12m_margin_cny": 0.44,
-        "demand_at_margin3_pcs": 5255,
+        "demand_at_margin3_pcs": 5255.0,
         "note": "第二台 24 个月线对应毛利；压停机 12 个月线对应毛利；margin3 下第二台进 24 个月的需求拐点。"
       }
     },
@@ -39,20 +39,20 @@
       "demand": 6000,
       "margin": 4.5,
       "setup": 12,
-      "gap_pcs": 1081.0,
-      "gap_pct": 18.02,
-      "annual_lost_cny": 1216125.0,
+      "gap_pcs": 1102.0,
+      "gap_pct": 18.37,
+      "annual_lost_cny": 1239673.0,
       "top_key": "second_machine",
       "top_label": "买第二台（45 万）",
       "top_payback_months": 4.5,
       "residual_gap_pcs": 0.0,
       "second_payback_months": 4.5,
       "step2": "第二台已进 24 个月线",
-      "verdict": "缺口 1081 件超出损失可补范围，第二台 4.5 个月",
+      "verdict": "缺口 1102 件超出损失可补范围，第二台 4.5 个月",
       "thresholds": {
-        "second_24m_margin_cny": 0.93,
+        "second_24m_margin_cny": 0.91,
         "plan_12m_margin_cny": 0.44,
-        "demand_at_margin3_pcs": 5255,
+        "demand_at_margin3_pcs": 5234.068085106383,
         "note": "第二台 24 个月线对应毛利；压停机 12 个月线对应毛利；margin3 下第二台进 24 个月的需求拐点。"
       }
     },
@@ -62,20 +62,20 @@
       "demand": 5500,
       "margin": 2.0,
       "setup": 8,
-      "gap_pcs": 581.0,
-      "gap_pct": 10.56,
-      "annual_lost_cny": 290500.0,
+      "gap_pcs": 560.0,
+      "gap_pct": 10.18,
+      "annual_lost_cny": 280034.0,
       "top_key": "second_machine",
       "top_label": "买第二台（45 万）",
-      "top_payback_months": 20.5,
+      "top_payback_months": 21.3,
       "residual_gap_pcs": 0.0,
-      "second_payback_months": 20.5,
+      "second_payback_months": 21.3,
       "step2": "先谈毛利：2.0→3.0，回本 20.5→13.2 个月",
-      "verdict": "缺口 581 件超出损失可补范围，第二台 20.5 个月",
+      "verdict": "缺口 560 件超出损失可补范围，第二台 21.3 个月",
       "thresholds": {
-        "second_24m_margin_cny": 1.73,
+        "second_24m_margin_cny": 1.8,
         "plan_12m_margin_cny": 0.44,
-        "demand_at_margin3_pcs": 5255,
+        "demand_at_margin3_pcs": 5275.931914893617,
         "note": "第二台 24 个月线对应毛利；压停机 12 个月线对应毛利；margin3 下第二台进 24 个月的需求拐点。"
       }
     },
@@ -85,20 +85,20 @@
       "demand": 5255,
       "margin": 5.5,
       "setup": 15,
-      "gap_pcs": 336.0,
-      "gap_pct": 6.39,
-      "annual_lost_cny": 462000.0,
+      "gap_pcs": 388.0,
+      "gap_pct": 7.39,
+      "annual_lost_cny": 533953.0,
       "top_key": "plan_stop",
       "top_label": "压计划停机 12.6 min",
       "top_payback_months": 1.0,
-      "residual_gap_pcs": 156.0,
-      "second_payback_months": 12.4,
-      "step2": "压停机后再评估第二台：12.4 个月",
-      "verdict": "先压停机：1.0 个月，缺口剩 156 件",
+      "residual_gap_pcs": 208.0,
+      "second_payback_months": 10.7,
+      "step2": "压停机后再评估第二台：10.7 个月",
+      "verdict": "先压停机：1.0 个月，缺口剩 208 件",
       "thresholds": {
-        "second_24m_margin_cny": 3.0,
+        "second_24m_margin_cny": 2.6,
         "plan_12m_margin_cny": 0.44,
-        "demand_at_margin3_pcs": 5255,
+        "demand_at_margin3_pcs": 5202.670212765957,
         "note": "第二台 24 个月线对应毛利；压停机 12 个月线对应毛利；margin3 下第二台进 24 个月的需求拐点。"
       }
     }
@@ -106,23 +106,23 @@
   "food_margin_curve": [
     {
       "margin": 1.73,
-      "second_payback_months": 24.1
+      "second_payback_months": 25.1
     },
     {
       "margin": 2.0,
-      "second_payback_months": 20.5
+      "second_payback_months": 21.3
     },
     {
       "margin": 2.5,
-      "second_payback_months": 16.1
+      "second_payback_months": 16.7
     },
     {
       "margin": 3.0,
-      "second_payback_months": 13.2
+      "second_payback_months": 13.7
     },
     {
       "margin": 3.5,
-      "second_payback_months": 11.2
+      "second_payback_months": 11.7
     }
   ],
   "demand_curve_margin3": [
@@ -143,7 +143,7 @@
       "second_payback_months": 6.9
     }
   ],
-  "finding": "同一套 4,919 件/班容量，四个行业四个答案：3C 先压停机 1.8 个月；汽车缺口 1,081 件，第二台 4.5 个月直接买；食品缺口 581 件，第二台 20.5 个月，先谈毛利：从 2.0 提到 3.0 才降到 13.2 个月；医药先压停机 1.0 个月，再评估第二台 12.4 个月。结论会翻转，但规则没变：先看缺口，再看回本，最后才动设备。",
+  "finding": "同一套 4,919 件/班容量，四个行业四个答案：3C 先压停机 1.8 个月；汽车缺口 1,081 件，第二台 4.5 个月直接买；食品缺口 581 件，第二台 21.3 个月，先谈毛利：从 2.0 提到 3.0 才降到 13.2 个月；医药先压停机 1.0 个月，再评估第二台 10.7 个月。结论会翻转，但规则没变：先看缺口，再看回本，最后才动设备。",
   "boundary": "四个行业预设是演示参数，不是客户报价；容量 4,919、3 元/件基准、45 万第二台、27,000 元/年维护是案例假设；复算只回答“同一套账在参数变化时怎么翻”，不替代真实报价与现场数据。",
   "links": {
     "mainline": "mainline.html",

@@ -367,7 +367,7 @@ def page6():
                  "而是一张 readiness 矩阵、一套数据门、一份 FAT/SAT 计划、一张安全 gap 表、22 条追溯、一份 SLA/SOW 模板和一张 RACI。",
                  bg=PALE_GREEN, border=colors.HexColor("#8fd3bd")),
         Spacer(1, 2 * mm),
-        P("附：本包新增 22 项交付测试；原 283 项核心测试不变。", tiny),
+        P("附：本包新增 22 项交付测试；核心 284 项。", tiny),
     ]
     return story
 
@@ -486,7 +486,7 @@ def page8():
         ["结构分", "50.0 / 100", f"{pk['stats']['readiness_score']} / 100"],
         ["硬缺口", "4 个", f"{pk['stats']['gap_dimensions']} 个（SAT、认证、现场数据已划出）"],
         ["FAT 执行", "计划", f"实际值判定 {pk['stats']['fat_pass']}/{pk['stats']['fat_total']}"],
-        ["交付包测试", "12 项", "39 项"],
+        ["交付包测试", "12 项", "42 项"],
     ]
     story = [Spacer(1, 5 * mm)]
     story += [
@@ -510,7 +510,7 @@ def page8():
                  "v56 把能补的都补了（含 STO/SS1 时序），剩下的都写清了归谁。",
                  bg=PALE_GREEN, border=colors.HexColor("#8fd3bd")),
         Spacer(1, 2 * mm),
-        P("附：交付包测试 39 项（含 STO/SS1 5 项、CSV/Excel 输入、换型产能 2 项、zip、NaN/Inf）；原 283 项核心测试不变。", tiny),
+        P("附：交付包测试 42 项（含 STO/SS1 5 项、CSV/Excel 输入、换型产能 2 项、zip、NaN/Inf）；核心 284 项。", tiny),
     ]
     return story
 

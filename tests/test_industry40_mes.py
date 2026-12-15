@@ -12,6 +12,7 @@ import pytest
 
 from industry40.gateway import GatewayArtifacts, make_server
 from industry40.run import run_scenario
+from industry40.counts import CORE_TESTS
 
 
 @pytest.fixture(scope="module")
@@ -388,7 +389,7 @@ def test_mes_gateway_endpoints(artifacts):
         with urllib.request.urlopen(base + "/api/v1/overview", timeout=5) as resp:
             ov = json.loads(resp.read().decode("utf-8"))
             assert ov["schema"] == "plc-scara/overview/1.0"
-            assert ov["stats"]["tests"] == 283
+            assert ov["stats"]["tests"] == CORE_TESTS
             assert ov["stats"]["pages"] == 54
             assert len(ov["stops"]) == 3 and len(ov["capabilities"]) == 6
         with urllib.request.urlopen(base + "/api/v1/pm-policy", timeout=5) as resp:

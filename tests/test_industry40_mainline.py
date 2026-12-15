@@ -31,6 +31,8 @@ def test_html_has_three_acts_and_pdf_links():
 def test_stats_and_thirty_days():
     doc = build_mainline()
     s = doc["stats"]
-    assert s == {"increments": 51, "tests": 283, "mainline_pages": 12, "appendix_pages": 54}
+    from industry40.counts import CORE_TESTS, INCREMENTS
+    assert s == {"increments": INCREMENTS, "tests": CORE_TESTS,
+                 "mainline_pages": 12, "appendix_pages": 54}
     assert len(doc["thirty_days"]) == 4
     assert "设计期仿真" in doc["boundary"]

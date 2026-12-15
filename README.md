@@ -1,6 +1,6 @@
 # PLC × SCARA 柔性分拣单元（仿真案例 · 工业 4.0 升级版 · 实时数据平面 + 有限产能订单换型 + 跨班滚动 + 部分 WIP 事件重排 + 双资源并行 + 人员班次交接 + 班中急单 + 急单故障恢复 + 共因故障 + 共因范围 + 恢复矩阵 + 拆批恢复 + 拆批开销 + 配置拐点）
 
-一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，51 个增量、283 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
+一个可以完整跑起来的工业自动化案例：**软 PLC 控制程序 + SCARA 机器人运动控制 + 输送/挡停/料箱单元仿真 + 节拍与 OEE 验收 + 工业 4.0 数据/信息层**。核心逻辑只用 Python 标准库，10 ms 扫描周期，51 个增量、284 项自动化测试，5 个验收场景，附 36 秒演示视频、AI 运维层（魔搭 / 硅基流动）与只读数字孪生看板/API。
 
 > **第一次看，先读 `docs/主线版.pdf`（12 页）**：三个问题——节拍能不能做到、产能划不划算、质量稳不稳；要证据再翻 54 页附录 `docs/案例说明.pdf`；换厂看 2 页 `docs/换厂复算.pdf`；发出去前看 1 页 `docs/交付自检.pdf`；对外看 6 页 `docs/Executive-Brief-EN.pdf`；**要投岗位，先看 4 页 `docs/项目升级-v52-投递版.pdf`**：三条岗位线、各自缺什么、怎么补；**要做工业交付，先看 10 页 `docs/工业交付升级-v56.pdf`**：readiness、数据门、FAT/SAT、安全 gap、RACI、SLA/SOW、仿真演练。
 >
@@ -50,7 +50,7 @@
 | RACI | 远程交付边界：现场安装/点检/SAT 归客户或第三方，我方不派人到场 | `docs/工业交付升级-v56.pdf` 第 7 页 |
 | pack | 一条命令跑完以上模块，输出 `pack.json` / `pack.html` | `python -m industrial_delivery.pack` |
 
-> 交付包测试：`python -m pytest tests_delivery -q`，32 项；不计入原 283 项核心测试。  
+> 交付包测试：`python -m pytest tests_delivery -q`，42 项；不计入284 项核心测试。  
 > 边界：**远程交付、不含现场**；SAT 与 PL/SIL 认证不承接；验收为邮件确认或付款；SLA/SOW 是模板，不是已签合同。
 
 ## 诊断 sprint 交付包（v55.1 · 2026-12-13）
@@ -89,8 +89,8 @@ python -m diagnostic_sprint --case my-case.json --csv data.csv --out out/my
 
 ```bash
 cd plc-robot-cell
-python -m pytest tests -q                 # 283 项测试（85 + 实时数据平面 3 + 订单换型 8 + 事件重排 5 + 双资源并行 4 + 人员班次 3 + 急单插入 3 + 急单故障 4 + 共因故障 4 + 共因范围 4 + 恢复矩阵 4 + 拆批恢复 4 + 拆批开销 4 + 配置拐点 4 + 良品口径 4 + 排产鲁棒性 4 + 交期缓冲 4 + 交期承诺卡 4 + 插单代价卡 4 + 来料承诺 4 + 返修清尾 4 + 维护窗口 4 + 物料数量 4 + 质量门人工产能 4 + TEEP/计划停机 4 + 产品组合产能 4 + 验收证据长度 4 + 释放策略 4 + 产能投资回收 4 + 最小批量 4 + 损失回收顺序 4 + 数据新鲜度 4 + 在制暴露 4 + 经营决策总控台 4 + 交互版总控台 4 + 远程诊断入口 4 + 3 分钟总览页 4 + PM 周期优化 4 + 班次模式 4 + 来料抽检 4 + 换型学习曲线 4 + 多能工矩阵 4 + 主线版 4 + 换厂复算 4 + 交付自检 4 + 英文简报 4 + 诊断 API 4 + 多交接窗 4 + 参数台账 4 + 决策边界图 4）
-python -m pytest tests_delivery -q         # 16 项工业交付包测试（不计入 283）
+python -m pytest tests -q                 # 284 项测试（85 + 实时数据平面 3 + 订单换型 8 + 事件重排 5 + 双资源并行 4 + 人员班次 3 + 急单插入 3 + 急单故障 4 + 共因故障 4 + 共因范围 4 + 恢复矩阵 4 + 拆批恢复 4 + 拆批开销 4 + 配置拐点 4 + 良品口径 4 + 排产鲁棒性 4 + 交期缓冲 4 + 交期承诺卡 4 + 插单代价卡 4 + 来料承诺 4 + 返修清尾 4 + 维护窗口 4 + 物料数量 4 + 质量门人工产能 4 + TEEP/计划停机 4 + 产品组合产能 4 + 验收证据长度 4 + 释放策略 4 + 产能投资回收 4 + 最小批量 4 + 损失回收顺序 4 + 数据新鲜度 4 + 在制暴露 4 + 经营决策总控台 4 + 交互版总控台 4 + 远程诊断入口 4 + 3 分钟总览页 4 + PM 周期优化 4 + 班次模式 4 + 来料抽检 4 + 换型学习曲线 4 + 多能工矩阵 4 + 主线版 4 + 换厂复算 4 + 交付自检 4 + 英文简报 4 + 诊断 API 4 + 多交接窗 4 + 参数台账 4 + 决策边界图 4）
+python -m pytest tests_delivery -q         # 42 项工业交付包测试（不计入 284）
 python -m industrial_delivery.pack        # 一条命令：7 个模块 + pack.json/html
 python -m industrial_delivery.readiness   # 13 维交付 readiness
 python -m industrial_delivery.data_intake # 六道数据质量门（默认样例）
@@ -316,8 +316,8 @@ sim/       CoppeliaSim 可选回放：时间线解析、姿态矩阵、场景构
 coppeliasim/ 场景清单与建场景脚本（可选后端）
 analysis/  场景批量运行与指标汇总
 viz/       架构图、梯形图、时序图、力矩/安全图、演示视频
-tests/     283 项单元/集成测试（含工业 4.0 225 项、AOI 板级 3 项）
-tests_delivery/  16 项工业交付包测试（readiness / intake / FAT / safety / 追溯 / 运维 / 商务 / 打包）
+tests/     284 项单元/集成测试（含工业 4.0 225 项、AOI 板级 3 项）
+tests_delivery/  42 项工业交付包测试（readiness / intake / FAT / safety / 追溯 / 运维 / 商务 / 打包）
 docs/      I/O 清单、边界与验证（1 页 PDF）、案例说明（54 页 PDF）、换厂复算（2 页 PDF）、交付自检（1 页 PDF）、英文简报（6 页 PDF）、项目升级-v52-投递版（4 页 PDF）、工业交付升级-v56（10 页 PDF）、工业 4.0 升级说明、英文一页卡、安全评估、CoppeliaSim 说明、HIL 说明、验收报告、MES-AOI 工作簿验收、AOI 质量闭环说明、AOI 现场采集与验收清单、AOI 闭环演示脚本
 industrial_delivery/ 交付结构：readiness、data_intake、fat_sat、safety_gap、traceability、om_support、commercial、pack（一条命令）
 diagnostic_sprint/ 诊断 sprint：case 校验、结论页/数据页 PDF、独立复算脚本、交付说明

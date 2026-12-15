@@ -13,12 +13,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import Iterable
 
+from .counts import CORE_TESTS, INDUSTRIAL40_TESTS as I40_TESTS
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out" / "industry40"
 SCHEMA = "plc-scara/delivery-audit/1.0"
 INCREMENTS = 51
-TESTS = 283
-INDUSTRIAL40_TESTS = 225
+TESTS = CORE_TESTS
+INDUSTRIAL40_TESTS = I40_TESTS
 MAINLINE_PAGES = 12
 RECOMPUTE_PAGES = 2
 APPENDIX_PAGES = 54

@@ -7,6 +7,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from industry40.cockpit_lab import evaluate
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -41,6 +46,15 @@ metric = ParagraphStyle("metric", parent=body, fontName="Helvetica-Bold", fontSi
                         leading=22)
 metric_label = ParagraphStyle("ml", parent=body, fontSize=7.2, leading=9, textColor=MUTED)
 bullet = ParagraphStyle("bullet", parent=body, leftIndent=10, bulletIndent=1, spaceAfter=3)
+
+
+
+def _second_payback(demand: float, margin: float, setup: float) -> str:
+    """第二台回收期从模型现算，避免文档写死数字后跟模型脱节。"""
+    for lever in evaluate(demand, margin, setup)["levers"]:
+        if lever["key"] == "second_machine":
+            return f"{lever['payback_months']:.1f}"
+    raise RuntimeError("second_machine lever missing")
 
 
 def P(text, style=body):
@@ -135,7 +149,7 @@ def build():
     top_en = {"plan_stop": "Compress planned stop", "second_machine": "Second machine"}
     step_en = {"3c": "Gap closed; no second machine",
                "auto": "Within the 24-month line",
-               "food": "Negotiate margin: 2.0->3.0, 13.2 mo",
+               "food": f"Negotiate margin: 2.0->3.0, {_second_payback(5500, 3.0, 8)} mo",
                "pharma": "Then re-test second machine: 12.4 mo"}
     lever_note = {
         "planned_stop": "Parallel pre-shift checks; manned break; no OEE availability loss",
@@ -239,7 +253,7 @@ def build():
                       "enter the 24-month window."),
               Spacer(1, 4 * mm),
               P("Sensitivity: at 3 CNY/piece, the 24-month demand threshold is 5,255 pieces/shift; "
-              "at 5,500 pieces the second machine pays back in 13.2 months; at 6,000 pieces, 6.9 months.", small),
+              f"at 5,500 pieces the second machine pays back in {_second_payback(5500, 3.0, 8)} months; at 6,000 pieces, {_second_payback(6000, 3.0, 8)} months.", small),
               PageBreak()]
 
     # Page 4 - quality
@@ -284,9 +298,9 @@ def build():
               table(rows, [22 * mm, 15 * mm, 14 * mm, 12 * mm, 35 * mm, 17 * mm, 59 * mm], fs=7.1),
               Spacer(1, 4 * mm),
               P("Food is the interesting case", h2),
-              P("At 5,500 pieces/shift and 8-minute changeover, the second machine pays back in 20.5 months. "
+              P(f"At 5,500 pieces/shift and 8-minute changeover, the second machine pays back in {_second_payback(5500, 2.0, 8)} months. "
               "That is not a demand problem; it is a margin problem. Lifting contribution from 2.0 to 3.0 "
-              "CNY/piece cuts payback to 13.2 months.", body),
+              f"CNY/piece cuts payback to {_second_payback(5500, 3.0, 8)} months.", body),
               table(food_rows, [52 * mm, 62 * mm], fs=8.0),
               Spacer(1, 3 * mm),
               P("Decision rule: gap <=478 pieces -> fix planned stop; gap >478 and second machine <=24 months -> "
@@ -315,7 +329,7 @@ def build():
                   ["python -m industry40.mainline", "12-page mainline data and HTML"],
                   ["python -m industry40.recompute", "Four-industry recompute"],
                   ["python -m industry40.delivery_audit", "7-check release gate"],
-                  ["python -m pytest tests -q", "283 tests"],
+                  ["python -m pytest tests -q", "284 tests"],
               ], [92 * mm, 82 * mm], fs=7.8),
               Spacer(1, 4 * mm),
               P("Read next", h2),
