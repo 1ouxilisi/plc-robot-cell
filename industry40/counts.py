@@ -5,6 +5,6 @@
 """
 
 CORE_TESTS = 284          # python -m pytest tests -q
-DELIVERY_TESTS = 43        # python -m pytest tests_delivery -q
+DELIVERY_TESTS = 44        # python -m pytest tests_delivery -q
 INCREMENTS = 51            # 增量编号数
 INDUSTRIAL40_TESTS = 225   # 工业 4.0 用例数（含在 CORE_TESTS 内）

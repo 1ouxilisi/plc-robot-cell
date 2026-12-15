@@ -166,3 +166,13 @@ def test_trial_pdf_is_one_page_and_hides_payback(tmp_path: Path):
     assert "281" in text and "试算" in text
     assert "1.8 个月" not in text          # 回收期属于付费档
     assert "四条杠杆" not in text.split("完整版")[0]
+
+
+def test_zero_data_page_stacks_tables_on_phones():
+    """手机宽度下六列表格必须折成卡片，否则整页横向溢出。"""
+    html = (Path(__file__).resolve().parents[1] / "diagnostic_sprint" / "web" /
+            "zero-data.html").read_text(encoding="utf-8")
+    assert 'class="stack"' in html
+    assert "data-label" in html and "labelize" in html
+    assert "@media (max-width:560px)" in html
+    assert "tablewrap" in html

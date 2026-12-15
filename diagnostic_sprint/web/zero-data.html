@@ -67,6 +67,19 @@ tr.top td{background:var(--pale-green)}
 .btn:active{transform:translateY(1px)}
 .foot{margin-top:22px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;
   color:var(--muted);line-height:1.8}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:560px){
+  table.stack thead{display:none}
+  table.stack tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
+  table.stack tr.top{background:var(--pale-green);border-radius:8px}
+  table.stack td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+    border:none;padding:3px 10px;text-align:right}
+  table.stack td::before{content:attr(data-label);color:var(--muted);font-size:11.5px;
+    font-weight:600;text-align:left;flex:0 0 auto}
+  table.stack td:first-child{display:block;text-align:left;font-weight:700;font-size:14px;padding-top:2px}
+  table.stack td:first-child::before{content:none}
+  table.stack td.num{white-space:normal}
+}
 @media (max-width:840px){
   .grid3,.grid2{grid-template-columns:1fr}
   .kpis{grid-template-columns:repeat(2,1fr)}
@@ -135,20 +148,24 @@ tr.top td{background:var(--pale-green)}
   <!-- ===== 杠杆表 ===== -->
   <section class="panel">
     <h2>四条杠杆 <span>独立口径，各自封顶，不可相加</span></h2>
-    <table>
+    <div class="tablewrap">
+    <table class="stack">
       <thead><tr><th>动作</th><th>能补多少</th><th>年化收益</th><th>投入</th><th>回收</th><th>说明</th></tr></thead>
       <tbody id="leverBody"></tbody>
     </table>
+    </div>
     <p class="note" style="margin-top:10px">四条损失各自按“缺口 vs 自身可补上限”单独计算，数字不可相加；第二台按扣维护后的净增毛利算回收。</p>
   </section>
 
   <!-- ===== 敏感性 ===== -->
   <section class="panel">
     <h2>需求变 ±400 件，结论会不会翻</h2>
-    <table>
+    <div class="tablewrap">
+    <table class="stack">
       <thead><tr><th>每班需求</th><th>缺口</th><th>判定</th><th>首选动作</th><th>回收</th><th>年损失</th></tr></thead>
       <tbody id="sensBody"></tbody>
     </table>
+    </div>
   </section>
 
   <!-- ===== 方法与边界 ===== -->
@@ -329,6 +346,16 @@ tr.top td{background:var(--pale-green)}
         '<td class="num">'+(x.p==null?'—':fmt1(x.p)+' 个月')+'</td>' +
         '<td class="num">'+fmt(x.loss)+' 元</td></tr>';
     }).join('');
+    labelize();
+  }
+
+  function labelize(){
+    document.querySelectorAll('table.stack').forEach(t=>{
+      const heads = [...t.querySelectorAll('thead th')].map(h=>h.textContent.trim());
+      t.querySelectorAll('tbody tr').forEach(tr=>{
+        [...tr.children].forEach((td,i)=>{ if(heads[i]) td.dataset.label = heads[i]; });
+      });
+    });
   }
 
   function reset(){ els.demand.value = 5200; els.margin.value = 3; els.setup.value = 10; render(); }
