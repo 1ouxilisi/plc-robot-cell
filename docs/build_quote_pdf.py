@@ -80,7 +80,7 @@ def footer(canvas, doc):
 def build():
     story = [Spacer(1, 4 * mm)]
     story += [
-        P("REMOTE DIAGNOSTIC SPRINT / QUOTE v56 · 2026-12-13", ParagraphStyle(
+        P("REMOTE DIAGNOSTIC SPRINT / QUOTE v56 · 2026-12-15", ParagraphStyle(
             "k", parent=body, fontSize=7.5, textColor=ACCENT, spaceAfter=6)),
         P("远程产能诊断：三个数，3–5 个工作日出结论", h1),
         P("不用给产线数据、不用进场装采集盒。只给你一个班的需求、单件毛利、换型时间；"
@@ -94,16 +94,19 @@ def build():
              "③ 计算轨迹 JSON（全量中间值） / ④ 独立复算脚本（不依赖本仓库） / ⑤ 交付说明 MD"],
         ], [66 * mm, 112 * mm], fs=8.0, header=True),
         Spacer(1, 3 * mm),
-        P("三档报价（固定价，远程）", h2),
+        P("报价（0 元试算 + 三档固定价，全程远程）", h2),
         table([
             ["档位", "价格", "包含", "周期"],
+            ["试算", "0 元", "一页结论：该不该买 + 缺口量级；每家限 1 次，不含动作清单与复算", "2 个工作日"],
             ["基础", "8,000 元", "三个数 + 7 天仿真遥测（9 类缺陷演练）+ 两页 PDF + 复算脚本", "3 个工作日"],
             ["标准", "12,000 元", "基础档 + 客户 CSV/Excel 过六道质量门 + ±400 敏感性 + 30 天动作清单", "5 个工作日"],
             ["深入", "15,000 元", "标准档 + build sprint 范围书 + FAT 用例映射 + 1 次远程评审（2 小时）", "5 个工作日"],
         ], [18 * mm, 26 * mm, 106 * mm, 28 * mm], fs=7.8, header=True),
         Spacer(1, 2 * mm),
         P("注：数据可选。没有客户数据就用仿真演练数据，报告里会标“仿真口径”；"
-          "有 CSV 或 Excel（长表：ts/asset_id/signal/value/unit）就替换文件重跑，结论口径随之更新。", small),
+          "有 CSV 或 Excel（长表：ts/asset_id/signal/value/unit）就替换文件重跑，结论口径随之更新。"
+          "试算版只写结论与量级，具体压哪条损失、多少分钟、回收期与复算脚本留到付费档——"
+          "这样试算不作废，付费后直接接着往下走。", small),
         Spacer(1, 2 * mm),
         Table([[_cell("首单验证价 4,800 元（基础档，限前 2 家 / 30 天内）：换三件事——"
                       "① 允许匿名引用（代号 + 行业 + 结论，不出现公司名）；"

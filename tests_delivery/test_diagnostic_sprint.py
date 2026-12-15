@@ -150,3 +150,19 @@ def test_new_case_cli_builds_from_three_numbers(tmp_path: Path):
     assert case["client_code"] == "CLIENT-09"
     assert case["is_demo"] is False
     assert (out / "CLIENT-09-诊断包.zip").exists()
+
+
+def test_trial_pdf_is_one_page_and_hides_payback(tmp_path: Path):
+    from diagnostic_sprint.__main__ import main
+    out = tmp_path / "TRIAL"
+    main(["--new-case", "TR-01", "--demand", "5200", "--margin", "3",
+          "--setup", "10", "--out", str(out), "--trial"])
+    pdf = out / "试算结论-TR-01.pdf"
+    assert pdf.exists()
+    import pymupdf
+    doc = pymupdf.open(pdf)
+    assert doc.page_count == 1
+    text = doc[0].get_text()
+    assert "281" in text and "试算" in text
+    assert "1.8 个月" not in text          # 回收期属于付费档
+    assert "四条杠杆" not in text.split("完整版")[0]

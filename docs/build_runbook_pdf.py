@@ -97,7 +97,7 @@ def page1():
         P("1  建 case 与跑数（本机一条命令）", h2),
         code("python -m diagnostic_sprint --new-case CLIENT-01 --demand 5200 --margin 3 --setup 10 --simulate --zip"),
         code("python -m diagnostic_sprint --new-case CLIENT-01 --demand 5200 --margin 3 --setup 10 --csv telemetry.xlsx --zip"),
-        P("三个数直接建 case 并出包，不用手改 JSON：没数据加 --simulate，有数据把 --simulate 换成 "
+        P("客户没听过你，先走试算版（一页结论、0 元、48 小时），满意再走基础档 4,800。三个数直接建 case 并出包，不用手改 JSON：没数据加 --simulate，有数据把 --simulate 换成 "
           "--csv（CSV 或 Excel）。产出 CLIENT-01-诊断包.zip（五个文件，解压即可复算）。", small),
         Spacer(1, 2 * mm),
         P("2  五天时间线", h2),

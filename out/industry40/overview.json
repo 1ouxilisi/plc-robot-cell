@@ -1,6 +1,6 @@
 {
   "schema": "plc-scara/overview/1.0",
-  "generated_at": "2026-12-15T08:40:32",
+  "generated_at": "2026-12-15T09:05:25",
   "positioning": "3 分钟总览：三站阅读路径（诊断→总控台→案例）、六项能力证据、边界声明；不改计算口径，只做导航与摘要。",
   "stats": {
     "tests": 284,

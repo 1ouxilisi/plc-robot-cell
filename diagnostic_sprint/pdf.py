@@ -299,3 +299,68 @@ def build_pdfs(sprint: dict, out_dir: str | Path) -> dict[str, str]:
         doc.build(story)
         paths[key] = str(path)
     return paths
+
+
+def _trial_page(s: dict):
+    """试算版：只给结论与量级，不给动作清单、翻转表、复算脚本。"""
+    c, d = s["case"], s["diagnosis"]
+    gap = f"{d['gap_pcs']:,.0f}"
+    if d["top_action"]["key"] == "second_machine":
+        head = f"缺口 {gap} 件/班：四条损失全叠也补不上，该进设备预算了"
+    elif d["gap_pcs"] <= 0:
+        head = f"产能有余（余 {abs(d['gap_pcs']):,.0f} 件/班）：这台先别买"
+    else:
+        head = f"缺口 {gap} 件/班：先把现有损失吃干，别急着买第二台"
+    story = [Spacer(1, 8 * mm),
+             P(f"TRIAL / 试算结论 · {c['client_code']} · 未付费", kicker),
+             P(head, h1),
+             P(f"{c['client_label']} · {c['industry']} · 生成 {s['generated_at'][:10]} · 远程试算",
+               chip),
+             Spacer(1, 4 * mm),
+             P("你给的三个数", h2),
+             cell_table([["需求", "单件毛利", "换型时间"],
+                         [f"{c['demand_pcs_per_shift']:,.0f} 件/班",
+                          f"{c['margin_cny_per_piece']:.2f} 元/件",
+                          f"{c['changeover_min']:.0f} min"]],
+                        [58 * mm, 58 * mm, 58 * mm], fs=8.6),
+             Spacer(1, 4 * mm),
+             P("算出什么", h2),
+             cell_table([["产能缺口", "折年损失贡献", "结论"],
+                         [f"{d['gap_pcs']:,.0f} 件/班（{d['gap_pct']:.1f}%）",
+                          _fmt_money(d["annual_lost_contribution_cny"]),
+                          "扩产" if d["verdict"].startswith("扩产") else "先改善"]],
+                        [52 * mm, 52 * mm, 70 * mm], fs=8.6),
+             Spacer(1, 5 * mm),
+             note_box("这份试算只回答一个问题：该不该花那笔钱。"
+                      "<br/>完整版（基础档 4,800 元）另有：四条杠杆各值多少与多久回本、"
+                      "需求在哪儿让结论翻转、30 天动作清单、数据质量页、复算脚本、20 分钟复盘。",
+                      bg=PALE_AMBER, border=colors.HexColor("#f0c36a")),
+             Spacer(1, 4 * mm),
+             P("口径：缺口按 480 min/班、换型线性折算；四类损失不可相加，缺口封顶；"
+               "只基于你给的三个数，未做现场核实，不承诺产量或收益。", small)]
+    return story
+
+
+def build_trial_pdf(sprint: dict, out_dir: str | Path) -> str:
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    c = sprint["case"]
+    path = out / f"试算结论-{c['client_code']}.pdf"
+
+    def watermark(canvas, doc):
+        _footer(c["client_code"], c["client_label"], 1)(canvas, doc)
+        canvas.saveState()
+        canvas.setFont("CJK", 44)
+        canvas.setFillColor(colors.Color(0.6, 0.6, 0.6, alpha=0.13))
+        canvas.translate(A4[0] / 2, A4[1] / 2)
+        canvas.rotate(30)
+        canvas.drawCentredString(0, 0, "试算版 · 未付费 · 仅供判断")
+        canvas.restoreState()
+
+    doc = BaseDocTemplate(str(path), pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm,
+                          topMargin=12 * mm, bottomMargin=13 * mm,
+                          title=f"试算结论 · {c['client_code']}")
+    frame = Frame(16 * mm, 13 * mm, A4[0] - 32 * mm, A4[1] - 25 * mm)
+    doc.addPageTemplates([PageTemplate(id="t", frames=[frame], onPage=watermark)])
+    doc.build(_trial_page(sprint))
+    return str(path)

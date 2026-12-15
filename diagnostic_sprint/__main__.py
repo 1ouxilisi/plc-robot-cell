@@ -20,8 +20,15 @@ from .recompute import write_recompute
 
 
 def run(case_path: str, csv_path: str | None, out_dir: str,
-        truth_path: str | None = None, make_zip: bool = False) -> dict:
+        truth_path: str | None = None, make_zip: bool = False,
+        trial: bool = False) -> dict:
     case = load_case(case_path)
+    if trial:
+        from .pdf import build_trial_pdf
+        sprint = build_sprint(case, None, out_dir, None)
+        path = build_trial_pdf(sprint, out_dir)
+        print(f"[trial] {path}")
+        return {"trial_pdf": path}
     sprint = build_sprint(case, csv_path, out_dir, truth_path)
     paths = build_pdfs(sprint, out_dir)
     paths["trail_json"] = str(Path(out_dir) / sprint["deliverables"]["trail_json"])
@@ -46,6 +53,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--template", default=None, help="只生成 case 模板到指定路径")
     ap.add_argument("--simulate", action="store_true",
                     help="零数据：按 case 三数生成 7 天遥测并注入 9 类缺陷")
+    ap.add_argument("--trial", action="store_true",
+                    help="只出试算版一页（0 元档：结论与量级，不含动作清单与复算）")
     ap.add_argument("--zip", action="store_true", help="把五个交付文件打成一个客户 zip")
     ap.add_argument("--new-case", default=None,
                     help="用三个数直接建 case（如 CLIENT-01），配合 --demand/--margin/--setup")
@@ -92,7 +101,9 @@ def main(argv: list[str] | None = None) -> None:
                         rate_pcs_per_s=case["demand_pcs_per_shift"] / 28800.0)
         csv_path = sim["files"]["raw"]
         truth_path = str(sim_dir / "sim-truth.json")
-    sprint = run(case_path, csv_path, str(out), truth_path, make_zip=args.zip)
+    sprint = run(case_path, csv_path, str(out), truth_path, args.zip, args.trial)
+    if args.trial:
+        return
     print(f"[sprint] {sprint['case']['client_code']} · {sprint['diagnosis']['headline']}")
     for k, v in sprint["paths"].items():
         print(f"  {k}={v}")
