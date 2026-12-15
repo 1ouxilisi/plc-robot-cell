@@ -176,3 +176,12 @@ def test_zero_data_page_stacks_tables_on_phones():
     assert "data-label" in html and "labelize" in html
     assert "@media (max-width:560px)" in html
     assert "tablewrap" in html
+
+
+def test_zero_data_page_has_share_metadata():
+    """微信/群里贴链接时要有标题和摘要，否则只剩一个裸域名。"""
+    html = (Path(__file__).resolve().parents[1] / "diagnostic_sprint" / "web" /
+            "zero-data.html").read_text(encoding="utf-8")
+    assert '<meta name="description"' in html
+    assert 'property="og:title"' in html and 'property="og:description"' in html
+    assert "三个数" in html.split("</title>")[0]
