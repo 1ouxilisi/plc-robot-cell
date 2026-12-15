@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一条 SCARA 分拣线，产能到底够不够</title>
+<meta name="description" content="只用三个数算产线产能缺口：每班需求、单件毛利、换型时间。全程远程，不索取现场数据，结论可独立复算。">
+<meta name="theme-color" content="#0b6bcb">
+<meta property="og:type" content="article">
+<meta property="og:title" content="一条 SCARA 分拣线，产能到底够不够">
+<meta property="og:description" content="三个数，一页结论：缺口、年损失、该先动哪。远程交付，可复算。">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6bcb'/%3E%3Cpath d='M8 21l5-6 4 3 7-9' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  --ink:#16202b; --muted:#66748a; --line:#dbe4ef; --bg:#f5f8fb; --card:#fff;
+  --accent:#0b6bcb; --soft:#e8f1fd; --green:#0f766e; --pale:#ecfdf5; --amber:#a16207;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.mono{font-family:"JetBrains Mono","SF Mono",Consolas,monospace}
+.wrap{max-width:920px;margin:0 auto;padding:26px 20px 64px}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:700}
+h1{font-size:clamp(24px,5vw,38px);line-height:1.25;margin:10px 0 10px;letter-spacing:-.01em}
+.lead{color:var(--muted);font-size:clamp(13px,3.4vw,15px);line-height:1.8;max-width:620px}
+.hero{border-bottom:1px solid var(--line);padding-bottom:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;
+  margin-top:16px;box-shadow:0 6px 24px rgba(20,40,70,.05)}
+.panel h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.panel h2 span{font-size:11px;color:var(--muted);font-weight:500}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cell{background:var(--soft);border-radius:10px;padding:12px}
+.cell b{display:block;font-size:clamp(17px,4.6vw,22px);letter-spacing:-.01em}
+.cell i{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:4px}
+.res{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.res div{border:1px solid var(--line);border-radius:10px;padding:12px}
+.res b{display:block;font-size:clamp(18px,5vw,26px);letter-spacing:-.02em}
+.res small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.tag{display:inline-block;background:var(--pale);color:var(--green);border-radius:999px;
+  padding:3px 9px;font-size:11px;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:s}
+.steps div{border-top:2px solid var(--accent);padding-top:9px;font-size:12.5px;line-height:1.7}
+.steps div::before{counter-increment:s;content:"0" counter(s);display:block;
+  font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--accent);margin-bottom:3px}
+.evi{display:flex;flex-wrap:wrap;gap:8px}
+.evi span{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px}
+.bounds{background:#fffbeb;border:1px solid #f3e2b8;border-radius:12px;padding:16px;margin-top:16px}
+.bounds h3{margin:0 0 8px;font-size:13px;color:var(--amber)}
+.bounds ul{margin:0;padding-left:18px;color:#6b5a2e;font-size:12.5px;line-height:1.85}
+.cta{margin-top:20px;background:var(--ink);color:#fff;border-radius:14px;padding:20px}
+.cta b{font-size:clamp(15px,4vw,19px);display:block;margin-bottom:6px}
+.cta p{margin:0;color:#c8d3e0;font-size:12.5px;line-height:1.8}
+.cta em{font-style:normal;color:#8fd3c6}
+footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.8}
+@media (max-width:560px){
+  .grid3{grid-template-columns:1fr}
+  .res{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">远程产能诊断 · 案例页</div>
+    <h1>一条 SCARA 分拣线，<br>产能到底够不够</h1>
+    <p class="lead">不索取现场数据、不连 MES、不到场。客户只回三个数——每班需求、单件毛利、换型时间——3 到 5 个工作日出结论。下面这页是完整推演过程，每个数字都能独立复算。</p>
+    <p style="margin-top:12px"><span class="tag">仿真数据 · 非客户产线</span>
+      <span class="tag" style="background:#eef2f7;color:#5b6b80">10 min 换型口径</span></p>
+  </header>
+
+  <section class="panel">
+    <h2>输入 <span>客户只需要回答这三个数</span></h2>
+    <div class="grid3">
+      <div class="cell"><b class="mono">5,200</b><i>每班需求（件）</i></div>
+      <div class="cell"><b class="mono">3.0</b><i>单件毛利（元）</i></div>
+      <div class="cell"><b class="mono">10</b><i>换型时间（分钟）</i></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>结论 <span>一页纸，四个数</span></h2>
+    <div class="res">
+      <div><b class="mono">4,919</b><small>现有单班产能（件）</small></div>
+      <div><b class="mono" style="color:#b91c1c">281</b><small>缺口（5.4%）</small></div>
+      <div><b class="mono">210,750</b><small>年损失（元）</small></div>
+      <div><b class="mono" style="color:var(--green)">1.8</b><small>压停机回本（个月）</small></div>
+    </div>
+    <p class="lead" style="margin-top:12px">补这个缺口不需要第二台机器人。把计划停机压缩 12.6 分钟就能补平，投入按 2 万元档算，1.8 个月回本；而买第二台要 45 万，回收 29.4 个月。</p>
+  </section>
+
+  <section class="panel">
+    <h2>怎么算的 <span>四步，没有黑箱</span></h2>
+    <div class="steps">
+      <div>产能按 <span class="mono">4919×(480−换型)/(480−10)</span> 折算，换型每多 1 分钟少 10.5 件</div>
+      <div>缺口 = 需求 − 产能，乘 250 天得年缺件</div>
+      <div>年损失 = 年缺件 × 单件毛利，附损失上限约束</div>
+      <div>比较两条路：压停机 vs 买第二台，算回收期再排序</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>凭什么可信 <span>证据不是话术</span></h2>
+    <div class="evi">
+      <span>55,440 件仿真数据</span>
+      <span>注入 9 类缺陷，检出 9/9</span>
+      <span>核心测试 284 项</span>
+      <span>交付测试 45 项</span>
+      <span>交付审计 7/7 通过</span>
+      <span>22 份文档 · 10 页升级说明</span>
+      <span>复算脚本随包交付</span>
+    </div>
+    <p class="lead" style="margin-top:12px">结论页、数据质量报告、计算轨迹 JSON、复算脚本、交付说明，五个文件一次给全。客户拿到后自己跑一遍，四项校验对不上可以拒收。</p>
+  </section>
+
+  <div class="bounds">
+    <h3>边界，先说清楚</h3>
+    <ul>
+      <li>全程远程：不进场、不采集现场数据、不做 SAT 与认证</li>
+      <li>仿真数据不等于客户产线数据，结论用于判断方向，不替代实测</li>
+      <li>不承诺产量与收益，只给缺口量级、损失估算和动作优先级</li>
+      <li>所有数字按 10 min 换型口径，换型基准不同结论会变</li>
+    </ul>
+  </div>
+
+  <div class="cta">
+    <b>只要三个数，48 小时给你一页判断</b>
+    <p>每班需求、单件毛利、换型时间——发我，先出一页免费试算：<em>该不该买第二台、缺口多大</em>。看完觉得没用，不用回。完整版 3–5 个工作日出全套，含动作清单与复算脚本。</p>
+  </div>
+
+  <footer>
+    张鸿鑫 · 远程工业诊断 · 个人服务方<br>
+    本页数字来自仿真演练 SIM-01，非真实客户产线；页面为能力说明，不构成对任何具体产线的结论。
+  </footer>
+
+</div>
+</body>
+</html>
