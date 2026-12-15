@@ -1,7 +1,7 @@
 """打包作品集投递包：只放展示物，不带源码与仿真产物。
 
 用法：python3 build_portfolio.py
-输出：../PLC-SCARA-Portfolio-v56-2026-12-13.zip
+输出：../PLC-SCARA-Portfolio-v56-2026-12-15.zip
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PORTFOLIO = ROOT / "portfolio"
-NAME = "PLC-SCARA-Portfolio-v56-2026-12-13"
+NAME = "PLC-SCARA-Portfolio-v56-2026-12-15"
 ZIP_PATH = ROOT.parent / f"{NAME}.zip"
 
 FILES = [
