@@ -60,26 +60,30 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
-@pytest.mark.asyncio
-async def test_opcua_server_exposes_aas_nodes(artifacts):
+def test_opcua_server_exposes_aas_nodes(artifacts):
     pytest.importorskip("asyncua")
-    from asyncua import Client
+    import asyncio
 
-    from industry40.opcua_server import create_server
+    async def scenario():
+        from asyncua import Client
 
-    port = _free_port()
-    server = await create_server(artifacts, host="127.0.0.1", port=port)
-    await server.start()
-    assert len(server.scara_node_map) == 135
-    client = Client(f"opc.tcp://127.0.0.1:{port}/freeopcua/server/")
-    try:
-        await client.connect()
-        node_id = server.scara_node_map["Line-01.OperationalData.OEE"]
-        node = client.get_node(node_id)
-        value = await node.read_value()
-        assert value == pytest.approx(0.946, abs=0.001)
-        robot = client.get_node(server.scara_node_map["Robot-01.Kinematics.MaxTorqueRatio"])
-        assert 0.0 < float(await robot.read_value()) <= 1.0
-    finally:
-        await client.disconnect()
-        await server.stop()
+        from industry40.opcua_server import create_server
+
+        port = _free_port()
+        server = await create_server(artifacts, host="127.0.0.1", port=port)
+        await server.start()
+        assert len(server.scara_node_map) == 135
+        client = Client(f"opc.tcp://127.0.0.1:{port}/freeopcua/server/")
+        try:
+            await client.connect()
+            node_id = server.scara_node_map["Line-01.OperationalData.OEE"]
+            node = client.get_node(node_id)
+            value = await node.read_value()
+            assert value == pytest.approx(0.946, abs=0.001)
+            robot = client.get_node(server.scara_node_map["Robot-01.Kinematics.MaxTorqueRatio"])
+            assert 0.0 < float(await robot.read_value()) <= 1.0
+        finally:
+            await client.disconnect()
+            await server.stop()
+
+    asyncio.run(scenario())
