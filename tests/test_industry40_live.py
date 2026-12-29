@@ -54,32 +54,36 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
-@pytest.mark.asyncio
-async def test_opcua_live_frame_writes_dynamic_variables(artifacts):
+def test_opcua_live_frame_writes_dynamic_variables(artifacts):
     pytest.importorskip("asyncua")
-    from asyncua import Client
+    import asyncio
 
-    from industry40.opcua_server import apply_live_frame, create_server
+    async def scenario():
+        from asyncua import Client
 
-    frames = build_live_frames(artifacts.historian)
-    port = _free_port()
-    server = await create_server(artifacts, host="127.0.0.1", port=port)
-    await server.start()
-    assert "Line-01.OperationalData.Count" in server.scara_variables
-    written = await apply_live_frame(server, frames[1])
-    assert written == 11
+        from industry40.opcua_server import apply_live_frame, create_server
 
-    client = Client(f"opc.tcp://127.0.0.1:{port}/freeopcua/server/")
-    try:
-        await client.connect()
-        count_node = client.get_node(server.scara_node_map["Line-01.OperationalData.Count"])
-        assert int(await count_node.read_value()) == int(
-            frames[1].values[("Line-01", "OperationalData", "Count")]
-        )
-        state_node = client.get_node(server.scara_node_map["Robot-01.OperationalData.State"])
-        assert str(await state_node.read_value()) == str(
-            frames[1].values[("Robot-01", "OperationalData", "State")]
-        )
-    finally:
-        await client.disconnect()
-        await server.stop()
+        frames = build_live_frames(artifacts.historian)
+        port = _free_port()
+        server = await create_server(artifacts, host="127.0.0.1", port=port)
+        await server.start()
+        assert "Line-01.OperationalData.Count" in server.scara_variables
+        written = await apply_live_frame(server, frames[1])
+        assert written == 11
+
+        client = Client(f"opc.tcp://127.0.0.1:{port}/freeopcua/server/")
+        try:
+            await client.connect()
+            count_node = client.get_node(server.scara_node_map["Line-01.OperationalData.Count"])
+            assert int(await count_node.read_value()) == int(
+                frames[1].values[("Line-01", "OperationalData", "Count")]
+            )
+            state_node = client.get_node(server.scara_node_map["Robot-01.OperationalData.State"])
+            assert str(await state_node.read_value()) == str(
+                frames[1].values[("Robot-01", "OperationalData", "State")]
+            )
+        finally:
+            await client.disconnect()
+            await server.stop()
+
+    asyncio.run(scenario())
